@@ -89,6 +89,12 @@ export default function Home() {
     fetchUser();
   }, []);
 
+  useEffect(() => {
+    const refresh = () => fetchData(); // your function that loads organ scores
+    window.addEventListener("reportCompleted", refresh);
+    return () => window.removeEventListener("reportCompleted", refresh);
+  }, []);
+
   const getGreeting = () => {
     const now = new Date();
     const hour = now.getHours();

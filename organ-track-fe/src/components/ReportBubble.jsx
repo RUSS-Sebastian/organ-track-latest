@@ -106,7 +106,7 @@ const ReportBubble = () => {
   const handleBubbleClick = () => {
     if (status === "completed") {
       clearPendingReport();
-      navigate(`/`); // or your report route
+      window.dispatchEvent(new Event("reportCompleted"));
     } else if (status === "failed") {
       setShowModal(true);
     } else {

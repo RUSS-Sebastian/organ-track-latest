@@ -27,7 +27,7 @@ class AiReportService
                     'Content-Type'  => 'application/json',
                 ])
                 ->post('https://openrouter.ai/api/v1/chat/completions', [
-                    'model'             => 'tencent/hy3:free',
+                    'model'             => 'inclusionai/ling-3.0-flash:free',
                     'messages'          => [
                         [
                             'role'    => 'user',
