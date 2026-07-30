@@ -201,14 +201,33 @@ export default function Register() {
   };
 
   useEffect(() => {
-    if (location.state && typeof location.state.termsAccepted === "boolean") {
-      setFormData((prev) => ({
-        ...prev,
-        ...location.state,
-        agree: location.state.termsAccepted,
-      }));
+    if (location.state) {
+      const {
+        termsAccepted,
+        formData: nestedForm,
+        lang: incomingLang,
+        from, // ignore
+        ...flatFields // all remaining keys are actual form fields
+      } = location.state;
+
+      // Update language
+      if (incomingLang) setLang(incomingLang);
+
+      // Restore form data from nested object (if present) or from flat fields
+      const incomingForm =
+        nestedForm || (Object.keys(flatFields).length > 0 ? flatFields : null);
+
+      if (incomingForm) {
+        setFormData((prev) => ({
+          ...prev,
+          ...incomingForm,
+          // If termsAccepted is explicitly a boolean, use it; otherwise keep current agree value
+          agree:
+            typeof termsAccepted === "boolean" ? termsAccepted : prev.agree,
+        }));
+      }
     }
-  }, [location.state?.termsAccepted]);
+  }, [location.state]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
