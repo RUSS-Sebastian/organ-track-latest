@@ -16,7 +16,6 @@ import ReportInput from "./pages/reportinput";
 import EditProfile from "./pages/EditProfile";
 import Countdown from "./pages/Countdown";
 import PrivateRoute from "./components/PrivateRoute";
-import AiTest from "./pages/AiTest";
 import TrackAnalysisPage from "./pages/Track";
 import ReportDetails from "./pages/ReportDetails";
 import ReportBubble from "./components/ReportBubble";
@@ -31,7 +30,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/Terms" element={<Terms />} />
         <Route path="/Landing" element={<LandingPage />} />
-        <Route path="/ai" element={<AiTest />} />
+        
 
         {/* Pages WITH Navbar */}
         <Route element={<Layout />}>
