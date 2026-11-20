@@ -139,18 +139,10 @@ const ReportInput = () => {
     setSuccessMessage("");
 
     try {
-      const token = localStorage.getItem("token"); // adjust if using context/auth provider
-
-      const response = await axios.post(
-        "/health-report/generate",
-        { start_date: startDate, end_date: endDate },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        },
-      );
+      const response = await axios.post("/health-report/generate", {
+        start_date: startDate,
+        end_date: endDate,
+      });
 
       if (response.data?.success) {
         setSuccessMessage("Health report generated successfully!");

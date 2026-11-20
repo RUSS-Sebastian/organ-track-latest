@@ -26,9 +26,7 @@ export const UserProvider = ({ children }) => {
       }
       try {
         setLoading(true);
-        const response = await axios.get("/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await axios.get("/me");
         setUser(response.data);
       } catch (err) {
         console.error("Failed to fetch user:", err);

@@ -5,12 +5,7 @@ export const validatePendingReport = async (reportId) => {
     const token = localStorage.getItem("token");
     if (!token || !reportId) return false;
 
-    const res = await api.get(`/report-status/${reportId}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/json",
-      },
-    });
+    const res = await api.get(`/report-status/${reportId}`);
     // If we get here, the report exists and belongs to this user
     return res.data.status !== undefined; // true if status returned
   } catch {

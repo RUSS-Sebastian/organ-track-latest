@@ -11,8 +11,9 @@ use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
 use App\Http\Controllers\Api\HealthAnalysisController;
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+// Rate-limited per IP address to slow down password guessing and spam sign-ups.
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
 

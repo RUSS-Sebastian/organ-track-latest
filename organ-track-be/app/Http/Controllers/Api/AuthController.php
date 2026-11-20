@@ -16,7 +16,8 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            // Same minimum as updateProfile and the frontend forms.
+            'password' => 'required|string|min:8|confirmed',
             'gender' => 'required|in:male,female',
         ]);
 
@@ -193,11 +194,20 @@ public function logout(Request $request)
             }
 
             // Only update password if user entered one
-            if ($request->filled('password')) {
+            $passwordChanged = $request->filled('password');
+            if ($passwordChanged) {
                 $user->password = Hash::make($request->password);
             }
 
             $user->save();
+
+            // A new password logs out every other device: revoke all tokens
+            // except the one making this request.
+            if ($passwordChanged) {
+                $user->tokens()
+                    ->where('id', '!=', $user->currentAccessToken()->id)
+                    ->delete();
+            }
 
             return response()->json([
                 'message' => 'Profile updated successfully',

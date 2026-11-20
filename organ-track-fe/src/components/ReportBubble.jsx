@@ -53,13 +53,7 @@ const ReportBubble = () => {
     stopPolling();
     pollingRef.current = setInterval(async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await axios.get(`/report-status/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        });
+        const res = await axios.get(`/report-status/${id}`);
         const newStatus = res.data.status;
         setStatus(newStatus);
 
@@ -118,17 +112,7 @@ const ReportBubble = () => {
   const handleRetry = async () => {
     setShowModal(false);
     try {
-      const token = localStorage.getItem("token");
-      await axios.post(
-        `/retry-report/${reportId}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        },
-      );
+      await axios.post(`/retry-report/${reportId}`);
       // Reset state and restart polling + simulation
       setProgress(0);
       setStatus("pending");

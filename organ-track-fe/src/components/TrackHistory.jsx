@@ -3,6 +3,7 @@ import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import ClipLoader from "react-spinners/ClipLoader";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext"; // ⬅️ added
+import api from "../api/axios";
 
 // ---------- Translations ----------
 const translations = {
@@ -40,8 +41,6 @@ export default function TrackHistory() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const API_URL = "http://localhost:8000/api";
-
   // ---------- Language ----------
   const { user } = useUser();
   const isBurmese = user?.language_preference === "Bur";
@@ -50,20 +49,11 @@ export default function TrackHistory() {
   // Fetch tracks from Laravel API
   const fetchTrackData = async (page) => {
     setLoading(true);
-    const token = localStorage.getItem("token");
 
     try {
-      const response = await fetch(
-        `${API_URL}/tracks?page=${page}&perPage=${itemsPerPage}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        },
-      );
-
-      const result = await response.json();
+      const { data: result } = await api.get("/tracks", {
+        params: { page, perPage: itemsPerPage },
+      });
 
       const formatted = result.data.map((item) => ({
         id: item.id,
@@ -92,18 +82,8 @@ export default function TrackHistory() {
     );
     if (!newName) return;
 
-    const token = localStorage.getItem("token");
-
     try {
-      await fetch(`${API_URL}/tracks/${id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ report_name: newName }),
-      });
+      await api.put(`/tracks/${id}`, { report_name: newName });
       fetchTrackData(currentPage);
     } catch (error) {
       console.error("Rename error:", error);
@@ -118,16 +98,9 @@ export default function TrackHistory() {
       return;
 
     setLoading(true);
-    const token = localStorage.getItem("token");
 
     try {
-      await fetch(`${API_URL}/tracks/${id}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
-      });
+      await api.delete(`/tracks/${id}`);
       fetchTrackData(currentPage);
     } catch (error) {
       console.error("Delete error:", error);

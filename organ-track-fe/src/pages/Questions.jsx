@@ -110,12 +110,7 @@ export default function Questions() {
     if (isOrgan) {
       const fetchQuestions = async () => {
         try {
-          const response = await axios.get(`/organs/${organId}`, {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              Accept: "application/json",
-            },
-          });
+          const response = await axios.get(`/organs/${organId}`);
           setQuestions(response.data.questions);
           setOrganName(response.data.organ_name);
         } catch (error) {
@@ -132,12 +127,7 @@ export default function Questions() {
     if (isDaily) {
       const fetchQuestions = async () => {
         try {
-          const response = await axios.get(`/daily-questions`, {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              Accept: "application/json",
-            },
-          });
+          const response = await axios.get(`/daily-questions`);
           setQuestions(response.data.questions);
         } catch (error) {
           console.error("Fetch failed", error);
@@ -202,16 +192,7 @@ export default function Questions() {
     if (isDaily) {
       try {
         setSubmitting(true);
-        const response = await axios.post(
-          "/submit-daily",
-          payloadWithTimezone,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              Accept: "application/json",
-            },
-          },
-        );
+        const response = await axios.post("/submit-daily", payloadWithTimezone);
 
         const { health_report_id } = response.data;
         // Store the report ID for the bubble
@@ -259,12 +240,6 @@ export default function Questions() {
         const response = await axios.post(
           "/submit-and-generate-report",
           payloadWithTimezone,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-              Accept: "application/json",
-            },
-          },
         );
         const draftKey = getDraftKey(organId);
         if (draftKey) localStorage.removeItem(draftKey);

@@ -124,9 +124,7 @@ const EditProfile = () => {
       try {
         const token = localStorage.getItem("token");
         if (!token) throw new Error("User not authenticated");
-        const response = await axios.get("/profile", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await axios.get("/profile");
         const user = response.data;
         setUserData({
           name: user.name || "",
@@ -244,14 +242,10 @@ const EditProfile = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const token = localStorage.getItem("token");
-
       if (imageChanged) {
         const formData = new FormData();
         formData.append("image", selectedFile);
-        await axios.post("/profile/image", formData, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        await axios.post("/profile/image", formData);
       }
 
       if (textChanged || passwordChanged) {
@@ -265,7 +259,6 @@ const EditProfile = () => {
               password_confirmation: tempPassword,
             }),
           },
-          { headers: { Authorization: `Bearer ${token}` } },
         );
       }
 

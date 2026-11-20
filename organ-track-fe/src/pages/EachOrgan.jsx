@@ -44,17 +44,10 @@ function EachOrgan() {
   const fetchOrganByDate = async (date) => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
       const formattedDate = formatDate(date); // YYYY-MM-DD string for backend
 
       const res = await axios.get(
         `/organ-report-specific/${organId}?date=${formattedDate}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        },
       );
 
       setOrganData(res.data);
@@ -74,15 +67,8 @@ function EachOrgan() {
   useEffect(() => {
     const fetchChart = async () => {
       try {
-        const token = localStorage.getItem("token");
         const res = await axios.get(
           `/organ-chart/${organId}?range=${activeRange}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-            },
-          },
         );
         setChartData(res.data);
       } catch (err) {

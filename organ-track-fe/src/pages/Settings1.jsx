@@ -84,14 +84,7 @@ const Settings = () => {
   const handleLogout = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      await api.post(
-        "/logout",
-        {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        },
-      );
+      await api.post("/logout");
       localStorage.removeItem("token");
       localStorage.removeItem("pendingReportId");
 
@@ -116,12 +109,9 @@ const Settings = () => {
   const handleSaveLanguage = async () => {
     setSavingLang(true);
     try {
-      const token = localStorage.getItem("token");
-      await api.put(
-        "/user/language",
-        { language_preference: selectedLang === "mm" ? "Bur" : "Eng" },
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
+      await api.put("/user/language", {
+        language_preference: selectedLang === "mm" ? "Bur" : "Eng",
+      });
 
       // Force UserContext to re‑fetch /me
       refreshUser();

@@ -73,13 +73,7 @@ export default function Home() {
   useEffect(() => {
     const fetchOrganStatus = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const response = await axios.get("/latest-organ-status", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
-        });
+        const response = await axios.get("/latest-organ-status");
         setUser(response.data);
       } catch (error) {
         console.error("Error fetching organ status:", error);

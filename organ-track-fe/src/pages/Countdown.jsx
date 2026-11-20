@@ -77,14 +77,9 @@ const DailyHabitCheckin = () => {
   useEffect(() => {
     const fetchDailyStatus = async () => {
       try {
-        const token = localStorage.getItem("token");
-
         const response = await axios.get("/daily-check", {
           params: {
             today: todayDate,
-          },
-          headers: {
-            Authorization: `Bearer ${token}`,
           },
         });
 

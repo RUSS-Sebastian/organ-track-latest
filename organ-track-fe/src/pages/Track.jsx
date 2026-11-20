@@ -57,14 +57,8 @@ export default function TrackAnalysisPage() {
     navigate("/track"); // ✅ navigate to /track route
   };
   useEffect(() => {
-    const token = localStorage.getItem("token");
     axios
-      .get(`/ai-report/${reportId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/json",
-        },
-      })
+      .get(`/ai-report/${reportId}`)
       .then((response) => {
         setData(response.data);
         setLoading(false);

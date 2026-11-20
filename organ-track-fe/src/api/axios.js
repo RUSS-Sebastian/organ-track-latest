@@ -1,8 +1,39 @@
 import axios from "axios";
 
+// Laravel API base. Set VITE_API_URL in organ-track-fe/.env (see .env.example).
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api", // Laravel API base
-  withCredentials: true, // needed later for auth
+  baseURL: import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api",
+  withCredentials: true,
+  headers: { Accept: "application/json" },
 });
+
+// Attach the saved login token to every request.
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// On these requests a 401 means wrong credentials, not an expired session.
+const CREDENTIAL_ENDPOINTS = ["/login", "/register"];
+
+// A 401 anywhere else means the token is missing, expired or revoked:
+// forget it and send the user to the login page.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isCredentialRequest = CREDENTIAL_ENDPOINTS.includes(error.config?.url);
+    if (error.response?.status === 401 && !isCredentialRequest) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("pendingReportId");
+      if (window.location.pathname !== "/login") {
+        window.location.assign("/login");
+      }
+    }
+    return Promise.reject(error);
+  },
+);
 
 export default api;
