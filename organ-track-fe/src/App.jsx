@@ -34,10 +34,11 @@ function App() {
 
         {/* Pages WITH Navbar */}
         <Route element={<Layout />}>
+          {/* Logged-out visitors see the landing page; logged-in users see Home */}
           <Route
             path="/"
             element={
-              <PrivateRoute>
+              <PrivateRoute redirectTo="/Landing">
                 <Home />
               </PrivateRoute>
             }

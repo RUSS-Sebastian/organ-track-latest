@@ -100,7 +100,7 @@ php artisan db:seed --class=QuestionSeeder   # question bank only (needs organs)
 | `QuestionSeeder` | 235 questions, 750 options (English + Burmese) | `database/seeders/data/questions.json`, `question_options.json` |
 | `DatabaseSeeder` | Both of the above, plus `test@example.com` / `password` if missing | — |
 
-- The JSON files were exported from the dev database on 2026-11-20 and keep the original IDs. Organ IDs 1–16 are hard-coded in the backend and frontend.
+- The JSON files were exported from the dev database on 2026-11-20 and keep the original IDs. Organ IDs 1–16 are hard-coded in the frontend (`src/data/organ.js`); the backend reads them from the `organs` table.
 - Seeders insert only missing IDs. Re-running them never duplicates rows or overwrites edits.
 - **Do not run `DatabaseSeeder` against a shared or production database**, because it creates a test account with a known password.
 
@@ -156,8 +156,8 @@ npm run dev            # Vite dev server, http://localhost:5173
 | `npm run dev` | fe | Vite dev server | — |
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
-| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 33 problems (21 errors, 12 warnings) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 25 passed |
+| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 25 problems (17 errors, 8 warnings) |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 43 passed |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 27 routes |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |

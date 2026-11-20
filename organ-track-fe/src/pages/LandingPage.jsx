@@ -1,193 +1,163 @@
-import React, { useState, useRef, useEffect } from "react";
-import Headline from "../components/Headline";
-import HeroSection from "../components/HeroSection";
-import KeyBenefits from "../components/KeyBenefits";
-import CTASection from "../components/CTASection";
-import TrustElements from "../components/TrustElements";
-import FAQ from "../components/FAQ";
-import OrganCarousel from "../components/OrganCarousel";
-import { LanguageProvider, useLanguage } from "../context/LanguageContext";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import LandingHeader from "../components/landing/LandingHeader";
+import Hero from "../components/landing/Hero";
+import HowItWorks from "../components/landing/HowItWorks";
+import Features from "../components/landing/Features";
+import Organs from "../components/landing/Organs";
+import Results from "../components/landing/Results";
+import Faq from "../components/landing/Faq";
+import FinalCta from "../components/landing/FinalCta";
+import LandingFooter from "../components/landing/LandingFooter";
+import { content } from "../components/landing/content";
 
-// Translations object
-const translations = {
-  en: {
-    logo: "OrganTrack",
-    tagline: "Your health monitoring companion",
-    login: "Log In",
-    getStarted: "Get Started",
-    copyright:
-      "© 2026 OrganTrack. All rights reserved. For educational purposes.",
-  },
-  mm: {
-    logo: "ကိုယ်အင်္ဂါကျန်းမာရေး လမ်းညွှန်",
-    tagline: "သင့်ကျန်းမာရေးစောင့်ကြည့်ဖော်",
-    login: "အကောင့်ဝင်ရန်",
-    getStarted: "စတင်ရန်",
-    copyright: "© ၂၀၂၆ အော်ဂန်ထရက်။ ပညာရေးအတွက်သာ။",
-  },
-};
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const LandingPage = () => {
-  return (
-    <LanguageProvider>
-      <LandingPageContent />
-    </LanguageProvider>
-  );
-};
+const LANG_KEY = "landingLang";
+const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
 
-const LandingPageContent = () => {
-  const { language, setLanguage } = useLanguage();
-  const t = translations[language];
+// A ?lang=my / ?lang=en link wins (handy for sharing a Burmese link), then the
+// remembered choice, then the browser's language, then English.
+function initialLang() {
+  const fromUrl = new URLSearchParams(window.location.search).get("lang");
+  if (fromUrl === "my" || fromUrl === "mm") return "mm";
+  if (fromUrl === "en") return "en";
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "en" || saved === "mm") return saved;
+  } catch {
+    // Storage can be blocked (private mode); fall through.
+  }
+  return (navigator.language || "").toLowerCase().startsWith("my") ? "mm" : "en";
+}
 
-  const handleNavigation = (path) => {
-    window.location.href = path;
-  };
-
-  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const langDropdownRef = useRef(null);
+export default function LandingPage() {
+  const [lang, setLang] = useState(initialLang);
+  const rootRef = useRef(null);
+  const t = content[lang];
+  // Login, Register and Terms use "my" for Burmese.
+  const routeLang = lang === "mm" ? "my" : "en";
 
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        langDropdownRef.current &&
-        !langDropdownRef.current.contains(event.target)
-      ) {
-        setLangDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Not saved; the page still works.
+    }
+    document.documentElement.lang = lang === "mm" ? "my" : "en";
+    document.title = t.meta.title;
+  }, [lang, t.meta.title]);
 
-  const handleLanguageChange = (langCode) => {
-    setLanguage(langCode);
-    setLangDropdownOpen(false);
-  };
+  useEffect(
+    () => () => {
+      document.documentElement.lang = "en";
+      document.title = DEFAULT_TITLE;
+    },
+    [],
+  );
+
+  // A few calm, one-time animations. Nothing loops, and everything is
+  // skipped for visitors who ask their device for reduced motion.
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(rootRef);
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Hero: text, then the dashboard filling in like a real report.
+        gsap
+          .timeline({ defaults: { ease: "power3.out" } })
+          .from(q("[data-hero-item]"), { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.09 })
+          .fromTo(
+            q("[data-hero-underline]"),
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" },
+            0.45,
+          )
+          .from(q("[data-hero-preview]"), { y: 36, autoAlpha: 0, duration: 0.9 }, 0.25)
+          .from(
+            q("[data-score-bar]"),
+            { scaleX: 0, transformOrigin: "0% 50%", duration: 0.9, stagger: 0.1, ease: "power2.out" },
+            0.8,
+          )
+          .from(q("[data-float-card]"), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, 1.0)
+          .fromTo(
+            q("[data-chart-line]"),
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 1.3, ease: "power1.inOut" },
+            1.15,
+          )
+          .from(q("[data-chart-area]"), { autoAlpha: 0, duration: 0.8 }, 1.8)
+          .from(
+            q("[data-chart-dot]"),
+            { scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(2)" },
+            2.3,
+          );
+
+        // Sections fade up once as they come into view.
+        q("[data-reveal]").forEach((el) => {
+          gsap.from(el, {
+            y: 28,
+            autoAlpha: 0,
+            duration: 0.8,
+            ease: "power2.out",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          });
+        });
+
+        q("[data-reveal-group]").forEach((group) => {
+          gsap.from(group.querySelectorAll("[data-reveal-child]"), {
+            y: 24,
+            autoAlpha: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            stagger: Number(group.dataset.stagger || 0.08),
+            scrollTrigger: { trigger: group, start: "top 85%", once: true },
+          });
+        });
+
+        // Example score bars fill once, showing what a score looks like.
+        q("[data-result-bar]").forEach((bar) => {
+          gsap.from(bar, {
+            scaleX: 0,
+            transformOrigin: "0% 50%",
+            duration: 1.1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: bar, start: "top 92%", once: true },
+          });
+        });
+      });
+
+      // Web fonts change text height; re-measure trigger positions after they load.
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    },
+    { scope: rootRef },
+  );
 
   return (
-    <>
-      <style>{`
-        body, html {
-          margin: 0 !important;
-          padding: 0 !important;
-        }
-      `}</style>
-      <div className="bg-[#02c39a] min-h-screen">
-        {/* Sticky Navbar */}
-        <div className="pt-2 sm:pt-4 lg:pt-6 px-2 sm:px-4 lg:px-6 sticky top-0 z-50">
-          <nav className="bg-[#02c39a]/40 backdrop-blur-xl border border-white/30 rounded-full shadow-lg shadow-black/5 transition-all duration-300">
-            <div className="px-3 sm:px-5 md:px-6 lg:px-8 py-2 sm:py-3 lg:py-4 transition-all duration-300">
-              <div className="flex justify-between items-center max-w-[1400px] mx-auto">
-                {/* Logo */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-10 lg:h-10 bg-gradient-to-br from-[#00a86b] to-[#0d98ba] rounded-lg sm:rounded-xl flex items-center justify-center shadow-md transition-all duration-300">
-                    <i className="fas fa-heartbeat text-white text-base sm:text-lg md:text-xl"></i>
-                  </div>
-                  <h2 className="hidden sm:block text-white text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold tracking-tight drop-shadow-sm transition-all duration-300">
-                    {t.logo}
-                  </h2>
-                </div>
+    <div ref={rootRef} data-lang={lang} className="landing-root min-h-screen bg-white font-display text-body antialiased">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-700 focus:px-5 focus:py-3 focus:font-semibold focus:text-white"
+      >
+        {t.skip}
+      </a>
 
-                {/* Right side buttons */}
-                <div className="flex gap-1 sm:gap-2 md:gap-3 items-center transition-all duration-300">
-                  {/* Language Selector */}
-                  <div className="relative" ref={langDropdownRef}>
-                    <button
-                      onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                      className="text-white font-medium text-xs sm:text-sm md:text-base px-2.5 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-full transition-all duration-300 hover:bg-white/20 whitespace-nowrap flex items-center gap-1"
-                    >
-                      <i className="fas fa-globe text-sm sm:text-base"></i>
-                      <span className="uppercase">
-                        {language === "en" ? "EN" : "မြန်"}
-                      </span>
-                      <i
-                        className={`fas fa-chevron-down text-xs transition-transform duration-300 ${
-                          langDropdownOpen ? "rotate-180" : ""
-                        }`}
-                      ></i>
-                    </button>
+      <LandingHeader t={t} lang={lang} setLang={setLang} routeLang={routeLang} />
 
-                    <div
-                      className={`absolute right-0 mt-2 w-36 sm:w-40 bg-white/90 backdrop-blur-xl rounded-xl shadow-lg border border-white/30 overflow-hidden transition-all duration-300 origin-top-right ${
-                        langDropdownOpen
-                          ? "opacity-100 scale-100 visible"
-                          : "opacity-0 scale-95 invisible"
-                      }`}
-                    >
-                      <button
-                        onClick={() => handleLanguageChange("en")}
-                        className="w-full px-4 py-2.5 sm:py-3 text-left text-sm text-[#1a535c] hover:bg-[#00a86b]/10 flex items-center gap-2 transition-colors"
-                      >
-                        <span>🇬🇧</span>
-                        <span>English</span>
-                      </button>
-                      <button
-                        onClick={() => handleLanguageChange("mm")}
-                        className="w-full px-4 py-2.5 sm:py-3 text-left text-sm text-[#1a535c] hover:bg-[#00a86b]/10 flex items-center gap-2 transition-colors"
-                      >
-                        <span>🇲🇲</span>
-                        <span>မြန်မာ</span>
-                      </button>
-                    </div>
-                  </div>
+      <main id="main">
+        <Hero t={t} lang={lang} routeLang={routeLang} />
+        <HowItWorks t={t} lang={lang} />
+        <Features t={t} lang={lang} />
+        <Organs t={t} lang={lang} />
+        <Results t={t} lang={lang} />
+        <Faq t={t} lang={lang} routeLang={routeLang} />
+        <FinalCta t={t} lang={lang} routeLang={routeLang} />
+      </main>
 
-                  <button
-                    className="text-white font-medium text-xs sm:text-sm md:text-base px-2.5 sm:px-4 md:px-5 py-1.5 sm:py-2 md:py-2.5 rounded-full transition-all duration-300 hover:bg-white/20 whitespace-nowrap"
-                    onClick={() => handleNavigation("/login")}
-                  >
-                    {t.login}
-                  </button>
-
-                  <button
-                    className="bg-white text-[#00a86b] font-semibold text-xs sm:text-sm md:text-base px-2.5 sm:px-5 md:px-6 py-1.5 sm:py-2 md:py-2.5 rounded-full shadow-md shadow-black/10 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-[#00a86b]/20 border border-white whitespace-nowrap"
-                    onClick={() => handleNavigation("/register")}
-                  >
-                    {t.getStarted}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </nav>
-        </div>
-
-        {/* Hero Section Wrapper */}
-        <section className="pt-4 sm:pt-6 md:pt-8 relative">
-          <Headline language={language} />
-          <OrganCarousel language={language} />
-          <HeroSection language={language} />
-        </section>
-
-        {/* Main Content */}
-        <div className="bg-gradient-to-br from-[#f8fff8] to-[#e8ffe8] py-10 md:py-16 rounded-t-[25px] md:rounded-t-[40px] mt-12 shadow-[0_-20px_60px_rgba(40,167,69,0.25),inset_0_1px_0_rgba(255,255,255,0.6)] border-t-4 border-[#28a745]">
-          <div className="max-w-[1200px] mx-auto px-4 md:px-8">
-            <KeyBenefits language={language} />
-            <TrustElements language={language} />
-            <CTASection language={language} />
-            <FAQ language={language} />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <footer className="bg-[#00a896] text-white py-12 md:py-16">
-          <div className="max-w-[1200px] mx-auto px-4 md:px-8 text-center">
-            <div className="mb-8">
-              <h3 className="text-3xl md:text-4xl font-bold mb-3 drop-shadow-lg">
-                {t.logo}
-              </h3>
-              <p className="text-white/90 text-lg md:text-xl font-medium">
-                {t.tagline}
-              </p>
-            </div>
-            <div className="mt-12 pt-8 border-t-2 border-white/30">
-              <p className="text-white/80 text-sm md:text-base">
-                {t.copyright}
-              </p>
-            </div>
-          </div>
-        </footer>
-      </div>
-    </>
+      <LandingFooter t={t} routeLang={routeLang} />
+    </div>
   );
-};
-
-export default LandingPage;
+}

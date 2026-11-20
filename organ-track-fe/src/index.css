@@ -1,5 +1,66 @@
 @import "tailwindcss";
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;700&display=swap");
+
+/* Design tokens for the redesigned pages (landing page first).
+   brand-700 is the button/text green: white text on it passes WCAG AA (5.4:1).
+   brand-500 is the bright logo green for icons and accents only. */
+@theme {
+  --color-brand-50: #f2faf5;
+  --color-brand-100: #ddf2e6;
+  --color-brand-200: #bfe6cf;
+  --color-brand-300: #8fd3ad;
+  --color-brand-500: #14ae5c;
+  --color-brand-600: #0e8a48;
+  --color-brand-700: #0b7a3e;
+  --color-brand-800: #0a6e38;
+  --color-brand-900: #07502a;
+  --color-ink: #0f2d22;
+  --color-body: #3d5249;
+  --color-muted: #55675f;
+  --color-line: #e3ece7;
+  --color-sky-brand: #1d6fb8;
+
+  --font-display: "Plus Jakarta Sans", "Noto Sans Myanmar", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- Landing page ---- */
+/* EditProfile.css pads <body> by 15px on screens up to 768px, and because every
+   page's CSS is loaded globally that padding reaches all pages. The landing
+   page needs edge-to-edge sections, so cancel it here only. */
+body:has(.landing-root) {
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-root) {
+    scroll-behavior: smooth;
+  }
+}
+
+.landing-root {
+  font-size: 1.0625rem; /* 17px base: easier to read for older visitors */
+}
+
+@media (min-width: 1024px) {
+  .landing-root {
+    font-size: 1.125rem;
+  }
+}
+
+/* Burmese script needs more line height than Latin text to stay readable. */
+.landing-root[data-lang="mm"] :is(p, li) {
+  line-height: 1.85;
+}
+
+.landing-root[data-lang="mm"] :is(h1, h2, h3) {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.landing-root :focus-visible {
+  outline: 3px solid #0b7a3e;
+  outline-offset: 3px;
+}
 /* Particle floating animation */
 @keyframes floatParticle {
   0%,

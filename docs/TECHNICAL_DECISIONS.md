@@ -32,7 +32,7 @@ Older notes referenced as evidence:
 | TD-12 | User-local dates from a client-supplied timezone | Active | ❓ No |
 | TD-13 | Questionnaire drafts in `localStorage` | Active | ❓ No |
 | TD-14 | Symptom reports generated synchronously | Active | ❓ No |
-| TD-15 | Organ IDs hard-coded in backend and frontend | Active | ❓ No |
+| TD-15 | Organ IDs hard-coded in the frontend (the backend reads the table) | Active | ❓ No |
 | TD-16 | Part of the schema maintained outside migrations | Active (practice) | ❓ No |
 | TD-17 | `tracks` table superseded by `ai_reports` | Superseded | ❓ No |
 | TD-18 | Report Store built UI-first with mock data | In progress | ❓ No |
@@ -96,11 +96,11 @@ Older notes referenced as evidence:
 | | |
 |---|---|
 | **Decision** | `POST /submit-daily` saves the answers, creates a `pending` `health_reports` row and dispatches `GenerateDailyHealthReportJob`; the AI call happens in a queue worker |
-| **Context** | Introduced July 2026 (migrations `2026_07_11_*`; "new system architecture" commit). The previous synchronous implementation is still in `AnswerController` as commented-out code |
+| **Context** | Introduced July 2026 (migrations `2026_07_11_*`; "new system architecture" commit). The previous synchronous implementation was deleted on 2026-11-20 (it remains in git history) |
 | **Reasoning** (documented) | From the architecture note: the synchronous flow took "2–3 min" with a "~50%" success rate and "No retries"; the asynchronous flow returns instantly and gains automatic retries |
 | **Alternatives** (documented) | The previous synchronous request–response flow |
 | **Consequences** | A queue worker is mandatory; new `status` and `job_params` columns; retry endpoint; client polling (TD-08). Since 2026-11-20 the job saves in one transaction with `updateOrCreate`, skips already completed reports, has a 280 s timeout, and the database queue's `retry_after` is 300 s (was 90 s). A duplicate same-day submission returns **409 Conflict** (implemented 2026-11-20) |
-| **Evidence** | `Jobs/GenerateDailyHealthReportJob.php`, `AnswerController::submitDaily/reportStatus/retryReport`, architecture note §1, §3 |
+| **Evidence** | `Jobs/GenerateDailyHealthReportJob.php`, `Services/DailyCheckInService.php`, `AnswerController::submitDaily/reportStatus/retryReport`, architecture note §1, §3 |
 
 ## TD-07: Database queue driver
 
@@ -137,7 +137,7 @@ Older notes referenced as evidence:
 | **Decision** | The daily prompt passes the previous scores and instructs the model to change each score by at most ±2 within 0–100; missing history defaults to 75 |
 | **Reasoning** | ❓ Unknown (the intent appears to be smooth trends, but this is not documented) |
 | **Consequences** | Since 2026-11-20 the job also enforces the rule: scores are rounded and kept within previous ±2 and 0–100, a non-numeric score keeps the previous one, and a missing organ makes the attempt fail and retry. Question-option `score` values in the DB are not used in any calculation |
-| **Evidence** | Prompt in `GenerateDailyHealthReportJob`, `OrganScoreController::getLatestOrganScores` |
+| **Evidence** | Prompt in `GenerateDailyHealthReportJob`, `Services/OrganScoreService` |
 
 ## TD-11: Bilingual content storage and UI translation
 
@@ -174,16 +174,16 @@ Older notes referenced as evidence:
 | **Decision** | `POST /submit-and-generate-report` calls the AI inside the HTTP request and returns the report ID |
 | **Reasoning** | ❓ Unknown. TD-06 moved only the daily flow to a queue |
 | **Consequences** | The user waits for the AI; a failed AI call still creates a report with empty content |
-| **Evidence** | `AnswerController::submitAndGenerateReport` |
+| **Evidence** | `Services/SymptomReportService.php` |
 
-## TD-15: Organ IDs hard-coded in backend and frontend
+## TD-15: Organ IDs hard-coded in the frontend
 
 | | |
 |---|---|
-| **Decision** | IDs 1–16 are fixed by seeder order and duplicated in `$organMap` (backend) and `src/data/organ.js` (frontend) |
+| **Decision** | IDs 1–16 are fixed by seeder order. Until 2026-11-20 they were also duplicated in an `$organMap` in the backend; the backend now reads them from the `organs` table, and only `src/data/organ.js` (frontend) still hard-codes them |
 | **Reasoning** | ❓ Unknown |
-| **Consequences** | Re-seeding or reordering organs breaks score mapping and navigation; the AI's organ names must exactly match the map keys |
-| **Evidence** | `OrganSeeder.php`, `AnswerController::submitDaily`, `data/organ.js` |
+| **Consequences** | Re-seeding or reordering organs breaks the frontend's organ pages and navigation; the AI's organ names must match the `organs.name` values (case-insensitive) |
+| **Evidence** | `OrganSeeder.php`, `Jobs/GenerateDailyHealthReportJob.php`, `data/organ.js` |
 
 ## TD-16: The live database is the schema source of truth; migrations mirror it
 

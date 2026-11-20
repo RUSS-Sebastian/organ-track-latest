@@ -124,7 +124,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | 4 | Partly resolved 2026-11-20: a password change revokes all other tokens. Old login tokens still accumulate until they expire | Tokens stolen before a login stay valid up to 7 days | `AuthController` |
 | 5 | `APP_DEBUG=true` locally; some handlers return `$e->getMessage()` | Internal details leak if debug mode or these handlers reach production | `.env`, `AuthController` |
 | 6 | Missing JSON `Accept` header on unauthenticated requests → 500 instead of 401 | Confusing errors for non-browser clients | Laravel default `Authenticate` redirect to an undefined `login` route |
-| 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `AnswerController`, `HealthAnalysisController` |
+| 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `SymptomReportService`, `HealthAnalysisController` |
 | 8 | ✅ Resolved 2026-11-20: the key is read with `config('services.openrouter.api_key')` | — | `OpenRouterClient` |
 | 9 | ✅ Resolved 2026-11-20: minimum 8 characters at registration and on profile update (matching the frontend forms) | — | `AuthController` |
 | 10 | Dev token #1 has no expiry and abilities `["*"]` | Valid forever if leaked; delete the row | `personal_access_tokens` (dev data) |

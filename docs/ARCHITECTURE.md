@@ -50,7 +50,7 @@ flowchart TB
 
 | Integration | Direction | Where | Notes |
 |---|---|---|---|
-| OpenRouter Chat Completions | Backend → external | `Services/OpenRouterClient.php`, used by `AiReportService` (daily), `AnswerController::submitAndGenerateReport` (symptom) and `HealthAnalysisController` (range) | Key, URL, model and timeouts from `config('services.openrouter')` (`OPENROUTER_*` env vars). Prompts in `app/Prompts/` |
+| OpenRouter Chat Completions | Backend → external | `Services/OpenRouterClient.php`, used by `AiReportService` (daily), `Services/SymptomReportService` (symptom) and `HealthAnalysisController` (range) | Key, URL, model and timeouts from `config('services.openrouter')` (`OPENROUTER_*` env vars). Prompts in `app/Prompts/` |
 | Database queue | Backend internal | `QUEUE_CONNECTION=database`, `jobs` table | Requires a running worker |
 | Local public disk | Backend | `Storage::disk('public')`, `profiles/` | Profile images |
 | Health check | Ops | `GET /up` (configured in `bootstrap/app.php`) | Laravel default health route |
@@ -96,7 +96,7 @@ The backend also has a default Laravel `package.json` and `vite.config.js` (Tail
 | eslint | `^9.39.1` | 9.39.2 |
 | Node.js / npm (local) | — | v24.22.2 / 12.2.2 |
 
-Other runtime dependencies: Font Awesome, lucide-react, react-icons, react-spinners, react-datepicker, date-fns, react-circular-progressbar, `@tsparticles/react` + `@tsparticles/slim`, and `@openrouter/sdk`. **`@openrouter/sdk` is declared but not imported anywhere in `src/`.**
+Other runtime dependencies: Font Awesome, lucide-react, react-icons, react-spinners, react-datepicker, date-fns, react-circular-progressbar, `@tsparticles/react` + `@tsparticles/slim`, and `@openrouter/sdk`. **`@openrouter/sdk`, `@tsparticles/*` and `animejs` are declared but not imported anywhere in `src/`** (the last two were only used by the old landing page).
 
 ---
 
@@ -108,13 +108,13 @@ Other runtime dependencies: Font Awesome, lucide-react, react-icons, react-spinn
 |---|---|---|
 | Bootstrap and middleware | `bootstrap/app.php` | Registers `web`, `api`, `console` routes and `/up`; prepends `HandleCors` |
 | Routes | `routes/api.php` (all API), `routes/web.php` (welcome page) | URL → controller mapping. Every authenticated route is inside one `auth:sanctum` group |
-| Controllers | `app/Http/Controllers/Api/*`, `app/Http/Controllers/OrganScoreController.php` | Validation, business logic, query building, prompt construction, response shaping. **There is no separate service/repository layer**, except `AiReportService` |
+| Controllers | `app/Http/Controllers/Api/*`, `app/Http/Controllers/OrganScoreController.php` | Receive the request, call a service, return the response. Only `AnswerController` has been slimmed down this way; the other controllers still hold their own queries and logic |
 | Job | `app/Jobs/GenerateDailyHealthReportJob.php` | Asynchronous daily AI report: build prompt, call AI, persist results, manage status |
-| Service | `app/Services/AiReportService.php` | OpenRouter HTTP call and JSON parsing for daily reports |
+| Services | `app/Services/*` | `DailyCheckInService` (save a daily check-in, queue the job), `SymptomReportService` (symptom reports), `OrganScoreService` (latest score per organ), `AiReportService` (daily AI call), `OpenRouterClient` (every HTTP call to OpenRouter) |
 | Models | `app/Models/*` | Eloquent mappings, fillable fields, casts, relationships |
 | Persistence | `database/migrations`, `database/seeders` | Schema (incomplete, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)), organ seed |
 
-There are no Form Request classes, API Resource classes, policies, gates, events, listeners or custom middleware. Responses are built inline with `response()->json([...])`.
+Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app/Http/Resources/AiReportResource`, `HealthReportStatusResource`) exist for the answer endpoints only. There are no policies, gates, events, listeners or custom middleware. Other controllers build responses inline with `response()->json([...])`.
 
 ### 3.2 Controller responsibilities
 
@@ -123,23 +123,23 @@ There are no Form Request classes, API Resource classes, policies, gates, events
 | `Api/AuthController` | Register, login, logout, profile read/update, profile image |
 | `Api/MeController` | Current user, language preference, legacy organ status from `tracks` |
 | `Api/OrganController` | Organ list; symptom questions per organ; daily questions |
-| `Api/AnswerController` | Daily submission and status/retry; daily completion check; symptom submission with synchronous AI; symptom report retrieval |
-| `OrganScoreController` (not in `Api/` namespace) | Latest score per organ (used internally by `submitDaily`); home dashboard statuses |
+| `Api/AnswerController` | Thin: validates through `SubmitAnswersRequest` and delegates to `DailyCheckInService` (daily) and `SymptomReportService` (symptom, synchronous AI); also report status/retry, daily completion check and symptom report retrieval |
+| `OrganScoreController` (not in `Api/` namespace) | Home dashboard statuses (`getLatestOrganStatus`) |
 | `Api/OrganReportController` | Organ report for the latest or a specific date |
 | `Api/OrganChartController` | Current vs. previous period score series |
 | `Api/TrackController` | List, rename, delete symptom reports (`ai_reports`) |
 | `Api/HealthAnalysisController` | Date-range analysis (incomplete) |
 
-`AnswerController::submitDaily` calls another controller directly: `app(OrganScoreController::class)->getLatestOrganScores()->getData(true)`.
+`AnswerController::submitDaily` used to call another controller directly. Since 2026-11-20 the previous scores come from `OrganScoreService::latestScores()`.
 
 ### 3.3 Hard-coded configuration in code
 
 | Value | Location |
 |---|---|
-| Organ name → ID map (1–16) | `AnswerController::submitDaily` (`$organMap`, also stored in `job_params`) |
-| AI model, URL, timeouts | `config/services.php` (`openrouter`), defaults overridable with `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT` (240 s), `OPENROUTER_CONNECT_TIMEOUT` (30 s). Symptom reports use 30 s (`AnswerController::SYMPTOM_AI_TIMEOUT`) |
-| Default score 75; status thresholds 75 / 60 | `OrganScoreController`, `GenerateDailyHealthReportJob` |
-| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt`, `HealthRangeAnalysisPrompt` (a commented-out old copy remains in `AnswerController`) |
+| Organ IDs (1–16) | The backend reads them from the `organs` table by name (`GenerateDailyHealthReportJob`). The frontend still hard-codes them in `src/data/organ.js` |
+| AI model, URL, timeouts | `config/services.php` (`openrouter`), defaults overridable with `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT` (240 s), `OPENROUTER_CONNECT_TIMEOUT` (30 s). Symptom reports use 30 s (`SymptomReportService::AI_TIMEOUT`) |
+| Default score 75; status thresholds 75 / 60 | `OrganScoreService` (default score, also used by `GenerateDailyHealthReportJob`), `OrganScoreController` (thresholds) |
+| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt`, `HealthRangeAnalysisPrompt` |
 
 ---
 
@@ -154,7 +154,8 @@ There are no Form Request classes, API Resource classes, policies, gates, events
 | `src/Layout.jsx` | Authenticated shell: page `Outlet` + `BottomNav` |
 | `src/pages/` | Route-level screens |
 | `src/components/` | Reusable UI and feature widgets |
-| `src/context/` | `UserContext` (auth user), `OrganContext` (selected organ ID), `LanguageContext` (landing page only) |
+| `src/context/` | `UserContext` (auth user), `OrganContext` (selected organ ID) |
+| `src/components/landing/` | Landing page sections, bilingual `content.js`, shared `styles.js`/`ui.jsx` |
 | `src/api/axios.js` | The only API client: `baseURL` from `VITE_API_URL` (default `http://127.0.0.1:8000/api`), `withCredentials: true`, `Accept: application/json`. Interceptors attach the token and handle 401 |
 | `src/utils/` | `draftStorage.js` (draft keys), `reportUtils.js` (checks at login that a stored pending report belongs to the user) |
 | `src/data/` | Static organ list with IDs (`organ.js`), organ image map (`organImages.js`) |
@@ -292,7 +293,7 @@ OrganTRACK/
 │   │   ├── Jobs/GenerateDailyHealthReportJob.php
 │   │   ├── Models/                    11 Eloquent models
 │   │   ├── Providers/AppServiceProvider.php
-│   │   └── Services/AiReportService.php
+│   │   └── Services/                  DailyCheckInService, SymptomReportService, OrganScoreService, AiReportService, OpenRouterClient (also under app/: Http/Requests, Http/Resources, Exceptions, Prompts)
 │   ├── bootstrap/app.php              Routing, middleware, exceptions
 │   ├── config/                        Laravel config (cors, sanctum, services, queue, …)
 │   ├── database/
@@ -300,7 +301,7 @@ OrganTRACK/
 │   │   ├── seeders/                   DatabaseSeeder, OrganSeeder
 │   │   └── factories/                 UserFactory
 │   ├── routes/api.php                 All API routes
-│   ├── tests/                         Example Unit + Feature tests only
+│   ├── tests/                         Feature tests (see TESTING_GUIDE.md)
 │   ├── composer.json / phpunit.xml / .env.example
 │   └── public/                        index.php, storage link
 └── organ-track-fe/                    React SPA

@@ -51,25 +51,25 @@ npm run build
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **25 passed** (87 assertions): `GenerateDailyHealthReportJobTest` (8), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix |
-| `npm run lint` | ❌ **33 problems: 21 errors, 12 warnings** (was 37 before the 2026-11-20 fixes) |
+| `php artisan test` | ✅ **43 passed** (163 assertions): `AnswerEndpointsTest` (15), `GenerateDailyHealthReportJobTest` (11), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix. 14 of the 15 `AnswerEndpointsTest` tests were written against the old `AnswerController` first and pass unchanged after it was split into services (step 4c), so they pin the behaviour; the 15th covers the retry parameters saved for new reports |
+| `npm run lint` | ❌ **25 problems: 17 errors, 8 warnings** (33 before the 2026-11-21 landing redesign removed the old landing components; 37 before the 2026-11-20 fixes). The new `components/landing/` files have none |
 | `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
 
 ESLint breakdown:
 
 | Count | Severity | Rule | Notable instances |
 |---|---|---|---|
-| 12 | warning | `react-hooks/exhaustive-deps` | missing effect dependencies |
-| 10 | error | `no-unused-vars` | unused imports and variables across pages and components |
-| 7 | error | `react-hooks/set-state-in-effect` | synchronous `setState` inside effects |
-| 3 | error | `react-refresh/only-export-components` | context files exporting hooks alongside components |
+| 8 | warning | `react-hooks/exhaustive-deps` | missing effect dependencies |
+| 8 | error | `no-unused-vars` | unused imports and variables across pages and components |
+| 6 | error | `react-hooks/set-state-in-effect` | synchronous `setState` inside effects |
+| 2 | error | `react-refresh/only-export-components` | context files exporting hooks alongside components |
 | 1 | error | `no-empty` | empty `catch {}` in `utils/draftStorage.js` |
 
 The two `no-undef` errors found earlier were real runtime defects: `axios` in `utils/reportUtils.js` and `fetchData` in `pages/Home.jsx`. Both were fixed on 2026-11-20. The remaining problems are code-quality issues and have not been confirmed as runtime bugs.
 
 ## 4. Current testing limitations
 
-1. Covered since 2026-11-20: daily check-in and report job, symptom report creation, the OpenRouter client, login/register limits and token revocation. Not covered: ownership checks, charts, profile images.
+1. Covered since 2026-11-20: daily check-in and report job, symptom report creation, the OpenRouter client, login/register limits and token revocation. Also covered: the status, retry, daily-check and ai-report endpoints and the 400 for empty answers. Not covered: most ownership checks (only `report-status` and `ai-report` are tested), charts, profile images.
 2. ~~The schema cannot be built from migrations.~~ Resolved 2026-11-20; database tests are now possible, but none have been written.
 3. AI responses are non-deterministic and come from an external paid/free-tier service, so they must be faked.
 4. No frontend unit, component or end-to-end tests.
@@ -78,7 +78,7 @@ The two `no-undef` errors found earlier were real runtime defects: `axios` in `u
 
 ## 5. Important scenarios to cover first
 
-Recommended priorities, based on the risk found in the code. None of these tests exist yet.
+Recommended priorities, based on the risk found in the code. Rows marked ✅ exist; the others do not exist yet.
 
 ### Backend feature tests (PHPUnit)
 
@@ -88,14 +88,14 @@ Recommended priorities, based on the risk found in the code. None of these tests
 | 2 | Login success / wrong password | 200 with `token` / 401 `Invalid credentials` |
 | 3 | Protected route without token (JSON `Accept`) | 401 |
 | 4 | Expired token (`expires_at` in the past) | 401 |
-| 5 | `GET /report-status/{id}` for another user's report | 404 |
+| 5 | ✅ *Done* `GET /report-status/{id}` for another user's report | 404 |
 | 6 | `PUT/DELETE /tracks/{id}` for another user's track | 404 |
 | 7 | ✅ *Done* `POST /submit-daily` with `Queue::fake()` | 200; `health_reports.status = pending`; job pushed |
 | 8 | ✅ *Done* `GenerateDailyHealthReportJob::handle` with `Http::fake()` returning 15 organs | 15 `health_report_organs` + 15 `organ_score_histories`; status `completed` |
 | 9 | Job with AI returning invalid JSON | Exception → retries; after the last attempt `failed()` sets `failed` |
-| 10 | `POST /retry-report/{id}` when not failed / when failed | 400 / 200 and job dispatched (✅ *failed case done*) |
+| 10 | `POST /retry-report/{id}` when not failed / when failed | 400 / 200 and job dispatched (✅ *both done*) |
 | 11 | ✅ *Done* Second `POST /submit-daily` on the same day | 409, nothing saved |
-| 12 | `GET /daily-check` before and after answering all daily questions | `answered_today` false → true |
+| 12 | `GET /daily-check` before and after answering all daily questions | `answered_today` false → true (✅ *counts and the false case done*) |
 | 13 | `GET /latest-organ-status` status thresholds (59 / 60 / 74 / 75) | Needs Attention / Moderate / Moderate / Good |
 | 14 | `GET /organ-report-specific/{id}?date=` with no report | `is_fallback: true` |
 | 15 | `GET /organ-chart/{id}?range=invalid` | 400 |

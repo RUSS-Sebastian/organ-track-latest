@@ -145,7 +145,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 - There is **no i18n library**. Each component holds an inline `translations` object with `en` and `mm` (or `my`) strings and checks `user?.language_preference === "Bur"`.
 - Questions and options come from the API with both `*_en` and `*_mm` fields. `Questions.jsx` also has a local toggle that changes the display language without saving it.
-- `context/LanguageContext.jsx` is used **only** by the public Landing page, which has its own language switch.
+- The public Landing page has its own language switch (`EN` / `မြန်မာ`). The choice is remembered in `localStorage["landingLang"]`, can be set with a `?lang=my` or `?lang=en` link, and is passed to Login, Register and Terms as router `state.lang` (`en`/`my`).
 - AI output is always English. Only the English question and option text is sent to the AI.
 
 ---
@@ -160,7 +160,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 |---|---|
 | Frontend | `pages/Countdown.jsx` (`/checkin`), `pages/Questions.jsx` (`/questions/daily`), `components/ReportBubble.jsx` (mounted globally in `App.jsx`), `components/ProgressRing.jsx`, `pages/Home.jsx` |
 | API | `GET /api/daily-check`, `GET /api/daily-questions`, `POST /api/submit-daily`, `GET /api/report-status/{id}`, `POST /api/retry-report/{id}` |
-| Backend | `AnswerController::check / submitDaily / reportStatus / retryReport`, `OrganScoreController::getLatestOrganScores`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
+| Backend | `AnswerController::check / submitDaily / reportStatus / retryReport`, `Services/DailyCheckInService`, `Services/OrganScoreService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
 | Data | `questions`, `question_options`, `user_answers`, `health_reports`, `health_report_organs`, `organ_score_histories`, `jobs`, `failed_jobs` |
 
 ### User journey
@@ -205,15 +205,15 @@ sequenceDiagram
     end
 ```
 
-### Backend processing (`submitDaily`)
+### Backend processing (`AnswerController::submitDaily` → `DailyCheckInService::submit`)
 
 1. Resolve the user's timezone from the request `timezone` field (default `config('app.timezone')` = `UTC`). `answered_date` and `report_date` are computed in that timezone.
-2. Return `400 {"message":"No answers provided"}` if `answers` is empty.
+2. Return `400 {"message":"No answers provided"}` if `answers` is missing or empty (checked by `SubmitAnswersRequest` before the service runs).
 3. For each answer, look up the question and option. Only the **first** element is used if `option_ids` is an array. Save a `UserAnswer` (`ai_report_id = NULL`). Unknown IDs are silently skipped.
 4. Build the Q&A text ("Q1: …\nAnswer: …").
 5. The gender organ is `Prostate` for male users and `Uterus` otherwise.
-6. Read the previous scores via `OrganScoreController::getLatestOrganScores()`: the latest score per organ, or 75 if none.
-7. Create `HealthReport` (`status = pending`), storing `formattedQA`, `prevScores`, `genderOrgan` and `organMap` in `job_params` so a retry can rebuild the job.
+6. Read the previous scores via `OrganScoreService::latestScores()`: the latest score per organ, or 75 if none.
+7. Create `HealthReport` (`status = pending`), storing `formattedQA`, `prevScores` and `genderOrgan` in `job_params` so a retry can rebuild the job.
 8. Dispatch `GenerateDailyHealthReportJob` and return immediately.
 
 ### Background job (`GenerateDailyHealthReportJob`)
@@ -386,9 +386,9 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 
 ## 13. Landing and Terms pages ✅ Implemented
 
-- `/Landing` (`pages/LandingPage.jsx`): a public marketing page built from `Headline`, `HeroSection`, `OrganCarousel`, `KeyBenefits`, `TrustElements`, `FAQ` and `CTASection`, wrapped in its own `LanguageProvider`. It uses GSAP and tsParticles animations.
+- `/Landing` (`pages/LandingPage.jsx`): the public marketing page, redesigned on 2026-11-21. Sections live in `components/landing/` (header, hero with an HTML dashboard preview, how it works, features, organs, results guide with a safety note, FAQ, final call to action, footer); all text is in `components/landing/content.js` in English and Burmese. Copy describes only real features: the old fabricated testimonials, statistics and claims (HIPAA, doctor-reviewed, PDF downloads, no registration needed) were removed. Animations use GSAP, run once, and are skipped when the device asks for reduced motion. Organ images are resized copies in `assets/landing/`; prostate and uterus are shown as icons.
 - `/Terms` (`pages/Terms.jsx`): bilingual terms. When opened from registration, it returns the user to `/register` with the form state and the acceptance flag.
-- `/` is protected, so an anonymous visitor who opens the root URL is redirected to `/login`, not to the landing page.
+- `/` shows Home to a logged-in user. An anonymous visitor who opens the root URL is sent to `/Landing` (since 2026-11-21; before, they were sent to `/login` with an alert). Other protected pages still redirect to `/login`.
 
 ---
 

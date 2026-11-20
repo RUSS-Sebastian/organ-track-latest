@@ -193,7 +193,7 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | 7 | Muscles | common | | 15 | Prostate | male |
 | 8 | Intestine | common | | 16 | Uterus | female |
 
-> ⚠️ These IDs are **hard-coded** in `AnswerController::submitDaily` (`$organMap`) and `organ-track-fe/src/data/organ.js`. The seeder inserts rows with their explicit IDs and skips IDs that already exist, so running it again never duplicates or overwrites rows.
+> ⚠️ The backend reads these IDs from the table (`GenerateDailyHealthReportJob` matches organs by name), but the frontend still **hard-codes** them in `organ-track-fe/src/data/organ.js`, so they must not change. The seeder inserts rows with their explicit IDs and skips IDs that already exist, so running it again never duplicates or overwrites rows.
 
 ### 4.4 `questions`
 
@@ -250,7 +250,7 @@ Indexes: one per FK column. There is no uniqueness, so the same question can be 
 | `user_id` | bigint unsigned | no | | FK `fk_user` → `users.id` ON DELETE CASCADE ON UPDATE CASCADE |
 | `report_date` | date | no | | User-local date of submission |
 | `status` | varchar(255) | no | `'pending'` | `pending` → `processing` → `completed` / `failed` (added by migration `2026_07_11_060748`) |
-| `job_params` | JSON | yes | | `{formattedQA, prevScores, genderOrgan, organMap}` for retries (added by migration `2026_07_11_080258`). Not cast; written with `json_encode` |
+| `job_params` | JSON | yes | | `{formattedQA, prevScores, genderOrgan}` for retries (rows saved before 2026-11-20 also contain an unused `organMap`) (added by migration `2026_07_11_080258`). Not cast; written with `json_encode` |
 | `created_at` / `updated_at` | timestamp | no | `current_timestamp()` | |
 
 **Unique** `unique_user_report (user_id, report_date)`: one daily report per user per day.

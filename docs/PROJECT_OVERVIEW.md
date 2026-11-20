@@ -45,10 +45,10 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 | Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout) |
 | Profile and settings | `pages/EditProfile.jsx`, `pages/Settings1.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
 | Questionnaire engine | `pages/Questions.jsx` (daily and symptom) | `Api/OrganController` (questions), `Api/AnswerController` (submissions) |
-| Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
+| Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Services/DailyCheckInService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
 | Organ dashboard | `pages/Home.jsx`, `components/ConditionBadge.jsx` | `OrganScoreController@getLatestOrganStatus` |
 | Organ detail | `pages/EachOrgan.jsx`, `components/DatePickerPopover.jsx` | `Api/OrganReportController`, `Api/OrganChartController` |
-| Symptom tracking | `pages/TrackSyms.jsx`, `components/OrganSelectOverlay.jsx`, `components/TrackHistory.jsx`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Api/TrackController` |
+| Symptom tracking | `pages/TrackSyms.jsx`, `components/OrganSelectOverlay.jsx`, `components/TrackHistory.jsx`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Services/SymptomReportService`, `Api/TrackController` |
 | Report Store (incomplete) | `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx` | `Api/HealthAnalysisController` |
 | Marketing / legal | `pages/LandingPage.jsx` and its section components, `pages/Terms.jsx` | — |
 
@@ -75,7 +75,7 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 
 | Concept | Definition | Source of truth |
 |---|---|---|
-| **Organ** | One of 16 seeded organs. 14 are `common`; Prostate is `male`; Uterus is `female`. IDs 1–16 are fixed and also hard-coded in the frontend and backend | `database/seeders/OrganSeeder.php`, `organ-track-fe/src/data/organ.js`, `$organMap` in `AnswerController::submitDaily` |
+| **Organ** | One of 16 seeded organs. 14 are `common`; Prostate is `male`; Uterus is `female`. IDs 1–16 are fixed. The frontend hard-codes them; the backend reads them from the table | `database/seeders/OrganSeeder.php`, `organ-track-fe/src/data/organ.js`, `Models/Organ` |
 | **Daily question** | A `questions` row with `category_type = 'Daily'` and `organ_id = NULL` | `questions` table |
 | **Symptom question** | A `questions` row with `category_type = 'Symptom'` linked to one organ | `questions` table |
 | **Question option** | An answer choice with English and Burmese text and a numeric `score` (0–3 in the development data). The `score` is **not used** by any backend logic; the AI receives only the English text | `question_options` table |
