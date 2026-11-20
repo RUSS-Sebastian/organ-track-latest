@@ -31,7 +31,7 @@ class GenerateDailyHealthReportJobTest extends TestCase
         parent::setUp();
 
         $this->seed(OrganSeeder::class);
-        $_ENV['OPENROUTER_API_KEY'] = $_SERVER['OPENROUTER_API_KEY'] = 'test-key';
+        config(['services.openrouter.api_key' => 'test-key']);
         Http::preventStrayRequests();
     }
 

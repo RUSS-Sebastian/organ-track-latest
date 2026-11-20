@@ -35,8 +35,15 @@ return [
         ],
     ],
 
+    // Used by App\Services\OpenRouterClient. Read with config(), never env(),
+    // so the values keep working after `php artisan config:cache`.
     'openrouter' => [
         'api_key' => env('OPENROUTER_API_KEY'),
+        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+        'model' => env('OPENROUTER_MODEL', 'inclusionai/ling-3.0-flash:free'),
+        // Seconds to wait for a reply. Keep below GenerateDailyHealthReportJob::$timeout.
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 240),
+        'connect_timeout' => (int) env('OPENROUTER_CONNECT_TIMEOUT', 30),
     ],
 
 ];

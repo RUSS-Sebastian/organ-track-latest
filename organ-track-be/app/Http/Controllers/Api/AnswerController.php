@@ -16,12 +16,18 @@ use App\Models\HealthReportOrgan;
 use App\Models\OrganScoreHistory;
 use App\Http\Controllers\OrganScoreController;
 use App\Jobs\GenerateDailyHealthReportJob;
+use App\Prompts\SymptomReportPrompt;
+use App\Services\OpenRouterClient;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 
 class AnswerController extends Controller
 {
+    // Symptom reports call the AI during the request, so the user waits.
+    // Kept at Laravel's previous default HTTP timeout (30 s).
+    private const SYMPTOM_AI_TIMEOUT = 30;
+
     
     /*public function submitDaily(Request $request)
     {
@@ -682,42 +688,12 @@ class AnswerController extends Controller
                 $count++;
             }
 
-            $prompt = "
-                You are a health symptom analysis assistant for a mobile health tracking app.
-                Your job:
-                Analyze the provided question and answer pairs related to ONE organ and generate structured health insights for a user interface.
-
-                IMPORTANT RULES:
-                - This is NOT a medical diagnosis.
-                - Use calm, supportive language.
-                - Avoid scary or alarming words.
-                - Do not mention AI, analysis, or reasoning.
-                - Do not explain anything outside the format.
-                - Keep language simple and easy to read.
-
-                IMPORTANT OUTPUT RULES:
-                You MUST return ONLY valid JSON.
-                Do NOT include markdown.
-                Do NOT include explanations.
-                Do NOT include text before or after JSON.
-
-                Return JSON in this exact structure:
-
-                {
-                \"risk_level\": \"Good | Moderate | High\",
-                \"possible_indicators\": [\"short phrase\"],
-                \"immediate_recommendations\": [\"short action\"],
-                \"lifestyle_adjustments\": [\"long-term habit\"],
-                \"seek_medical_help_if\": [\"red flag symptom\"]
-                }
-                Now analyze the following answers:
-
-                Organ: {$organName}
-
-                {$formattedQA}
-            ";
-
-            $aiResult = $this->callOpenRouter($prompt);
+            // [] on failure, so the report is still saved (shown as "Unknown").
+            $aiResult = app(OpenRouterClient::class)->chatJson(
+                SymptomReportPrompt::build($organName, $formattedQA),
+                'Symptom report AI',
+                self::SYMPTOM_AI_TIMEOUT,
+            ) ?? [];
 
             // Save new AI report
             $report = AiReport::create([
@@ -762,80 +738,6 @@ class AnswerController extends Controller
     }
 
 
-    /**
-     * Call OpenRouter API
-     */
-    private function callOpenRouter($prompt)
-{
-    try {
-        $apiKey = env('OPENROUTER_API_KEY');
-        
-        if (empty($apiKey)) {
-            Log::error('OpenRouter API key is missing');
-            return [];
-        }
-        
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $apiKey,
-            'Content-Type' => 'application/json',
-        ])->post('https://openrouter.ai/api/v1/chat/completions', [
-            'model' => "inclusionai/ling-3.0-flash:free", 
-            'messages' => [
-                [
-                    'role' => 'user',
-                    'content' => $prompt
-                ]
-            ]
-        ]);
-
-        // Check if response is valid
-        if (!$response instanceof \Illuminate\Http\Client\Response) {
-            Log::error('Invalid response object');
-            return [];
-        }
-
-        if ($response->failed()) {
-            Log::error('OpenRouter API request failed', [
-                'status' => method_exists($response, 'status') ? $response->status() : 'unknown',
-                'body' => method_exists($response, 'body') ? $response->body() : 'unknown',
-            ]);
-            return [];
-        }
-
-        $data = method_exists($response, 'json') ? $response->json() : null;
-        
-        if (!$data) {
-            Log::error('Failed to parse response JSON');
-            return [];
-        }
-
-        if (!isset($data['choices'][0]['message']['content'])) {
-            Log::error('OpenRouter response missing content', ['response' => $data]);
-            return [];
-        }
-
-        $raw = $data['choices'][0]['message']['content'];
-
-        // Remove markdown if AI adds it
-        $raw = preg_replace('/```json|```/', '', $raw);
-        $raw = trim($raw);
-
-        $decoded = json_decode($raw, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            Log::error('Invalid JSON from OpenRouter', ['raw' => $raw]);
-            return [];
-        }
-
-        return $decoded;
-
-    } catch (\Exception $e) {
-        Log::error('OpenRouter API exception', [
-            'error' => $e->getMessage()
-        ]);
-        return [];
-    }
-}
 
     public function getReportById($reportId)
     {
