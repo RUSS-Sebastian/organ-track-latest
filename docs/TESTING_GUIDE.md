@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** the backend has 11 feature tests for the daily-report flow (added 2026-11-20) plus Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
+> **Current state in one line:** the backend has 23 feature tests (daily-report flow, symptom reports, OpenRouter client, auth security; added 2026-11-20) plus Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Area | Tool | Configured in | Test files |
 |---|---|---|---|
-| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests, `tests/Feature/GenerateDailyHealthReportJobTest.php`, `tests/Feature/DailySubmissionTest.php` |
+| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests and 5 feature test files in `tests/Feature/` |
 | Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()` |
 | Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
 | Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
@@ -51,7 +51,7 @@ npm run build
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **13 passed** (44 assertions): `GenerateDailyHealthReportJobTest` (8), `DailySubmissionTest` (3), and the two example tests. 7 of the new tests were confirmed to **fail** against the pre-2026-11-20 code |
+| `php artisan test` | ✅ **25 passed** (87 assertions): `GenerateDailyHealthReportJobTest` (8), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix |
 | `npm run lint` | ❌ **33 problems: 21 errors, 12 warnings** (was 37 before the 2026-11-20 fixes) |
 | `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
 
@@ -69,7 +69,7 @@ The two `no-undef` errors found earlier were real runtime defects: `axios` in `u
 
 ## 4. Current testing limitations
 
-1. Only the daily check-in and report job are covered (since 2026-11-20). No automated coverage of auth, symptom reports, ownership checks or charts.
+1. Covered since 2026-11-20: daily check-in and report job, symptom report creation, the OpenRouter client, login/register limits and token revocation. Not covered: ownership checks, charts, profile images.
 2. ~~The schema cannot be built from migrations.~~ Resolved 2026-11-20; database tests are now possible, but none have been written.
 3. AI responses are non-deterministic and come from an external paid/free-tier service, so they must be faked.
 4. No frontend unit, component or end-to-end tests.
@@ -84,7 +84,7 @@ Recommended priorities, based on the risk found in the code. None of these tests
 
 | # | Scenario | Expected (current code) |
 |---|---|---|
-| 1 | Register with valid data / duplicate email / short password | 201 / 422 / 422 |
+| 1 | Register with valid data / duplicate email / short password | 201 / 422 / 422 (✅ *password length and rate limit done*) |
 | 2 | Login success / wrong password | 200 with `token` / 401 `Invalid credentials` |
 | 3 | Protected route without token (JSON `Accept`) | 401 |
 | 4 | Expired token (`expires_at` in the past) | 401 |
@@ -99,7 +99,7 @@ Recommended priorities, based on the risk found in the code. None of these tests
 | 13 | `GET /latest-organ-status` status thresholds (59 / 60 / 74 / 75) | Needs Attention / Moderate / Moderate / Good |
 | 14 | `GET /organ-report-specific/{id}?date=` with no report | `is_fallback: true` |
 | 15 | `GET /organ-chart/{id}?range=invalid` | 400 |
-| 16 | `POST /submit-and-generate-report` with `Http::fake()` failure | Report created with `riskLevel` `Unknown` |
+| 16 | ✅ *Done* `POST /submit-and-generate-report` with `Http::fake()` success and failure | Report created; on failure `ai_response = []` |
 | 17 | `POST /profile/image` with `Storage::fake('public')` | File stored, old file deleted |
 
 ### Frontend (once a runner such as Vitest + Testing Library is added)

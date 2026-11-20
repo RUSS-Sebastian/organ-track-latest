@@ -23,7 +23,7 @@ This document covers only mechanisms that exist in the code. OrganTRACK uses **L
 ## 2. Registration
 
 1. `POST /api/register` with `name`, `email`, `password`, `password_confirmation` and `gender`.
-2. The server validates (email unique, password min 6 and confirmed, gender `male`/`female`) and stores a bcrypt hash.
+2. The server validates (email unique, password min 8 and confirmed, gender `male`/`female`) and stores a bcrypt hash. `POST /register` is limited to 5 requests per minute per IP (429 after that).
 3. Response 201 with the user. **No token is created**, so the user must log in afterwards.
 
 There is no email verification, CAPTCHA or password-strength rule beyond the minimum length.
@@ -54,7 +54,8 @@ sequenceDiagram
 
 **Details**
 
-- Every successful login creates a **new** token. Old tokens are not revoked, so a user can have many active tokens (12 rows exist in the development DB).
+- Every successful login creates a **new** token. Old tokens are not revoked on login, so a user can have many active tokens (12 rows exist in the development DB). Changing the password revokes all of the user's other tokens (§8).
+- `POST /login` is limited to 10 requests per minute per IP (429 after that).
 - Abilities are an empty array: tokens carry no scopes, and no endpoint checks abilities.
 - The error message is the same for an unknown email and a wrong password.
 
@@ -71,10 +72,10 @@ sequenceDiagram
 | Aspect | Behavior |
 |---|---|
 | Storage | `localStorage["token"]` (persists across tabs and restarts) |
-| Attaching the token | Each request manually sets `headers: { Authorization: \`Bearer ${localStorage.getItem("token")}\` }`. There is **no Axios interceptor** |
+| Attaching the token | A request interceptor in `src/api/axios.js` adds `Authorization: Bearer <token>` to every call (since 2026-11-20; before, each call site set it by hand) |
 | `withCredentials` | `true` on the Axios instance (cookies are allowed but not used for auth) |
 | Session restore | `UserProvider` calls `GET /api/me` on load and whenever the token or `refreshKey` changes |
-| Expired or invalid token | `/me` fails → `user = null`, but the token **stays** in `localStorage`. `PrivateRoute` still allows access, so pages render and their API calls fail with 401. No global 401 handler redirects to `/login` |
+| Expired or invalid token | Any 401 response (except from `/login` and `/register`, where 401 means wrong credentials) makes the response interceptor remove `token` and `pendingReportId` and load `/login` |
 
 ## 6. Protected routes
 
@@ -107,7 +108,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 |---|---|---|
 | Logout (`POST /logout`) | Deletes **only the current** token | Removes `token` and `pendingReportId` from `localStorage`, then navigates to `/login`. Skipped if the API call fails |
 | Token reaches 7 days | Sanctum rejects with 401 | No automatic handling (see §5) |
-| Password change | Existing tokens are **not** revoked | — |
+| Password change (`PUT /profile` with `password`) | All of the user's **other** tokens are deleted; the token that made the request stays valid | Other devices get 401 and are sent to `/login` |
 
 ## 9. CORS
 
@@ -119,13 +120,13 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 |---|---|---|---|
 | 1 | Token in `localStorage` | Readable by any script on the page (XSS exposure) | `Login.jsx` |
 | 2 | ✅ Resolved 2026-11-20: the public `POST /api/test-register` echo endpoint was removed | — | `routes/api.php` |
-| 3 | No rate limiting on `/login` or `/register` | Brute-force and account-enumeration attempts are not throttled | `routes/api.php` (no `throttle` middleware) |
-| 4 | Tokens are not revoked on password change, and old login tokens accumulate | Stolen tokens stay valid up to 7 days | `AuthController` |
+| 3 | ✅ Resolved 2026-11-20: `/login` is throttled to 10 and `/register` to 5 requests per minute per IP | — | `routes/api.php` |
+| 4 | Partly resolved 2026-11-20: a password change revokes all other tokens. Old login tokens still accumulate until they expire | Tokens stolen before a login stay valid up to 7 days | `AuthController` |
 | 5 | `APP_DEBUG=true` locally; some handlers return `$e->getMessage()` | Internal details leak if debug mode or these handlers reach production | `.env`, `AuthController` |
 | 6 | Missing JSON `Accept` header on unauthenticated requests → 500 instead of 401 | Confusing errors for non-browser clients | Laravel default `Authenticate` redirect to an undefined `login` route |
 | 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `AnswerController`, `HealthAnalysisController` |
-| 8 | `OPENROUTER_API_KEY` is read with `env()` in code | Becomes `null` if the config is cached in production | Same files |
-| 9 | Password minimum length differs: 6 at registration, 8 on profile update | Inconsistent policy | `AuthController` |
+| 8 | ✅ Resolved 2026-11-20: the key is read with `config('services.openrouter.api_key')` | — | `OpenRouterClient` |
+| 9 | ✅ Resolved 2026-11-20: minimum 8 characters at registration and on profile update (matching the frontend forms) | — | `AuthController` |
 | 10 | Dev token #1 has no expiry and abilities `["*"]` | Valid forever if leaked; delete the row | `personal_access_tokens` (dev data) |
 | 11 | Full DB exports contain real users' emails, password hashes, token hashes and health answers (also inside `failed_jobs.payload`) | Personal-data leak if committed or shared | Share only schema + reference data |
 

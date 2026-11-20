@@ -80,7 +80,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
 |---|---|
 | `name` | required, string, max 255 |
 | `email` | required, email, unique in `users` |
-| `password` | required, string, min 6, confirmed |
+| `password` | required, string, min 8, confirmed |
 | `password_confirmation` | must equal `password` |
 | `gender` | required, `male` \| `female` |
 
@@ -89,6 +89,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
 { "message": "User registered successfully",
   "user": { "id": 19, "name": "…", "email": "…", "gender": "female", "created_at": "…", "updated_at": "…" } }
 ```
+**Errors:** 422 validation; **429** after 5 attempts per minute from the same IP.
 **Errors:** 422 validation (for example, email already taken).
 
 ### POST `/login`
@@ -106,7 +107,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
             "language_preference": "Eng", "created_at": "…", "updated_at": "…" },
   "token": "12|plain-text-token" }
 ```
-**Errors:** 401 `{"message":"Invalid credentials"}`; 422 validation.
+**Errors:** 401 `{"message":"Invalid credentials"}`; 422 validation; **429** after 10 attempts per minute from the same IP.
 
 ### POST `/logout`
 
@@ -154,6 +155,8 @@ This legacy endpoint read the non-existent `tracks` table and always failed. It 
 | `gender` | sometimes, `male` \| `female` |
 | `password` | nullable, string, **min 8**, confirmed; updated only if non-empty |
 | `password_confirmation` | required when `password` is sent |
+
+When the password changes, every other token of the user is deleted (other devices are logged out). The token used for this request stays valid.
 
 **200** `{"message":"Profile updated successfully","user":{…}}` · **422** `{"error":"Validation failed","messages":{…}}` · **500** `{"error":"<exception message>"}`.
 
@@ -362,7 +365,7 @@ Periods use the **server date** (UTC): ISO week Mon–Sun, calendar month, or ca
 ```
 **400** `{"message":"No answers provided"}`.
 
-Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s).
+Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s); each call times out after 30 s.
 
 ### GET `/ai-report/{report}`
 

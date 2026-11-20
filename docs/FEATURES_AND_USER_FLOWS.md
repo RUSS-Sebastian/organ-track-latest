@@ -56,7 +56,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 |---|---|---|
 | `name` | required, string, max 255 | required |
 | `email` | required, email, unique in `users` | required, format |
-| `password` | required, string, **min 6**, `confirmed` | required |
+| `password` | required, string, **min 8**, `confirmed` | 8+ characters with upper- and lowercase, number and special character |
 | `password_confirmation` | must match `password` | must match |
 | `gender` | required, `male` or `female` | required |
 | terms | — (not sent to the server) | must be accepted |
@@ -64,7 +64,8 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 **Edge cases**
 
 - On any API error the form is **reset**, including the fields that were valid.
-- The profile update rule requires **min 8** characters for a new password, which is stricter than registration (min 6). This inconsistency is in the code.
+- Registration and profile update both require at least 8 characters (aligned on 2026-11-20; registration used to accept 6).
+- `POST /register` is limited to 5 requests per minute per IP.
 
 ---
 
@@ -360,7 +361,7 @@ Steps (since 2026-11-20):
 | Delete | `DELETE /api/tracks/{id}` | Linked `user_answers` rows are removed by the live-DB FK `ON DELETE CASCADE` |
 | Open | navigate to `/trackResult/{id}` | |
 
-**Note:** `TrackHistory.jsx` uses `fetch` with a hard-coded `http://localhost:8000/api`, while the rest of the app uses the shared Axios instance (`http://127.0.0.1:8000/api`). Both must be changed when the API host changes.
+`TrackHistory.jsx` uses the shared Axios instance like the rest of the app (since 2026-11-20; it used to call `fetch` with its own hard-coded URL).
 
 ---
 

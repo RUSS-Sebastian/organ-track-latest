@@ -58,7 +58,7 @@ Older notes referenced as evidence:
 | **Context** | `AuthController::login` calls `createToken`. In `bootstrap/app.php` the import of `EnsureFrontendRequestsAreStateful` is commented out, which suggests cookie mode was considered or tried |
 | **Reasoning** | ❓ Unknown |
 | **Alternatives** | Sanctum SPA cookie authentication (suggested by the commented import); JWT packages were not used |
-| **Consequences** | Every request must attach the header manually (no interceptor); the token is exposed to scripts (XSS risk); no CSRF handling needed. See [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md) |
+| **Consequences** | The token is attached by an Axios interceptor, which also logs the user out on 401 (since 2026-11-20); the token is exposed to scripts (XSS risk); no CSRF handling needed. See [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md) |
 | **Evidence** | `AuthController.php`, `bootstrap/app.php`, `src/pages/Login.jsx` |
 
 ## TD-03: 7-day per-token expiry
@@ -88,8 +88,8 @@ Older notes referenced as evidence:
 | **Context** | The model was changed several times. Git history and older notes reference `stepfun/step-3.5-flash:free`, `openrouter/owl-alpha` and `tencent/hy3:free`; the current code uses `inclusionai/ling-3.0-flash:free` in all three call sites |
 | **Reasoning** | Keeping the key server-side is consistent with the "Hardcoded API key … exposed in browser" issue recorded in `SYSTEM_DESIGN.md` §13 (an `AiTest.jsx` page that has since been removed). Reasons for choosing OpenRouter, free models, and each model change: ❓ Unknown |
 | **Alternatives** | A client-side SDK (`@openrouter/sdk` is still listed in the frontend `package.json` but unused) |
-| **Consequences** | Results depend on free-model availability and output quality; the AI JSON is parsed defensively (fence stripping, truncation check); the model name and URL are duplicated in three places; `env()` is read directly (breaks with config caching) |
-| **Evidence** | `AiReportService.php`, `AnswerController.php`, `HealthAnalysisController.php`, `git log -S` on model names |
+| **Consequences** | Results depend on free-model availability and output quality; the AI JSON is parsed defensively (fence stripping, truncation check); since 2026-11-20 one `OpenRouterClient` holds the call and parsing, settings come from `config('services.openrouter')` (safe with config caching), and prompts are in `app/Prompts/` |
+| **Evidence** | `OpenRouterClient.php`, `config/services.php`, `app/Prompts/`, `git log -S` on model names |
 
 ## TD-06: Asynchronous daily report generation with a queued job
 

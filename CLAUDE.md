@@ -29,9 +29,9 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The li
 - **Reference data** (organs, questions, options) is seeded from `organ-track-be/database/seeders/data/*.json`. Never commit full DB dumps: they contain real users' personal and health data.
 - **Organ IDs 1–16 are hard-coded** in `AnswerController::submitDaily` (`$organMap`) and `organ-track-fe/src/data/organ.js`. Keep them in sync.
 - Protected endpoints go inside the `auth:sanctum` group and must scope data with `Auth::id()`. There are no roles.
-- Frontend calls use `src/api/axios.js` and attach `Authorization: Bearer ${localStorage.getItem("token")}` manually (no interceptor). `TrackHistory.jsx` uses a separate hard-coded `fetch` base URL.
+- Frontend calls go through `src/api/axios.js` only. Its interceptor attaches the bearer token from `localStorage["token"]` and sends the user to `/login` on any 401 (except `/login` and `/register`). Do not add `Authorization` headers by hand. The base URL comes from `VITE_API_URL`.
 - UI text is bilingual through inline `translations` objects and `user.language_preference` (`Eng`/`Bur`). New UI strings need both languages.
-- AI calls are server-side only; the key is read via `env('OPENROUTER_API_KEY')`. Never expose secrets or `.env` values in code, docs or logs.
+- AI calls are server-side only and go through `App\Services\OpenRouterClient`, which reads key, URL, model and timeouts from `config('services.openrouter')` (never `env()` in app code). Prompts live in `app/Prompts/`. Never expose secrets or `.env` values in code, docs or logs.
 - Distinguish verified behavior from assumptions; several known defects are listed in `docs/FEATURES_AND_USER_FLOWS.md`.
 
 ## Documentation index

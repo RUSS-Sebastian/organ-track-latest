@@ -50,12 +50,12 @@ flowchart TB
 
 | Integration | Direction | Where | Notes |
 |---|---|---|---|
-| OpenRouter Chat Completions | Backend → external | `Services/AiReportService.php`, `Api/AnswerController::callOpenRouter`, `Api/HealthAnalysisController::generateHealthReportAI` | Endpoint hard-coded as `https://openrouter.ai/api/v1/chat/completions`. Auth key from `env('OPENROUTER_API_KEY')` |
+| OpenRouter Chat Completions | Backend → external | `Services/OpenRouterClient.php`, used by `AiReportService` (daily), `AnswerController::submitAndGenerateReport` (symptom) and `HealthAnalysisController` (range) | Key, URL, model and timeouts from `config('services.openrouter')` (`OPENROUTER_*` env vars). Prompts in `app/Prompts/` |
 | Database queue | Backend internal | `QUEUE_CONNECTION=database`, `jobs` table | Requires a running worker |
 | Local public disk | Backend | `Storage::disk('public')`, `profiles/` | Profile images |
 | Health check | Ops | `GET /up` (configured in `bootstrap/app.php`) | Laravel default health route |
 
-`config/services.php` defines `services.openrouter.api_key`, but the code reads `env()` directly instead of `config()`. After `php artisan config:cache`, `env()` returns `null` outside config files, so AI calls would fail. *(Laravel framework behavior; not tested here.)*
+Since 2026-11-20 all AI settings are read with `config()`, so they keep working after `php artisan config:cache`. `OpenRouterClient` strips Markdown fences and control characters, rejects truncated replies and returns `null` on any failure. Each caller decides what failure means: the daily job retries, symptom reports save `[]`.
 
 ---
 
@@ -137,10 +137,9 @@ There are no Form Request classes, API Resource classes, policies, gates, events
 | Value | Location |
 |---|---|
 | Organ name → ID map (1–16) | `AnswerController::submitDaily` (`$organMap`, also stored in `job_params`) |
-| AI model `inclusionai/ling-3.0-flash:free` | `AiReportService`, `AnswerController::callOpenRouter`, `HealthAnalysisController` |
-| OpenRouter URL | Same three places |
+| AI model, URL, timeouts | `config/services.php` (`openrouter`), defaults overridable with `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT` (240 s), `OPENROUTER_CONNECT_TIMEOUT` (30 s). Symptom reports use 30 s (`AnswerController::SYMPTOM_AI_TIMEOUT`) |
 | Default score 75; status thresholds 75 / 60 | `OrganScoreController`, `GenerateDailyHealthReportJob` |
-| Daily prompt text | `GenerateDailyHealthReportJob::handle` (a commented-out copy remains in `AnswerController`) |
+| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt`, `HealthRangeAnalysisPrompt` (a commented-out old copy remains in `AnswerController`) |
 
 ---
 
@@ -156,7 +155,7 @@ There are no Form Request classes, API Resource classes, policies, gates, events
 | `src/pages/` | Route-level screens |
 | `src/components/` | Reusable UI and feature widgets |
 | `src/context/` | `UserContext` (auth user), `OrganContext` (selected organ ID), `LanguageContext` (landing page only) |
-| `src/api/axios.js` | Shared Axios instance: `baseURL: http://127.0.0.1:8000/api`, `withCredentials: true`. No interceptors |
+| `src/api/axios.js` | The only API client: `baseURL` from `VITE_API_URL` (default `http://127.0.0.1:8000/api`), `withCredentials: true`, `Accept: application/json`. Interceptors attach the token and handle 401 |
 | `src/utils/` | `draftStorage.js` (draft keys), `reportUtils.js` (checks at login that a stored pending report belongs to the user) |
 | `src/data/` | Static organ list with IDs (`organ.js`), organ image map (`organImages.js`) |
 | `src/assets/` | Organ images/SVGs, logo |
@@ -209,11 +208,12 @@ Tailwind CSS 4 through the Vite plugin, plus some component CSS files (`Navbar.c
 | Aspect | Implementation |
 |---|---|
 | Protocol | JSON over HTTP; multipart for the profile image |
-| Base URL | `http://127.0.0.1:8000/api` (`src/api/axios.js`); `http://localhost:8000/api` in `TrackHistory.jsx` |
-| Authentication | `Authorization: Bearer <token>` header added **manually at each call site** |
-| `Accept` header | Axios's default (`application/json, text/plain, */*`) makes Laravel return JSON. Clients that omit a JSON `Accept` header get **500** ("Route [login] not defined") instead of 401 on protected routes (verified with an in-process request) |
+| Base URL | `VITE_API_URL` (see `organ-track-fe/.env.example`), default `http://127.0.0.1:8000/api`, used by every call |
+| Authentication | A request interceptor adds `Authorization: Bearer <token>` from `localStorage["token"]` to every request |
+| Expired session | A response interceptor treats any 401 (except from `/login`, `/register`) as an expired session: it removes `token` and `pendingReportId` and loads `/login` |
+| `Accept` header | The instance sends `Accept: application/json`, so Laravel returns JSON. Clients that omit a JSON `Accept` header get **500** ("Route [login] not defined") instead of 401 on protected routes (verified with an in-process request) |
 | CORS | `config/cors.php`: paths `api/*`, `sanctum/csrf-cookie`; origin `http://localhost:5173` only; credentials allowed |
-| Environment-specific configuration | None. URLs are hard-coded; no `VITE_*` variables are used |
+| Environment-specific configuration | `VITE_API_URL` only |
 
 ### Request–response lifecycle (protected endpoint)
 

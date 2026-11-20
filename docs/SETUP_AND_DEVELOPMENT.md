@@ -62,6 +62,8 @@ Edit `organ-track-be/.env`. Never commit real values; `.env` is git-ignored.
 | `FILESYSTEM_DISK` | Default disk | `local` | `local` (profile images explicitly use `public`) |
 | `MAIL_MAILER` | Mail | `log` | `log` (no mail features exist) |
 | `OPENROUTER_API_KEY` | AI provider key | **not in `.env.example`** | add it manually |
+| `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT`, `OPENROUTER_CONNECT_TIMEOUT` | AI model, endpoint and timeouts (`config/services.php`) | not in `.env.example` | optional; defaults `inclusionai/ling-3.0-flash:free`, OpenRouter chat URL, 240 s, 30 s |
+| `DB_QUEUE_RETRY_AFTER` | Seconds before the database queue re-runs a job it thinks is stuck | not set | optional; default 300 (must stay above the 280 s job timeout) |
 | `SANCTUM_STATEFUL_DOMAINS` | Sanctum SPA cookie domains | not in `.env.example` | optional; not needed for bearer tokens |
 | `LOG_CHANNEL`, `LOG_LEVEL`, `BCRYPT_ROUNDS`, `REDIS_*`, `AWS_*`, `MAIL_*`, `VITE_APP_NAME` | Laravel defaults | as in example | unchanged (Redis/AWS are unused) |
 
@@ -143,7 +145,7 @@ npm install
 npm run dev            # Vite dev server, http://localhost:5173
 ```
 
-- The API URL is **hard-coded**: `src/api/axios.js` (`http://127.0.0.1:8000/api`) and `src/components/TrackHistory.jsx` (`http://localhost:8000/api`). No `.env`/`VITE_*` variables are used.
+- The API URL comes from `VITE_API_URL`. Copy `organ-track-fe/.env.example` to `.env` to change it. Without it, `http://127.0.0.1:8000/api` is used.
 - Port 5173 matters: it is the only origin allowed by `config/cors.php`.
 - Open `http://localhost:5173/register` to create an account, then log in.
 
@@ -155,7 +157,7 @@ npm run dev            # Vite dev server, http://localhost:5173
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
 | `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 33 problems (21 errors, 12 warnings) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 13 passed |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 25 passed |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 27 routes |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |
@@ -171,7 +173,8 @@ Details: [TESTING_GUIDE.md](TESTING_GUIDE.md).
 | Welcome page `/` returns 500 about a `sessions` table *(inferred; not reproduced)* | `.env.example` sets `SESSION_DRIVER=database`, but no sessions migration exists | Set `SESSION_DRIVER=file` |
 | Daily report bubble never finishes | Queue worker not running | Start `php artisan queue:work` |
 | Daily report always ends `failed` | Missing/invalid `OPENROUTER_API_KEY`, free model unavailable, or invalid JSON from the AI | Check `storage/logs/laravel.log` for `Health Report AI:` messages; check the key; retry with the bubble's **Try Again** |
-| AI calls fail after `php artisan config:cache` | Code reads `env('OPENROUTER_API_KEY')` directly | Run `php artisan config:clear`, or move the reads to `config('services.openrouter.api_key')` |
+| AI calls fail after `php artisan config:cache` | `OPENROUTER_API_KEY` was added to `.env` after caching | Run `php artisan config:clear` (or cache again). Since 2026-11-20 the code reads it with `config()` |
+| Login or register returns 429 | Rate limit: 10 logins / 5 registrations per minute per IP | Wait a minute |
 | Browser CORS error | Frontend not on `http://localhost:5173`, or `127.0.0.1:5173` used instead | Open the app at `http://localhost:5173`, or add the origin in `config/cors.php` |
 | Protected API call returns 500 "Route [login] not defined" from curl/Postman | Missing `Accept: application/json` | Add the header |
 | Profile image does not load | Storage link missing, or `APP_URL` without the port | §4.4; set `APP_URL=http://127.0.0.1:8000` |
@@ -194,9 +197,9 @@ Details: [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
 No deployment configuration is in the repository. A deployment needs at least:
 
-- Frontend: `npm run build`, serve `dist/` with SPA fallback to `index.html`, and change the hard-coded API URLs.
+- Frontend: set `VITE_API_URL` to the production API, then `npm run build`, and serve `dist/` with SPA fallback to `index.html`.
 - Backend: `composer install --no-dev --optimize-autoloader`, `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, `php artisan storage:link`, a supervised `queue:work` process, and `config/cors.php` updated with the production origin.
-- Fix `env()` usage for `OPENROUTER_API_KEY` before using `config:cache`.
+- `php artisan config:cache` is safe: AI settings are read with `config()` since 2026-11-20.
 - Provide the full database schema (§4).
 
 > **Needs clarification:** hosting target, domains, and who operates the queue worker in production.
