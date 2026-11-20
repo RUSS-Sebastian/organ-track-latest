@@ -1,0 +1,431 @@
+# API Documentation
+
+All endpoints were verified against `organ-track-be/routes/api.php`, the controller code, and `php artisan route:list` (27 routes, 2026-11-20).
+
+---
+
+## 1. Conventions
+
+| Item | Value |
+|---|---|
+| Base URL (dev) | `http://127.0.0.1:8000/api` |
+| Format | JSON request and response bodies; `multipart/form-data` for image upload |
+| Authentication | `Authorization: Bearer <token>` (Laravel Sanctum personal access token from `POST /login`) |
+| Authorization model | One role. Every authenticated user has the same access; data is scoped to the caller by `user_id` |
+| Pagination | Only `GET /tracks` (custom envelope) |
+| Versioning | None |
+| Rate limiting | None configured |
+
+### Always send `Accept: application/json`
+
+Laravel decides between JSON and HTML/redirect responses from the `Accept` header. Axios's default header (`application/json, text/plain, */*`) qualifies. Clients such as curl or Postman must set it explicitly. Without it:
+
+- An unauthenticated request to a protected route returns **500** (`Route [login] not defined`) instead of 401. *(Verified with an in-process request.)*
+- A validation failure returns a **302 redirect** instead of 422. *(Laravel framework behavior.)*
+
+### Common error responses
+
+| Status | When | Body |
+|---|---|---|
+| 401 | Missing, invalid or expired token on a protected route | `{"message":"Unauthenticated."}` |
+| 422 | `$request->validate()` failure (most endpoints) | `{"message":"…","errors":{"field":["…"]}}` |
+| 422 | Validation failure in `PUT /profile` and `POST /profile/image` | `{"error":"Validation failed","messages":{"field":["…"]}}` |
+| 404 | `findOrFail` miss (`/report-status`, `/retry-report`) | `{"message":"No query results for model [App\\Models\\HealthReport] …"}` |
+| 500 | Unhandled exception | Laravel error JSON; includes trace details when `APP_DEBUG=true` |
+
+---
+
+## 2. Endpoint index
+
+| Module | Method | Path | Auth |
+|---|---|---|---|
+| Auth | POST | [`/register`](#post-register) | Public |
+| Auth | POST | [`/login`](#post-login) | Public |
+| Auth | POST | [`/logout`](#post-logout) | Bearer |
+| User | GET | [`/me`](#get-me) | Bearer |
+| User | PUT | [`/user/language`](#put-userlanguage) | Bearer |
+| Profile | GET | [`/profile`](#get-profile) | Bearer |
+| Profile | PUT | [`/profile`](#put-profile) | Bearer |
+| Profile | POST | [`/profile/image`](#post-profileimage) | Bearer |
+| Organs & questions | GET | [`/organs`](#get-organs) | Bearer |
+| Organs & questions | GET | [`/organs/{id}`](#get-organsid) | Bearer |
+| Organs & questions | GET | [`/daily-questions`](#get-daily-questions) | Bearer |
+| Daily check-in | GET | [`/daily-check`](#get-daily-check) | Bearer |
+| Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
+| Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
+| Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
+| Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
+| Organ results | GET | [`/organ-report/{organId}`](#get-organ-reportorganid) | Bearer |
+| Organ results | GET | [`/organ-report-specific/{organId}`](#get-organ-report-specificorganid) | Bearer |
+| Organ results | GET | [`/organ-chart/{organId}`](#get-organ-chartorganid) | Bearer |
+| Symptom tracking | POST | [`/submit-and-generate-report`](#post-submit-and-generate-report) | Bearer |
+| Symptom tracking | GET | [`/ai-report/{report}`](#get-ai-reportreport) | Bearer |
+| Symptom tracking | GET | [`/tracks`](#get-tracks) | Bearer |
+| Symptom tracking | PUT | [`/tracks/{id}`](#put-tracksid) | Bearer |
+| Symptom tracking | DELETE | [`/tracks/{id}`](#delete-tracksid) | Bearer |
+| Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
+| Diagnostics | GET | [`/test`](#get-test) | Public |
+
+Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (health check).
+
+---
+
+## 3. Authentication
+
+### POST `/register`
+
+`AuthController@register`: creates an account. **No token is returned.**
+
+| Body field | Rules |
+|---|---|
+| `name` | required, string, max 255 |
+| `email` | required, email, unique in `users` |
+| `password` | required, string, min 6, confirmed |
+| `password_confirmation` | must equal `password` |
+| `gender` | required, `male` \| `female` |
+
+**201**
+```json
+{ "message": "User registered successfully",
+  "user": { "id": 19, "name": "…", "email": "…", "gender": "female", "created_at": "…", "updated_at": "…" } }
+```
+**Errors:** 422 validation (for example, email already taken).
+
+### POST `/login`
+
+`AuthController@login`: issues a Sanctum token named `api-token` that expires in 7 days.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, email |
+| `password` | required |
+
+**200**
+```json
+{ "user": { "id": 1, "name": "…", "email": "…", "gender": "male", "image": "profiles/x.jpg",
+            "language_preference": "Eng", "created_at": "…", "updated_at": "…" },
+  "token": "12|plain-text-token" }
+```
+**Errors:** 401 `{"message":"Invalid credentials"}`; 422 validation.
+
+### POST `/logout`
+
+`AuthController@logout`: deletes the token used for this request. No body.
+
+**200** `{"message":"Logged out successfully"}` · **401** unauthenticated.
+
+---
+
+## 4. User and profile
+
+### GET `/me`
+
+`MeController@me`: the profile shape used by the SPA's `UserContext`.
+
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng"}`
+
+### PUT `/user/language`
+
+`MeController@updateLanguage`
+
+| Body field | Rules |
+|---|---|
+| `language_preference` | required, `Eng` \| `Bur` |
+
+**200** `{"message":"Language preference updated successfully.","language_preference":"Bur"}` · **422** validation.
+
+### ~~GET `/me/organs`~~ (removed 2026-11-20)
+
+This legacy endpoint read the non-existent `tracks` table and always failed. It was removed together with the `Track` model and `TrackFactory`. Requests now return 404.
+
+### GET `/profile`
+
+`AuthController@profile`
+
+**200** `{"id":1,"name":"…","email":"…","gender":"male","image":"http://<APP_URL>/storage/profiles/x.jpg"}`. `image` is `null` when unset.
+
+### PUT `/profile`
+
+`AuthController@updateProfile`. Only the fields that are sent are updated.
+
+| Body field | Rules |
+|---|---|
+| `name` | sometimes, string, max 255 |
+| `gender` | sometimes, `male` \| `female` |
+| `password` | nullable, string, **min 8**, confirmed; updated only if non-empty |
+| `password_confirmation` | required when `password` is sent |
+
+**200** `{"message":"Profile updated successfully","user":{…}}` · **422** `{"error":"Validation failed","messages":{…}}` · **500** `{"error":"<exception message>"}`.
+
+### POST `/profile/image`
+
+`AuthController@updateImage`. `multipart/form-data`.
+
+| Field | Rules |
+|---|---|
+| `image` | required, image, `jpg`/`jpeg`/`png`/`gif`, max 10 240 KB |
+
+Stores the file on the `public` disk in `profiles/` and deletes the previous file.
+
+**200** `{"message":"Image updated successfully","user":{… "image":"profiles/<hash>.jpg"}}`. Note that `user.image` is the **relative** path here, unlike `GET /profile`. **422** / **500** as for `PUT /profile`.
+
+---
+
+## 5. Organs and questions
+
+### GET `/organs`
+
+`OrganController@index`
+
+| Query | Description |
+|---|---|
+| `gender` | optional; `male` / `female` adds that organ to `gender_specific` |
+
+**200** `{"common":["Heart","Brain",…],"gender_specific":["Prostate"]}` (names only). The SPA uses static data in `src/data/organ.js` instead of this endpoint.
+
+### GET `/organs/{id}`
+
+`OrganController@showOrganQuestions`: active symptom questions for one organ.
+
+| Path | Description |
+|---|---|
+| `id` | organ ID (1–16) |
+
+**200**
+```json
+{ "organ_id": 1, "organ_name": "Heart",
+  "questions": [
+    { "id": 70, "organ_id": 1, "question_text_en": "…", "question_text_mm": "…", "question_type": "single",
+      "options": [ { "id": 301, "question_id": 70, "option_text_en": "…", "option_text_mm": "…" } ] } ] }
+```
+**404** `{"message":"Organ not found"}`.
+
+Rules: questions are filtered by `organ_id` and `is_active = true`. It does **not** filter on `category_type`. Options are **not** filtered by `is_active`, and option `score` is not returned.
+
+### GET `/daily-questions`
+
+`OrganController@showDailyQuestions`
+
+**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above; questions are filtered by `category_type = 'Daily'` and `is_active = true`.
+
+---
+
+## 6. Daily check-in
+
+### GET `/daily-check`
+
+`AnswerController@check`: has the user completed today's questionnaire?
+
+| Query | Description |
+|---|---|
+| `today` | `YYYY-MM-DD` in the user's local date. Not validated; if omitted, the date filter receives `null` |
+
+**200** `{"answered_today":true,"total_daily_questions":62,"today_answers_count":62}`
+
+Rule: `answered_today = today_answers_count >= total_daily_questions`, where `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date.
+
+### POST `/submit-daily`
+
+`AnswerController@submitDaily`: saves the answers and starts asynchronous report generation.
+
+**Body**
+```json
+{ "answers": [ { "question_id": 1, "option_ids": 5 }, { "question_id": 2, "option_ids": [9] } ],
+  "timezone": "Asia/Yangon" }
+```
+
+| Field | Rules (enforced in code, not by a validator) |
+|---|---|
+| `answers` | non-empty array, otherwise 400. Entries with unknown question/option IDs are skipped silently |
+| `answers[].option_ids` | integer, or array (only the first element is used) |
+| `timezone` | optional IANA name; default `UTC`. An invalid name throws → 500 |
+
+**200**
+```json
+{ "message": "Report generation started", "health_report_id": 21, "status": "processing" }
+```
+**Errors:** 400 `{"message":"No answers provided"}`. **500** if a report already exists for this user and local date: the DB unique key is violated **after** the answers have been saved.
+
+Side effects: inserts `user_answers` and `health_reports` (`pending`), and queues `GenerateDailyHealthReportJob`. A queue worker must be running.
+
+### GET `/report-status/{id}`
+
+`AnswerController@reportStatus`
+
+| Path | Description |
+|---|---|
+| `id` | `health_reports.id`; must belong to the caller |
+
+**200 (not completed)** `{"health_report_id":21,"status":"pending"}` (also `processing`, `failed`)
+
+**200 (completed)**
+```json
+{ "health_report_id": 21, "status": "completed",
+  "organs": [ { "id": 300, "health_report_id": 21, "organ_id": 1,
+                "ai_response": { "name": "Heart", "score": 76, "summary": "…", "positive_effects": [], "negative_effects": [], "identified_conditions": [], "recommendations": [] },
+                "created_at": "…", "updated_at": "…",
+                "organ": { "id": 1, "name": "Heart", "gender": "common", "created_at": null, "updated_at": null } } ] }
+```
+**404** if not found or owned by another user.
+
+### POST `/retry-report/{id}`
+
+`AnswerController@retryReport`: re-queues a failed report using the stored `job_params`.
+
+**200** `{"message":"Retry dispatched","status":"pending"}` · **400** `{"message":"Report is not in a failed state"}` · **404** not found or not owned · **500** `{"message":"Missing job parameters for retry"}`.
+
+---
+
+## 7. Organ results
+
+### GET `/latest-organ-status`
+
+`OrganScoreController@getLatestOrganStatus`: organ statuses from the user's most recent daily report (by `report_date`, any status).
+
+**200**
+```json
+{ "userId": 1, "gender": "male",
+  "organHealth": { "brain": {"status":"Good"}, "lungs": {"status":"Moderate"}, "gallBladder": {"status":"Needs Attention"},
+                   "bloodVessels": {"status":"Good"}, "prostate": {"status":"Good"}, "maleOrgan": null, "femaleOrgan": null, "…": "…" } }
+```
+- Keys are AI organ names converted to camelCase. The gender organ appears as `prostate` / `uterus`. The template keys `maleOrgan` / `femaleOrgan` stay `null`.
+- Status: score ≥ 75 → `Good`, ≥ 60 → `Moderate`, else `Needs Attention`.
+- With no report: `gender` is `null` and every organ is `null`.
+
+### GET `/organ-report/{organId}`
+
+`OrganReportController@show`: organ data from the user's **most recently created** daily report. Not used by the current frontend.
+
+**200**
+```json
+{ "organ": "heart", "score": 76, "summaryTitle": "Summary of Heart Today", "summary": "…",
+  "positiveHabits": [], "negativeHabits": [], "conditions": [], "recommendations": [] }
+```
+**404** `{"message":"No health report found"}` or `{"message":"Organ report not found"}`.
+
+### GET `/organ-report-specific/{organId}`
+
+`OrganReportController@showspecific`: organ data for a date, with a fallback.
+
+| Param | Description |
+|---|---|
+| `organId` (path) | organ ID |
+| `date` (query) | optional `YYYY-MM-DD`; if omitted, the latest report is used |
+
+**200 (exact)** same fields as `/organ-report`, plus `"report_date":"2026-11-19","is_fallback":false`, with `summaryTitle` = `Summary of <Organ> on <date>`.
+
+**200 (fallback)**, used when there is no report for the date or the organ is missing from it:
+```json
+{ "organ": "heart", "score": 74, "summaryTitle": "Summary of Heart (latest data)",
+  "summary": "No detailed report available for this date.", "positiveHabits": [], "negativeHabits": [],
+  "conditions": [], "recommendations": [], "report_date": "2026-11-19", "is_fallback": true }
+```
+`score` in the fallback is the latest value in `organ_score_histories`, or `0` if the organ was never scored. The organ name is `unknown` for an invalid organ ID. This endpoint never returns 404.
+
+### GET `/organ-chart/{organId}`
+
+`OrganChartController@getOrganChart`
+
+| Param | Description |
+|---|---|
+| `organId` (path) | organ ID |
+| `range` (query) | `week` (default) \| `month` \| `year` |
+
+Periods use the **server date** (UTC): ISO week Mon–Sun, calendar month, or calendar year. `previous` is the period before.
+
+**200**
+```json
+{ "organId": "1", "range": "week",
+  "current":  { "2026-11-16": 74, "2026-11-17": 75 },
+  "previous": { "2026-11-10": 72 } }
+```
+**400** `{"error":"Invalid range"}`. Note that `organId` is echoed back as a string.
+
+---
+
+## 8. Symptom tracking
+
+### POST `/submit-and-generate-report`
+
+`AnswerController@submitAndGenerateReport`: saves the answers and **synchronously** generates one AI report per organ represented in the answers.
+
+**Body:** same shape as `/submit-daily` (`answers[]`, optional `timezone`).
+
+**200**
+```json
+{ "report_ids": { "Heart": 12 } }
+```
+**400** `{"message":"No answers provided"}`.
+
+Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s).
+
+### GET `/ai-report/{report}`
+
+`AnswerController@getReportById`
+
+| Path | Description |
+|---|---|
+| `report` | `ai_reports.id`; must belong to the caller |
+
+**200**
+```json
+{ "title": "Track - 12", "date": "2026-11-19 08:30:00", "riskLevel": "Moderate",
+  "indicators": ["…"], "immediateRecommendations": ["…"], "lifestyleAdjustments": ["…"], "seekMedical": ["…"] }
+```
+`riskLevel` is `Good` \| `Moderate` \| `High`, or `Unknown` if the AI output is missing. **404** `{"message":"Report not found"}`.
+
+### GET `/tracks`
+
+`TrackController@index`: the caller's symptom reports, oldest first.
+
+| Query | Description |
+|---|---|
+| `page` | page number (Laravel paginator; default 1) |
+| `perPage` | items per page (default 10; not validated) |
+
+**200**
+```json
+{ "data": [ { "id": 12, "report_name": "Track - 12", "answered_date": "2026-11-19 08:30:00" } ],
+  "pagination": { "currentPage": 1, "perPage": 10, "totalPages": 1, "totalItems": 1 } }
+```
+
+### PUT `/tracks/{id}`
+
+`TrackController@update`: renames a symptom report.
+
+| Body field | Rules |
+|---|---|
+| `report_name` | required, string, max 255 |
+
+**200** `{"message":"Track renamed successfully"}` · **404** `{"message":"Track not found"}` · **422** validation.
+
+### DELETE `/tracks/{id}`
+
+`TrackController@destroy`. Linked answers are removed by the FK cascade.
+
+**200** `{"message":"Track deleted successfully"}` · **404** `{"message":"Track not found"}`.
+
+---
+
+## 9. Health analysis
+
+### POST `/health-report/generate` (incomplete)
+
+`HealthAnalysisController@generatePrompt`. **Not functional**; see [FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete).
+
+| Body field | Rules |
+|---|---|
+| `start_date` | required, date |
+| `end_date` | required, date, `after_or_equal:start_date` |
+
+Responses visible in the code: **422** validation; **500** `{"success":false,"message":"Failed to generate AI report."}`. On AI success the method returns nothing, so the client receives an empty **200**. Other failures are likely before that point (see the linked section).
+
+---
+
+## 10. Diagnostics (public)
+
+### GET `/test`
+
+**200** `{"message":"API is working!"}`
+
+> The former public debug endpoint `POST /test-register`, which echoed request data back, was removed on 2026-11-20.

@@ -1,0 +1,127 @@
+# Project Overview
+
+> **Audience:** new developers, team members and AI coding assistants.
+> **Evidence base:** source code, configuration, migrations and the live development database schema, as of 2026-11-20. Items marked **Unverified** or **Needs clarification** could not be confirmed from the repository.
+
+---
+
+## 1. What OrganTRACK is
+
+OrganTRACK is a mobile-first web application for **lifestyle-based organ health tracking**. It turns simple multiple-choice answers into AI-generated, per-organ health insights.
+
+It has two main loops:
+
+1. **Daily habit check-in.** Once a day, the user answers a questionnaire about their habits (62 active daily questions exist in the development database). The backend sends the answers, together with the user's previous organ scores, to an AI model. The model returns a score (0–100), a summary, positive and negative effects, identified conditions and recommendations for each of 15 organs.
+2. **Symptom tracking.** The user picks one organ, answers symptom questions about it, and receives a risk report: a risk level, possible indicators, immediate recommendations, lifestyle adjustments, and when to seek medical help.
+
+The AI output is explicitly framed as **not a medical diagnosis**: every AI prompt in the backend says so.
+
+## 2. Problem the application solves
+
+| Problem | How OrganTRACK addresses it |
+|---|---|
+| People rarely link everyday habits (sleep, diet, hydration, stress) to the health of specific organs | The daily check-in maps habits to per-organ scores and explanations |
+| Health trends are hard to see over time | Scores are stored per day in `organ_score_histories` and charted by week, month or year |
+| Symptoms are hard to interpret without guidance | The symptom tracker produces a calm, structured risk report with red-flag symptoms to watch for |
+| Burmese-speaking users are under-served | Questions, options and most UI text exist in English and Burmese |
+
+> **Needs clarification:** the repository has no product brief, so the target market, business goals and success metrics are not documented. The problem statements above are inferred from implemented behavior.
+
+## 3. Target users and roles
+
+| Role | Exists in code? | Notes |
+|---|---|---|
+| Anonymous visitor | Yes | Can view `/Landing`, `/login`, `/register`, `/Terms` |
+| Registered user | Yes | The only authenticated role. All authenticated users share the same API permissions |
+| Administrator / content manager | **No** | There is no admin role, admin UI or admin API. Questions are not managed through the app (see §6) |
+| Clinician / reviewer | **No** | Not implemented |
+
+Every user record carries a `gender` (`male` / `female`). Gender determines the 15th organ shown and scored: Prostate for male users, Uterus for female users.
+
+## 4. Main modules
+
+| Module | Frontend (organ-track-fe) | Backend (organ-track-be) |
+|---|---|---|
+| Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout) |
+| Profile and settings | `pages/EditProfile.jsx`, `pages/Settings1.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
+| Questionnaire engine | `pages/Questions.jsx` (daily and symptom) | `Api/OrganController` (questions), `Api/AnswerController` (submissions) |
+| Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
+| Organ dashboard | `pages/Home.jsx`, `components/ConditionBadge.jsx` | `OrganScoreController@getLatestOrganStatus` |
+| Organ detail | `pages/EachOrgan.jsx`, `components/DatePickerPopover.jsx` | `Api/OrganReportController`, `Api/OrganChartController` |
+| Symptom tracking | `pages/TrackSyms.jsx`, `components/OrganSelectOverlay.jsx`, `components/TrackHistory.jsx`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Api/TrackController` |
+| Report Store (incomplete) | `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx` | `Api/HealthAnalysisController` |
+| Marketing / legal | `pages/LandingPage.jsx` and its section components, `pages/Terms.jsx` | — |
+
+## 5. Feature summary
+
+| Feature | Status |
+|---|---|
+| Register, log in, log out | Implemented |
+| View/edit profile, upload avatar | Implemented |
+| Language preference (`Eng` / `Bur`) | Implemented |
+| Daily check-in with asynchronous AI report and a progress bubble | Implemented |
+| Home dashboard of organ statuses | Implemented |
+| Organ detail by date, with week/month/year charts | Implemented |
+| Symptom tracking with AI risk report | Implemented |
+| Symptom history: list, rename, delete | Implemented |
+| Questionnaire draft auto-save and resume | Implemented |
+| Landing page and Terms page | Implemented (static content) |
+| Date-range Report Store | **Incomplete**: see [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete) |
+| Legacy organ status from the `tracks` table (`GET /api/me/organs`) | **Removed** 2026-11-20 (the `tracks` table never existed in the database) |
+
+Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md).
+
+## 6. Important business concepts
+
+| Concept | Definition | Source of truth |
+|---|---|---|
+| **Organ** | One of 16 seeded organs. 14 are `common`; Prostate is `male`; Uterus is `female`. IDs 1–16 are fixed and also hard-coded in the frontend and backend | `database/seeders/OrganSeeder.php`, `organ-track-fe/src/data/organ.js`, `$organMap` in `AnswerController::submitDaily` |
+| **Daily question** | A `questions` row with `category_type = 'Daily'` and `organ_id = NULL` | `questions` table |
+| **Symptom question** | A `questions` row with `category_type = 'Symptom'` linked to one organ | `questions` table |
+| **Question option** | An answer choice with English and Burmese text and a numeric `score` (0–3 in the development data). The `score` is **not used** by any backend logic; the AI receives only the English text | `question_options` table |
+| **Health report** (daily) | One per user per calendar day (`UNIQUE(user_id, report_date)` in the live DB). Lifecycle: `pending → processing → completed / failed` | `health_reports` |
+| **Organ score** | Integer 0–100 per organ per day. Defaults to **75** when no history exists. The AI prompt limits change to **±2 per day**. The backend does not enforce this; it trusts the AI | `organ_score_histories`, `GenerateDailyHealthReportJob` prompt |
+| **Organ status** | Derived from the score: **≥ 75 Good**, **60–74 Moderate**, **< 60 Needs Attention** | `OrganScoreController::getLatestOrganStatus` |
+| **Track** (symptom report) | An `ai_reports` row with a user-editable `report_name` (default `Track - {id}`). The frontend calls these "tracks". Not the same thing as the legacy `tracks` table | `ai_reports` |
+| **Risk level** | AI-provided `Good`, `Moderate` or `High` for a symptom report; `Unknown` if the AI response was empty | `AnswerController::getReportById` |
+| **Answered today** | True when the user's count of non-symptom answers dated today is at least the number of active daily questions | `AnswerController::check` |
+
+## 7. Project scope
+
+**In scope (implemented):** individual self-tracking, AI-generated lifestyle insights, bilingual UI, daily history and trends.
+
+**Not implemented (no code exists):**
+
+- Admin/content management for questions and options.
+- Email verification, password reset, or social login.
+- Notifications or reminders.
+- Sharing data with clinicians, or export.
+- Automated tests beyond the framework's example tests.
+- Deployment configuration (Docker, CI/CD, production web server config).
+
+## 8. Questionnaire content (development database snapshot)
+
+Question content is **not** seeded by the repository. Counts below are from the local development database (read-only query, 2026-11-20):
+
+| Category | Organ | Active questions |
+|---|---|---|
+| Daily | — | 62 |
+| Symptom | Stomach | 19 |
+| Symptom | Uterus | 17 |
+| Symptom | Brain, Heart, Lungs, Muscles | 14 each |
+| Symptom | Intestine | 12 |
+| Symptom | Pancreas, Prostate | 10 each |
+| Symptom | Kidney | 9 |
+| Symptom | Blood Vessels, Gall Bladder | 8 each |
+| Symptom | Bone, Skin | 7 each |
+| Symptom | Bladder, Liver | 5 each |
+
+All questions are currently `single` choice. 750 options exist.
+
+The question bank was created directly in the developer's XAMPP database. Since 2026-11-20 it is also in the repository as seeder data (`database/seeders/data/`), so `php artisan db:seed` recreates it (see [SETUP_AND_DEVELOPMENT.md §4](SETUP_AND_DEVELOPMENT.md#4-database-setup)).
+
+## 9. Team and history
+
+- Git history: 79 commits since 2026-02-13. Work happens on the `develop` branch, with feature branches merged through pull requests (e.g. `Symtoms`, `landingpage`, `editprofile`, `reportinput`, `symptonAi`).
+- Contributors appear under several author names in Git history.
+- Major milestones in Git history: symptom tracking (Feb–Mar 2026), daily check-in (Mar 2026), asynchronous report generation (Jul 2026), organ score UI work (Jul 2026 onward).

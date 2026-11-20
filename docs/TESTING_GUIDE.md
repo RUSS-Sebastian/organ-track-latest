@@ -1,0 +1,121 @@
+# Testing Guide
+
+> **Current state in one line:** the backend has only the two example tests that ship with Laravel, and the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
+
+---
+
+## 1. Testing tools present
+
+| Area | Tool | Configured in | Test files |
+|---|---|---|---|
+| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | `tests/Unit/ExampleTest.php`, `tests/Feature/ExampleTest.php` |
+| Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | not used yet |
+| Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
+| Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
+| Backend style | Laravel Pint | `composer.json` (dev) | no `pint.json` |
+| Frontend lint | ESLint 9 (flat config) with `react-hooks` and `react-refresh` plugins | `organ-track-fe/eslint.config.js` | — |
+| Frontend tests | **None** (no Vitest/Jest/Testing Library/Playwright/Cypress) | — | — |
+| CI | **None** (no workflow files) | — | — |
+
+## 2. Test environment (backend)
+
+`phpunit.xml` overrides the environment for tests:
+
+| Variable | Test value | Effect |
+|---|---|---|
+| `DB_CONNECTION` / `DB_DATABASE` | `sqlite` / `:memory:` | Isolated in-memory database |
+| `QUEUE_CONNECTION` | `sync` | Jobs run immediately inside the request |
+| `CACHE_STORE` / `SESSION_DRIVER` | `array` | No persistence |
+| `MAIL_MAILER` | `array` | No mail sent |
+| `BCRYPT_ROUNDS` | `4` | Faster hashing |
+
+> Tests that use the database (`RefreshDatabase`) build the schema from migrations. Since 2026-11-20 the migrations create every table, and `migrate --seed` succeeds on in-memory SQLite (see [DATABASE_SCHEMA.md §5](DATABASE_SCHEMA.md#5-migrations-vs-live-database)). Call `$this->seed()` (or `OrganSeeder` / `QuestionSeeder`) in tests that need organs or questions. SQLite does not enforce MariaDB enums or JSON checks.
+
+> ⚠️ With `QUEUE_CONNECTION=sync`, `POST /submit-daily` would call OpenRouter during the test. Use `Queue::fake()` or `Http::fake()`.
+
+## 3. Running the checks
+
+```bash
+# Backend tests
+cd organ-track-be
+php artisan test            # or: composer test (clears config first)
+php artisan test --filter=ExampleTest
+
+# Frontend lint and build
+cd organ-track-fe
+npm run lint
+npm run build
+```
+
+### Results on 2026-11-20
+
+| Command | Result |
+|---|---|
+| `php artisan test` | ✅ **2 passed** (2 assertions): `Unit\ExampleTest` (`true` is `true`), `Feature\ExampleTest` (`GET /` returns 200) |
+| `npm run lint` | ❌ **33 problems: 21 errors, 12 warnings** (was 37 before the 2026-11-20 fixes) |
+| `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
+
+ESLint breakdown:
+
+| Count | Severity | Rule | Notable instances |
+|---|---|---|---|
+| 12 | warning | `react-hooks/exhaustive-deps` | missing effect dependencies |
+| 10 | error | `no-unused-vars` | unused imports and variables across pages and components |
+| 7 | error | `react-hooks/set-state-in-effect` | synchronous `setState` inside effects |
+| 3 | error | `react-refresh/only-export-components` | context files exporting hooks alongside components |
+| 1 | error | `no-empty` | empty `catch {}` in `utils/draftStorage.js` |
+
+The two `no-undef` errors found earlier were real runtime defects: `axios` in `utils/reportUtils.js` and `fetchData` in `pages/Home.jsx`. Both were fixed on 2026-11-20. The remaining problems are code-quality issues and have not been confirmed as runtime bugs.
+
+## 4. Current testing limitations
+
+1. No automated coverage of any OrganTRACK feature: auth, questionnaires, reports, ownership checks, charts.
+2. ~~The schema cannot be built from migrations.~~ Resolved 2026-11-20; database tests are now possible, but none have been written.
+3. AI responses are non-deterministic and come from an external paid/free-tier service, so they must be faked.
+4. No frontend unit, component or end-to-end tests.
+5. No CI, so lint and test failures are not caught before merge.
+6. The build has only been verified on Windows. All relative imports were checked to match file-name casing exactly, but a Linux build has not been run.
+
+## 5. Important scenarios to cover first
+
+Recommended priorities, based on the risk found in the code. None of these tests exist yet.
+
+### Backend feature tests (PHPUnit)
+
+| # | Scenario | Expected (current code) |
+|---|---|---|
+| 1 | Register with valid data / duplicate email / short password | 201 / 422 / 422 |
+| 2 | Login success / wrong password | 200 with `token` / 401 `Invalid credentials` |
+| 3 | Protected route without token (JSON `Accept`) | 401 |
+| 4 | Expired token (`expires_at` in the past) | 401 |
+| 5 | `GET /report-status/{id}` for another user's report | 404 |
+| 6 | `PUT/DELETE /tracks/{id}` for another user's track | 404 |
+| 7 | `POST /submit-daily` with `Queue::fake()` | 200; `health_reports.status = pending`; job pushed with the correct `organMap` |
+| 8 | `GenerateDailyHealthReportJob::handle` with `Http::fake()` returning 15 organs | 15 `health_report_organs` + 15 `organ_score_histories`; status `completed` |
+| 9 | Job with AI returning invalid JSON | Exception → retries; after the last attempt `failed()` sets `failed` |
+| 10 | `POST /retry-report/{id}` when not failed / when failed | 400 / 200 and job dispatched |
+| 11 | Second `POST /submit-daily` on the same day | Currently 500 (documents the gap; a fix should return 409) |
+| 12 | `GET /daily-check` before and after answering all daily questions | `answered_today` false → true |
+| 13 | `GET /latest-organ-status` status thresholds (59 / 60 / 74 / 75) | Needs Attention / Moderate / Moderate / Good |
+| 14 | `GET /organ-report-specific/{id}?date=` with no report | `is_fallback: true` |
+| 15 | `GET /organ-chart/{id}?range=invalid` | 400 |
+| 16 | `POST /submit-and-generate-report` with `Http::fake()` failure | Report created with `riskLevel` `Unknown` |
+| 17 | `POST /profile/image` with `Storage::fake('public')` | File stored, old file deleted |
+
+### Frontend (once a runner such as Vitest + Testing Library is added)
+
+- `PrivateRoute` redirects without a token.
+- `Questions` saves and restores drafts, discards stale daily drafts, and blocks submission while questions are unanswered.
+- `ReportBubble` state transitions: pending → completed / failed, retry and cancel.
+- `utils/draftStorage.js` key generation and listing.
+
+## 6. Manual test checklist (until automation exists)
+
+1. Register → log in → confirm `/me` returns `language_preference`.
+2. Switch language in Settings → confirm Home, BottomNav and Questions switch.
+3. With the queue worker **running**, complete a daily check-in → the bubble reaches the green check → reload Home → statuses appear.
+4. Stop the worker and submit → the bubble stays in progress (expected).
+5. Open an organ → change the date → switch week/month/year charts.
+6. Track symptoms for one organ → result page shows a risk level → rename and delete in history.
+7. Leave a questionnaire halfway → return → the resume overlay appears.
+8. Log out → protected pages redirect to `/login`.
