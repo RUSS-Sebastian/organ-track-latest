@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AiReport;
+use App\Models\Question;
+use App\Models\QuestionOption;
+use App\Models\UserAnswer;
+use App\Prompts\SymptomReportPrompt;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Creates one AI report per organ from a symptom questionnaire.
+ */
+class SymptomReportService
+{
+    // Symptom reports call the AI during the request, so the user waits.
+    // Kept at Laravel's previous default HTTP timeout (30 s).
+    public const AI_TIMEOUT = 30;
+
+    public function __construct(private OpenRouterClient $ai)
+    {
+    }
+
+    /**
+     * Group the answers by organ, ask the AI about each organ and save a
+     * report (with its answers) per organ.
+     *
+     * @param  array  $answers  [['question_id' => int, 'option_ids' => int|int[]], ...]
+     * @return array<string, int>  report id per organ name
+     */
+    public function createReports(int $userId, array $answers, string $timezone): array
+    {
+        $dt = new \DateTime('now', new \DateTimeZone($timezone));
+        $now = $dt->format('Y-m-d H:i:s'); // same format as Laravel's now()
+
+        $organGroups = $this->groupByOrgan($answers);
+
+        $results = [];
+
+        // Generate AI report per organ
+        foreach ($organGroups as $organName => $qaPairs) {
+            $formattedQA = "";
+            $count = 1;
+            foreach ($qaPairs as $qa) {
+                $formattedQA .= "Q{$count}: {$qa['question']}\n";
+                $formattedQA .= "Answer: {$qa['answer']}\n\n";
+                $count++;
+            }
+
+            // [] on failure, so the report is still saved (shown as "Unknown").
+            $aiResult = $this->ai->chatJson(
+                SymptomReportPrompt::build($organName, $formattedQA),
+                'Symptom report AI',
+                self::AI_TIMEOUT,
+            ) ?? [];
+
+            // Save new AI report
+            $report = AiReport::create([
+                'user_id' => $userId,
+                'answered_date' => $now,
+                'organ_name' => $organName,
+                'ai_response' => $aiResult,
+                'created_at' => $now,
+                'updated_at' => $now
+            ]);
+            Log::info('Created AI report', ['report_id' => $report->id, 'user_id' => $userId]);
+            $reportId = $report->id;
+
+            // Name the report after getting its ID
+            $report->report_name = "Track - {$reportId}";
+            $report->save();
+
+            // Save UserAnswers using original IDs and link with report ID
+            foreach ($answers as $answer) {
+                $question = Question::find($answer['question_id']);
+                $optionId = is_array($answer['option_ids']) ? $answer['option_ids'][0] : $answer['option_ids'];
+                $option = QuestionOption::find($optionId);
+
+                if ($question && $option) {
+                    UserAnswer::create([
+                        'user_id' => $userId,
+                        'ai_report_id' => $reportId,
+                        'question_id' => $question->id,
+                        'option_id' => $option->id,
+                        'answered_date' => $now,
+                    ]);
+                }
+            }
+
+            $results[$organName] = $reportId; // return latest report ID per organ
+            Log::info('submitAndGenerateReport response', ['results' => $results]);
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return array<string, array<int, array{question: string, answer: string}>>
+     */
+    private function groupByOrgan(array $answers): array
+    {
+        $organGroups = [];
+
+        // Collect question & option IDs
+        $questionIds = collect($answers)->pluck('question_id');
+        $optionIds = collect($answers)->pluck('option_ids');
+
+        $questions = Question::with('organ')->whereIn('id', $questionIds)->get()->keyBy('id');
+        $options = QuestionOption::whereIn('id', $optionIds)->get()->keyBy('id');
+
+        foreach ($answers as $answer) {
+            $question = $questions[$answer['question_id']] ?? null;
+            $optionId = is_array($answer['option_ids']) ? $answer['option_ids'][0] : $answer['option_ids'];
+            $option = $options[$optionId] ?? null;
+
+            if ($question && $option) {
+                $organName = $question->organ?->name ?? 'General';
+
+                $organGroups[$organName][] = [
+                    'question' => $question->question_text_en,
+                    'answer' => $option->option_text_en
+                ];
+            }
+        }
+
+        return $organGroups;
+    }
+}

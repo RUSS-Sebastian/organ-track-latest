@@ -3,7 +3,7 @@
 namespace App\Prompts;
 
 /**
- * Prompt for one organ's symptom questionnaire (AnswerController::submitAndGenerateReport).
+ * Prompt for one organ's symptom questionnaire (SymptomReportService).
  *
  * The AI must return {risk_level, possible_indicators[], immediate_recommendations[],
  * lifestyle_adjustments[], seek_medical_help_if[]}.

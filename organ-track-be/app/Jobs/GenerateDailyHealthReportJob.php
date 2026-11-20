@@ -4,11 +4,14 @@ namespace App\Jobs;
 
 use App\Models\HealthReport;
 use App\Models\HealthReportOrgan;
+use App\Models\Organ;
 use App\Models\OrganScoreHistory;
 use App\Prompts\DailyHealthReportPrompt;
 use App\Services\AiReportService;
+use App\Services\OrganScoreService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -31,21 +34,19 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     public const MAX_DAILY_CHANGE = 2;
 
     // Score assumed when an organ has no previous score.
-    public const DEFAULT_SCORE = 75;
+    public const DEFAULT_SCORE = OrganScoreService::DEFAULT_SCORE;
 
     protected $healthReportId;
     protected $formattedQA;
     protected $prevScores;
     protected $genderOrgan;
-    protected $organMap;
 
-    public function __construct($healthReportId, $formattedQA, $prevScores, $genderOrgan, $organMap)
+    public function __construct($healthReportId, $formattedQA, $prevScores, $genderOrgan)
     {
         $this->healthReportId = $healthReportId;
         $this->formattedQA = $formattedQA;
         $this->prevScores = $prevScores;
         $this->genderOrgan = $genderOrgan;
-        $this->organMap = $organMap;
     }
 
     public function handle(AiReportService $aiService)
@@ -104,9 +105,9 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     /**
      * Match the AI's organs to the 15 expected organs and bound their scores.
      *
-     * Returns [organ_id => organ data] with a canonical `name` and a bounded
-     * integer `score`. Organ names are matched case-insensitively; extra or
-     * unknown organs are ignored.
+     * Organ IDs come from the `organs` table. Returns [organ_id => organ data]
+     * with a canonical `name` and a bounded integer `score`. Organ names are
+     * matched case-insensitively; extra or unknown organs are ignored.
      *
      * @throws \RuntimeException when an expected organ is missing
      */
@@ -119,12 +120,20 @@ class GenerateDailyHealthReportJob implements ShouldQueue
             }
         }
 
+        $organs = Organ::orderBy('id')->get(['id', 'name', 'gender']);
+        $organIds = $organs->pluck('id', 'name');
+
+        // Without this, an empty table would quietly expect only the gender organ.
+        if ($organs->where('gender', 'common')->isEmpty()) {
+            throw new \RuntimeException('The organs table has no common organs (run the OrganSeeder)');
+        }
+
         $normalized = [];
         $missing = [];
 
-        foreach ($this->expectedOrganNames() as $name) {
+        foreach ($this->expectedOrganNames($organs) as $name) {
             $organ = $byName[mb_strtolower($name)] ?? null;
-            $organId = $this->organMap[$name] ?? null;
+            $organId = $organIds[$name] ?? null;
 
             if (!$organ || !$organId) {
                 $missing[] = $name;
@@ -146,11 +155,9 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     /**
      * The 14 common organs plus the user's gender-specific organ.
      */
-    protected function expectedOrganNames(): array
+    protected function expectedOrganNames(Collection $organs): array
     {
-        $common = array_diff(array_keys($this->organMap), ['Prostate', 'Uterus']);
-
-        return [...array_values($common), $this->genderOrgan];
+        return [...$organs->where('gender', 'common')->pluck('name')->all(), $this->genderOrgan];
     }
 
     /**

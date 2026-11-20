@@ -4,43 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Organ;
-use App\Models\OrganScoreHistory;
 use App\Models\HealthReport;
 use Illuminate\Support\Facades\Log;
 
 class OrganScoreController extends Controller
 {
-    public function getLatestOrganScores()
-{
-    $userId = Auth::id();
-
-    $latestScores = OrganScoreHistory::where('user_id', $userId)
-        ->orderBy('report_date', 'desc')
-        ->get()
-        ->unique('organ_id')
-        ->keyBy('organ_id');
-
-    $organs = Organ::all();
-
-    $result = [];
-
-    foreach ($organs as $organ) {
-
-        if ($organ->name === 'Prostate' && auth()->user()->gender !== 'male') continue;
-        if ($organ->name === 'Uterus' && auth()->user()->gender !== 'female') continue;
-
-        $score = $latestScores[$organ->id]->score ?? 75;
-
-        $result[$organ->name] = $score;
-    }
-
-    return response()->json([
-        'scores' => $result
-    ]);
-}
-
-public function getLatestOrganStatus()
+    public function getLatestOrganStatus()
 {
     $userId = Auth::id();
     // 1️⃣ Get latest report with organs

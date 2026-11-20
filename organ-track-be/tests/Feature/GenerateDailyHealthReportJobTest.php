@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AiReportService;
 use Database\Seeders\OrganSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -142,6 +143,63 @@ class GenerateDailyHealthReportJobTest extends TestCase
         $this->assertSame('Heart', $this->savedOrgan($report, 1)->ai_response['name']);
     }
 
+    public function test_organ_ids_come_from_the_organs_table(): void
+    {
+        // Same organs, different ids: the job must not assume 1-16.
+        $organs = DB::table('organs')->orderBy('id')->get();
+        DB::table('organs')->delete();
+        foreach ($organs as $organ) {
+            DB::table('organs')->insert(['id' => $organ->id + 100, 'name' => $organ->name, 'gender' => $organ->gender]);
+        }
+
+        $report = $this->makeReport();
+        $this->fakeAi($this->aiOrgans());
+
+        $this->runJob($report);
+
+        $this->assertSame('completed', $report->fresh()->status);
+        $this->assertEqualsCanonicalizing(
+            array_map(fn ($id) => $id + 100, array_merge(range(1, 14), [15])),
+            HealthReportOrgan::where('health_report_id', $report->id)->pluck('organ_id')->all(),
+        );
+        $this->assertSame('Heart', $this->savedOrgan($report, 101)->ai_response['name']);
+    }
+
+    public function test_an_expected_organ_missing_from_the_organs_table_fails_the_attempt(): void
+    {
+        DB::table('organs')->where('name', 'Prostate')->delete();
+
+        $report = $this->makeReport();
+        $this->fakeAi($this->aiOrgans());
+
+        try {
+            $this->runJob($report);
+            $this->fail('Expected the job to throw');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('Prostate', $e->getMessage());
+        }
+
+        $this->assertSame(0, HealthReportOrgan::count());
+    }
+
+    public function test_an_empty_organs_table_fails_the_attempt_instead_of_saving_a_partial_report(): void
+    {
+        DB::table('organs')->delete();
+
+        $report = $this->makeReport();
+        $this->fakeAi($this->aiOrgans());
+
+        try {
+            $this->runJob($report);
+            $this->fail('Expected the job to throw');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('no common organs', $e->getMessage());
+        }
+
+        $this->assertSame(0, HealthReportOrgan::count());
+        $this->assertNotSame('completed', $report->fresh()->status);
+    }
+
     public function test_failed_handler_marks_the_report_failed(): void
     {
         $report = $this->makeReport('processing');
@@ -199,7 +257,7 @@ class GenerateDailyHealthReportJobTest extends TestCase
     {
         $prevScores ??= array_fill_keys(array_diff(array_keys(self::ORGAN_MAP), ['Uterus']), 75);
 
-        return new GenerateDailyHealthReportJob($report->id, "Q1: Test\nAnswer: Yes\n", $prevScores, 'Prostate', self::ORGAN_MAP);
+        return new GenerateDailyHealthReportJob($report->id, "Q1: Test\nAnswer: Yes\n", $prevScores, 'Prostate');
     }
 
     private function runJob(HealthReport $report, ?array $prevScores = null): void
