@@ -11,13 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip on the hand-built XAMPP database, where the table already exists.
+        if (Schema::hasTable('questions')) {
+            return;
+        }
+
         Schema::create('questions', function (Blueprint $table) {
             $table->id();
             $table->enum('category_type', ['Daily', 'Symptom']);
+            // Matches the live database: deleting an organ deletes its questions.
             $table->foreignId('organ_id')
                   ->nullable()
                   ->constrained('organs')
-                  ->nullOnDelete(); 
+                  ->cascadeOnDelete();
             $table->text('question_text_en');
             $table->text('question_text_mm');
 

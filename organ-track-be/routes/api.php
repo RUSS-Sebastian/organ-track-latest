@@ -16,7 +16,6 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::get('/me/organs', [MeController::class, 'organs']);
     Route::get('/me', [MeController::class, 'me']);
     Route::put('/user/language', [MeController::class, 'updateLanguage']);
 

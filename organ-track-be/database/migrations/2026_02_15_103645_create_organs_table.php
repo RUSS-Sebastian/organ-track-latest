@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip on the hand-built XAMPP database, where the table already exists.
+        if (Schema::hasTable('organs')) {
+            return;
+        }
+
         Schema::create('organs', function (Blueprint $table) {
             $table->id();
             $table->string('name');

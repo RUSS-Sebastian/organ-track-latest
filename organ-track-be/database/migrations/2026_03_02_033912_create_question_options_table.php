@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip on the hand-built XAMPP database, where the table already exists.
+        if (Schema::hasTable('question_options')) {
+            return;
+        }
+
         Schema::create('question_options', function (Blueprint $table) {
             $table->id();
             $table->foreignId('question_id')
