@@ -52,16 +52,3 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/test', function() {
     return response()->json(['message' => 'API is working!']);
 });
-
-Route::post('/test-register', function(\Illuminate\Http\Request $request) {
-    return response()->json([
-        'message' => 'Test POST received',
-        'data_received' => $request->all(),
-        'has_file' => $request->hasFile('image'),
-        'file_info' => $request->file('image') ? [
-            'name' => $request->file('image')->getClientOriginalName(),
-            'size' => $request->file('image')->getSize(),
-            'mime' => $request->file('image')->getMimeType(),
-        ] : null
-    ]);
-});

@@ -12,7 +12,7 @@ import Register from "./pages/Register";
 import Questions from "./pages/Questions";
 import Thanks from "./pages/Thanks";
 import LandingPage from "./pages/LandingPage";
-import ReportInput from "./pages/reportinput";
+import ReportInput from "./pages/ReportInput";
 import EditProfile from "./pages/EditProfile";
 import Countdown from "./pages/Countdown";
 import PrivateRoute from "./components/PrivateRoute";

@@ -68,8 +68,10 @@ export default function Home() {
   const isBurmese = user?.language_preference === "Bur";
   const t = (en, mm) => (isBurmese ? mm : en);
 
+  // Load organ statuses on mount, and again whenever ReportBubble
+  // signals that a daily report has finished generating.
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchOrganStatus = async () => {
       try {
         const token = localStorage.getItem("token");
         const response = await axios.get("/latest-organ-status", {
@@ -86,13 +88,11 @@ export default function Home() {
         setLoading(false);
       }
     };
-    fetchUser();
-  }, []);
 
-  useEffect(() => {
-    const refresh = () => fetchData(); // your function that loads organ scores
-    window.addEventListener("reportCompleted", refresh);
-    return () => window.removeEventListener("reportCompleted", refresh);
+    fetchOrganStatus();
+    window.addEventListener("reportCompleted", fetchOrganStatus);
+    return () =>
+      window.removeEventListener("reportCompleted", fetchOrganStatus);
   }, []);
 
   const getGreeting = () => {
