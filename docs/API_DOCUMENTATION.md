@@ -244,9 +244,14 @@ Rule: `answered_today = today_answers_count >= total_daily_questions`, where `to
 ```json
 { "message": "Report generation started", "health_report_id": 21, "status": "processing" }
 ```
-**Errors:** 400 `{"message":"No answers provided"}`. **500** if a report already exists for this user and local date: the DB unique key is violated **after** the answers have been saved.
+**Errors:** 400 `{"message":"No answers provided"}`.
 
-Side effects: inserts `user_answers` and `health_reports` (`pending`), and queues `GenerateDailyHealthReportJob`. A queue worker must be running.
+**409** if a report already exists for this user and local date (nothing is saved):
+```json
+{ "message": "Daily check-in already submitted for this date", "code": "already_submitted", "health_report_id": 21, "status": "pending" }
+```
+
+Side effects: inserts `user_answers` and `health_reports` (`pending`) in one transaction, then queues `GenerateDailyHealthReportJob`. A queue worker must be running.
 
 ### GET `/report-status/{id}`
 

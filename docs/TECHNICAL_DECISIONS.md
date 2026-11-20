@@ -27,7 +27,7 @@ Older notes referenced as evidence:
 | TD-07 | Database queue driver | Active | Partly |
 | TD-08 | Client polling with simulated progress (Report Bubble) | Active | ✅ Yes |
 | TD-09 | Store full AI JSON per organ plus a separate score history table | Active | ❓ No |
-| TD-10 | Score continuity enforced by the AI prompt (±2/day, default 75) | Active | ❓ No |
+| TD-10 | Score continuity: ±2/day and 0–100, asked in the AI prompt and enforced by the job (default 75) | Active | ❓ No |
 | TD-11 | Bilingual content in paired `_en` / `_mm` columns; inline UI translations | Active | ❓ No |
 | TD-12 | User-local dates from a client-supplied timezone | Active | ❓ No |
 | TD-13 | Questionnaire drafts in `localStorage` | Active | ❓ No |
@@ -99,7 +99,7 @@ Older notes referenced as evidence:
 | **Context** | Introduced July 2026 (migrations `2026_07_11_*`; "new system architecture" commit). The previous synchronous implementation is still in `AnswerController` as commented-out code |
 | **Reasoning** (documented) | From the architecture note: the synchronous flow took "2–3 min" with a "~50%" success rate and "No retries"; the asynchronous flow returns instantly and gains automatic retries |
 | **Alternatives** (documented) | The previous synchronous request–response flow |
-| **Consequences** | A queue worker is mandatory; new `status` and `job_params` columns; retry endpoint; client polling (TD-08). Gaps: the job has no transaction or idempotency, and `retry_after` (90 s) < AI timeout (240 s). The older note's claimed **409 Conflict** for duplicates is **not implemented** (a 500 occurs instead) |
+| **Consequences** | A queue worker is mandatory; new `status` and `job_params` columns; retry endpoint; client polling (TD-08). Since 2026-11-20 the job saves in one transaction with `updateOrCreate`, skips already completed reports, has a 280 s timeout, and the database queue's `retry_after` is 300 s (was 90 s). A duplicate same-day submission returns **409 Conflict** (implemented 2026-11-20) |
 | **Evidence** | `Jobs/GenerateDailyHealthReportJob.php`, `AnswerController::submitDaily/reportStatus/retryReport`, architecture note §1, §3 |
 
 ## TD-07: Database queue driver
@@ -127,7 +127,7 @@ Older notes referenced as evidence:
 |---|---|
 | **Decision** | Each daily organ result is stored twice: the whole AI object in `health_report_organs.ai_response` (JSON) and the score in `organ_score_histories` |
 | **Reasoning** | ❓ Unknown |
-| **Consequences** | Charts and "previous score" lookups use a simple indexed table; detail screens read the flexible JSON; the two copies can diverge after partial failures |
+| **Consequences** | Charts and "previous score" lookups use a simple indexed table; detail screens read the flexible JSON; both copies are written in one transaction (since 2026-11-20), so they no longer diverge after partial failures |
 | **Evidence** | `GenerateDailyHealthReportJob::handle`, `OrganChartController`, `OrganReportController` |
 
 ## TD-10: Score continuity enforced by the AI prompt
@@ -136,7 +136,7 @@ Older notes referenced as evidence:
 |---|---|
 | **Decision** | The daily prompt passes the previous scores and instructs the model to change each score by at most ±2 within 0–100; missing history defaults to 75 |
 | **Reasoning** | ❓ Unknown (the intent appears to be smooth trends, but this is not documented) |
-| **Consequences** | The backend does **not** validate or clamp the returned scores, so a non-compliant model response is stored as is. Question-option `score` values in the DB are not used in any calculation |
+| **Consequences** | Since 2026-11-20 the job also enforces the rule: scores are rounded and kept within previous ±2 and 0–100, a non-numeric score keeps the previous one, and a missing organ makes the attempt fail and retry. Question-option `score` values in the DB are not used in any calculation |
 | **Evidence** | Prompt in `GenerateDailyHealthReportJob`, `OrganScoreController::getLatestOrganScores` |
 
 ## TD-11: Bilingual content storage and UI translation
@@ -219,7 +219,7 @@ Older notes referenced as evidence:
 
 1. Why bearer tokens rather than Sanctum's SPA cookie mode (TD-02)?
 2. Which AI model is the intended long-term choice, and is a paid model planned (TD-05)?
-3. Is the ±2 daily score limit a product requirement, and should the backend enforce it (TD-10)?
+3. ~~Should the backend enforce the ±2 daily score limit (TD-10)?~~ Enforced since 2026-11-20 with the owner's approval. Why ±2 was chosen is still undocumented.
 4. ~~Should the XAMPP schema be turned into migrations and seeders (TD-16)?~~ Done 2026-11-20.
 5. ~~Should the legacy `tracks` code be removed (TD-17)?~~ Done 2026-11-20.
 6. What is the intended design and timeline for the Report Store (TD-18)?

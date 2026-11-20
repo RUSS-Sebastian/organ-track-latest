@@ -16,6 +16,8 @@ use App\Models\HealthReportOrgan;
 use App\Models\OrganScoreHistory;
 use App\Http\Controllers\OrganScoreController;
 use App\Jobs\GenerateDailyHealthReportJob;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 
 class AnswerController extends Controller
@@ -305,7 +307,17 @@ class AnswerController extends Controller
             return response()->json(['message' => 'No answers provided'], 400);
         }
 
+        // One daily report per user per day: refuse before saving anything.
+        $existingReport = HealthReport::where('user_id', $userId)
+            ->where('report_date', $reportDate)
+            ->first();
+
+        if ($existingReport) {
+            return $this->dailyAlreadySubmitted($existingReport);
+        }
+
         $aiFormat = [];
+        $answerRows = [];
 
         // Collect IDs
         $questionIds = collect($answers)->pluck('question_id');
@@ -325,21 +337,13 @@ class AnswerController extends Controller
                     'answer_text' => $option->option_text_en
                 ];
 
-                try {
-                    UserAnswer::create([
-                        'user_id' => $userId,
-                        'question_id' => $question->id,
-                        'option_id' => $option->id,
-                        'answered_date' => $now
-                    ]);
-                } catch (\Exception $e) {
-                    Log::error('submitDaily: Failed to save UserAnswer', [
-                        'user_id' => $userId,
-                        'question_id' => $question->id,
-                        'option_id' => $option->id,
-                        'error' => $e->getMessage()
-                    ]);
-                }
+                // Saved together with the report below.
+                $answerRows[] = [
+                    'user_id' => $userId,
+                    'question_id' => $question->id,
+                    'option_id' => $option->id,
+                    'answered_date' => $now
+                ];
             }
         }
 
@@ -372,20 +376,36 @@ class AnswerController extends Controller
         }
 
         // ----- NEW ASYNCHRONOUS FLOW -----
-        // Create pending HealthReport
-        $healthReport = HealthReport::create([
-            'user_id'     => $userId,
-            'report_date' => $reportDate,
-            'status'      => 'pending',
-            'job_params'  => json_encode([
-                'formattedQA' => $formattedQA,
-                'prevScores'  => $prevScores,
-                'genderOrgan' => $genderOrgan,
-                'organMap'    => $organMap,
-            ]),
-        ]);
+        // Save the answers and the pending HealthReport together, so a
+        // rejected submission leaves no answers behind.
+        try {
+            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $organMap) {
+                foreach ($answerRows as $row) {
+                    UserAnswer::create($row);
+                }
 
-        // Dispatch job
+                return HealthReport::create([
+                    'user_id'     => $userId,
+                    'report_date' => $reportDate,
+                    'status'      => 'pending',
+                    'job_params'  => json_encode([
+                        'formattedQA' => $formattedQA,
+                        'prevScores'  => $prevScores,
+                        'genderOrgan' => $genderOrgan,
+                        'organMap'    => $organMap,
+                    ]),
+                ]);
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            // Two submissions raced past the check above; the other one won.
+            $existingReport = HealthReport::where('user_id', $userId)
+                ->where('report_date', $reportDate)
+                ->first();
+
+            return $this->dailyAlreadySubmitted($existingReport);
+        }
+
+        // Dispatch job (after the transaction has committed)
         GenerateDailyHealthReportJob::dispatch(
             $healthReport->id,
             $formattedQA,
@@ -401,6 +421,20 @@ class AnswerController extends Controller
             'health_report_id'  => $healthReport->id,
             'status'            => 'processing',
         ]);
+    }
+
+    /**
+     * 409 response for a second daily check-in on the same date.
+     * Includes the existing report so the client can show its progress.
+     */
+    private function dailyAlreadySubmitted(?HealthReport $report)
+    {
+        return response()->json([
+            'message'          => 'Daily check-in already submitted for this date',
+            'code'             => 'already_submitted',
+            'health_report_id' => $report?->id,
+            'status'           => $report?->status,
+        ], 409);
     }
 
     /**

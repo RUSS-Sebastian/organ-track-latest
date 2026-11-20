@@ -223,27 +223,36 @@ sequenceDiagram
 | Delay between attempts | `$backoff = 10` seconds |
 | AI model | `inclusionai/ling-3.0-flash:free` (in `AiReportService`) |
 | HTTP timeout | 240 s (connect 30 s) |
+| Job timeout | `$timeout = 280` s; queue `retry_after` is 300 s (`config/queue.php`) so a slow job is not started twice |
 
-Steps: set `processing` → build prompt → call `AiReportService::generateDailyHealthReportAI` → on `null`, throw (which triggers a retry) → map each returned organ name to an ID with `organMap` (unknown names are skipped) → create `HealthReportOrgan` (full organ JSON) and `OrganScoreHistory` (score, default 75) → set `completed`. `failed()` sets `failed` after the final attempt.
+Steps (since 2026-11-20):
+1. Skip if the report is already `completed`, so a duplicate run never calls the AI again.
+2. Set `processing`, build the prompt and call `AiReportService::generateDailyHealthReportAI`. On `null`, throw, which triggers a retry.
+3. **Validate** the result. Every expected organ (14 common + the gender organ) must be present; names are matched case-insensitively and extra organs are ignored. A missing organ throws, which triggers a retry, and nothing is saved.
+4. **Bound scores:** round to an integer, keep within previous score ±2 and within 0–100. A missing or non-numeric score keeps the previous score. The previous score defaults to 75. The bounded score is also written into the saved organ JSON. Adjustments are logged.
+5. In **one transaction**, `updateOrCreate` each `HealthReportOrgan` and `OrganScoreHistory` row and set `completed`. A retry after a failure, or a duplicate run, overwrites rows instead of duplicating them.
+
+`failed()` sets `failed` after the final attempt.
 
 `AiReportService` strips Markdown code fences and control characters, rejects output that does not end with `}`, and requires an `organs` key.
 
 ### Business rules
 
-- **One report per user per day.** This is enforced only by the database unique key `unique_user_report (user_id, report_date)` (in the live DB and, since 2026-11-20, in the migrations).
+- **One report per user per day.** `submitDaily` checks for an existing report first and returns **409** with that report's ID and status. The database unique key `unique_user_report (user_id, report_date)` is the backstop for two simultaneous submissions, which also return 409.
 - **Answered today** = (non-symptom answers dated `today`) ≥ (count of active daily questions).
-- **Score change is limited to ±2 per day.** This is an instruction to the AI and is **not validated** by the backend.
+- **Score change is limited to ±2 per day, within 0–100.** The AI is told this in the prompt, and since 2026-11-20 the job also enforces it before saving.
 - The client requires every question to be answered before submitting. The server does **not** check completeness.
 
 ### Edge cases and known gaps
 
 | Situation | Current behavior |
 |---|---|
-| Second submission on the same day | `user_answers` rows are saved first, then `HealthReport::create` violates the unique key → unhandled **500**. The answers are not rolled back. (No 409 handling exists, despite what the older architecture note says.) |
+| Second submission on the same day | **409** `{code: "already_submitted", health_report_id, status}` before anything is saved. Answers and report are written in one transaction, so a rejected submission leaves no answers. The client shows a bilingual "already submitted today" message, shows the existing report's progress bubble if it is not completed, and returns Home. *(Fixed 2026-11-20; before, this was a 500 that left duplicate answers.)* |
 | Queue worker not running | The report stays `pending` forever and the bubble keeps polling. The development database contains 6 `pending` reports. |
 | AI fails 3 times | Status becomes `failed` → red bubble → **Try Again** calls `POST /retry-report/{id}` |
-| Retry after partial save | The job does not use a transaction. Rows saved before a failure stay, so a retry can create duplicate `health_report_organs` rows or violate `unique_user_organ_date` on `organ_score_histories`. *(Inferred from code; not reproduced.)* |
-| Long AI call vs. queue `retry_after` | `config/queue.php` sets `retry_after = 90` s while the AI timeout is 240 s, so a slow job can be released and started a second time while the first is still running. *(Inferred from configuration; not reproduced.)* |
+| Retry after partial save | *Fixed 2026-11-20:* results are saved in one transaction with `updateOrCreate`, so a retry cannot duplicate rows or hit `unique_user_organ_date`. Covered by tests |
+| Long AI call vs. queue `retry_after` | *Fixed 2026-11-20:* `retry_after` is 300 s (was 90 s), above the job's 280 s timeout. A duplicate run of a completed report is skipped |
+| AI returns too few organs or bad scores | Missing organ → attempt fails and retries (up to 3). Out-of-range or non-numeric scores are bounded, not rejected |
 | Page refresh during generation | `pendingReportId` persists. The bubble restarts polling and its simulated progress (which climbs to 90 % and holds until real completion). |
 | Bubble "Cancel" on failure | Clears `pendingReportId`. The bubble disappears, but the report stays `failed` in the DB. |
 | Countdown test mode | `ENABLE_TEST_MODE = false` in `Countdown.jsx`. When enabled, it shows controls to simulate the timer. |

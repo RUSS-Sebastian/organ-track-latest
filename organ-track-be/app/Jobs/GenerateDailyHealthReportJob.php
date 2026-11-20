@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class GenerateDailyHealthReportJob implements ShouldQueue
@@ -19,6 +20,17 @@ class GenerateDailyHealthReportJob implements ShouldQueue
 
     public $tries = 3;      // Retry up to 3 times
     public $backoff = 10;   // Wait 10 seconds between retries
+
+    // The AI request can take up to 30 s to connect plus 240 s to respond
+    // (AiReportService). Must stay below the queue's retry_after
+    // (config/queue.php), or the job may be started a second time.
+    public $timeout = 280;
+
+    // A score may move at most this much from the previous score per day.
+    public const MAX_DAILY_CHANGE = 2;
+
+    // Score assumed when an organ has no previous score.
+    public const DEFAULT_SCORE = 75;
 
     protected $healthReportId;
     protected $formattedQA;
@@ -41,6 +53,13 @@ class GenerateDailyHealthReportJob implements ShouldQueue
 
         if (!$report) {
             Log::error('GenerateDailyHealthReportJob: Report not found', ['id' => $this->healthReportId]);
+            return;
+        }
+
+        // A duplicate run (e.g. the queue released the job again) must not
+        // call the AI a second time or change a finished report.
+        if ($report->status === 'completed') {
+            Log::info('GenerateDailyHealthReportJob: Already completed, skipping', ['id' => $report->id]);
             return;
         }
 
@@ -147,34 +166,114 @@ class GenerateDailyHealthReportJob implements ShouldQueue
             throw new \Exception('AI report generation failed');
         }
 
-        // Save organ data
-        foreach ($result['organs'] as $organData) {
-            $organName = $organData['name'];
-            $organId = $this->organMap[$organName] ?? null;
+        // Throws (and so retries) if any expected organ is missing.
+        $organs = $this->normalizeOrgans($result['organs']);
 
-            if (!$organId) {
-                Log::warning('Job: Organ ID not found for', ['organ' => $organName]);
+        // Save everything or nothing. updateOrCreate makes a retry after a
+        // partial failure, or a duplicate run, overwrite rows instead of
+        // inserting duplicates.
+        DB::transaction(function () use ($report, $organs) {
+            foreach ($organs as $organId => $organData) {
+                HealthReportOrgan::updateOrCreate(
+                    ['health_report_id' => $report->id, 'organ_id' => $organId],
+                    ['ai_response' => $organData],
+                );
+
+                OrganScoreHistory::updateOrCreate(
+                    ['user_id' => $report->user_id, 'organ_id' => $organId, 'report_date' => $report->report_date],
+                    ['score' => $organData['score']],
+                );
+            }
+
+            $report->update(['status' => 'completed']);
+        });
+
+        Log::info('GenerateDailyHealthReportJob: Completed', ['report_id' => $this->healthReportId]);
+    }
+
+    /**
+     * Match the AI's organs to the 15 expected organs and bound their scores.
+     *
+     * Returns [organ_id => organ data] with a canonical `name` and a bounded
+     * integer `score`. Organ names are matched case-insensitively; extra or
+     * unknown organs are ignored.
+     *
+     * @throws \RuntimeException when an expected organ is missing
+     */
+    protected function normalizeOrgans($aiOrgans): array
+    {
+        $byName = [];
+        foreach ((array) $aiOrgans as $organ) {
+            if (is_array($organ) && isset($organ['name']) && is_string($organ['name'])) {
+                $byName[mb_strtolower(trim($organ['name']))] ??= $organ;
+            }
+        }
+
+        $normalized = [];
+        $missing = [];
+
+        foreach ($this->expectedOrganNames() as $name) {
+            $organ = $byName[mb_strtolower($name)] ?? null;
+            $organId = $this->organMap[$name] ?? null;
+
+            if (!$organ || !$organId) {
+                $missing[] = $name;
                 continue;
             }
 
-            $score = $organData['score'] ?? 75;
+            $organ['name'] = $name;
+            $organ['score'] = $this->boundScore($name, $organ['score'] ?? null);
+            $normalized[$organId] = $organ;
+        }
 
-            HealthReportOrgan::create([
-                'health_report_id' => $this->healthReportId,
-                'organ_id'         => $organId,
-                'ai_response'      => $organData,
+        if ($missing) {
+            throw new \RuntimeException('AI response is missing organs: ' . implode(', ', $missing));
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * The 14 common organs plus the user's gender-specific organ.
+     */
+    protected function expectedOrganNames(): array
+    {
+        $common = array_diff(array_keys($this->organMap), ['Prostate', 'Uterus']);
+
+        return [...array_values($common), $this->genderOrgan];
+    }
+
+    /**
+     * Keep the score within MAX_DAILY_CHANGE of the previous score and
+     * within 0–100. A missing or non-numeric score keeps the previous one.
+     */
+    protected function boundScore(string $organName, $rawScore): int
+    {
+        $previous = (int) round($this->prevScores[$organName] ?? self::DEFAULT_SCORE);
+
+        if (!is_numeric($rawScore)) {
+            Log::warning('GenerateDailyHealthReportJob: Invalid score, keeping previous', [
+                'report_id' => $this->healthReportId,
+                'organ'     => $organName,
+                'score'     => $rawScore,
             ]);
+            return $previous;
+        }
 
-            OrganScoreHistory::create([
-                'user_id'    => $report->user_id,
-                'organ_id'   => $organId,
-                'report_date'=> $report->report_date,
-                'score'      => $score,
+        $score = (int) round($rawScore);
+        $bounded = max($previous - self::MAX_DAILY_CHANGE, min($previous + self::MAX_DAILY_CHANGE, $score));
+        $bounded = max(0, min(100, $bounded));
+
+        if ($bounded !== $score) {
+            Log::info('GenerateDailyHealthReportJob: Score adjusted', [
+                'report_id' => $this->healthReportId,
+                'organ'     => $organName,
+                'ai_score'  => $score,
+                'saved'     => $bounded,
             ]);
         }
 
-        $report->update(['status' => 'completed']);
-        Log::info('GenerateDailyHealthReportJob: Completed', ['report_id' => $this->healthReportId]);
+        return $bounded;
     }
 
     /**

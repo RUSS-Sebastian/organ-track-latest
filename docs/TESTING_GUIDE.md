@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** the backend has only the two example tests that ship with Laravel, and the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
+> **Current state in one line:** the backend has 11 feature tests for the daily-report flow (added 2026-11-20) plus Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Area | Tool | Configured in | Test files |
 |---|---|---|---|
-| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | `tests/Unit/ExampleTest.php`, `tests/Feature/ExampleTest.php` |
-| Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | not used yet |
+| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests, `tests/Feature/GenerateDailyHealthReportJobTest.php`, `tests/Feature/DailySubmissionTest.php` |
+| Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()` |
 | Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
 | Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
 | Backend style | Laravel Pint | `composer.json` (dev) | no `pint.json` |
@@ -51,7 +51,7 @@ npm run build
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **2 passed** (2 assertions): `Unit\ExampleTest` (`true` is `true`), `Feature\ExampleTest` (`GET /` returns 200) |
+| `php artisan test` | ✅ **13 passed** (44 assertions): `GenerateDailyHealthReportJobTest` (8), `DailySubmissionTest` (3), and the two example tests. 7 of the new tests were confirmed to **fail** against the pre-2026-11-20 code |
 | `npm run lint` | ❌ **33 problems: 21 errors, 12 warnings** (was 37 before the 2026-11-20 fixes) |
 | `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
 
@@ -69,7 +69,7 @@ The two `no-undef` errors found earlier were real runtime defects: `axios` in `u
 
 ## 4. Current testing limitations
 
-1. No automated coverage of any OrganTRACK feature: auth, questionnaires, reports, ownership checks, charts.
+1. Only the daily check-in and report job are covered (since 2026-11-20). No automated coverage of auth, symptom reports, ownership checks or charts.
 2. ~~The schema cannot be built from migrations.~~ Resolved 2026-11-20; database tests are now possible, but none have been written.
 3. AI responses are non-deterministic and come from an external paid/free-tier service, so they must be faked.
 4. No frontend unit, component or end-to-end tests.
@@ -90,11 +90,11 @@ Recommended priorities, based on the risk found in the code. None of these tests
 | 4 | Expired token (`expires_at` in the past) | 401 |
 | 5 | `GET /report-status/{id}` for another user's report | 404 |
 | 6 | `PUT/DELETE /tracks/{id}` for another user's track | 404 |
-| 7 | `POST /submit-daily` with `Queue::fake()` | 200; `health_reports.status = pending`; job pushed with the correct `organMap` |
-| 8 | `GenerateDailyHealthReportJob::handle` with `Http::fake()` returning 15 organs | 15 `health_report_organs` + 15 `organ_score_histories`; status `completed` |
+| 7 | ✅ *Done* `POST /submit-daily` with `Queue::fake()` | 200; `health_reports.status = pending`; job pushed |
+| 8 | ✅ *Done* `GenerateDailyHealthReportJob::handle` with `Http::fake()` returning 15 organs | 15 `health_report_organs` + 15 `organ_score_histories`; status `completed` |
 | 9 | Job with AI returning invalid JSON | Exception → retries; after the last attempt `failed()` sets `failed` |
-| 10 | `POST /retry-report/{id}` when not failed / when failed | 400 / 200 and job dispatched |
-| 11 | Second `POST /submit-daily` on the same day | Currently 500 (documents the gap; a fix should return 409) |
+| 10 | `POST /retry-report/{id}` when not failed / when failed | 400 / 200 and job dispatched (✅ *failed case done*) |
+| 11 | ✅ *Done* Second `POST /submit-daily` on the same day | 409, nothing saved |
 | 12 | `GET /daily-check` before and after answering all daily questions | `answered_today` false → true |
 | 13 | `GET /latest-organ-status` status thresholds (59 / 60 / 74 / 75) | Needs Attention / Moderate / Moderate / Good |
 | 14 | `GET /organ-report-specific/{id}?date=` with no report | `is_fallback: true` |

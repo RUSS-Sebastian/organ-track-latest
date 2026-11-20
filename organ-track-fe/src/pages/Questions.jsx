@@ -51,6 +51,10 @@ const translations = {
     en: "Submitted successfully!",
     mm: "အောင်မြင်စွာ တင်ပြပြီးပါပြီ။",
   },
+  alreadySubmittedToday: {
+    en: "You have already submitted today's check-in.",
+    mm: "ယနေ့အတွက် နေ့စဉ်မှတ်တမ်းကို တင်ပြပြီးပါပြီ။",
+  },
 };
 
 export default function Questions() {
@@ -225,6 +229,24 @@ export default function Questions() {
         );
         navigate("/"); // go to home
       } catch (err) {
+        // Today's check-in already exists: show its progress instead.
+        if (err.response?.status === 409) {
+          const { health_report_id, status } = err.response.data ?? {};
+          if (health_report_id && status !== "completed") {
+            localStorage.setItem("pendingReportId", health_report_id);
+            window.dispatchEvent(new Event("pendingReportChanged"));
+          }
+          const draftKey = getDraftKey(organId);
+          if (draftKey) localStorage.removeItem(draftKey);
+          alert(
+            t(
+              translations.alreadySubmittedToday.en,
+              translations.alreadySubmittedToday.mm,
+            ),
+          );
+          navigate("/");
+          return;
+        }
         console.error("Submission failed:", err);
         setSubmitting(false);
         alert(

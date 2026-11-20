@@ -155,7 +155,7 @@ npm run dev            # Vite dev server, http://localhost:5173
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
 | `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 33 problems (21 errors, 12 warnings) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 2 passed (example tests only) |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 13 passed |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 27 routes |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |

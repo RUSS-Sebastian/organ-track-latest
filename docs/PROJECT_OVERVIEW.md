@@ -80,7 +80,7 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 | **Symptom question** | A `questions` row with `category_type = 'Symptom'` linked to one organ | `questions` table |
 | **Question option** | An answer choice with English and Burmese text and a numeric `score` (0–3 in the development data). The `score` is **not used** by any backend logic; the AI receives only the English text | `question_options` table |
 | **Health report** (daily) | One per user per calendar day (`UNIQUE(user_id, report_date)` in the live DB). Lifecycle: `pending → processing → completed / failed` | `health_reports` |
-| **Organ score** | Integer 0–100 per organ per day. Defaults to **75** when no history exists. The AI prompt limits change to **±2 per day**. The backend does not enforce this; it trusts the AI | `organ_score_histories`, `GenerateDailyHealthReportJob` prompt |
+| **Organ score** | Integer 0–100 per organ per day. Defaults to **75** when no history exists. The AI prompt limits change to **±2 per day**, and the backend enforces it (and 0–100) before saving | `organ_score_histories`, `GenerateDailyHealthReportJob` prompt |
 | **Organ status** | Derived from the score: **≥ 75 Good**, **60–74 Moderate**, **< 60 Needs Attention** | `OrganScoreController::getLatestOrganStatus` |
 | **Track** (symptom report) | An `ai_reports` row with a user-editable `report_name` (default `Track - {id}`). The frontend calls these "tracks". Not the same thing as the legacy `tracks` table | `ai_reports` |
 | **Risk level** | AI-provided `Good`, `Moderate` or `High` for a symptom report; `Unknown` if the AI response was empty | `AnswerController::getReportById` |

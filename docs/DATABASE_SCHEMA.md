@@ -265,7 +265,7 @@ In the dev data, reports 1–6 (March 2026) have organ results but status `pendi
 | `organ_id` | bigint unsigned | no | FK → `organs.id` (no delete action, i.e. RESTRICT) |
 | `ai_response` | JSON | yes | `{name, score, summary, positive_effects[], negative_effects[], identified_conditions[], recommendations[]}`. Cast to `array` |
 
-No uniqueness on `(health_report_id, organ_id)`.
+No unique key on `(health_report_id, organ_id)`. Since 2026-11-20 the job writes these rows with `updateOrCreate` inside a transaction, so it no longer creates duplicates.
 
 ### 4.10 `organ_score_histories`
 
@@ -332,7 +332,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 ## 6. Important business relationships
 
 - **Daily vs. symptom answers** share `user_answers` and are told apart only by `ai_report_id IS NULL`.
-- **One daily report per day** is enforced only by the live unique key on `health_reports`.
+- **One daily report per day** is checked in `submitDaily` (409) and backed by the unique key on `health_reports`.
 - **Organ scores** exist twice: inside `health_report_organs.ai_response.score` (shown on Home and organ detail) and in `organ_score_histories.score` (used for charts, the fallback score and the AI's "previous scores"). Both are written by the same job, so they stay consistent unless a partial failure occurs.
 - **Deleting a user** cascades to answers, AI reports, health reports (and their organ rows) and score histories. Sanctum tokens are polymorphic and have **no FK**, so they are not deleted automatically.
 - **Deleting a symptom report** (`DELETE /api/tracks/{id}`) cascades to its `user_answers`.
