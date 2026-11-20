@@ -173,20 +173,6 @@ function EachOrgan() {
     return <div className="text-center mt-10 mx-auto">Loading...</div>;
   if (!organData)
     return <div className="text-center mt-10 mx-auto">No data found</div>;
-  /*const chartShapes = {
-    week: {
-      current: "10,90 40,60 70,75 100,40 130,70 160,50 190,65 220,35",
-      previous: "10,80 40,50 70,65 100,30 130,60 160,40 190,55 220,25",
-    },
-    month: {
-      current: "10,85 30,60 60,70 90,45 120,55 150,35 190,65 220,40",
-      previous: "10,70 30,50 60,55 90,35 120,45 150,30 190,55 220,30",
-    },
-    year: {
-      current: "10,95 30,70 60,80 90,55 120,60 150,40 180,85 210,35 230,60",
-      previous: null,
-    },
-  };*/
 
   const currentPoints = generateSVGPoints(chartData.current);
   const previousPoints =
@@ -208,11 +194,6 @@ function EachOrgan() {
     setActiveRange(rangeOrder[nextIdx]);
   };
 
-  /*const xLabelPositions = xLabelMap[activeRange].map((label, index, arr) => {
-    const count = arr.length - 1 || 1;
-    const x = 10 + (220 * index) / count;
-    return { label, x };
-  });*/
 
   return (
     // Outer wrapper: full width, minimum 320px, no height restriction
