@@ -42,9 +42,9 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 1. User opens `/register` (`pages/Register.jsx`).
 2. User fills in name, email, password, confirm password and gender, and ticks the terms checkbox.
-3. The "terms and conditions" link navigates to `/terms`, passing the in-progress form and language in router state. `Terms.jsx` can send the user back with `termsAccepted`, and the form is restored.
+3. The "Terms of Service" link navigates to `/terms`, passing the in-progress form (without the passwords) and language in router state. The passwords are kept in memory only (`utils/registerDraft.js`), so they never enter browser history. `Terms.jsx` can send the user back with `termsAccepted`, and the form, passwords included, is restored.
 4. On submit, the client validates fields, then sends `POST /api/register`.
-5. On success the browser shows an alert and does a full page load to `/login?lang=<lang>`. **No token is issued at registration.**
+5. On success the app goes to `/login` with `{lang, registered: true, email}` in router state: Login shows "Your account has been created" and pre-fills the email. **No token is issued at registration.**
 
 **Backend:** `AuthController::register` validates, hashes the password with `Hash::make` (bcrypt) and creates the `User`.
 
@@ -63,7 +63,8 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 **Edge cases**
 
-- On any API error the form is **reset**, including the fields that were valid.
+- On an API error the form keeps what the user typed (since 2026-11-21; it used to reset). A 422 "email taken" shows a bilingual message on the email field; 429 and network errors have their own messages.
+- The 2026-11-21 redesign (`components/auth/`) shows a live password checklist, gender as two large choices with a note on why it is needed, and all validation messages in English and Burmese.
 - Registration and profile update both require at least 8 characters (aligned on 2026-11-20; registration used to accept 6).
 - `POST /register` is limited to 5 requests per minute per IP.
 
@@ -76,12 +77,12 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 **User journey**
 
 1. User opens `/login` (`pages/Login.jsx`) and enters email and password.
-2. Client validates presence and email format, then sends `POST /api/login`.
+2. Client validates presence and email format, then sends `POST /api/login`. Errors are shown in English or Burmese: wrong email or password (401/422), too many attempts (429) or no connection. After a failed attempt only the password is cleared. The page language comes from router state, `?lang=`, or the landing page choice.
 3. On success the token is saved to `localStorage["token"]` and pushed into `UserContext` with `setToken`.
 4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress bubble resumes; otherwise (404/401) it is removed.
 5. Navigate to `/`.
 
-**Session restore:** on every app load, `UserProvider` (`context/UserContext.jsx`) reads the token and calls `GET /api/me`. While loading, a full-screen spinner replaces the whole app. If the call fails, `user` becomes `null`, but the token is **not** removed.
+**Session restore:** on every app load, `UserProvider` (`context/UserContext.jsx`) reads the token and calls `GET /api/me`. While the first user data loads (token present, no user yet), a branded loading screen replaces the app; it fades in after 0.25 s so fast loads do not flash it. Later refreshes (`refreshUser()`, e.g. after a language change) keep the current page on screen (since 2026-11-21; before, every refresh replaced the whole app with a spinner). If the call fails, `user` becomes `null`, but the token is **not** removed.
 
 **Backend:** `AuthController::login` looks up the user by email, checks the password with `Hash::check`, and creates a Sanctum token named `api-token` that expires **7 days** after creation.
 
@@ -308,7 +309,7 @@ Steps (since 2026-11-20):
 | Report detail | `pages/ReportDetails.jsx` (`/report-details`) | **Hard-coded** sample data |
 | Backend | `Api/HealthAnalysisController::generatePrompt` | Builds a prompt and calls the AI, but **returns no response on success** |
 | Persistence | `Models/HealthRangeReport` → table `health_range_reports` | **Table does not exist** in migrations or in the development DB; the model is unused |
-| Navigation | — | No bottom-nav tab links to `/report`. `BottomNav.jsx` only highlights paths beginning with `/report` |
+| Navigation | — | No navigation item links to `/report`. A comment in `components/app/navItems.js` records that the Report Store tab is hidden on purpose |
 
 **Defects visible in the code** (inferred by reading; the endpoint was not executed because it calls a paid external API):
 
@@ -387,7 +388,7 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 ## 13. Landing and Terms pages ✅ Implemented
 
 - `/Landing` (`pages/LandingPage.jsx`): the public marketing page, redesigned on 2026-11-21. Sections live in `components/landing/` (header, hero with an HTML dashboard preview, how it works, features, organs, results guide with a safety note, FAQ, final call to action, footer); all text is in `components/landing/content.js` in English and Burmese. Copy describes only real features: the old fabricated testimonials, statistics and claims (HIPAA, doctor-reviewed, PDF downloads, no registration needed) were removed. Animations use GSAP, run once, and are skipped when the device asks for reduced motion. Organ images are resized copies in `assets/landing/`; prostate and uterus are shown as icons.
-- `/Terms` (`pages/Terms.jsx`): bilingual terms. When opened from registration, it returns the user to `/register` with the form state and the acceptance flag.
+- `/Terms` (`pages/Terms.jsx`): bilingual terms, redesigned on 2026-11-21 to match the landing page (same fonts, colours and language switch; `?lang=my` also works). Text lives in `components/terms/termsContent.js`. It opens with a plain-language "In short" summary, then 12 numbered sections with a contents list (sticky on desktop, collapsible on phones). When opened from registration (`state.from === "register"`) it shows an Accept / Decline box and returns the user to `/register` with the form state and the acceptance flag; Back returns to `/register`, otherwise to `/`. The text was corrected to match the app: results are written by an AI model (not fixed rules), and answers, previous scores and gender are sent to an external AI service (not name or email). The terms have not had legal review and have no real contact address yet.
 - `/` shows Home to a logged-in user. An anonymous visitor who opens the root URL is sent to `/Landing` (since 2026-11-21; before, they were sent to `/login` with an alert). Other protected pages still redirect to `/login`.
 
 ---

@@ -137,7 +137,7 @@ export default function LandingPage() {
   );
 
   return (
-    <div ref={rootRef} data-lang={lang} className="landing-root min-h-screen bg-white font-display text-body antialiased">
+    <div ref={rootRef} data-lang={lang} className="public-page min-h-screen bg-white font-display text-body antialiased">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-700 focus:px-5 focus:py-3 focus:font-semibold focus:text-white"

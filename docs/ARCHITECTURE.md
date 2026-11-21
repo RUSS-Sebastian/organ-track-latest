@@ -151,7 +151,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 |---|---|
 | `src/main.jsx` | Root render: `StrictMode` → `UserProvider` → `OrganProvider` → `App` |
 | `src/App.jsx` | `BrowserRouter`, global `ReportBubble`, all route definitions |
-| `src/Layout.jsx` | Authenticated shell: page `Outlet` + `BottomNav` |
+| `src/Layout.jsx` | Authenticated shell (redesigned 2026-11-21): desktop sidebar (`components/app/AppNav.jsx` `SideNav`, 1024px+), phone/tablet top bar and bottom tab bar (`TopBar`, `TabBar`), page `Outlet` in a max-1200px area. On every route change it scrolls to the top and fades the page in (GSAP, skipped for reduced motion). Nav items, labels (en/my) and the active-tab rules live in `components/app/navItems.js` |
 | `src/pages/` | Route-level screens |
 | `src/components/` | Reusable UI and feature widgets |
 | `src/context/` | `UserContext` (auth user), `OrganContext` (selected organ ID) |

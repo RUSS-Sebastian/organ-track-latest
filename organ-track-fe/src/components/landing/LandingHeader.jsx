@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import logo from "../../assets/landing/logo.png";
+import AnimatedLogo from "./AnimatedLogo";
 import { btnPrimary, container } from "./styles";
 
 const SECTIONS = ["how", "features", "organs", "faq"];
@@ -67,12 +67,7 @@ export default function LandingHeader({ t, lang, setLang, routeLang }) {
       }`}
     >
       <div className={`${container} flex h-16 items-center justify-between gap-3 lg:h-[72px]`}>
-        <a href="#top" onClick={closeMenu} className="flex shrink-0 items-center gap-2 rounded-lg">
-          <img src={logo} alt="" width="40" height="40" className="h-8 w-8 sm:h-10 sm:w-10" />
-          <span className="text-[1.05rem] font-extrabold tracking-tight text-ink sm:text-xl">
-            Organ<span className="text-brand-700">Track</span>
-          </span>
-        </a>
+        <AnimatedLogo href="#top" onClick={closeMenu} />
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {SECTIONS.map((id) => (

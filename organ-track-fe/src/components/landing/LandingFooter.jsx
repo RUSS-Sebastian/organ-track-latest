@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logo from "../../assets/landing/logo.png";
+import logo from "../../assets/landing/organtrack-logo.svg";
 import { container } from "./styles";
 
 const linkClass = "inline-flex min-h-10 items-center text-body transition-colors hover:text-brand-700";
@@ -10,7 +10,7 @@ export default function LandingFooter({ t, routeLang }) {
       <div className={`${container} grid gap-10 py-14 md:grid-cols-[1.6fr_1fr_1fr]`}>
         <div className="max-w-md">
           <a href="#top" className="inline-flex items-center gap-2 rounded-lg">
-            <img src={logo} alt="" width="40" height="40" className="h-10 w-10" loading="lazy" />
+            <img src={logo} alt="" width="41" height="58" className="h-12 w-auto" />
             <span className="text-xl font-extrabold tracking-tight text-ink">
               Organ<span className="text-brand-700">Track</span>
             </span>

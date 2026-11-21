@@ -23,43 +23,96 @@
   --font-display: "Plus Jakarta Sans", "Noto Sans Myanmar", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* ---- Landing page ---- */
+/* ---- Public pages (landing, terms): add class "public-page" to the page root ---- */
 /* EditProfile.css pads <body> by 15px on screens up to 768px, and because every
    page's CSS is loaded globally that padding reaches all pages. The landing
    page needs edge-to-edge sections, so cancel it here only. */
-body:has(.landing-root) {
+body:has(.public-page) {
   padding: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.landing-root) {
+  html:has(.public-page) {
     scroll-behavior: smooth;
   }
 }
 
-.landing-root {
+.public-page {
   font-size: 1.0625rem; /* 17px base: easier to read for older visitors */
 }
 
 @media (min-width: 1024px) {
-  .landing-root {
+  .public-page {
     font-size: 1.125rem;
   }
 }
 
 /* Burmese script needs more line height than Latin text to stay readable. */
-.landing-root[data-lang="mm"] :is(p, li) {
+.public-page[data-lang="mm"] :is(p, li) {
   line-height: 1.85;
 }
 
-.landing-root[data-lang="mm"] :is(h1, h2, h3) {
+.public-page[data-lang="mm"] :is(h1, h2, h3) {
   line-height: 1.6;
   letter-spacing: 0;
 }
 
-.landing-root :focus-visible {
+/* Text fields and the hidden gender radios show their own focus ring instead. */
+:is(.public-page, .app-shell) :focus-visible:not(input:not([type="checkbox"]), select, textarea) {
   outline: 3px solid #0b7a3e;
   outline-offset: 3px;
+}
+
+/* ---- Logged-in app shell (Layout.jsx) ---- */
+/* Same EditProfile.css body padding leak; the shell does its own spacing. */
+body:has(.app-shell) {
+  padding: 0;
+}
+
+/* Owner's request: no visible scrollbars in the logged-in app. Scrolling
+   still works (wheel, touchpad, keyboard, touch); only the bar is hidden. */
+html:has(.app-shell),
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+html:has(.app-shell)::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Floating report-progress bubble (ReportBubble.jsx): above the phone tab
+   bar, top-right on laptops where there is no tab bar. */
+.report-bubble {
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .report-bubble {
+    top: 24px;
+    right: 24px;
+    bottom: auto;
+  }
+}
+
+/* Loading screen (UserContext.jsx) */
+@keyframes splash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
 }
 /* Particle floating animation */
 @keyframes floatParticle {

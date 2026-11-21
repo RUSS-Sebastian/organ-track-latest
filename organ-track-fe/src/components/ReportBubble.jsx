@@ -184,13 +184,13 @@ const ReportBubble = () => {
 
   return (
     <>
-      {/* Floating bubble – top right corner */}
+      {/* Floating bubble: position comes from .report-bubble (index.css) */}
       <div
         onClick={handleBubbleClick}
+        className="report-bubble"
         style={{
           position: "fixed",
-          top: 20,
-          right: 20,
+          // top/right/bottom come from .report-bubble in index.css
           width: 60,
           height: 60,
           borderRadius: "50%",
