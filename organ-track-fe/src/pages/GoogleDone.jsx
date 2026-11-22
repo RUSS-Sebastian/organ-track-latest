@@ -12,7 +12,10 @@ import { btnPrimary } from "../components/landing/styles";
 
 const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
 
-/** Map a failed request to an error key: 410 means the one-time code or token ran out. */
+/**
+ * Map a failed request to an error key: 410 means the one-time code or token ran out.
+ * Anything else, such as 409 (email already linked to another Google account), is "failed".
+ */
 function errorKey(err) {
   if (!err.response) return "network";
   if (err.response.status === 410) return "expired";
@@ -58,14 +61,24 @@ export default function GoogleDone() {
     // Take the code out of the address bar and history. The language stays in router state.
     navigate("/auth/google/done", { replace: true, state: { lang } });
 
-    if (!code) {
+    // The nonce GoogleButton kept in this tab. Without it this is not the browser
+    // that started sign-in (or the tab was closed), so the code must not be used here.
+    let nonce = null;
+    try {
+      nonce = sessionStorage.getItem("googleNonce");
+      sessionStorage.removeItem("googleNonce");
+    } catch {
+      nonce = null;
+    }
+
+    if (!code || !nonce) {
       setError("expired");
       setPhase("error");
       return;
     }
 
     api
-      .post("/auth/google/exchange", { code })
+      .post("/auth/google/exchange", { code, nonce })
       .then(async (res) => {
         if (res.data.status === "needs_signup") {
           setProfile({ signupToken: res.data.signup_token, name: res.data.name, email: res.data.email });
@@ -106,7 +119,12 @@ export default function GoogleDone() {
 
     setIsSubmitting(true);
     try {
-      const res = await api.post("/auth/google/complete", { signup_token: profile.signupToken, gender, agree: true });
+      const res = await api.post("/auth/google/complete", {
+        signup_token: profile.signupToken,
+        gender,
+        agree: true,
+        language: lang === "my" ? "Bur" : "Eng",
+      });
       await finish(res.data);
     } catch (err) {
       setIsSubmitting(false);
