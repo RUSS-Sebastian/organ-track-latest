@@ -17,6 +17,7 @@ class CompleteGoogleSignupRequest extends FormRequest
             'signup_token' => 'required|string',
             'gender' => 'required|in:male,female',
             'agree' => 'accepted',
+            'language' => 'nullable|in:Eng,Bur',
         ];
     }
 }

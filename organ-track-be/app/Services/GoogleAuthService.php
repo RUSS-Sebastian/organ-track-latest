@@ -12,66 +12,83 @@ use Laravel\Socialite\Contracts\User as GoogleUser;
 
 class GoogleAuthService
 {
+    /** Seconds a one-time login code stays valid. */
+    public const CODE_TTL = 120;
+
+    /** Seconds a signup token stays valid (15 minutes). */
+    public const SIGNUP_TTL = 900;
+
     /**
-     * Resolve the Google user to a one-time login code (60 s, stored in the cache).
-     * Returns null when Google has not verified the email address.
+     * Keep the Google identity under a one-time login code (CODE_TTL seconds, in the cache).
+     * Nothing is written to the database here: matching and linking happen at exchange,
+     * in the browser that holds the nonce. Returns null when Google has not verified the email.
      */
-    public function createLoginCode(GoogleUser $googleUser, string $language): ?string
+    public function createLoginCode(GoogleUser $googleUser, string $language, string $nonceHash): ?string
     {
         $raw = (array) ($googleUser->user ?? []);
         if (($raw['email_verified'] ?? false) !== true) {
             return null;
         }
 
-        $googleId = (string) $googleUser->getId();
-        $email = Str::lower((string) $googleUser->getEmail());
-
-        $payload = $this->resolve($googleId, $email, (string) $googleUser->getName(), $language);
+        $payload = [
+            'google' => [
+                'id' => (string) $googleUser->getId(),
+                'name' => (string) $googleUser->getName(),
+                'email' => Str::lower((string) $googleUser->getEmail()),
+            ],
+            'language' => $language === 'Bur' ? 'Bur' : 'Eng',
+            'nonce_hash' => $nonceHash,
+        ];
 
         $code = Str::random(48);
-        Cache::put('google_code:'.hash('sha256', $code), $payload, 60);
+        Cache::put('google_code:'.hash('sha256', $code), $payload, self::CODE_TTL);
 
         return $code;
     }
 
     /**
-     * Exchange a one-time login code. Returns null when the code is unknown, expired or used.
+     * Exchange a one-time login code. The code is used up by any attempt. Returns null when
+     * the code is unknown, expired, used, or the nonce is not the one of the starting browser.
      *
      * @return array{status:string,...}|null
+     *
+     * @throws GoogleAccountConflict when the email belongs to an account linked to another Google id
      */
-    public function exchange(string $code): ?array
+    public function exchange(string $code, string $nonce): ?array
     {
         $payload = $this->consume('google_code', $code);
-        if (! is_array($payload)) {
+        if (! is_array($payload) || ! hash_equals((string) ($payload['nonce_hash'] ?? ''), hash('sha256', $nonce))) {
             return null;
         }
 
-        if (isset($payload['user_id'])) {
-            $user = User::find($payload['user_id']);
-            if (! $user) {
-                return null;
-            }
-
-            return $this->loggedIn($user, (bool) $payload['password_removed']);
+        $google = $payload['google'];
+        $existing = $this->resolveExisting($google['id'], $google['email']);
+        if ($existing) {
+            return $this->loggedIn($existing['user'], $existing['password_removed']);
         }
 
-        $signup = $payload['signup'];
         $token = Str::random(48);
-        Cache::put('google_signup:'.hash('sha256', $token), $signup, 900);
+        Cache::put('google_signup:'.hash('sha256', $token), [
+            'google_id' => $google['id'],
+            'name' => $google['name'],
+            'email' => $google['email'],
+            'language' => $payload['language'],
+        ], self::SIGNUP_TTL);
 
         return [
             'status' => 'needs_signup',
             'signup_token' => $token,
-            'name' => $signup['name'],
-            'email' => $signup['email'],
+            'name' => $google['name'],
+            'email' => $google['email'],
         ];
     }
 
     /**
-     * Finish sign-up with a signup token. Returns null when the token is unknown, expired,
-     * used, or the email now belongs to another Google account.
+     * Finish sign-up with a signup token. A language sent by the page wins over the cached one.
+     * Returns null when the token is unknown, expired, used, or the email now belongs to
+     * another Google account.
      */
-    public function completeSignup(string $signupToken, string $gender): ?array
+    public function completeSignup(string $signupToken, string $gender, ?string $language = null): ?array
     {
         $signup = $this->consume('google_signup', $signupToken);
         if (! is_array($signup)) {
@@ -85,7 +102,7 @@ class GoogleAuthService
         }
 
         if ($existing) {
-            return $this->loggedIn(User::findOrFail($existing['user_id']), $existing['password_removed']);
+            return $this->loggedIn($existing['user'], $existing['password_removed']);
         }
 
         $user = new User(['name' => $signup['name'], 'email' => $signup['email'], 'gender' => $gender]);
@@ -93,7 +110,7 @@ class GoogleAuthService
             $user->forceFill([
                 'google_id' => $signup['google_id'],
                 'password' => null,
-                'language_preference' => $signup['language'],
+                'language_preference' => $language ?? $signup['language'],
             ])->save();
         } catch (UniqueConstraintViolationException) {
             return null;
@@ -120,22 +137,17 @@ class GoogleAuthService
         ];
     }
 
-    private function resolve(string $googleId, string $email, string $name, string $language): array
-    {
-        return $this->resolveExisting($googleId, $email) ?? ['signup' => [
-            'google_id' => $googleId,
-            'name' => $name,
-            'email' => $email,
-            'language' => $language,
-        ]];
-    }
-
-    /** Find (or link by email) the user for this Google identity; null when there is none. */
+    /**
+     * Find (or link by email) the user for this Google identity; null when there is none.
+     * Linking sets google_id, removes the password and deletes all of the user's tokens.
+     *
+     * @return array{user:User,password_removed:bool}|null
+     */
     private function resolveExisting(string $googleId, string $email): ?array
     {
         $byGoogleId = User::where('google_id', $googleId)->first();
         if ($byGoogleId) {
-            return ['user_id' => $byGoogleId->id, 'password_removed' => false];
+            return ['user' => $byGoogleId, 'password_removed' => false];
         }
 
         $byEmail = User::whereRaw('LOWER(email) = ?', [$email])->first();
@@ -152,6 +164,6 @@ class GoogleAuthService
             $byEmail->tokens()->delete();
         });
 
-        return ['user_id' => $byEmail->id, 'password_removed' => true];
+        return ['user' => $byEmail, 'password_removed' => true];
     }
 }

@@ -8,6 +8,6 @@ Route::get('/', function () {
 });
 
 Route::prefix('auth/google')->group(function () {
-    Route::get('/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1,google-redirect');
-    Route::get('/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:10,1,google-callback');
+    Route::get('/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:google-redirect');
+    Route::get('/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:google-callback');
 });
