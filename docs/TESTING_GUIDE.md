@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** the backend has 103 tests (daily-report flow, symptom reports, OpenRouter client, auth security, token rule and Google sign-in), including Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
+> **Current state in one line:** the backend has 103 tests (daily-report flow, symptom reports, OpenRouter client, auth security, token rule and Google sign-in), including Laravel's two example tests; the frontend has no tests. Results below were produced by running the commands on 2026-11-20, except the `php artisan test` row, which was refreshed on 2026-11-22 (the lint and build rows are still the 2026-11-20 results).
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Area | Tool | Configured in | Test files |
 |---|---|---|---|
-| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests and 14 feature test files in `tests/Feature/` |
+| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | 14 files in `tests/Feature/` (one is the example test) plus `tests/Unit/ExampleTest.php` |
 | Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()`, Socialite's `Socialite::shouldReceive` for Google |
 | Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
 | Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
