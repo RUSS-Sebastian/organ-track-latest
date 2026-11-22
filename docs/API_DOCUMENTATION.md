@@ -352,14 +352,14 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 
 ### GET `/organ-report/{organId}`
 
-`OrganReportController@show`: organ data from the user's **most recently created** daily report. Not used by the current frontend.
+`OrganReportController@show`: organ data from the user's **newest daily report (by `report_date`) that has results for this organ**, so a newer report that is still processing or failed does not hide the last result. Not used by the current frontend.
 
 **200**
 ```json
 { "organ": "heart", "score": 76, "summaryTitle": "Summary of Heart Today", "summary": "…",
   "positiveHabits": [], "negativeHabits": [], "conditions": [], "recommendations": [] }
 ```
-**404** `{"message":"No health report found"}` or `{"message":"Organ report not found"}`.
+**404** `{"message":"No health report found"}` when no report has results for the organ.
 
 ### GET `/organ-report-specific/{organId}`
 
@@ -368,7 +368,7 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 | Param | Description |
 |---|---|
 | `organId` (path) | organ ID |
-| `date` (query) | optional `YYYY-MM-DD`; if omitted, the latest report is used |
+| `date` (query) | optional `YYYY-MM-DD`; if omitted, the newest report (by day) that has results for this organ is used |
 
 **200 (exact)** same fields as `/organ-report`, plus `"report_date":"2026-11-19","is_fallback":false`, with `summaryTitle` = `Summary of <Organ> on <date>`.
 
@@ -382,14 +382,15 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 
 ### GET `/organ-chart/{organId}`
 
-`OrganChartController@getOrganChart`
+`OrganChartController@getOrganChart` (logic in `OrganTrendService`)
 
 | Param | Description |
 |---|---|
-| `organId` (path) | organ ID |
+| `organId` (path) | organ ID; must exist and belong to the user (Prostate only for men, Uterus only for women) |
 | `range` (query) | `week` (default) \| `month` \| `year` |
+| `timezone` (query) | optional IANA zone such as `Asia/Yangon` (the app sends the browser's zone; old names such as `Asia/Rangoon`, which Chrome and Edge report for Myanmar, are accepted). "Today" is the user's own calendar day in that zone; a missing or unknown name falls back to the server zone (UTC) |
 
-Periods use the **server date** (UTC): ISO week Mon–Sun, calendar month, or calendar year. `previous` is the period before.
+Periods: Monday to Sunday week, calendar month, or calendar year, with all boundary days included. `previous` is the period before, counted back from the first day of the current one (so the 29th to 31st of a month, and a leap day, never pick the wrong period).
 
 **200**
 ```json
@@ -397,7 +398,7 @@ Periods use the **server date** (UTC): ISO week Mon–Sun, calendar month, or ca
   "current":  { "2026-11-16": 74, "2026-11-17": 75 },
   "previous": { "2026-11-10": 72 } }
 ```
-**400** `{"error":"Invalid range"}`. Note that `organId` is echoed back as a string.
+**400** `{"error":"Invalid range"}`. **404** `{"error":"Organ not found"}` for an unknown organ or the other gender's organ. Note that `organId` is echoed back as a string.
 
 ---
 

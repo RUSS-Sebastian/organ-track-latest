@@ -17,10 +17,9 @@ class OrganReportController extends Controller
     {
         $user = Auth::user();
 
-        // Latest health report
-        $healthReport = HealthReport::where('user_id', $user->id)
-            ->latest()
-            ->first();
+        // Latest health report that has results for this organ (a newer one
+        // that is still processing, or failed, must not hide it)
+        $healthReport = $this->latestReportWithOrgan($user->id, $organId);
 
         if (!$healthReport) {
             return response()->json(['message' => 'No health report found'], 404);
@@ -63,12 +62,11 @@ class OrganReportController extends Controller
         $user = Auth::user();
         $date = $request->query('date');
 
-        // 1. Try to find the health report for the given date
-        $healthReportQuery = HealthReport::where('user_id', $user->id);
-        if ($date) {
-            $healthReportQuery->whereDate('report_date', $date);
-        }
-        $healthReport = $healthReportQuery->latest()->first();
+        // 1. Try to find the health report for the given date, or the latest
+        //    one that has results for this organ
+        $healthReport = $date
+            ? HealthReport::where('user_id', $user->id)->whereDate('report_date', $date)->first()
+            : $this->latestReportWithOrgan($user->id, $organId);
 
         // 2. Fetch the organ's real name from the organs table
         $organ = Organ::find($organId);
@@ -124,5 +122,16 @@ class OrganReportController extends Controller
             'is_fallback' => true,            // frontend can use this flag
             'translations' => ['mm' => null],
         ]);
+    }
+
+    /**
+     * The user's newest daily report (by day) that has results for the organ.
+     */
+    private function latestReportWithOrgan(int $userId, $organId): ?HealthReport
+    {
+        return HealthReport::where('user_id', $userId)
+            ->whereHas('organs', fn ($organs) => $organs->where('organ_id', $organId))
+            ->orderByDesc('report_date')
+            ->first();
     }
 }
