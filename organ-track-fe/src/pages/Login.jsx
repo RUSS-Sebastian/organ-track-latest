@@ -11,6 +11,8 @@ import { common, EMAIL_PATTERN, googleText, initialAuthLang, loginText as t } fr
 import { btnPrimary } from "../components/landing/styles";
 
 const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
+// The only google_error values the server sends; anything else is shown as "failed".
+const GOOGLE_ERRORS = ["cancelled", "expired", "unverified", "failed"];
 
 export default function Login() {
   const navigate = useNavigate();
@@ -26,7 +28,7 @@ export default function Login() {
   const justRegistered = Boolean(location.state?.registered);
   // The server sends failed Google sign-ins back here as ?google_error=...
   const googleError = new URLSearchParams(location.search).get("google_error");
-  const googleMessage = googleError ? (googleText[googleError] ?? googleText.failed)[lang] : "";
+  const googleMessage = googleError ? googleText[GOOGLE_ERRORS.includes(googleError) ? googleError : "failed"][lang] : "";
 
   useEffect(() => {
     document.documentElement.lang = lang;
