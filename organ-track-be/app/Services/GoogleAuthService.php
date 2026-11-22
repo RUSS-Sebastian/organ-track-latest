@@ -33,7 +33,92 @@ class GoogleAuthService
         return $code;
     }
 
+    /**
+     * Exchange a one-time login code. Returns null when the code is unknown, expired or used.
+     *
+     * @return array{status:string,...}|null
+     */
+    public function exchange(string $code): ?array
+    {
+        $payload = Cache::pull('google_code:'.hash('sha256', $code));
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        if (isset($payload['user_id'])) {
+            $user = User::find($payload['user_id']);
+            if (! $user) {
+                return null;
+            }
+
+            return $this->loggedIn($user, (bool) $payload['password_removed']);
+        }
+
+        $signup = $payload['signup'];
+        $token = Str::random(48);
+        Cache::put('google_signup:'.hash('sha256', $token), $signup, 900);
+
+        return [
+            'status' => 'needs_signup',
+            'signup_token' => $token,
+            'name' => $signup['name'],
+            'email' => $signup['email'],
+        ];
+    }
+
+    /**
+     * Finish sign-up with a signup token. Returns null when the token is unknown, expired,
+     * used, or the email now belongs to another Google account.
+     */
+    public function completeSignup(string $signupToken, string $gender): ?array
+    {
+        $signup = Cache::pull('google_signup:'.hash('sha256', $signupToken));
+        if (! is_array($signup)) {
+            return null;
+        }
+
+        try {
+            $existing = $this->resolveExisting($signup['google_id'], $signup['email']);
+        } catch (GoogleAccountConflict) {
+            return null;
+        }
+
+        if ($existing) {
+            return $this->loggedIn(User::findOrFail($existing['user_id']), $existing['password_removed']);
+        }
+
+        $user = new User(['name' => $signup['name'], 'email' => $signup['email'], 'gender' => $gender]);
+        $user->forceFill([
+            'google_id' => $signup['google_id'],
+            'password' => null,
+            'language_preference' => $signup['language'],
+        ])->save();
+
+        return $this->loggedIn($user, false);
+    }
+
+    private function loggedIn(User $user, bool $passwordRemoved): array
+    {
+        return [
+            'status' => 'logged_in',
+            'user' => $user,
+            'token' => app(AuthTokenService::class)->issue($user),
+            'password_removed' => $passwordRemoved,
+        ];
+    }
+
     private function resolve(string $googleId, string $email, string $name, string $language): array
+    {
+        return $this->resolveExisting($googleId, $email) ?? ['signup' => [
+            'google_id' => $googleId,
+            'name' => $name,
+            'email' => $email,
+            'language' => $language,
+        ]];
+    }
+
+    /** Find (or link by email) the user for this Google identity; null when there is none. */
+    private function resolveExisting(string $googleId, string $email): ?array
     {
         $byGoogleId = User::where('google_id', $googleId)->first();
         if ($byGoogleId) {
@@ -41,24 +126,19 @@ class GoogleAuthService
         }
 
         $byEmail = User::whereRaw('LOWER(email) = ?', [$email])->first();
-        if ($byEmail) {
-            if ($byEmail->google_id !== null) {
-                throw new GoogleAccountConflict;
-            }
-
-            DB::transaction(function () use ($byEmail, $googleId) {
-                $byEmail->forceFill(['google_id' => $googleId, 'password' => null])->save();
-                $byEmail->tokens()->delete();
-            });
-
-            return ['user_id' => $byEmail->id, 'password_removed' => true];
+        if (! $byEmail) {
+            return null;
         }
 
-        return ['signup' => [
-            'google_id' => $googleId,
-            'name' => $name,
-            'email' => $email,
-            'language' => $language,
-        ]];
+        if ($byEmail->google_id !== null) {
+            throw new GoogleAccountConflict;
+        }
+
+        DB::transaction(function () use ($byEmail, $googleId) {
+            $byEmail->forceFill(['google_id' => $googleId, 'password' => null])->save();
+            $byEmail->tokens()->delete();
+        });
+
+        return ['user_id' => $byEmail->id, 'password_removed' => true];
     }
 }
