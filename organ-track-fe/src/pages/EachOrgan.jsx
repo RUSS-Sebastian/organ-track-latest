@@ -1,459 +1,328 @@
-import React, { useMemo, useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import organImages from "../data/organImages";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, CalendarX, Eye, Info, ListChecks, RotateCcw, ThumbsDown, ThumbsUp, WifiOff } from "lucide-react";
 import axios from "../api/axios";
-import DatePickerPopover from "../components/DatePickerPopover";
+import { useUser } from "../context/UserContext";
+import { organs as ORGAN_LIST } from "../data/organ";
+import { content, formatNumber } from "../components/landing/content";
+import { btnPrimary } from "../components/landing/styles";
+import { StatusPill } from "../components/landing/ui";
+import { organVisual } from "../components/questions/organVisuals";
+import { tr } from "../components/questions/questionsText";
+import { formatShortDate } from "../components/home/homeText";
+import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
+import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
+import ScoreChart from "../components/organ/ScoreChart";
+import { DateNav, InsightCard, OrganSkeleton, ScoreRing } from "../components/organ/OrganParts";
+import { oText, statusForScore, ymd } from "../components/organ/organText";
 
-function EachOrgan() {
+const ALL_ORGANS = [...ORGAN_LIST.common, ...ORGAN_LIST.male, ...ORGAN_LIST.female];
+const RANGES = ["week", "month", "year"];
+
+function dateLabel(value, lang) {
+  const label = formatShortDate(value, lang);
+  const year = value.slice(0, 4);
+  if (year === String(new Date().getFullYear())) return label;
+  return `${label} ${formatNumber(year, lang)}`;
+}
+
+/** One organ: score for a chosen day, AI findings for that day, and the score trend. */
+export default function EachOrgan() {
   const navigate = useNavigate();
   const { organId } = useParams();
+  const { user } = useUser();
+  const lang = user?.language_preference === "Bur" ? "mm" : "en";
+  const isMm = lang === "mm";
 
-  // Always define hooks first
-  const [organData, setOrganData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [activeRange, setActiveRange] = useState("week");
-  const [selectedDate, setSelectedDate] = useState(new Date()); // Today by default
+  const meta = ALL_ORGANS.find((o) => String(o.id) === String(organId));
+  const visual = meta ? organVisual(meta.name, lang) : null;
+  const OrganIcon = visual?.icon;
+  const today = ymd(new Date());
 
-  const [chartData, setChartData] = useState({ current: {}, previous: {} });
-  // UseMemo for scoreConfig safely
-  const scoreConfig = useMemo(() => {
-    const score = organData?.score ?? 0; // default 0 if organData is null
+  const [init, setInit] = useState({ status: "loading", latest: null }); // newest report date with results
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [report, setReport] = useState({ date: null, data: null, failed: false });
+  const [range, setRange] = useState("week");
+  const [chart, setChart] = useState({ range: null, data: null, failed: false });
+  const [reloadKey, setReloadKey] = useState(0);
 
-    if (score < 50)
-      return {
-        label: "Need Attention",
-        badgeClasses: "bg-red-500 text-white",
-        ringColor: "#ef4444",
-        score,
-      };
-    if (score < 75)
-      return {
-        label: "Moderate",
-        badgeClasses: "bg-yellow-400 text-black",
-        ringColor: "#facc15",
-        score,
-      };
-    return {
-      label: "Good",
-      badgeClasses: "bg-green-400 text-black",
-      ringColor: "#22c55e",
-      score,
-    };
-  }, [organData]);
-
-  const fetchOrganByDate = async (date) => {
-    setLoading(true);
-    try {
-      const formattedDate = formatDate(date); // YYYY-MM-DD string for backend
-
-      const res = await axios.get(
-        `/organ-report-specific/${organId}?date=${formattedDate}`,
-      );
-
-      setOrganData(res.data);
-      setSelectedDate(date); // Keep as Date object!
-    } catch (err) {
-      console.error("Failed to fetch organ data for date:", err);
-      setOrganData(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // 1) Find the newest report date, so the page opens on real results.
   useEffect(() => {
-    if (organId) fetchOrganByDate(selectedDate);
-  }, [organId, selectedDate]);
-
-  useEffect(() => {
-    const fetchChart = async () => {
-      try {
-        const res = await axios.get(
-          `/organ-chart/${organId}?range=${activeRange}`,
-        );
-        setChartData(res.data);
-      } catch (err) {
-        console.error("Failed to fetch chart:", err);
-        setChartData({ current: {}, previous: {} });
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    axios
+      .get("/latest-organ-status")
+      .then((res) => {
+        if (cancelled) return;
+        const latest = res.data.reportDate ?? null;
+        setInit({ status: "ready", latest });
+        setSelectedDate((current) => current ?? latest ?? today);
+      })
+      .catch(() => {
+        if (!cancelled) setInit({ status: "error", latest: null });
+      });
+    return () => {
+      cancelled = true;
     };
+  }, [organId, reloadKey, today]);
 
-    if (organId) fetchChart();
-  }, [organId, activeRange]);
+  // 2) The report for the chosen day.
+  useEffect(() => {
+    if (!selectedDate) return undefined;
+    let cancelled = false;
+    axios
+      .get(`/organ-report-specific/${organId}`, { params: { date: selectedDate } })
+      .then((res) => {
+        if (!cancelled) setReport({ date: selectedDate, data: res.data, failed: false });
+      })
+      .catch(() => {
+        if (!cancelled) setReport({ date: selectedDate, data: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [organId, selectedDate, reloadKey]);
 
-  const progressAngle = (scoreConfig.score / 100) * 360;
+  // 3) The trend for the chosen range.
+  useEffect(() => {
+    let cancelled = false;
+    axios
+      .get(`/organ-chart/${organId}`, { params: { range } })
+      .then((res) => {
+        if (!cancelled) setChart({ range, data: res.data, failed: false });
+      })
+      .catch(() => {
+        if (!cancelled) setChart({ range, data: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [organId, range, reloadKey]);
 
-  const formatDate = (date) => {
-    const d = typeof date === "string" ? new Date(date) : date; // always Date
-    const tzOffset = d.getTimezoneOffset() * 60000;
-    return new Date(d.getTime() - tzOffset).toISOString().slice(0, 10);
+  const retry = () => {
+    setInit({ status: "loading", latest: null });
+    setReloadKey((k) => k + 1);
   };
 
-  // Get YYYY-MM-DD in local timezone
-  const todayLocal = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = (today.getMonth() + 1).toString().padStart(2, "0");
-    const day = today.getDate().toString().padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
+  const reportLoading = !selectedDate || report.date !== selectedDate;
+  const data = reportLoading ? null : report.data;
+  const noReport = data?.is_fallback === true;
+  const hasAnyResults = init.latest !== null;
+  const score = typeof data?.score === "number" ? data.score : Number(data?.score ?? 0);
+  const statusKey = statusForScore(score);
+  const statusLabels = content[isMm ? "mm" : "en"].status;
+  const chartData = chart.range === range ? chart.data : null;
+  const chartFailed = chart.range === range && chart.failed;
 
-  /* ===== ORGAN IMAGE MAP ===== */
+  // AI advice can be read in English or Burmese; the Burmese copy is made on first request.
+  const [aiLang, setAiLang] = useAiLang(lang);
+  const translation = useBurmeseText({
+    enabled: aiLang === "mm" && !reportLoading && !!data && !noReport,
+    url: `/organ-report-specific/${organId}/translate`,
+    date: selectedDate,
+    saved: data?.translations?.mm ?? null,
+  });
+  const shown = aiLang === "mm" && translation.mm ? { ...data, ...translation.mm } : data;
+  const textLang = aiLang === "mm" && translation.mm ? "mm" : "en";
 
-  const toCamelCase = (str) => {
-    return str
-      .replace(/\s(.)/g, (_, group1) => group1.toUpperCase()) // capitalize letters after spaces
-      .replace(/\s/g, "") // remove spaces
-      .replace(/^(.)/, (_, group1) => group1.toLowerCase()); // lowercase first letter
-  };
-  // Safe access
-  const organName = organData?.organ
-    ? organData.organ.charAt(0).toUpperCase() + organData.organ.slice(1)
-    : "";
-  const organImage = organData?.organ
-    ? organImages[toCamelCase(organData.organ)]
-    : null;
-
-  const rangeOrder = ["week", "month", "year"];
-
-  const rangeLabelMap = {
-    week: "Current Week Analysis",
-    month: "Current Month Analysis",
-    year: "Current Year Analysis",
-  };
-
-  // --- Generate X-axis labels ---
-  const xLabels = useMemo(() => {
-    if (activeRange === "week")
-      return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    if (activeRange === "month")
-      return ["Week 1", "Week 2", "Week 3", "Week 4"];
-    if (activeRange === "year")
-      return [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ];
-    return [];
-  }, [activeRange]);
-
-  // --- Map scores to points ---
-  const generateSVGPoints = (scores) => {
-    const points = [];
-    const totalPoints = xLabels.length;
-    for (let i = 0; i < totalPoints; i++) {
-      const x = 10 + (220 * i) / (totalPoints - 1 || 1);
-
-      // Determine date or week/month key
-      const key =
-        activeRange === "week"
-          ? Object.keys(scores)[i]
-          : activeRange === "month"
-            ? Object.keys(scores)[i]
-            : Object.keys(scores)[i];
-
-      let score = scores[key] ?? 0; // default to 0 if missing
-      const y = 100 - (score / 100) * 80;
-      points.push(`${x},${y}`);
-    }
-    return points.join(" ");
-  };
-
-  if (loading)
-    return <div className="text-center mt-10 mx-auto">Loading...</div>;
-  if (!organData)
-    return <div className="text-center mt-10 mx-auto">No data found</div>;
-
-  const currentPoints = generateSVGPoints(chartData.current);
-  const previousPoints =
-    Object.keys(chartData.previous).length > 0
-      ? generateSVGPoints(chartData.previous)
-      : null;
-
-  const yTicks = [0, 25, 50, 75, 100];
-
-  // --- Range navigation ---
-  const handlePrevRange = () => {
-    const idx = rangeOrder.indexOf(activeRange);
-    const nextIdx = (idx - 1 + rangeOrder.length) % rangeOrder.length;
-    setActiveRange(rangeOrder[nextIdx]);
-  };
-  const handleNextRange = () => {
-    const idx = rangeOrder.indexOf(activeRange);
-    const nextIdx = (idx + 1) % rangeOrder.length;
-    setActiveRange(rangeOrder[nextIdx]);
-  };
-
-
-  return (
-    // Outer wrapper: full width, minimum 320px, no height restriction
-    <div className="min-w-[320px] w-full bg-white">
-      {/* Inner container: full width, responsive padding */}
-      <div className="w-full px-4 sm:px-6 lg:px-12 xl:px-20 pt-6 pb-10">
-        {/* TITLE */}
-        <div className="flex items-center justify-center relative mb-6">
-          <button
-            onClick={() => navigate("/")}
-            className="absolute left-0 text-lg px-2 py-1 rounded-full hover:bg-gray-100"
+  const header = (
+    <>
+      <button
+        type="button"
+        onClick={() => navigate("/")}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+      >
+        <ArrowLeft size={20} aria-hidden="true" />
+        {tr(oText.back, lang)}
+      </button>
+      <div className="mt-6 flex items-center gap-4">
+        <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border border-line bg-white shadow-sm">
+          {visual?.image && <img src={visual.image} alt="" width="60" height="60" className="h-[60px] w-[60px] object-contain" />}
+          {OrganIcon && <OrganIcon size={34} className="text-brand-700" aria-hidden="true" />}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{tr(oText.eyebrow, lang)}</p>
+          <h1
+            className={`font-extrabold text-ink ${isMm ? "text-[1.7rem] leading-[1.5]" : "text-[2rem] leading-tight tracking-[-0.02em] sm:text-[2.4rem]"}`}
           >
-            ←
-          </button>
-          <h1 className="text-xl sm:text-2xl font-semibold">
-            Your {organName}
+            {visual?.label ?? " "}
           </h1>
         </div>
+      </div>
+    </>
+  );
 
-        {/* ORGAN IMAGE + SCORE CARD – side by side on medium+ screens */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
-          {/* Organ Image */}
-          <div className="w-full md:w-1/3 lg:w-1/4 rounded-3xl bg-white shadow-md flex items-center justify-center h-32 md:h-40">
-            {organImage && (
-              <img
-                src={organImage}
-                alt={organData.organ}
-                className="w-32 h-24 object-contain"
-              />
-            )}
-          </div>
+  return (
+    <div data-lang={lang} className="mx-auto w-full max-w-[1080px] font-display">
+      {header}
 
-          {/* Score Card */}
-          <div className="flex-1 bg-[#0A3B5C] rounded-2xl p-5 text-white flex flex-col sm:flex-row justify-between items-center shadow-lg gap-4">
-            <div>
-              <p className="text-lg font-semibold mb-2">
-                {organName} Condition
-              </p>
-              <span
-                className={`px-3 py-1 rounded-full text-sm font-semibold ${scoreConfig.badgeClasses}`}
-              >
-                {scoreConfig.label}
-              </span>
-            </div>
+      <div className="mt-8">
+        {init.status === "loading" && (
+          <>
+            <p className="sr-only" role="status">
+              {tr(oText.loading, lang)}
+            </p>
+            <OrganSkeleton />
+          </>
+        )}
 
-            <div className="relative flex items-center justify-center w-24 h-24 shrink-0">
-              <div
-                className="absolute inset-0 rounded-full"
-                style={{
-                  background: `conic-gradient(${scoreConfig.ringColor} ${progressAngle}deg, rgba(15,23,42,0.75) 0deg)`,
-                }}
-              />
-              <div className="relative flex flex-col items-center justify-center w-20 h-20 rounded-full bg-[#0A3B5C] border border-slate-700">
-                <span className="text-[12px] uppercase">Score</span>
-                <p className="text-2xl font-bold">{scoreConfig.score}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* RANGE NAVIGATION */}
-        <div className="flex items-center justify-between mb-3 max-w-4xl mx-auto">
-          <button
-            type="button"
-            onClick={handlePrevRange}
-            className="text-lg px-2 py-1 rounded-full hover:bg-gray-100"
-          >
-            ←
-          </button>
-          <p className="text-[14px] font-medium text-gray-700">
-            {rangeLabelMap[activeRange]}
-          </p>
-          <button
-            type="button"
-            onClick={handleNextRange}
-            className="text-lg px-2 py-1 rounded-full hover:bg-gray-100"
-          >
-            →
-          </button>
-        </div>
-
-        {/* RANGE PILLS */}
-        <div className="flex justify-center gap-2 mb-4">
-          {rangeOrder.map((rangeKey) => (
-            <button
-              key={rangeKey}
-              onClick={() => setActiveRange(rangeKey)}
-              className={`text-[14px] px-3 py-1 rounded-full border ${
-                activeRange === rangeKey
-                  ? "bg-[#0A3B5C] text-white border-[#0A3B5C]"
-                  : "bg-white text-gray-700 border-gray-200"
-              }`}
-            >
-              {rangeKey === "week" && "Week"}
-              {rangeKey === "month" && "Month"}
-              {rangeKey === "year" && "Year"}
+        {(init.status === "error" || !meta) && (
+          <div role="alert" className="rounded-3xl border border-line bg-white p-8 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF0F0] text-[#B91C1C]">
+              <WifiOff size={30} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-xl font-bold text-ink">{tr(oText.errorTitle, lang)}</h2>
+            <p className="mt-2 text-body">{tr(oText.errorText, lang)}</p>
+            <button type="button" onClick={retry} className={`${btnPrimary} mt-6`}>
+              <RotateCcw size={20} aria-hidden="true" />
+              {tr(oText.retry, lang)}
             </button>
-          ))}
-        </div>
-
-        {/* CHART – responsive height */}
-        <div className="bg-white rounded-2xl p-4 mb-6 shadow-md border border-gray-100">
-          <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-            <p className="text-[14px] font-medium text-gray-800">Organ Score</p>
-            <div className="flex gap-2 items-center text-[12px]">
-              <div className="flex items-center gap-1">
-                <span className="w-3 h-3 bg-green-500 rounded-full"></span>
-                <span>Current {activeRange}</span>
-              </div>
-              {previousPoints && (
-                <div className="flex items-center gap-1">
-                  <span className="w-3 h-3 bg-blue-300 rounded-full"></span>
-                  <span>Previous {activeRange}</span>
-                </div>
-              )}
-            </div>
           </div>
+        )}
 
-          <div className="h-40 sm:h-48 md:h-56 bg-gradient-to-b from-[#F6F7FB] to-[#E7ECFB] rounded-xl border border-gray-100 px-3 pt-4 pb-3">
-            <svg viewBox="0 0 240 120" className="w-full h-full">
-              {/* Horizontal grid lines */}
-              <g stroke="#E5E7EB" strokeWidth="1">
-                {yTicks.map((y) => (
-                  <line
-                    key={y}
-                    x1="0"
-                    y1={100 - (y / 100) * 80}
-                    x2="240"
-                    y2={100 - (y / 100) * 80}
-                  />
-                ))}
-              </g>
-              {/* Y-axis labels */}
-              {yTicks.map((val) => (
-                <text
-                  key={val}
-                  x={0}
-                  y={105 - (val / 100) * 80}
-                  fontSize="9"
-                  fill="#9CA3AF"
-                >
-                  {val}
-                </text>
-              ))}
-              {/* Previous line */}
-              {previousPoints && (
-                <polyline
-                  points={previousPoints}
-                  fill="none"
-                  stroke="#A5B4FC"
-                  strokeWidth="2"
-                />
-              )}
-              {/* Current line */}
-              <polyline
-                points={currentPoints}
-                fill="none"
-                stroke="#22C55E"
-                strokeWidth="3"
+        {init.status === "ready" && meta && !hasAnyResults && (
+          <div className="rounded-3xl border border-dashed border-brand-300 bg-white p-8 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-700">
+              <CalendarX size={30} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-xl font-bold text-ink">{tr(oText.noDataTitle, lang)}</h2>
+            <p className="mx-auto mt-2 max-w-md text-body">{tr(oText.noDataText, lang)}</p>
+            <Link to="/checkin" className={`${btnPrimary} mt-6`}>
+              {tr(oText.startCheckin, lang)}
+              <ArrowRight size={19} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+
+        {init.status === "ready" && meta && hasAnyResults && (
+          <>
+            {/* Score for the chosen day */}
+            <section className="rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_-44px_rgba(15,45,34,0.5)] sm:p-8">
+              <DateNav
+                lang={lang}
+                value={selectedDate}
+                max={today}
+                latest={init.latest}
+                onChange={setSelectedDate}
+                label={tr(oText.reportFor, lang, { date: dateLabel(selectedDate, lang) })}
               />
-              {/* Data points */}
-              {currentPoints.split(" ").map((pt, idx) => {
-                const [x, y] = pt.split(",").map(Number);
-                return <circle key={idx} cx={x} cy={y} r={3} fill="#22C55E" />;
-              })}
-              {/* X-axis labels */}
-              {xLabels.map((label, idx) => {
-                const x = 10 + (220 * idx) / (xLabels.length - 1 || 1);
-                return (
-                  <text
-                    key={label}
-                    x={x}
-                    y={118}
-                    textAnchor="middle"
-                    fontSize="9"
-                    fill="#9CA3AF"
-                  >
-                    {label}
-                  </text>
-                );
-              })}
-            </svg>
-          </div>
-        </div>
 
-        {/* Date picker – placed after the chart, before the summary */}
-        <div className="flex justify-center mb-4">
-          <DatePickerPopover
-            selected={selectedDate}
-            onChange={(date) => {
-              setSelectedDate(date);
-              // The useEffect will automatically fetch organ data for the new date
-            }}
-          />
-        </div>
+              <div className="mt-6 min-h-36">
+                {reportLoading && (
+                  <div aria-hidden="true" className="flex animate-pulse items-center gap-6 motion-reduce:animate-none">
+                    <div className="h-36 w-36 rounded-full bg-[#EEF2F0]" />
+                    <div className="flex-1 space-y-3">
+                      <div className="h-7 w-32 rounded-full bg-[#EEF2F0]" />
+                      <div className="h-5 w-full rounded-full bg-[#EEF2F0]" />
+                      <div className="h-5 w-2/3 rounded-full bg-[#EEF2F0]" />
+                    </div>
+                  </div>
+                )}
 
-        {/* SUMMARY */}
-        <div className="text-center mb-6 max-w-4xl mx-auto">
-          <h3 className="font-semibold text-lg sm:text-xl mb-2 text-gray-900">
-            {organData.summaryTitle}
-          </h3>
-          <p className="text-[14px] sm:text-base text-gray-600 leading-relaxed">
-            {organData.summary}
-          </p>
-        </div>
+                {!reportLoading && report.failed && (
+                  <p role="alert" className="flex items-center gap-2 text-body">
+                    <WifiOff size={18} aria-hidden="true" />
+                    {tr(oText.errorText, lang)}
+                  </p>
+                )}
 
-        {/* HABITS – two columns on larger screens */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {/* Positive Habits */}
-          <div className="bg-[#E5F9ED] rounded-2xl p-4 shadow-sm">
-            <h4 className="font-semibold text-[15px] mb-2">
-              Positive habit effects on your {organData.organ}
-            </h4>
-            <ul className="text-[14px] text-gray-700 list-disc pl-5 space-y-1">
-              {organData.positiveHabits.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-          </div>
+                {!reportLoading && data && noReport && (
+                  <div className="flex items-start gap-4">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#F4F8F6] text-muted">
+                      <CalendarX size={26} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-ink">{tr(oText.noReportTitle, lang)}</h2>
+                      <p className="mt-1 leading-relaxed text-body">{tr(oText.noReportText, lang)}</p>
+                      {typeof data.score === "number" && data.score > 0 && (
+                        <p className="mt-2 font-semibold text-ink">
+                          {tr(oText.latestScore, lang, { score: formatNumber(Math.round(data.score), lang) })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-          {/* Negative Habits */}
-          <div className="bg-[#FFE5E5] rounded-2xl p-4 shadow-sm">
-            <h4 className="font-semibold text-[15px] mb-2">
-              Negative habit effects on your {organData.organ}
-            </h4>
-            <ul className="text-[14px] text-gray-700 list-disc pl-5 space-y-1">
-              {organData.negativeHabits.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
+                {!reportLoading && data && !noReport && (
+                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                    <ScoreRing score={score} statusKey={statusKey} lang={lang} />
+                    <div className="min-w-0">
+                      <StatusPill status={statusKey} size="md">
+                        {statusLabels[statusKey]}
+                      </StatusPill>
+                      {shown.summary && (
+                        <p className={`mt-3 text-lg text-ink ${textLang === "mm" ? "leading-[1.9]" : "leading-relaxed"}`}>{shown.summary}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-        {/* CONDITIONS & RECOMMENDATIONS – two columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          {/* Conditions */}
-          <div className="bg-gray-100 rounded-2xl p-4 shadow-sm">
-            <h4 className="font-semibold text-[15px] mb-3">
-              Identified Conditions
-            </h4>
-            <ul className="text-[14px] text-gray-700 space-y-2">
-              {organData.conditions.map((item, i) => (
-                <li key={i}>• {item}</li>
-              ))}
-            </ul>
-          </div>
+                {!reportLoading && data && !noReport && (
+                  <div className="mt-6">
+                    <AiLanguageSwitch
+                      lang={lang}
+                      value={aiLang}
+                      onChange={setAiLang}
+                      status={translation.status}
+                      onRetry={translation.retry}
+                    />
+                  </div>
+                )}
+              </div>
+            </section>
 
-          {/* Recommendations */}
-          <div className="bg-[#22C55E] rounded-2xl p-4 shadow-md">
-            <h4 className="font-semibold text-[15px] mb-3">Recommendations</h4>
-            <ul className="text-[14px] text-gray-800 list-disc pl-5 space-y-1">
-              {organData.recommendations.map((item, i) => (
-                <li key={i}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
+            {/* Score trend */}
+            <section aria-labelledby="trend-title" className="mt-6 rounded-3xl border border-line bg-white p-5 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="trend-title" className="text-lg font-bold text-ink">
+                  {tr(oText.trendTitle, lang)}
+                </h2>
+                <div role="group" aria-label={tr(oText.trendTitle, lang)} className="flex rounded-full border border-line bg-[#F4F8F6] p-1">
+                  {RANGES.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={range === key}
+                      onClick={() => setRange(key)}
+                      className={`min-h-10 rounded-full px-4 font-semibold transition-colors duration-200 ${
+                        range === key ? "bg-brand-700 text-white" : "text-body hover:text-ink"
+                      }`}
+                    >
+                      {tr(oText.ranges[key], lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-5">
+                <ScoreChart lang={lang} range={range} data={chartData} failed={chartFailed} />
+              </div>
+            </section>
+
+            {/* What the AI found for the chosen day */}
+            {!reportLoading && data && !noReport && (
+              <>
+                <div className="mt-6 grid gap-4 md:grid-cols-2">
+                  <InsightCard lang={lang} title={tr(oText.helped, lang)} icon={ThumbsUp} tone="good" items={shown.positiveHabits} textLang={textLang} />
+                  <InsightCard lang={lang} title={tr(oText.hurt, lang)} icon={ThumbsDown} tone="bad" items={shown.negativeHabits} textLang={textLang} />
+                  <InsightCard lang={lang} title={tr(oText.watch, lang)} icon={Eye} tone="watch" items={shown.conditions} textLang={textLang} />
+                  <InsightCard
+                    lang={lang}
+                    title={tr(oText.todo, lang)}
+                    icon={ListChecks}
+                    tone="todo"
+                    items={shown.recommendations}
+                    textLang={textLang}
+                    numbered
+                  />
+                </div>
+                <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
+                  <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {tr(oText.aiNote, lang)}
+                </p>
+              </>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
 }
-
-export default EachOrgan;
