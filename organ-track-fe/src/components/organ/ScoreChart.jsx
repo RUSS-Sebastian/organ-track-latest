@@ -82,6 +82,16 @@ function segments(values, x, y) {
   );
 }
 
+/** Slots with a value but no neighbour on either side: a line needs two points, so these get a dot. */
+const lonePoints = (values) =>
+  values.reduce(
+    (found, v, i) =>
+      v !== null && values[i - 1] == null && values[i + 1] == null
+        ? [...found, i]
+        : found,
+    [],
+  );
+
 // "Last week" -> "last week" inside an English sentence (Burmese has no case).
 const midSentence = (text, lang) => (lang === "en" ? text.toLowerCase() : text);
 
@@ -90,16 +100,22 @@ function buildModel(data, range, lang) {
   if (!data) return null;
   const start = periodStart(range, 0);
   const prevStart = periodStart(range, -1);
+  // A month axis must fit the longer of the two months, or the 31st of a
+  // longer last month would be cut off when this month has 30 days or fewer.
+  const daysIn = (d) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   const slots =
     range === "week"
       ? 7
       : range === "month"
-        ? new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate()
+        ? Math.max(daysIn(start), daysIn(prevStart))
         : 12;
   const current = buildSeries(range, data.current, start, slots);
   const previous = buildSeries(range, data.previous, prevStart, slots);
   const labels = Array.from({ length: slots }, (_, i) => {
     if (range === "year") return MONTHS_SHORT[lang][i];
+    // Month: the label is the day of the month (a date computed from the
+    // start would roll over to day 1 of the next month past the last day).
+    if (range === "month") return formatNumber(i + 1, lang);
     const day = new Date(
       start.getFullYear(),
       start.getMonth(),
@@ -281,6 +297,18 @@ export default function ScoreChart({ lang, range, data, failed }) {
                 strokeDasharray="5 5"
                 strokeLinecap="round"
               />
+            ))}
+
+            {lonePoints(model.previous).map((i) => (
+              <circle
+                key={`pd${i}`}
+                cx={x(i)}
+                cy={y(model.previous[i])}
+                r="3"
+                fill="#9aaca4"
+              >
+                <title>{`${model.labels[i]}: ${fmt(model.previous[i])}`}</title>
+              </circle>
             ))}
 
             {segments(model.current, x, y).map((d, i) => (
