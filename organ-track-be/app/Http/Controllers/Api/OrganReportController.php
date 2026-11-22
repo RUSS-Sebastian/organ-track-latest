@@ -9,6 +9,7 @@ use App\Models\HealthReport;
 use App\Models\HealthReportOrgan;
 use App\Models\Organ;
 use App\Models\OrganScoreHistory;
+use App\Services\AiTranslationService;
 
 class OrganReportController extends Controller
 {
@@ -102,6 +103,8 @@ class OrganReportController extends Controller
                     'recommendations' => $aiData['recommendations'] ?? [],
                     'report_date' => $healthReport->report_date,
                     'is_fallback' => false,
+                    // Burmese copy if it has been made already (see AiTranslationController).
+                    'translations' => ['mm' => AiTranslationService::savedOrganPayload($aiData)],
                 ]);
             }
             // If organ data is missing in this report, fall through to fallback
@@ -119,6 +122,7 @@ class OrganReportController extends Controller
             'recommendations' => [],
             'report_date' => $date ?? now()->format('Y-m-d'),
             'is_fallback' => true,            // frontend can use this flag
+            'translations' => ['mm' => null],
         ]);
     }
 }

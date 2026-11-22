@@ -256,6 +256,7 @@ class AnswerEndpointsTest extends TestCase
             'immediateRecommendations' => ['b'],
             'lifestyleAdjustments' => ['c'],
             'seekMedical' => ['d'],
+            'translations' => ['mm' => null], // no Burmese copy made yet
         ]);
     }
 

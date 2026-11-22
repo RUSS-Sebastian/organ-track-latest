@@ -19,8 +19,9 @@ class OpenRouterClient
      * truncated or invalid JSON). Details are logged with $label as prefix.
      *
      * @param  int|null  $timeout  Seconds to wait for the reply; defaults to services.openrouter.timeout
+     * @param  string|null  $model  Model id; defaults to services.openrouter.model
      */
-    public function chatJson(string $prompt, string $label = 'OpenRouter', ?int $timeout = null): ?array
+    public function chatJson(string $prompt, string $label = 'OpenRouter', ?int $timeout = null, ?string $model = null): ?array
     {
         $config = config('services.openrouter');
 
@@ -36,7 +37,7 @@ class OpenRouterClient
                 ->connectTimeout($config['connect_timeout'])
                 ->withToken($config['api_key'])
                 ->post($config['url'], [
-                    'model' => $config['model'],
+                    'model' => $model ?: $config['model'],
                     'messages' => [
                         ['role' => 'user', 'content' => $prompt],
                     ],

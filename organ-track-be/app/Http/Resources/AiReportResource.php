@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Services\AiTranslationService;
 
 /**
  * A symptom report as the frontend's report page expects it.
@@ -25,6 +26,8 @@ class AiReportResource extends JsonResource
             'immediateRecommendations' => $this->ai_response['immediate_recommendations'] ?? [],
             'lifestyleAdjustments' => $this->ai_response['lifestyle_adjustments'] ?? [],
             'seekMedical' => $this->ai_response['seek_medical_help_if'] ?? [],
+            // Burmese copy if it has been made already (see AiTranslationController).
+            'translations' => ['mm' => AiTranslationService::savedSymptomPayload($this->ai_response)],
         ];
     }
 }
