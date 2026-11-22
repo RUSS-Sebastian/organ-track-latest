@@ -9,6 +9,12 @@ export const pText = {
     mm: "ဓာတ်ပုံ၊ အမည်၊ လိင် သို့မဟုတ် စကားဝှက်ကို ပြောင်းလဲပါ။",
   },
 
+  subtitleGoogle: {
+    en: "Change your photo, name or gender.",
+    mm: "ဓာတ်ပုံ၊ အမည် သို့မဟုတ် လိင်ကို ပြောင်းလဲပါ။",
+  },
+  googleConnected: { en: "Connected with Google", mm: "Google နှင့် ချိတ်ဆက်ထားသည်" },
+
   photoTitle: { en: "Profile photo", mm: "ပရိုဖိုင် ဓာတ်ပုံ" },
   photoHint: { en: "JPG, PNG or GIF, up to 10 MB.", mm: "JPG၊ PNG သို့မဟုတ် GIF၊ 10 MB အထိ။" },
   choosePhoto: { en: "Choose photo", mm: "ဓာတ်ပုံ ရွေးရန်" },

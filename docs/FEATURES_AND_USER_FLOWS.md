@@ -31,6 +31,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 12. [Questionnaire drafts](#12-questionnaire-drafts--implemented)
 13. [Landing and Terms pages](#13-landing-and-terms-pages--implemented)
 14. [Legacy organ status (removed)](#14-legacy-organ-status-removed)
+15. [Google sign-in](#15-google-sign-in--implemented)
 
 ---
 
@@ -81,6 +82,8 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 3. On success the token is saved to `localStorage["token"]` and pushed into `UserContext` with `setToken`.
 4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress bubble resumes; otherwise (404/401) it is removed.
 5. Navigate to `/`.
+
+The page also offers **Continue with Google** (§15). Since 2026-11-22 each login keeps only the user's 5 newest tokens.
 
 **Session restore:** on every app load, `UserProvider` (`context/UserContext.jsx`) reads the token and calls `GET /api/me`. While the first user data loads (token present, no user yet), a branded loading screen replaces the app; it fades in after 0.25 s so fast loads do not flash it. Later refreshes (`refreshUser()`, e.g. after a language change) keep the current page on screen (since 2026-11-21; before, every refresh replaced the whole app with a spinner). If the call fails, `user` becomes `null`, but the token is **not** removed.
 
@@ -427,3 +430,43 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 ## 14. Legacy organ status (removed)
 
 `GET /me/organs` (`MeController::organs`) derived organ statuses from the legacy `tracks` table, which does not exist. Nothing in the frontend called it. At the project owner's request, the endpoint, the `Track` model, `TrackFactory` and the `tracks` migration were removed on 2026-11-20. Organ statuses come from `GET /latest-organ-status` (§7).
+
+---
+
+## 15. Google sign-in ✅ Implemented
+
+**Purpose:** log in or sign up without a new OrganTRACK password. **Roles:** anonymous visitor. Design: `docs/superpowers/specs/2026-11-22-google-sign-in-design.md`; mechanics and security: [AUTHENTICATION_AND_AUTHORIZATION.md §3a](AUTHENTICATION_AND_AUTHORIZATION.md#3a-google-sign-in).
+
+**User journey**
+
+1. On `/login` or `/register` the user taps **Continue with Google** (`components/auth/GoogleButton.jsx`, bilingual, our own button with `GoogleIcon`). On click it keeps a random nonce in this tab's `sessionStorage["googleNonce"]` and navigates the whole page to `{API origin}/auth/google/redirect?lang=en|my&nonce=<sha256 of the nonce>`, built from `VITE_API_URL` without `/api`. If storage or WebCrypto is unavailable it shows the "didn't work" message instead. If the API is reached on another host than `GOOGLE_REDIRECT_URI` (e.g. `127.0.0.1` vs `localhost`), the API first moves the browser to that host.
+2. Google asks for consent; the API callback checks state and PKCE, caches the Google identity with the nonce hash under a one-time code (120 s) without touching the database, and sends the browser to `/auth/google/done?code=...` (`pages/GoogleDone.jsx`).
+3. The page reads and deletes `googleNonce`, then calls `POST /api/auth/google/exchange {code, nonce}` once (a ref guard stops React StrictMode's second effect, which would get 410). Matching and linking happen here, not at the callback.
+4. Existing or linked user: save the token, validate `pendingReportId` like `Login.jsx`, go to `/`. If `password_removed` is true, Home shows a one-time notice that the account is now connected to Google and to use the Google button from now on.
+5. New user: **Finish sign-up** on the same page: name and email from Google (read-only), gender (`GenderChoice`), "I agree to the Terms" with the Terms link, then `POST /api/auth/google/complete` with the page's current language; the user lands on `/`. That language (`en` → `Eng`, `my` → `Bur`) becomes `language_preference`.
+
+**Rules**
+
+- Matching by `google_id` first, then by lower-cased email, only at `exchange` and only with the right nonce. Linking by email removes the account's password and all its tokens (an account that already has another `google_id` is never relinked: 409). If the exchange never happens, the account is unchanged.
+- A one-time code only works in the browser tab that started sign-in (login-CSRF protection): another browser, or the same browser after the tab was closed, gets the "took too long" message.
+- Google users have `password = NULL`. Password login for them returns the generic 401; Login shows a hint line. `PUT /profile` with a password returns 422 for them.
+- Edit profile and Settings show a "Connected with Google" badge (`GoogleBadge`) from `/me.google_connected`; the password section is hidden when `has_password` is false. Status only: there is no disconnect and no "create a password".
+- No Google profile photo is copied.
+
+**Edge cases**
+
+| Case | Behaviour |
+|---|---|
+| Cancel at Google | `/login?google_error=cancelled`, calm bilingual message |
+| State/PKCE failure or lost session | `google_error=expired` ("took too long, try again"), never a 500 |
+| Unverified Google email | `google_error=unverified` |
+| Account conflict (email's account has another Google id) | `exchange` returns 409; the done page shows the "didn't work" message. Nothing is changed |
+| Missing/malformed nonce on the redirect, Google not configured, other Google `error` values, too many redirect/callback requests, or any other failure | `google_error=failed` |
+| `/auth/google/done` opened without the tab's nonce (link from someone else, other browser, tab closed) | "Took too long" message, the API is not called |
+| Nonce does not match at `exchange` | 410, code used up, nothing linked |
+| Unknown `google_error` value in the URL | Shown as `failed` |
+| One-time code reused, older than 120 s, or used concurrently | `exchange` returns 410; the done page shows the "try again" message and a button to Login |
+| Finish sign-up left open more than 15 min, submitted twice, or a creation race | `complete` returns 410 (no duplicate user) |
+| Too many attempts | `exchange`/`complete`: 429 (10 per minute per IP, per route), shown as a "too many attempts" message. Redirect/callback: back to Login with `google_error=failed` |
+| In-app browser (Facebook, Messenger, Instagram, Viber, LINE, Android WebView) | The button is replaced by a warning to open the page in Chrome or Safari, or use email and password (`utils/inAppBrowser.js`) |
+| Google account later deleted | Google login stops working; a password, if the account still has one, still works. No recovery flow |

@@ -8,7 +8,7 @@ All endpoints were verified against `organ-track-be/routes/api.php`, the control
 
 | Item | Value |
 |---|---|
-| Base URL (dev) | `http://127.0.0.1:8000/api` |
+| Base URL (dev) | `http://localhost:8000/api` (`php artisan serve` listens on 127.0.0.1:8000; use `localhost` so Google sign-in keeps its session) |
 | Format | JSON request and response bodies; `multipart/form-data` for image upload |
 | Authentication | `Authorization: Bearer <token>` (Laravel Sanctum personal access token from `POST /login`) |
 | Authorization model | One role. Every authenticated user has the same access; data is scoped to the caller by `user_id` |
@@ -41,6 +41,8 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 |---|---|---|---|
 | Auth | POST | [`/register`](#post-register) | Public |
 | Auth | POST | [`/login`](#post-login) | Public |
+| Auth | POST | [`/auth/google/exchange`](#post-authgoogleexchange) | Public |
+| Auth | POST | [`/auth/google/complete`](#post-authgooglecomplete) | Public |
 | Auth | POST | [`/logout`](#post-logout) | Bearer |
 | User | GET | [`/me`](#get-me) | Bearer |
 | User | PUT | [`/user/language`](#put-userlanguage) | Bearer |
@@ -66,7 +68,7 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
 | Diagnostics | GET | [`/test`](#get-test) | Public |
 
-Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (health check).
+Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (health check) and the two browser redirects of Google sign-in, `GET /auth/google/redirect` and `GET /auth/google/callback` (`routes/web.php`, see [below](#google-sign-in-browser-routes)).
 
 ---
 
@@ -94,7 +96,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
 
 ### POST `/login`
 
-`AuthController@login`: issues a Sanctum token named `api-token` that expires in 7 days.
+`AuthController@login`: issues a Sanctum token named `api-token` that expires in 7 days. After issuing it, the user's expired tokens are deleted and only the 5 newest tokens are kept (`AuthTokenService`).
 
 | Body field | Rules |
 |---|---|
@@ -107,7 +109,52 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
             "language_preference": "Eng", "created_at": "…", "updated_at": "…" },
   "token": "12|plain-text-token" }
 ```
-**Errors:** 401 `{"message":"Invalid credentials"}`; 422 validation; **429** after 10 attempts per minute from the same IP.
+**Errors:** 401 `{"message":"Invalid credentials"}` (also for an account that has no password because it signs in with Google); 422 validation; **429** after 10 attempts per minute from the same IP.
+
+### Google sign-in browser routes
+
+`Auth\GoogleAuthController`, in `routes/web.php` (session-based Socialite; not under `/api`). Each has its own named rate limiter, 10 per minute per IP (`google-redirect`, `google-callback`, defined in `AppServiceProvider`). When it is exceeded the answer is a 302 to `{FRONTEND_URL}/login?google_error=failed&lang=<en|my>`, not an HTML 429 page. `{FRONTEND_URL}` is used without a trailing `/`.
+
+| Route | Behaviour |
+|---|---|
+| `GET /auth/google/redirect?lang=en\|my&nonce=<64 hex>` | `nonce` is the SHA-256 (lower-case hex) of a random value the SPA keeps in `sessionStorage` (see [AUTHENTICATION_AND_AUTHORIZATION.md §3a](AUTHENTICATION_AND_AUTHORIZATION.md#3a-google-sign-in)). In this order: Google not configured (`GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` empty) → warning in the log and 302 to `/login?google_error=failed`; request on another scheme/host/port than `GOOGLE_REDIRECT_URI` → 302 to the same path and query on that origin; `nonce` missing or not `^[a-f0-9]{64}$` → 302 to `/login?google_error=failed`; else stores the language and nonce in the session and redirects (302) to Google with state, PKCE and scopes `openid email profile`. Opened by a full-page navigation (`window.location.assign`), not by Axios |
+| `GET /auth/google/callback?code&state` | Always answers 302 to the SPA and writes nothing to the database: success → caches the Google identity with the nonce hash under a one-time code and redirects to `{FRONTEND_URL}/auth/google/done?code=<one-time code>&lang=<en\|my>`; failure → `{FRONTEND_URL}/login?google_error=<cancelled\|expired\|unverified\|failed>&lang=<en\|my>` (`error=access_denied` → `cancelled`, any other `error` → `failed`, no nonce in the session → `expired`) |
+
+### POST `/auth/google/exchange`
+
+Trades the one-time code (valid 120 s, single use) for a login (`ExchangeGoogleCodeRequest`). Public, throttle `10,1` (`google-exchange`). The code is used up first; then `sha256(nonce)` must equal the hash sent to `/auth/google/redirect`. Only after that is the user found, linked by email or prepared for sign-up.
+
+| Body field | Rules |
+|---|---|
+| `code` | required, string |
+| `nonce` | required, string: the value kept in `sessionStorage["googleNonce"]` by the tab that started sign-in |
+
+**200, existing or linked user**
+```json
+{ "status": "logged_in", "user": { "id": 1, "name": "…", "email": "…", "gender": "female", "language_preference": "Eng", "…": "…" },
+  "token": "12|plain-text-token", "password_removed": false }
+```
+`password_removed` is `true` when this sign-in just linked Google to an existing email/password account (its password and all earlier tokens were removed, in this request). The token is issued by `AuthTokenService::issue()`, so only the 5 newest tokens are kept.
+
+**200, new user** (nothing is stored in `users` yet)
+```json
+{ "status": "needs_signup", "signup_token": "…48 chars…", "name": "…", "email": "…" }
+```
+**Errors:** 410 `{"message":"Sign-in expired. Please try again."}` (code unknown, expired, already used, being used by a concurrent request, or a `nonce` that does not match; a wrong nonce still uses the code up); **409** `{"message":"This email is already connected to a different Google account."}` (the email's account is linked to another Google id; nothing is changed and the code is used up); 422 (no `code` or no `nonce`; the code is not used up); **429** after 10 attempts per minute.
+
+### POST `/auth/google/complete`
+
+Finish sign-up for a new Google user (`CompleteGoogleSignupRequest`). Public, throttle `10,1` (`google-complete`). The signup token lives 15 min and is single use. The user's language is `language` from this body when sent (the Finish sign-up page sends its current language), otherwise the one chosen on the login page.
+
+| Body field | Rules |
+|---|---|
+| `signup_token` | required, string |
+| `gender` | required, `male` \| `female` |
+| `agree` | accepted (the Terms checkbox) |
+| `language` | optional, `Eng` \| `Bur` |
+
+**201** `{"status":"logged_in","user":{…},"token":"13|…","password_removed":false}`. The user is created with `password = NULL` and the Google id.
+**Errors:** 410 same message as above (token unknown, expired or used; the email now belongs to another Google account; or a unique-constraint race); 422 validation; **429** after 10 attempts per minute. If the same Google account or email appeared meanwhile, that user is logged in (or linked) instead of creating a duplicate.
 
 ### POST `/logout`
 
@@ -123,7 +170,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
 
 `MeController@me`: the profile shape used by the SPA's `UserContext`.
 
-**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","image":"http://…/storage/profiles/….jpg"}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`).
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","image":"http://…/storage/profiles/….jpg","google_connected":false,"has_password":true}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `google_id` itself is never returned.
 
 ### PUT `/user/language`
 
@@ -155,6 +202,8 @@ This legacy endpoint read the non-existent `tracks` table and always failed. It 
 | `gender` | sometimes, `male` \| `female` |
 | `password` | nullable, string, **min 8**, confirmed; updated only if non-empty |
 | `password_confirmation` | required when `password` is sent |
+
+A user without a password (Google-only) cannot set one: sending `password` returns **422** `{"error":"Validation failed","messages":{"password":["This account signs in with Google."]}}`.
 
 When the password changes, every other token of the user is deleted (other devices are logged out). The token used for this request stays valid.
 

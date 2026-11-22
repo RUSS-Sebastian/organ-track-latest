@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Hourglass, Info, LayoutGrid, RotateCcw, WifiOff } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Hourglass, Info, LayoutGrid, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { content } from "../components/landing/content";
+import { FormAlert } from "../components/auth/FormControls";
 import { btnPrimary } from "../components/landing/styles";
 import { organKey, organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
@@ -34,6 +36,15 @@ export default function Home() {
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const isMm = lang === "mm";
   const gridRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Set by the Google sign-in page when an email account was just linked to Google.
+  const [googleLinked, setGoogleLinked] = useState(Boolean(location.state?.googleLinked));
+
+  const dismissGoogleNotice = () => {
+    setGoogleLinked(false);
+    navigate(".", { replace: true, state: null });
+  };
 
   // "loading" | "ready" | "error"
   const [status, setStatus] = useState("loading");
@@ -143,6 +154,21 @@ export default function Home() {
 
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[1120px] font-display">
+      {googleLinked && (
+        <div className="relative mb-6">
+          <div className="pr-12">
+            <FormAlert tone="success">{tr(hText.googleLinked, lang)}</FormAlert>
+          </div>
+          <button
+            type="button"
+            onClick={dismissGoogleNotice}
+            aria-label={tr(hText.dismiss, lang)}
+            className="absolute right-1 top-1 grid h-11 w-11 place-items-center rounded-full text-brand-900 transition-colors hover:bg-brand-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200"
+          >
+            <X size={22} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <header>
         <p className="text-sm font-semibold text-muted">{formatLongDate(new Date(), lang)}</p>
         <h1

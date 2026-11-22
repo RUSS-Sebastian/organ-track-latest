@@ -20,6 +20,7 @@
 /organ-track-be/public/build
 /organ-track-be/public/hot
 /.phpunit.result.cache
+/organ-track-be/.phpunit.result.cache
 /.phpunit.cache
 /.phpactor.json
 

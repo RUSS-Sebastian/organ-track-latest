@@ -3,13 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, LockKeyhole, Mail } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
-import { validatePendingReport } from "../utils/reportUtils";
+import { completeLogin } from "../utils/completeLogin";
 import AuthLayout from "../components/auth/AuthLayout";
+import GoogleButton from "../components/auth/GoogleButton";
 import { FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
-import { common, EMAIL_PATTERN, initialAuthLang, loginText as t } from "../components/auth/authText";
+import { common, EMAIL_PATTERN, googleText, initialAuthLang, loginText as t } from "../components/auth/authText";
 import { btnPrimary } from "../components/landing/styles";
 
 const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
+// The only google_error values the server sends; anything else is shown as "failed".
+const GOOGLE_ERRORS = ["cancelled", "expired", "unverified", "failed"];
 
 export default function Login() {
   const navigate = useNavigate();
@@ -23,6 +26,9 @@ export default function Login() {
   const [apiError, setApiError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const justRegistered = Boolean(location.state?.registered);
+  // The server sends failed Google sign-ins back here as ?google_error=...
+  const googleError = new URLSearchParams(location.search).get("google_error");
+  const googleMessage = googleError ? googleText[GOOGLE_ERRORS.includes(googleError) ? googleError : "failed"][lang] : "";
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -62,14 +68,7 @@ export default function Login() {
     setIsSubmitting(true);
     try {
       const res = await api.post("/login", { email: formData.email, password: formData.password });
-      localStorage.setItem("token", res.data.token);
-      setToken(res.data.token);
-
-      const pendingId = localStorage.getItem("pendingReportId");
-      if (pendingId) {
-        const isValid = await validatePendingReport(pendingId);
-        if (!isValid) localStorage.removeItem("pendingReportId");
-      }
+      await completeLogin(res.data.token, setToken);
       navigate("/");
     } catch (err) {
       const status = err.response?.status;
@@ -104,10 +103,19 @@ export default function Login() {
 
       <div className="mt-6 space-y-3">
         {justRegistered && !apiError && <FormAlert tone="success">{t.registered[lang]}</FormAlert>}
-        <FormAlert>{message(apiError)}</FormAlert>
+        <FormAlert>{message(apiError) || googleMessage}</FormAlert>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+      <div className="mt-6">
+        <GoogleButton lang={lang} />
+        <div className="my-6 flex items-center gap-4 text-sm font-semibold text-muted" role="separator">
+          <span className="h-px flex-1 bg-line" />
+          {googleText.or[lang]}
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <TextField
           id="email"
           name="email"
@@ -147,6 +155,7 @@ export default function Login() {
             </>
           )}
         </button>
+        <p className="text-center text-sm text-muted">{googleText.googleHint[lang]}</p>
       </form>
 
       <p className="mt-8 border-t border-line pt-6 text-center text-body">

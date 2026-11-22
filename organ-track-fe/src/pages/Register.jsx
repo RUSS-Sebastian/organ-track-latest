@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Circle, CircleCheck, Loader2, LockKeyhole, Mail, Mars, ShieldCheck, UserRound, Venus } from "lucide-react";
+import { ArrowRight, Circle, CircleCheck, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import api from "../api/axios";
 import AuthLayout from "../components/auth/AuthLayout";
+import GenderChoice from "../components/auth/GenderChoice";
+import GoogleButton from "../components/auth/GoogleButton";
 import { FieldError, FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
 import {
   common,
   EMAIL_PATTERN,
+  googleText,
   initialAuthLang,
   PASSWORD_RULES,
   registerText as t,
@@ -157,7 +160,16 @@ export default function Register() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+      <div className="mt-6">
+        <GoogleButton lang={lang} />
+        <div className="my-6 flex items-center gap-4 text-sm font-semibold text-muted" role="separator">
+          <span className="h-px flex-1 bg-line" />
+          {googleText.or[lang]}
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <TextField
           id="username"
           name="username"
@@ -231,41 +243,7 @@ export default function Register() {
           error={message(errors.confirmPassword)}
         />
 
-        {/* Gender: two large choices instead of a dropdown */}
-        <fieldset aria-describedby={`gender-hint${errors.gender ? " gender-error" : ""}`}>
-          <legend className="text-[0.95rem] font-semibold text-ink">{t.gender[lang]}</legend>
-          <p id="gender-hint" className="mt-1 text-sm text-muted">
-            {t.genderHint[lang]}
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            {[
-              { value: "male", label: t.male[lang], icon: Mars, tint: "text-sky-brand" },
-              { value: "female", label: t.female[lang], icon: Venus, tint: "text-[#b4235a]" },
-            ].map((option) => {
-              const Icon = option.icon;
-              return (
-                <label
-                  key={option.value}
-                  className={`flex min-h-[56px] cursor-pointer items-center justify-center gap-2.5 rounded-xl border bg-white px-4 text-[1.0625rem] font-semibold text-ink transition-colors hover:border-brand-300 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-100 ${
-                    errors.gender ? "border-[#E5484D]" : "border-line"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="gender"
-                    value={option.value}
-                    checked={formData.gender === option.value}
-                    onChange={handleChange}
-                    className="sr-only"
-                  />
-                  <Icon size={22} className={option.tint} aria-hidden="true" />
-                  {option.label}
-                </label>
-              );
-            })}
-          </div>
-          <FieldError id="gender-error">{message(errors.gender)}</FieldError>
-        </fieldset>
+        <GenderChoice lang={lang} value={formData.gender} onChange={handleChange} error={message(errors.gender)} />
 
         {/* Terms */}
         <div>

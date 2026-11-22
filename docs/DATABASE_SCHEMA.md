@@ -158,8 +158,9 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 |---|---|---|---|---|
 | `name` | varchar(255) | no | | |
 | `email` | varchar(255) | no | | **Unique** `users_email_unique` |
+| `google_id` | varchar(255) | yes | NULL | Google account id (`sub`); **unique** `users_google_id_unique`, collation `utf8mb4_unicode_ci`; hidden from JSON. Added 2026-11-22 (`add_google_id_to_users_table`) |
 | `gender` | enum('male','female') | no | | Selects the gender-specific organ |
-| `password` | varchar(255) | no | | bcrypt hash; hidden from JSON |
+| `password` | varchar(255) | yes | NULL | bcrypt hash; hidden from JSON. `NULL` for accounts that sign in with Google only (nullable since 2026-11-22) |
 | `remember_token` | varchar(100) | yes | NULL | Hidden from JSON |
 | `image` | varchar(255) | yes | NULL | Relative path, e.g. `profiles/abc.jpg` |
 | `language_preference` | enum('Eng','Bur') | no | `'Eng'` | Not in `User::$fillable` (set by direct assignment) |
