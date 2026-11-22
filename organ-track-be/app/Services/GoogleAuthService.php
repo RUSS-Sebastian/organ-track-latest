@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\GoogleAccountConflict;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,10 @@ class GoogleAuthService
 
         $byEmail = User::whereRaw('LOWER(email) = ?', [$email])->first();
         if ($byEmail) {
+            if ($byEmail->google_id !== null) {
+                throw new GoogleAccountConflict;
+            }
+
             DB::transaction(function () use ($byEmail, $googleId) {
                 $byEmail->forceFill(['google_id' => $googleId, 'password' => null])->save();
                 $byEmail->tokens()->delete();

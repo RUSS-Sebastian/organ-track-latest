@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Exceptions\GoogleAccountConflict;
 use App\Http\Controllers\Controller;
 use App\Services\GoogleAuthService;
 use Illuminate\Http\RedirectResponse;
@@ -36,6 +37,8 @@ class GoogleAuthController extends Controller
             $code = $service->createLoginCode($googleUser, $language);
         } catch (InvalidStateException) {
             return $this->failure('expired', $lang);
+        } catch (GoogleAccountConflict) {
+            return $this->failure('failed', $lang);
         } catch (Throwable $e) {
             report($e);
 

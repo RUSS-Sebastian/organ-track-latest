@@ -161,6 +161,20 @@ class GoogleAuthTest extends TestCase
         $this->assertSame(['user_id' => $user->id, 'password_removed' => true], $this->cached($this->codeFrom($res)));
     }
 
+    public function test_email_of_an_account_linked_to_another_google_id_is_not_relinked(): void
+    {
+        $user = User::factory()->create(['email' => 'aye@gmail.com', 'google_id' => 'g-old']);
+        $oldHash = $user->password;
+        $user->createToken('a');
+        $this->mockGoogle('g-123', 'aye@gmail.com');
+        $this->get('/auth/google/callback?state=x&code=y')
+            ->assertRedirect($this->frontend().'/login?google_error=failed&lang=en');
+        $fresh = $user->fresh();
+        $this->assertSame('g-old', $fresh->google_id);
+        $this->assertSame($oldHash, $fresh->password);
+        $this->assertSame(1, $fresh->tokens()->count());
+    }
+
     public function test_link_matches_email_case_insensitively(): void
     {
         $user = User::factory()->create(['email' => 'aye@gmail.com']);
