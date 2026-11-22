@@ -5,7 +5,7 @@ import EachOrgan from "./pages/EachOrgan";
 import Home from "./pages/Home";
 import Report from "./pages/Report";
 import TrackSyms from "./pages/TrackSyms";
-import Settings from "./pages/Settings1";
+import Settings from "./pages/Settings";
 import Terms from "./pages/Terms";
 import Login from "./pages/Login";
 import Register from "./pages/Register";

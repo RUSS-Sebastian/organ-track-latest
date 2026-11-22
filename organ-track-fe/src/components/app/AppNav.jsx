@@ -1,19 +1,28 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ChevronLeft, ChevronRight, ClipboardCheck, Info } from "lucide-react";
 import AnimatedLogo from "../landing/AnimatedLogo";
 import logo from "../../assets/landing/organtrack-logo.svg";
 import { isNavActive, NAV_ITEMS, shellText } from "./navItems";
 
-/** Round avatar with the user's first initial (the API has no photo URL here). */
-export function UserAvatar({ user, size = "md" }) {
+const AVATAR_SIZES = { sm: "h-9 w-9 text-base", md: "h-11 w-11 text-lg", lg: "h-16 w-16 text-2xl", xl: "h-24 w-24 text-4xl" };
+
+/** Round avatar: the profile photo (`user.image` from /me), or the first initial. */
+export function UserAvatar({ user, size = "md", src }) {
+  const [failed, setFailed] = useState(null); // the URL that failed to load
   const initial = (user?.name || "?").trim().charAt(0).toUpperCase();
-  const sizing = size === "sm" ? "h-9 w-9 text-base" : "h-11 w-11 text-lg";
+  const photo = src ?? user?.image ?? null;
+  const showPhoto = photo && failed !== photo;
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center rounded-full bg-brand-100 font-bold text-brand-800 ring-2 ring-white ${sizing}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 font-bold text-brand-800 ring-2 ring-white ${AVATAR_SIZES[size]}`}
     >
-      {initial}
+      {showPhoto ? (
+        <img src={photo} alt="" className="h-full w-full object-cover" onError={() => setFailed(photo)} />
+      ) : (
+        initial
+      )}
     </span>
   );
 }
