@@ -17,10 +17,12 @@ class User extends Authenticatable
         'password',
         'image',
         'gender',
+        'google_id',
     ];
 
     protected $hidden = [
         'password',
+        'google_id',
         'remember_token',
     ];
 
