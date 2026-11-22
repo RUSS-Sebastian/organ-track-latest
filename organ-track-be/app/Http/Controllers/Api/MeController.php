@@ -23,6 +23,8 @@ class MeController extends Controller
             'language_preference' => $user->language_preference,
             // Same URL as GET /profile, so the app shell can show the photo.
             'image'               => $user->image ? asset('storage/' . $user->image) : null,
+            'google_connected'    => $user->google_id !== null,
+            'has_password'        => $user->password !== null,
         ]);
     }
 

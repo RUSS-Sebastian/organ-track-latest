@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuthTokenService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -38,7 +39,7 @@ class AuthController extends Controller
 
 
     // LOGIN
-    public function login(Request $request)
+    public function login(Request $request, AuthTokenService $tokens)
 {
     $credentials = $request->validate([
         'email' => 'required|email',
@@ -47,12 +48,12 @@ class AuthController extends Controller
 
     $user = User::where('email', $credentials['email'])->first();
 
-    if (!$user || !Hash::check($credentials['password'], $user->password)) {
+    if (!$user || $user->password === null || !Hash::check($credentials['password'], $user->password)) {
         return response()->json(['message' => 'Invalid credentials'], 401);
     }
 
     // create a token for API access
-    $token = $user->createToken('api-token', [], now()->addDays(7))->plainTextToken;
+    $token = $tokens->issue($user);
 
 
     return response()->json([
@@ -108,6 +109,14 @@ public function logout(Request $request)
                 'gender' => 'sometimes|in:male,female',
                 'password' => 'nullable|string|min:8|confirmed',
             ]);
+
+            // Accounts that sign in with Google have no password to set.
+            if ($request->filled('password') && $user->password === null) {
+                return response()->json([
+                    'error' => 'Validation failed',
+                    'messages' => ['password' => ['This account signs in with Google.']],
+                ], 422);
+            }
 
             if ($request->has('name')) {
                 $user->name = $request->name;
