@@ -2,48 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Models\HealthReport;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class OrganScoreController extends Controller
 {
-    public function getLatestOrganStatus()
-{
-    $userId = Auth::id();
-    // 1️⃣ Get latest report with organs
-    $latestReport = HealthReport::with('organs', 'user')
-        ->where('user_id', $userId)
-        ->orderByDesc('report_date')
-        ->first();
-
-    if (!$latestReport) {
-        return response()->json([
-            "userId" => $userId,
-            "gender" => null,
-            "organHealth" => [
-                "brain" => null,
-                "lungs" => null,
-                "stomach" => null,
-                "kidney" => null,
-                "heart" => null,
-                "liver" => null,
-                "muscles" => null,
-                "intestine" => null,
-                "gallBladder" => null,
-                "pancreas" => null,
-                "skin" => null,
-                "bladder" => null,
-                "bloodVessels" => null,
-                "bone" => null,
-                "maleOrgan" => null,
-                "femaleOrgan" => null,
-            ]
-        ]);
-    }
-
-    $organHealth = [
+    /** Organ keys always present in the response (null = no result). */
+    private const EMPTY_ORGANS = [
         "brain" => null,
         "lungs" => null,
         "stomach" => null,
@@ -62,45 +27,59 @@ class OrganScoreController extends Controller
         "femaleOrgan" => null,
     ];
 
-    $debugOrgans = []; // Collect debug info
+    /**
+     * GET /latest-organ-status: status and score per organ from the user's
+     * newest daily report that already has organ results. A report that is
+     * still being prepared (no organs yet) is skipped, so Home keeps showing
+     * the previous results instead of going empty.
+     */
+    public function getLatestOrganStatus()
+    {
+        $userId = Auth::id();
 
-    foreach ($latestReport->organs as $organ) {
-        if (!$organ->ai_response) continue;
+        $latestReport = HealthReport::with('organs', 'user')
+            ->where('user_id', $userId)
+            ->whereHas('organs')
+            ->orderByDesc('report_date')
+            ->first();
 
-        $aiData = is_string($organ->ai_response) ? json_decode($organ->ai_response, true) : (array) $organ->ai_response;
-
-        if (!$aiData || !isset($aiData['score'], $aiData['name'])) continue;
-
-        $name = lcfirst(str_replace(' ', '', $aiData['name']));
-        $score = $aiData['score'];
-
-        // Status calculation
-        if ($score >= 75) {
-            $status = "Good";
-        } elseif ($score >= 60) {
-            $status = "Moderate";
-        } else {
-            $status = "Needs Attention";
+        if (!$latestReport) {
+            return response()->json([
+                "userId" => $userId,
+                "gender" => null,
+                "reportDate" => null,
+                "organHealth" => self::EMPTY_ORGANS,
+            ]);
         }
 
-        $organHealth[$name] = ["status" => $status];
+        $organHealth = self::EMPTY_ORGANS;
 
-        // Add to debug log
-        $debugOrgans[] = [
-            'name' => $aiData['name'],
-            'score' => $score,
-            'status' => $status
-        ];
+        foreach ($latestReport->organs as $organ) {
+            if (!$organ->ai_response) continue;
+
+            $aiData = is_string($organ->ai_response) ? json_decode($organ->ai_response, true) : (array) $organ->ai_response;
+
+            if (!$aiData || !isset($aiData['score'], $aiData['name'])) continue;
+
+            $name = lcfirst(str_replace(' ', '', $aiData['name']));
+            $score = $aiData['score'];
+
+            if ($score >= 75) {
+                $status = "Good";
+            } elseif ($score >= 60) {
+                $status = "Moderate";
+            } else {
+                $status = "Needs Attention";
+            }
+
+            $organHealth[$name] = ["status" => $status, "score" => $score];
+        }
+
+        return response()->json([
+            "userId" => $userId,
+            "gender" => $latestReport->user->gender ?? null,
+            "reportDate" => $latestReport->report_date,
+            "organHealth" => $organHealth,
+        ]);
     }
-
-    // 2️⃣ Log the latest organs with scores for debugging
-    Log::info("Latest organ scores for user {$userId}:", $debugOrgans);
-
-    return response()->json([
-        "userId" => $userId,
-        "gender" => $latestReport->user->gender ?? null,
-        "organHealth" => $organHealth
-    ]);
-}
-    //
 }
