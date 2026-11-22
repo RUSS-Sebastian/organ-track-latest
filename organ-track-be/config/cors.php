@@ -19,7 +19,8 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:5173'],
+    // The SPA origin (FRONTEND_URL). app.php is loaded before this file.
+    'allowed_origins' => [rtrim((string) config('app.frontend_url', 'http://localhost:5173'), '/')],
 
     'allowed_origins_patterns' => [],
 
