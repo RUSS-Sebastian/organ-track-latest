@@ -1,256 +1,242 @@
-import { useState, useEffect } from "react";
-import ConditionBadge from "../components/ConditionBadge";
-import { useNavigate } from "react-router-dom";
-import organImages from "../data/organImages";
-import { organs } from "../data/organ";
-import { useUser } from "../context/UserContext";
-import ClipLoader from "react-spinners/ClipLoader";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { Hourglass, Info, LayoutGrid, RotateCcw, WifiOff } from "lucide-react";
 import axios from "../api/axios";
+import { useUser } from "../context/UserContext";
+import { organs as ORGAN_LIST } from "../data/organ";
+import { content } from "../components/landing/content";
+import { btnPrimary } from "../components/landing/styles";
+import { organKey, organVisual } from "../components/questions/organVisuals";
+import { tr } from "../components/questions/questionsText";
+import { CheckinCard, HomeSkeleton, OrganCard, StatusFilter, SummaryCard } from "../components/home/HomeParts";
+import { formatLongDate, formatShortDate, greetingKey, hText, STATUS_KEY } from "../components/home/homeText";
 
-// --- Translations ---
-const translations = {
-  greeting: {
-    "Good Morning": "မင်္ဂလာရှိသော နံနက်ခင်းပါ",
-    "Good Afternoon": "မင်္ဂလာရှိသော နေ့လယ်ခင်းလေးဖြစ်ပါစေ",
-    "Good Evening": "မင်္ဂလာရှိသော ညနေခင်းလေးဖြစ်ပါစေ",
-    "Good Night": "ကောင်းသော ညချမ်းလေးဖြစ်ပါစေ",
-  },
-  subtitle: {
-    en: "Track today’s habits and see how they affect your organs.",
-    mm: "ယနေ့ပြုလုပ်သည့် အလေ့အကျင့်များကို မှတ်တမ်းတင်ပြီး ၎င်းတို့က သင့်ကိုယ်တွင်းအင်္ဂါများကို မည်သို့သက်ရောက်မှုရှိသည်ကို ကြည့်ရှုလိုက်ပါ။",
-  },
-  sectionTitle: {
-    en: "Your Organ Health Overview",
-    mm: "သင့်ကိုယ်တွင်းအင်္ဂါများ၏ ကျန်းမာရေးအခြေအနေ",
-  },
-  status: {
-    Good: "ကောင်းမွန်",
-    Moderate: "ပုံမှန်",
-    "Needs Attention": "သတိထားရန်လိုအပ်",
-  },
-  noData: {
-    title: {
-      en: "There is no data to show.",
-      mm: "ပြသရန် အချက်အလက်မရှိပါ။",
-    },
-    subtitle: {
-      en: "Go to Check-in section and answer first to check your first data.",
-      mm: "စစ်ဆေးမှု အပိုင်းသို့သွား၍ သင်၏ ပထမဆုံး အချက်အလက်များကို စစ်ဆေးပါ။",
-    },
-  },
-};
+gsap.registerPlugin(useGSAP);
 
-const organNameMM = {
-  Heart: "နှလုံး",
-  Brain: "ဦးနှောက်",
-  Lungs: "အဆုတ်",
-  Liver: "အသည်း",
-  Kidneys: "ကျောက်ကပ်",
-  Stomach: "အစာအိမ်",
-  Muscles: "ကြွက်သားများ",
-  Intestine: "အူ",
-  Gallbladder: "သည်းခြေအိတ်",
-  Pancreas: "ပန်ကရိယ",
-  Skin: "အရေပြား",
-  Bladder: "ဆီးအိတ်",
-  Bloodvessels: "သွေးကြောများ",
-  Bone: "အရိုး",
-  Prostate: "ဆီးကျိတ်",
-  Uterus: "သားအိမ်",
-};
+// Body order, with each organ's id for its detail page (/each-organ/:id).
+const ALL_ORGANS = [...ORGAN_LIST.common, ...ORGAN_LIST.male, ...ORGAN_LIST.female];
+
+function localDateString(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+/** Result for one organ. The gender organ may come as prostate/uterus or maleOrgan/femaleOrgan. */
+function resultFor(health, key) {
+  if (health[key]) return health[key];
+  if (key === "prostate") return health.maleOrgan ?? null;
+  if (key === "uterus") return health.femaleOrgan ?? null;
+  return null;
+}
 
 export default function Home() {
-  const navigate = useNavigate();
-  const [user1, setUser] = useState(null);
-  const { user } = useUser(); // authenticated user (with language_preference)
-  const [loading, setLoading] = useState(true);
+  const { user } = useUser();
+  const lang = user?.language_preference === "Bur" ? "mm" : "en";
+  const isMm = lang === "mm";
+  const gridRef = useRef(null);
 
-  const isBurmese = user?.language_preference === "Bur";
-  const t = (en, mm) => (isBurmese ? mm : en);
+  // "loading" | "ready" | "error"
+  const [status, setStatus] = useState("loading");
+  const [organData, setOrganData] = useState(null);
+  const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
+  const [filter, setFilter] = useState("all");
+  const [reloadKey, setReloadKey] = useState(0);
 
-  // Load organ statuses on mount, and again whenever ReportBubble
-  // signals that a daily report has finished generating.
+  // Organ results and today's check-in status. Refreshes when a daily
+  // report finishes (ReportBubble fires "reportCompleted").
   useEffect(() => {
-    const fetchOrganStatus = async () => {
-      try {
-        const response = await axios.get("/latest-organ-status");
-        setUser(response.data);
-      } catch (error) {
-        console.error("Error fetching organ status:", error);
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
+    let cancelled = false;
+    const load = () => {
+      axios
+        .get("/latest-organ-status")
+        .then((res) => {
+          if (cancelled) return;
+          setOrganData(res.data);
+          setStatus("ready");
+        })
+        .catch(() => {
+          if (!cancelled) setStatus("error");
+        });
+      axios
+        .get("/daily-check", { params: { today: localDateString() } })
+        .then((res) => {
+          if (!cancelled) setCheckin(res.data.answered_today ? "done" : "todo");
+        })
+        .catch(() => {
+          if (!cancelled) setCheckin("todo");
+        });
     };
+    load();
+    window.addEventListener("reportCompleted", load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("reportCompleted", load);
+    };
+  }, [reloadKey]);
 
-    fetchOrganStatus();
-    window.addEventListener("reportCompleted", fetchOrganStatus);
-    return () =>
-      window.removeEventListener("reportCompleted", fetchOrganStatus);
-  }, []);
-
-  const getGreeting = () => {
-    const now = new Date();
-    const hour = now.getHours();
-    let enGreeting;
-    if (hour >= 6 && hour < 12) enGreeting = "Good Morning";
-    else if (hour >= 12 && hour < 16) enGreeting = "Good Afternoon";
-    else if (hour >= 16 && hour < 20) enGreeting = "Good Evening";
-    else enGreeting = "Good Night";
-
-    return isBurmese ? translations.greeting[enGreeting] : enGreeting;
+  const retry = () => {
+    setStatus("loading");
+    setReloadKey((k) => k + 1);
   };
 
-  const organStatuses = user1?.organHealth
-    ? Object.values(user1.organHealth)
-        .filter((organ) => organ !== null)
-        .map((organ) => organ.status)
-    : [];
+  const statusLabels = content[isMm ? "mm" : "en"].status;
 
-  const goodCount = organStatuses.filter((s) => s === "Good").length;
-  const moderateCount = organStatuses.filter((s) => s === "Moderate").length;
-  const needsAttentionCount = organStatuses.filter(
-    (s) => s === "Needs Attention",
-  ).length;
+  // Organs that have a result, in body order.
+  const organList = useMemo(() => {
+    const health = organData?.organHealth ?? {};
+    return ALL_ORGANS.map((o) => {
+      const key = organKey(o.name);
+      const result = resultFor(health, key);
+      if (!result?.status) return null;
+      const visual = organVisual(o.name, lang);
+      return {
+        id: o.id,
+        key,
+        label: visual.label,
+        image: visual.image,
+        icon: visual.icon,
+        score: typeof result.score === "number" ? result.score : null,
+        statusKey: STATUS_KEY[result.status] ?? "moderate",
+      };
+    }).filter(Boolean);
+  }, [organData, lang]);
 
-  const organEntries = user1?.organHealth
-    ? Object.entries(user1.organHealth).filter(([key, value]) => value !== null)
-    : [];
+  const counts = useMemo(
+    () => ({
+      good: organList.filter((o) => o.statusKey === "good").length,
+      moderate: organList.filter((o) => o.statusKey === "moderate").length,
+      attention: organList.filter((o) => o.statusKey === "attention").length,
+    }),
+    [organList],
+  );
 
-  const normalize = (str) => str.replace(/\s+/g, "").toLowerCase();
+  const visible = filter === "all" ? organList : organList.filter((o) => o.statusKey === filter);
 
-  const findOrganId = (name) => {
-    const allOrgans = [...organs.common, ...organs.male, ...organs.female];
-    const organObj = allOrgans.find(
-      (o) => normalize(o.name) === normalize(name),
-    );
-    return organObj?.id ?? null;
-  };
+  const reportDate = organData?.reportDate;
+  const updatedLabel = reportDate
+    ? reportDate === localDateString()
+      ? tr(hText.updatedToday, lang)
+      : tr(hText.updated, lang, { date: formatShortDate(reportDate, lang) })
+    : "";
 
-  const toCamelCase = (str) => {
-    return str
-      .replace(/\s(.)/g, (_, group1) => group1.toUpperCase())
-      .replace(/\s/g, "")
-      .replace(/^(.)/, (_, group1) => group1.toLowerCase());
-  };
+  // Cards fade up once when results arrive (skipped for reduced motion).
+  useGSAP(
+    () => {
+      if (status !== "ready" || organList.length === 0) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from("[data-organ-card]", {
+          y: 14,
+          autoAlpha: 0,
+          duration: 0.45,
+          stagger: 0.035,
+          ease: "power2.out",
+          clearProps: "transform",
+        });
+      });
+    },
+    { scope: gridRef, dependencies: [status, organList.length] },
+  );
+
+  const greeting = tr(hText.greeting[greetingKey(new Date().getHours())], lang);
+  const hasResults = organList.length > 0;
 
   return (
-    <div className="w-full min-h-screen flex flex-col">
-      {loading && (
-        <div className="fixed inset-0 z-50 bg-white/50 flex items-center justify-center">
-          <ClipLoader color="#4DD880" size={80} />
-        </div>
-      )}
+    <div data-lang={lang} className="mx-auto w-full max-w-[1120px] font-display">
+      <header>
+        <p className="text-sm font-semibold text-muted">{formatLongDate(new Date(), lang)}</p>
+        <h1
+          className={`mt-1 font-extrabold text-ink ${
+            isMm ? "text-[1.65rem] leading-[1.55]" : "text-[2rem] leading-tight tracking-[-0.02em] sm:text-[2.4rem]"
+          }`}
+        >
+          {greeting}
+          {isMm ? " " : ", "}
+          <span className="text-brand-700">{user?.name}</span>
+        </h1>
+        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-body">{tr(hText.subtitle, lang)}</p>
+      </header>
 
-      <div className="flex-1 overflow-auto w-full">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-4 space-y-6">
-          {/* Greeting */}
-          <p className="text-left text-lg sm:text-2xl lg:text-4xl xl:text-5xl font-roboto font-semibold">
-            {getGreeting()}!{" "}
-            <span className="font-bold text-[#4DD880]">{user?.name}</span>
-          </p>
+      <div className="mt-8">
+        {status === "loading" && (
+          <>
+            <p className="sr-only" role="status">
+              {tr(hText.loading, lang)}
+            </p>
+            <HomeSkeleton />
+          </>
+        )}
 
-          {/* Subtitle */}
-          <p className="text-left text-sm sm:text-base lg:text-xl xl:text-2xl font-normal">
-            {t(translations.subtitle.en, translations.subtitle.mm)}
-          </p>
-
-          {/* Section Title */}
-          <p className="text-center text-base sm:text-lg lg:text-2xl xl:text-3xl font-semibold mt-6">
-            {t(translations.sectionTitle.en, translations.sectionTitle.mm)}
-          </p>
-
-          {/* Condition Summary with labels */}
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-8 mt-6">
-            {[
-              {
-                color: "bg-[#2DF251]",
-                count: goodCount,
-                statusKey: "Good",
-              },
-              {
-                color: "bg-[#FDE31E]",
-                count: moderateCount,
-                statusKey: "Moderate",
-              },
-              {
-                color: "bg-[#ED0C05]",
-                count: needsAttentionCount,
-                statusKey: "Needs Attention",
-              },
-            ].map(({ color, count, statusKey }) => (
-              <div key={color} className="flex items-center gap-2">
-                <div
-                  className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 xl:w-8 xl:h-8 rounded-full ${color}`}
-                />
-                <p className="text-xs sm:text-sm lg:text-base xl:text-lg font-medium">
-                  {isBurmese
-                    ? `${translations.status[statusKey]} (${count})`
-                    : `${statusKey} (${count})`}
-                </p>
-              </div>
-            ))}
+        {status === "error" && (
+          <div role="alert" className="rounded-3xl border border-line bg-white p-8 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF0F0] text-[#B91C1C]">
+              <WifiOff size={30} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-xl font-bold text-ink">{tr(hText.errorTitle, lang)}</h2>
+            <p className="mt-2 text-body">{tr(hText.errorText, lang)}</p>
+            <button type="button" onClick={retry} className={`${btnPrimary} mt-6`}>
+              <RotateCcw size={20} aria-hidden="true" />
+              {tr(hText.retry, lang)}
+            </button>
           </div>
+        )}
 
-          {/* Organ Data or No-Data Message */}
-          {!loading && user1 && organEntries.length === 0 ? (
-            <div className="text-center mt-12 px-4">
-              <p
-                className="font-medium text-gray-600"
-                style={{ fontSize: "clamp(1.125rem, 4vw, 2rem)" }}
-              >
-                {t(translations.noData.title.en, translations.noData.title.mm)}
-              </p>
-              <p
-                className="mt-2 text-gray-500"
-                style={{ fontSize: "clamp(0.875rem, 3vw, 1.25rem)" }}
-              >
-                {t(
-                  translations.noData.subtitle.en,
-                  translations.noData.subtitle.mm,
-                )}
-              </p>
+        {status === "ready" && (
+          <>
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <CheckinCard lang={lang} state={checkin} />
+              {hasResults ? (
+                <SummaryCard lang={lang} counts={counts} updatedLabel={updatedLabel} statusLabels={statusLabels} />
+              ) : (
+                <div className="flex flex-col justify-center rounded-3xl border border-dashed border-brand-300 bg-white p-6">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+                    {checkin === "done" ? <Hourglass size={24} aria-hidden="true" /> : <LayoutGrid size={24} aria-hidden="true" />}
+                  </span>
+                  <h2 className="mt-4 text-lg font-bold text-ink">
+                    {checkin === "done" ? tr(hText.preparingTitle, lang) : tr(hText.emptyTitle, lang)}
+                  </h2>
+                  <p className="mt-2 leading-relaxed text-body">
+                    {checkin === "done" ? tr(hText.preparingText, lang) : tr(hText.emptyText, lang)}
+                  </p>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2 sm:gap-3 lg:gap-4 xl:gap-6 mt-8">
-              {organEntries.map(([organName, organData]) => {
-                const organId = findOrganId(organName);
-                const displayOrganName = isBurmese
-                  ? organNameMM[organName] || organName
-                  : organName;
 
-                return (
-                  <div
-                    key={organName}
-                    className="flex flex-col items-center cursor-pointer"
-                    onClick={() => {
-                      if (organId) navigate(`/each-organ/${organId}`);
-                    }}
-                  >
-                    <div className="w-full aspect-square bg-[#1E1B39] flex items-center justify-center rounded-xl border border-yellow-500">
-                      <img
-                        src={organImages[toCamelCase(organName)]}
-                        alt={displayOrganName}
-                        className="w-4/5 h-4/5 object-contain"
-                      />
-                    </div>
-                    <div className="mt-3">
-                      <ConditionBadge
-                        status={organData.status}
-                        displayLabel={
-                          isBurmese
-                            ? translations.status[organData.status] ||
-                              organData.status
-                            : organData.status
-                        }
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+            {hasResults && (
+              <section aria-labelledby="organs-title" className="mt-10">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <h2 id="organs-title" className={`font-bold text-ink ${isMm ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
+                    {tr(hText.allOrgans, lang)}
+                  </h2>
+                </div>
+                <div className="mt-4">
+                  <StatusFilter lang={lang} value={filter} onChange={setFilter} counts={counts} statusLabels={statusLabels} />
+                </div>
+
+                <div ref={gridRef}>
+                  {visible.length > 0 ? (
+                    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                      {visible.map((organ) => (
+                        <li key={organ.key}>
+                          <OrganCard lang={lang} organ={organ} statusLabel={statusLabels[organ.statusKey]} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-6 rounded-2xl border border-line bg-white p-6 text-center text-body">
+                      {tr(hText.filterEmpty, lang)}
+                    </p>
+                  )}
+                </div>
+
+                <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
+                  <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                  {tr(hText.disclaimer, lang)}
+                </p>
+              </section>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
