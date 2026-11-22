@@ -4,6 +4,7 @@ import { Check, ChevronRight, FileText, Info, Languages, Loader2, LogOut, Mail, 
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { UserAvatar } from "../components/app/AppNav";
+import GoogleBadge from "../components/auth/GoogleBadge";
 import { btnSecondary } from "../components/landing/styles";
 import { Dialog } from "../components/questions/QuestionParts";
 import { tr } from "../components/questions/questionsText";
@@ -100,11 +101,14 @@ export default function Settings() {
                   <Mail size={16} className="shrink-0 text-muted" aria-hidden="true" />
                   <span className="truncate">{user?.email}</span>
                 </p>
-                {gender && (
-                  <span className="mt-2 inline-flex rounded-full bg-[#F4F8F6] px-2.5 py-0.5 text-sm font-semibold text-body">
-                    {tr(gender, lang)}
-                  </span>
-                )}
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {user?.google_connected && <GoogleBadge label={tr(stText.googleConnected, lang)} />}
+                  {gender && (
+                    <span className="inline-flex rounded-full bg-[#F4F8F6] px-2.5 py-0.5 text-sm font-semibold text-body">
+                      {tr(gender, lang)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
             <Link to="/EditProfile" className={`${btnSecondary} w-full shrink-0 sm:w-auto`}>

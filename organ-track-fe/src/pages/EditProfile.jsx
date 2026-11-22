@@ -19,6 +19,7 @@ import {
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { UserAvatar } from "../components/app/AppNav";
+import GoogleBadge from "../components/auth/GoogleBadge";
 import { FieldError, FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
 import { PASSWORD_RULES, registerText } from "../components/auth/authText";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
@@ -35,6 +36,7 @@ export default function EditProfile() {
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const authLang = lang === "mm" ? "my" : "en"; // sign-up texts use en / my
   const isMm = lang === "mm";
+  const canChangePassword = user?.has_password !== false; // Google-only accounts have no password
   const fileRef = useRef(null);
 
   const [load, setLoad] = useState({ status: "loading", profile: null });
@@ -67,7 +69,7 @@ export default function EditProfile() {
   const profile = load.profile;
   const ruleResults = PASSWORD_RULES.map(([key, test]) => [key, test(pw.password)]);
   const passwordStrong = ruleResults.every(([, ok]) => ok);
-  const wantsPassword = pwOpen && (pw.password !== "" || pw.confirm !== "");
+  const wantsPassword = canChangePassword && pwOpen && (pw.password !== "" || pw.confirm !== "");
   const detailsChanged = profile && (form.name.trim() !== profile.name || form.gender !== profile.gender);
   const busy = status.state === "saving";
 
@@ -188,7 +190,7 @@ export default function EditProfile() {
         >
           {tr(pText.title, lang)}
         </h1>
-        <p className="mt-2 text-lg leading-relaxed text-body">{tr(pText.subtitle, lang)}</p>
+        <p className="mt-2 text-lg leading-relaxed text-body">{tr(canChangePassword ? pText.subtitle : pText.subtitleGoogle, lang)}</p>
       </header>
 
       <div className="mt-8">
@@ -304,6 +306,7 @@ export default function EditProfile() {
                 aria-readonly="true"
                 className="h-[52px] w-full cursor-not-allowed rounded-xl border border-line bg-[#F4F8F6] pl-11 pr-4 text-[1.0625rem] text-body outline-none"
               />
+              {user?.google_connected && <GoogleBadge label={tr(pText.googleConnected, lang)} className="-mt-3" />}
               <fieldset aria-describedby="gender-hint">
                 <legend className="text-[0.95rem] font-semibold text-ink">{tr(pText.gender, lang)}</legend>
                 <p id="gender-hint" className="mt-1 text-sm text-muted">
@@ -337,7 +340,8 @@ export default function EditProfile() {
               </fieldset>
             </section>
 
-            {/* Password */}
+            {/* Password (not offered to Google-only accounts) */}
+            {canChangePassword && (
             <section aria-labelledby="password-title" className={card}>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
@@ -431,6 +435,7 @@ export default function EditProfile() {
                 </div>
               )}
             </section>
+            )}
 
             {/* Result + actions */}
             <div aria-live="polite">

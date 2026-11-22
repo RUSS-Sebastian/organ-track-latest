@@ -6,6 +6,7 @@ export const stText = {
 
   profileTitle: { en: "Profile", mm: "ကိုယ်ရေးအချက်အလက်" },
   editProfile: { en: "Edit profile", mm: "ပြင်ဆင်ရန်" },
+  googleConnected: { en: "Connected with Google", mm: "Google နှင့် ချိတ်ဆက်ထားသည်" },
   gender: {
     male: { en: "Male", mm: "ကျား" },
     female: { en: "Female", mm: "မ" },
