@@ -4,38 +4,20 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Track;
 use App\Models\AiReport;
+use App\Services\SymptomHistoryService;
 use Illuminate\Support\Facades\Auth;
 
 class TrackController extends Controller
 {
-    public function index(Request $request)
+    /**
+     * The user's symptom reports, newest first (see SymptomHistoryService).
+     */
+    public function index(Request $request, SymptomHistoryService $history)
     {
-        $userId = Auth::id(); // current user
-        $perPage = $request->query('perPage', 10);
+        $perPage = (int) $request->query('perPage', SymptomHistoryService::DEFAULT_PER_PAGE);
 
-        $tracks = AiReport::where('user_id', $userId)
-            ->orderBy('answered_date', 'asc')
-            ->paginate($perPage);
-            
-        $data = $tracks->getCollection()->map(function ($item) {
-            return [
-                'id' => $item->id,
-                'report_name' => $item->report_name,
-                'answered_date' => $item->answered_date,
-            ];
-        });
-
-        return response()->json([
-            'data' => $data,
-            'pagination' => [
-                'currentPage' => $tracks->currentPage(),
-                'perPage' => $tracks->perPage(),
-                'totalPages' => $tracks->lastPage(),
-                'totalItems' => $tracks->total()
-            ]
-        ]);
+        return response()->json($history->page(Auth::id(), $perPage));
     }
 
     /**
