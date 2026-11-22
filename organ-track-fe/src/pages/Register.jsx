@@ -3,10 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Circle, CircleCheck, Loader2, LockKeyhole, Mail, Mars, ShieldCheck, UserRound, Venus } from "lucide-react";
 import api from "../api/axios";
 import AuthLayout from "../components/auth/AuthLayout";
+import GoogleButton from "../components/auth/GoogleButton";
 import { FieldError, FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
 import {
   common,
   EMAIL_PATTERN,
+  googleText,
   initialAuthLang,
   PASSWORD_RULES,
   registerText as t,
@@ -157,7 +159,16 @@ export default function Register() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+      <div className="mt-6">
+        <GoogleButton lang={lang} />
+        <div className="my-6 flex items-center gap-4 text-sm font-semibold text-muted" role="separator">
+          <span className="h-px flex-1 bg-line" />
+          {googleText.or[lang]}
+          <span className="h-px flex-1 bg-line" />
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <TextField
           id="username"
           name="username"

@@ -157,3 +157,30 @@ export const PASSWORD_RULES = [
 ];
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Google sign-in: the button, the divider and the errors the server redirects back with.
+export const googleText = {
+  button: { en: "Continue with Google", my: "Google ဖြင့် ဆက်လုပ်ရန်" },
+  or: { en: "or", my: "သို့မဟုတ်" },
+  cancelled: { en: "Google sign-in was cancelled.", my: "Google ဖြင့် အကောင့်ဝင်ခြင်းကို ပယ်ဖျက်လိုက်ပါသည်။" },
+  expired: {
+    en: "Sign-in took too long, please try again.",
+    my: "အကောင့်ဝင်ရာတွင် အချိန်ကြာလွန်းသွားပါသည်။ ထပ်မံ ကြိုးစားပါ။",
+  },
+  unverified: {
+    en: "Your Google account's email is not verified. Please verify it with Google or use email and password.",
+    my: "သင့် Google အကောင့်၏ အီးမေးလ်ကို အတည်မပြုရသေးပါ။ Google တွင် အတည်ပြုပါ သို့မဟုတ် အီးမေးလ်နှင့် စကားဝှက်ကို သုံးပါ။",
+  },
+  failed: {
+    en: "Google sign-in didn't work. Please try again, or use email and password.",
+    my: "Google ဖြင့် အကောင့်ဝင်၍ မရပါ။ ထပ်မံ ကြိုးစားပါ သို့မဟုတ် အီးမေးလ်နှင့် စကားဝှက်ကို သုံးပါ။",
+  },
+  inAppBrowser: {
+    en: "Google sign-in doesn't work inside Messenger or Facebook. Open this page in Chrome or Safari, or use email and password.",
+    my: "Messenger သို့မဟုတ် Facebook အတွင်းတွင် Google ဖြင့် အကောင့်ဝင်၍ မရပါ။ ဤစာမျက်နှာကို Chrome သို့မဟုတ် Safari တွင် ဖွင့်ပါ၊ သို့မဟုတ် အီးမေးလ်နှင့် စကားဝှက်ကို သုံးပါ။",
+  },
+  googleHint: {
+    en: "Signed up with Google? Use the Google button.",
+    my: "Google ဖြင့် အကောင့်ဖွင့်ထားပါသလား? Google ခလုတ်ကို သုံးပါ။",
+  },
+};
