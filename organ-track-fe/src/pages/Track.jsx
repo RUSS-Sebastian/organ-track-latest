@@ -1,245 +1,254 @@
 import { useEffect, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import {
-  faArrowLeft,
-  faChartSimple,
-  faTriangleExclamation,
-  faCircleCheck,
-  faShieldHalved,
-} from "@fortawesome/free-solid-svg-icons";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, FileX, Info, ListChecks, RotateCcw, ShieldAlert, Sprout, WifiOff } from "lucide-react";
 import axios from "../api/axios";
+import { useUser } from "../context/UserContext";
+import { btnPrimary, btnSecondary, statusStyles } from "../components/landing/styles";
+import { StatusPill } from "../components/landing/ui";
+import { tr } from "../components/questions/questionsText";
+import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
+import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
+import { InsightCard } from "../components/organ/OrganParts";
+import { formatReportDate, RISK_STATUS, sText } from "../components/symptoms/symptomText";
+import { rText } from "../components/symptoms/resultText";
 
-const riskConfig = {
-  Good: {
-    container: "bg-green-100 border-green-400",
-    badge: "bg-green-500",
-    text: "text-green-700",
-    message:
-      "Your current symptoms do not indicate an emergency condition, but maintaining healthy habits is recommended.",
-  },
-  Moderate: {
-    container: "bg-yellow-100 border-yellow-400",
-    badge: "bg-yellow-500",
-    text: "text-yellow-700",
-    message:
-      "Your current symptoms do not indicate an emergency condition, but attention and lifestyle adjustments are recommended.",
-  },
-  "Needs Attention": {
-    container: "bg-red-100 border-red-400",
-    badge: "bg-red-500",
-    text: "text-red-700",
-    message:
-      "Your symptoms may require medical attention. Please monitor closely and consult a healthcare professional if they persist or worsen.",
-  },
-};
+const RISK_STEPS = { Good: 1, Moderate: 2, High: 3 };
 
-const CheckItem = ({ text, variant = "green" }) => (
-  <div className="flex items-start gap-3">
-    <div
-      className={`mt-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs ${
-        variant === "red" ? "bg-red-500" : "bg-green-500"
-      }`}
-    >
-      <FontAwesomeIcon icon={faCircleCheck} />
-    </div>
-    <p className="text-sm text-gray-700">{text}</p>
-  </div>
-);
-
+/** One symptom report (/trackResult/:reportId): risk level and the AI's guidance. */
 export default function TrackAnalysisPage() {
-  const { reportId } = useParams();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const handleBack = () => {
-    navigate("/track"); // ✅ navigate to /track route
-  };
+  const { reportId } = useParams();
+  const { user } = useUser();
+  const lang = user?.language_preference === "Bur" ? "mm" : "en";
+  const isMm = lang === "mm";
+
+  // status: "loading" | "ready" | "notfound" | "error"
+  const [state, setState] = useState({ id: null, status: "loading", data: null });
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
+    let cancelled = false;
     axios
       .get(`/ai-report/${reportId}`)
-      .then((response) => {
-        setData(response.data);
-        setLoading(false);
+      .then((res) => {
+        if (!cancelled) setState({ id: reportId, status: "ready", data: res.data });
       })
-      .catch((error) => {
-        console.error("Error fetching report:", error);
-        setLoading(false);
+      .catch((err) => {
+        if (cancelled) return;
+        setState({ id: reportId, status: err?.response?.status === 404 ? "notfound" : "error", data: null });
       });
-  }, [reportId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [reportId, reloadKey]);
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600"></div>
-      </div>
-    );
-  }
-  const config = riskConfig[data.riskLevel];
+  const loading = state.id !== reportId || state.status === "loading";
+  const data = state.data;
+  const risk = RISK_STEPS[data?.riskLevel] ? data.riskLevel : "Unknown";
+  const statusKey = RISK_STATUS[risk];
+  const style = statusKey ? statusStyles[statusKey] : null;
+  const steps = RISK_STEPS[risk] ?? 0;
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const empty = tr(rText.empty, lang);
+  // A failed AI call saves an empty report: then there is no guidance to show.
+  const hasGuidance = ["indicators", "immediateRecommendations", "lifestyleAdjustments", "seekMedical"].some(
+    (key) => list(data?.[key]).length > 0,
+  );
+
+  // The AI's lists can be read in English or Burmese; the Burmese copy is made on first request.
+  const [aiLang, setAiLang] = useAiLang(lang);
+  const translation = useBurmeseText({
+    enabled: aiLang === "mm" && state.status === "ready" && hasGuidance,
+    url: `/ai-report/${reportId}/translate`,
+    saved: data?.translations?.mm ?? null,
+  });
+  const shown = aiLang === "mm" && translation.mm ? { ...data, ...translation.mm } : data;
+  const textLang = aiLang === "mm" && translation.mm ? "mm" : "en";
+
+  const retry = () => {
+    setState({ id: null, status: "loading", data: null });
+    setReloadKey((k) => k + 1);
+  };
+
   return (
-    <div className="w-full bg-white">
-      <div className="w-full px-4 sm:px-6 md:px-8 lg:px-12 pt-6 pb-10 lg:pt-8 lg:pb-12">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4">
-          <button
-            className="text-xl lg:text-2xl text-gray-700"
-            onClick={handleBack}
-          >
-            <FontAwesomeIcon icon={faArrowLeft} />
-          </button>
-          <h1 className="text-green-600 font-semibold text-lg lg:text-xl">
-            {data.title}
-          </h1>
-          <span className="text-xs lg:text-sm text-gray-500">{data.date}</span>
-        </div>
+    <div data-lang={lang} className="mx-auto w-full max-w-[860px] font-display">
+      <button
+        type="button"
+        onClick={() => navigate("/track")}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+      >
+        <ArrowLeft size={20} aria-hidden="true" />
+        {tr(rText.back, lang)}
+      </button>
 
-        {/* Analysis Card */}
-        <div className="bg-green-100 border border-green-300 rounded-2xl p-4 lg:p-6 mb-4">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-green-200 flex items-center justify-center">
-              <FontAwesomeIcon
-                icon={faChartSimple}
-                className="text-green-700 lg:text-lg"
-              />
+      <div className="mt-6">
+        {loading && (
+          <>
+            <p className="sr-only" role="status">
+              {tr(rText.loading, lang)}
+            </p>
+            <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
+              <div className="h-8 w-2/3 rounded-full bg-line" />
+              <div className="mt-6 h-52 rounded-3xl bg-white" />
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="h-44 rounded-3xl bg-white" />
+                <div className="h-44 rounded-3xl bg-white" />
+              </div>
             </div>
-            <div>
-              <h2 className="font-semibold text-gray-800 lg:text-lg">
-                Analysis Result
-              </h2>
-              <p className="text-xs lg:text-sm text-gray-500">
-                Based on your responses
-              </p>
-            </div>
+          </>
+        )}
+
+        {!loading && state.status === "notfound" && (
+          <div role="alert" className="rounded-3xl border border-line bg-white p-8 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#F4F8F6] text-muted">
+              <FileX size={30} aria-hidden="true" />
+            </span>
+            <h1 className="mt-5 text-xl font-bold text-ink">{tr(rText.notFoundTitle, lang)}</h1>
+            <p className="mx-auto mt-2 max-w-md leading-relaxed text-body">{tr(rText.notFoundText, lang)}</p>
+            <Link to="/track" className={`${btnPrimary} mt-6`}>
+              {tr(rText.seeResults, lang)}
+            </Link>
           </div>
+        )}
 
-          {/* Risk Box */}
-          <div
-            className={`border rounded-xl p-4 mb-4 flex justify-between items-center ${config.container}`}
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className={`${config.badge} text-white p-2 lg:p-3 rounded-full`}
+        {!loading && state.status === "error" && (
+          <div role="alert" className="rounded-3xl border border-line bg-white p-8 text-center">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF0F0] text-[#B91C1C]">
+              <WifiOff size={30} aria-hidden="true" />
+            </span>
+            <h1 className="mt-5 text-xl font-bold text-ink">{tr(rText.errorTitle, lang)}</h1>
+            <p className="mt-2 text-body">{tr(rText.errorText, lang)}</p>
+            <button type="button" onClick={retry} className={`${btnSecondary} mt-6`}>
+              <RotateCcw size={20} aria-hidden="true" />
+              {tr(rText.retry, lang)}
+            </button>
+          </div>
+        )}
+
+        {!loading && state.status === "ready" && data && (
+          <>
+            <header>
+              <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{tr(rText.eyebrow, lang)}</p>
+              <h1
+                className={`mt-1 break-words font-extrabold text-ink ${
+                  isMm ? "text-[1.65rem] leading-[1.55]" : "text-[1.9rem] leading-tight tracking-[-0.02em] sm:text-[2.2rem]"
+                }`}
               >
-                <FontAwesomeIcon
-                  icon={faTriangleExclamation}
-                  className="lg:text-lg"
+                {data.title}
+              </h1>
+              <p className="mt-1 text-body">{formatReportDate(data.date, lang)}</p>
+            </header>
+
+            {/* Risk level */}
+            <section
+              aria-labelledby="risk-title"
+              className={`mt-6 rounded-3xl border border-line p-6 sm:p-8 ${style ? style.soft : "bg-white"}`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 id="risk-title" className="text-sm font-semibold text-body">
+                    {tr(rText.riskLabel, lang)}
+                  </h2>
+                  <div className="mt-2">
+                    {statusKey ? (
+                      <StatusPill status={statusKey} size="md">
+                        {tr(rText.risk[risk], lang)}
+                      </StatusPill>
+                    ) : (
+                      <span className="inline-flex rounded-full bg-[#EEF2F0] px-3 py-1 text-sm font-semibold text-body">
+                        {tr(rText.risk[risk], lang)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {/* Three bars: how high the level is (decorative; the label says it) */}
+                <div aria-hidden="true" className="flex items-end gap-1.5">
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className={`w-3 rounded-full ${i < steps ? style.bar : "bg-[#D9E4DE]"}`}
+                      style={{ height: 16 + i * 10 }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <p className="mt-4 text-lg leading-relaxed text-ink">{tr(rText.message[risk], lang)}</p>
+            </section>
+
+            {hasGuidance ? (
+              <>
+              <div className="mt-5">
+                <AiLanguageSwitch
+                  lang={lang}
+                  value={aiLang}
+                  onChange={setAiLang}
+                  status={translation.status}
+                  onRetry={translation.retry}
                 />
               </div>
-              <div>
-                <p className="text-sm lg:text-base text-gray-700">
-                  Risk Assessment
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <InsightCard lang={lang} title={tr(rText.indicators, lang)} icon={Info} tone="watch" items={list(shown.indicators)} textLang={textLang} emptyText={empty} />
+                <InsightCard
+                  lang={lang}
+                  title={tr(rText.now, lang)}
+                  icon={ListChecks}
+                  tone="todo"
+                  items={list(shown.immediateRecommendations)}
+                  textLang={textLang}
+                  numbered
+                  emptyText={empty}
+                />
+                <div className="md:col-span-2">
+                  <InsightCard
+                    lang={lang}
+                    title={tr(rText.lifestyle, lang)}
+                    icon={Sprout}
+                    tone="good"
+                    items={list(shown.lifestyleAdjustments)}
+                    textLang={textLang}
+                    emptyText={empty}
+                  />
+                </div>
+              </div>
+
+              {/* When to get help */}
+              <section aria-labelledby="seek-title" className="mt-5 rounded-3xl border border-[#F5C2C2] bg-[#FFF5F5] p-5 sm:p-6">
+                <h2 id="seek-title" className="flex items-center gap-3 text-lg font-bold text-[#8F1D1D]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E5484D] text-white">
+                    <ShieldAlert size={20} aria-hidden="true" />
+                  </span>
+                  {tr(rText.seek, lang)}
+                </h2>
+                {list(shown.seekMedical).length === 0 ? (
+                  <p className="mt-4 text-[#5C2626]">{tr(rText.empty, lang)}</p>
+                ) : (
+                  <ul className="mt-4 space-y-3">
+                    {list(shown.seekMedical).map((item, i) => (
+                      <li key={i} className={`flex gap-3 text-[#5C2626] ${textLang === "mm" ? "leading-[1.9]" : "leading-relaxed"}`}>
+                        <span aria-hidden="true" className="mt-[0.6em] h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-5 rounded-2xl bg-white/70 p-3 font-semibold leading-relaxed text-[#8F1D1D]">
+                  {tr(rText.seekNotice, lang)}
                 </p>
-                <p className={`font-semibold lg:text-lg ${config.text}`}>
-                  {data.riskLevel}
-                </p>
-              </div>
-            </div>
+              </section>
+              </>
+            ) : (
+              <Link to="/track" className={`${btnPrimary} mt-6 w-full sm:w-auto`}>
+                <RotateCcw size={20} aria-hidden="true" />
+                {tr(rText.checkAgain, lang)}
+              </Link>
+            )}
 
-            {/* bars */}
-            <div className="flex items-center gap-1">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className={`w-2 h-6 lg:w-3 lg:h-8 rounded-full ${
-                    i <
-                    (data.riskLevel === "Good"
-                      ? 1
-                      : data.riskLevel === "Moderate"
-                        ? 2
-                        : 3)
-                      ? config.badge
-                      : "bg-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <p className="text-xs lg:text-sm text-gray-600 mb-4">
-            {config.message}
-          </p>
-
-          {/* Indicators */}
-          <h3 className="text-sm lg:text-base font-semibold text-gray-700 mb-2">
-            Possible Indicators
-          </h3>
-          <div className="space-y-2">
-            {data.indicators.map((item, i) => (
-              <div
-                key={i}
-                className="bg-gray-200 text-gray-700 rounded-xl px-4 py-3 text-sm lg:text-base"
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Immediate Recommendations */}
-        <div className="bg-gray-100 rounded-2xl p-4 lg:p-6 mb-4 border">
-          <h3 className="font-semibold text-gray-800 mb-3 lg:text-lg">
-            Immediate Recommendations
-          </h3>
-          <div className="space-y-3">
-            {data.immediateRecommendations.map((rec, i) => (
-              <CheckItem key={i} text={rec} />
-            ))}
-          </div>
-        </div>
-
-        {/* Lifestyle */}
-        <div className="bg-green-200 rounded-2xl p-4 lg:p-6 mb-4">
-          <h3 className="font-semibold text-gray-800 lg:text-lg">
-            Lifestyle Adjustments
-          </h3>
-          <p className="text-xs lg:text-sm text-gray-600 mb-3">
-            Long-term healthy habits
-          </p>
-          <div className="space-y-3">
-            {data.lifestyleAdjustments.map((item, i) => (
-              <CheckItem key={i} text={item} />
-            ))}
-          </div>
-        </div>
-
-        {/* Seek medical */}
-        <div className="rounded-2xl overflow-hidden border mb-4">
-          <div className="bg-red-600 text-white text-center py-6 px-4 lg:py-8 lg:px-6">
-            <div className="w-14 h-14 lg:w-16 lg:h-16 bg-white/90 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl lg:text-2xl">
-              <FontAwesomeIcon icon={faTriangleExclamation} />
-            </div>
-            <h3 className="font-semibold text-lg lg:text-xl">
-              Seek Medical Help If You Experience
-            </h3>
-          </div>
-
-          <div className="p-4 lg:p-6 space-y-3 bg-gray-100">
-            {data.seekMedical.map((item, i) => (
-              <div
-                key={i}
-                className="bg-gray-200 text-red-600 rounded-xl px-4 py-3 text-sm lg:text-base font-medium"
-              >
-                {item}
-              </div>
-            ))}
-
-            {/* Static notice */}
-            <div className="bg-indigo-900 text-white rounded-xl p-4 lg:p-5 mt-4">
-              <div className="flex items-center gap-2 font-semibold mb-1">
-                <FontAwesomeIcon
-                  icon={faShieldHalved}
-                  className="text-green-400 lg:text-lg"
-                />
-                IMPORTANT NOTICE
-              </div>
-              <p className="text-sm lg:text-base text-white/90">
-                If any of these occur, please consult a healthcare professional
-                immediately.
-              </p>
-            </div>
-          </div>
-        </div>
+            <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
+              <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {tr(sText.aiNote, lang)}
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
