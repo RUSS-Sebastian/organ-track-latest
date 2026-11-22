@@ -22,8 +22,13 @@ export default function GoogleButton({ lang }) {
   const start = async () => {
     setFailed(false);
     try {
-      const nonce = toHex(crypto.getRandomValues(new Uint8Array(32)));
-      sessionStorage.setItem("googleNonce", nonce);
+      // Reuse this tab's nonce if a click already made one, so a double click cannot
+      // leave the server with the hash of a different nonce than the one kept here.
+      let nonce = sessionStorage.getItem("googleNonce");
+      if (!/^[a-f0-9]{64}$/.test(nonce ?? "")) {
+        nonce = toHex(crypto.getRandomValues(new Uint8Array(32)));
+        sessionStorage.setItem("googleNonce", nonce);
+      }
       const hash = toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce))));
       window.location.assign(`${API_ORIGIN}/auth/google/redirect?lang=${lang}&nonce=${hash}`);
     } catch {
