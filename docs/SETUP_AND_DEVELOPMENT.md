@@ -56,11 +56,14 @@ Edit `organ-track-be/.env`. Never commit real values; `.env` is git-ignored.
 | `DB_HOST` / `DB_PORT` | DB server | commented out | e.g. `127.0.0.1` / `3306` (the existing dev setup uses `3307`) |
 | `DB_DATABASE` | Schema name | commented out | `organ_track` |
 | `DB_USERNAME` / `DB_PASSWORD` | DB credentials | commented out | your local credentials |
-| `SESSION_DRIVER` | Session storage | `database` | **`file`** (no `sessions` table exists; see §8) |
+| `SESSION_DRIVER` | Session storage | `file` (changed 2026-11-22; was `database`) | **`file`**: no `sessions` table exists, and Google sign-in needs a session (§3.3) |
 | `QUEUE_CONNECTION` | Queue driver | `database` | `database` |
 | `CACHE_STORE` | Cache driver | `database` | `database` (or `file`) |
 | `FILESYSTEM_DISK` | Default disk | `local` | `local` (profile images explicitly use `public`) |
 | `MAIL_MAILER` | Mail | `log` | `log` (no mail features exist) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client (`config/services.php`); empty in `.env.example`, filled in by the owner (§3.3) | empty | required for the Google button |
+| `GOOGLE_REDIRECT_URI` | OAuth callback | `http://localhost:8000/auth/google/callback` | same; must match the Google console |
+| `FRONTEND_URL` | Where the API sends the browser after Google (`config('app.frontend_url')`) | `http://localhost:5173` | same |
 | `OPENROUTER_API_KEY` | AI provider key | **not in `.env.example`** | add it manually |
 | `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT`, `OPENROUTER_CONNECT_TIMEOUT` | AI model, endpoint and timeouts (`config/services.php`) | not in `.env.example` | optional; defaults `inclusionai/ling-3.0-flash:free`, OpenRouter chat URL, 240 s, 30 s |
 | `OPENROUTER_TRANSLATION_MODEL` | Model for the Burmese copy of AI advice (`AiTranslationService`) | not in `.env.example` | optional; empty = `OPENROUTER_MODEL`. Many models cannot write Burmese: in a 2026-11-22 test, `nvidia/nemotron-3.5-super-vl:free` returned gibberish after 199 s and `nemotron-3-ultra` mistranslated, while `particle-ai/particle-1:free` (8 s) and `baidu/ernie-5.5-flash-preview:free` (10 s) translated well. Free models come and go, so re-test before relying on one |
@@ -69,6 +72,43 @@ Edit `organ-track-be/.env`. Never commit real values; `.env` is git-ignored.
 | `LOG_CHANNEL`, `LOG_LEVEL`, `BCRYPT_ROUNDS`, `REDIS_*`, `AWS_*`, `MAIL_*`, `VITE_APP_NAME` | Laravel defaults | as in example | unchanged (Redis/AWS are unused) |
 
 Timezone: `config/app.php` hard-codes `timezone => 'UTC'`. Users' local dates come from the `timezone` the client sends.
+
+### 3.3 Google sign-in (owner setup)
+
+The Google button needs an OAuth client. The owner does this once with their own Google account; nobody else should ever see the secret.
+
+1. Create a project in the [Google Cloud Console](https://console.cloud.google.com/).
+2. OAuth consent screen: user type **External**, publishing status **Testing**, app name "OrganTrack", and add your own Gmail as a **test user** (only test users can sign in while it is in Testing).
+3. Credentials, Create credentials, **OAuth client ID**, type **Web application**. Authorized redirect URI: `http://localhost:8000/auth/google/callback`.
+4. Put the values in `organ-track-be/.env` yourself. Never paste the secret in chat, docs or commits:
+
+   | Variable | Value |
+   |---|---|
+   | `GOOGLE_CLIENT_ID` | from the console |
+   | `GOOGLE_CLIENT_SECRET` | from the console |
+   | `GOOGLE_REDIRECT_URI` | `http://localhost:8000/auth/google/callback` (default in `config/services.php`; must match the console exactly) |
+   | `FRONTEND_URL` | `http://localhost:5173` (where the callback sends the browser) |
+
+5. Check without printing the value: `php artisan tinker --execute="echo config('services.google.client_id') ? 'set' : 'missing';"` must print `set`. After editing `.env` run `php artisan config:clear` if the config was cached.
+6. Going live: add the HTTPS redirect URI in the console, update `GOOGLE_REDIRECT_URI` and `FRONTEND_URL` in `.env`, and publish the consent screen.
+
+**Sessions.** The two Google web routes are the first that need a session (Socialite keeps `state` and the PKCE verifier there). The dev DB has no `sessions` table, so `.env.example` now sets `SESSION_DRIVER=file`. If your `.env` still says `database`, change it. The one-time codes also use `Cache::lock`; with `CACHE_STORE=database` the `cache_locks` table must exist (it does in the standard Laravel migrations).
+
+**Scheduler.** Expired API tokens are pruned by a daily `sanctum:prune-expired --hours=24` (`routes/console.php`). Locally run `php artisan schedule:work` in an extra terminal (optional). In production add a cron entry: `* * * * * cd /path/to/organ-track-be && php artisan schedule:run >> /dev/null 2>&1`.
+
+### 3.4 Manual end-to-end checklist for Google sign-in
+
+Not automated; needs the owner's Google test account, the servers on :8000 and :5173, and a real client secret. Check each in English and Burmese and at 375 px width.
+
+1. New Google user: Continue with Google, pick the test account, Finish sign-up (gender + Terms), land on Home.
+2. Log out, Continue with Google again: straight to Home, no Finish page.
+3. Press Cancel at Google: back on Login with the calm "cancelled" message.
+4. Open `/auth/google/callback` directly with no session: Login shows the "took too long" message.
+5. Existing email/password account whose email matches the Google account: signing in with Google keeps the history, shows the one-time notice on Home, and the old password no longer works.
+6. Password login still works for an account without Google (for example Baby).
+7. Messenger check: in DevTools device toolbar set a custom user agent containing `FBAV`, open `/login`: a warning replaces the Google button.
+8. Edit profile and Settings show "Connected with Google" for the linked account; the password section is hidden for a Google-only user.
+9. Not yet verified in a browser (found during the CSP task): Google Fonts still load under the CSP, profile photo upload and display, questionnaire submit, and the AI translate button, all on the production build (`npm run build`, `npx vite preview --port 5173`, console free of CSP violations).
 
 ## 4. Database setup
 
@@ -147,6 +187,7 @@ npm run dev            # Vite dev server, http://localhost:5173
 ```
 
 - The API URL comes from `VITE_API_URL`. Copy `organ-track-fe/.env.example` to `.env` to change it. Without it, `http://127.0.0.1:8000/api` is used.
+- Checking the production CSP locally: `npm run build` then `npx vite preview --port 5173` (keeps the CORS origin). The CSP is only in the build; its API origin comes from `VITE_API_URL` **at build time** (unset means `http://127.0.0.1:8000`).
 - Port 5173 matters: it is the only origin allowed by `config/cors.php`.
 - Open `http://localhost:5173/register` to create an account, then log in.
 
@@ -158,7 +199,7 @@ npm run dev            # Vite dev server, http://localhost:5173
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
 | `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 8 problems (7 errors, 1 warning) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 63 passed |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 103 passed |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 27 routes |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |
@@ -171,7 +212,9 @@ Details: [TESTING_GUIDE.md](TESTING_GUIDE.md).
 |---|---|---|
 | `SQLSTATE[42S02] … health_reports doesn't exist` during `migrate` | Code older than 2026-11-20 (no create migration for `health_reports`) | Update to the current migrations (§4.2) |
 | Questionnaire screens are empty | Question bank not seeded | `php artisan db:seed` (§4.3) |
-| Welcome page `/` returns 500 about a `sessions` table *(inferred; not reproduced)* | `.env.example` sets `SESSION_DRIVER=database`, but no sessions migration exists | Set `SESSION_DRIVER=file` |
+| Welcome page `/` or the Google redirect returns 500 about a `sessions` table | `.env` has `SESSION_DRIVER=database`, but no sessions table exists | Set `SESSION_DRIVER=file` (the default in `.env.example` since 2026-11-22) |
+| Google says `redirect_uri_mismatch` | `GOOGLE_REDIRECT_URI` differs from the URI in the console | Make them identical, including `localhost` vs `127.0.0.1` |
+| Google sign-in returns to Login with `google_error=expired` right away | Session lost (different host, `SESSION_DRIVER` wrong) | Use `localhost:8000` consistently and `SESSION_DRIVER=file` |
 | Daily report bubble never finishes | Queue worker not running | Start `php artisan queue:work` |
 | Daily report always ends `failed` | Missing/invalid `OPENROUTER_API_KEY`, free model unavailable, or invalid JSON from the AI | Check `storage/logs/laravel.log` for `Health Report AI:` messages; check the key; retry with the bubble's **Try Again** |
 | AI calls fail after `php artisan config:cache` | `OPENROUTER_API_KEY` was added to `.env` after caching | Run `php artisan config:clear` (or cache again). Since 2026-11-20 the code reads it with `config()` |
@@ -198,9 +241,11 @@ Details: [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
 No deployment configuration is in the repository. A deployment needs at least:
 
-- Frontend: set `VITE_API_URL` to the production API, then `npm run build`, and serve `dist/` with SPA fallback to `index.html`.
-- Backend: `composer install --no-dev --optimize-autoloader`, `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, `php artisan storage:link`, a supervised `queue:work` process, and `config/cors.php` updated with the production origin.
+- Frontend: set `VITE_API_URL` to the production API (**required**: the CSP's `connect-src`/`img-src` are built from it), then `npm run build`, and serve `dist/` with SPA fallback to `index.html`.
+- Backend: `composer install --no-dev --optimize-autoloader`, `APP_ENV=production`, `APP_DEBUG=false`, HTTPS, `php artisan storage:link`, a supervised `queue:work` process, a cron entry for `schedule:run` (§3.3), Google `GOOGLE_*`/`FRONTEND_URL` settings and the HTTPS redirect URI in the Google console, and `config/cors.php` updated with the production origin.
 - `php artisan config:cache` is safe: AI settings are read with `config()` since 2026-11-20.
 - Provide the full database schema (§4).
+
+> `frame-ancestors` cannot be set by the CSP meta tag; send it as a header from the host.
 
 > **Needs clarification:** hosting target, domains, and who operates the queue worker in production.

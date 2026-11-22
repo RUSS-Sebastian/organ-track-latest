@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** the backend has 23 feature tests (daily-report flow, symptom reports, OpenRouter client, auth security; added 2026-11-20) plus Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
+> **Current state in one line:** the backend has 103 tests (daily-report flow, symptom reports, OpenRouter client, auth security, token rule and Google sign-in), including Laravel's two example tests; the frontend has no tests. All results below were produced by running the commands on 2026-11-20.
 
 ---
 
@@ -8,8 +8,8 @@
 
 | Area | Tool | Configured in | Test files |
 |---|---|---|---|
-| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests and 5 feature test files in `tests/Feature/` |
-| Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()` |
+| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | Example tests and 14 feature test files in `tests/Feature/` |
+| Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()`, Socialite's `Socialite::shouldReceive` for Google |
 | Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
 | Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
 | Backend style | Laravel Pint | `composer.json` (dev) | no `pint.json` |
@@ -47,11 +47,11 @@ npm run lint
 npm run build
 ```
 
-### Results on 2026-11-20
+### Results on 2026-11-20 (updated 2026-11-22 for Google sign-in)
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **63 passed** (247 assertions): `BurmeseTranslationTest` (11), `AnswerEndpointsTest` (15), `LatestOrganStatusTest` (3), `TrackHistoryTest` (4), `ProfileTest` (2), `GenerateDailyHealthReportJobTest` (11), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix. 14 of the 15 `AnswerEndpointsTest` tests were written against the old `AnswerController` first and pass unchanged after it was split into services (step 4c), so they pin the behaviour; the 15th covers the retry parameters saved for new reports |
+| `php artisan test` | ✅ **103 passed** (385 assertions) on 2026-11-22. New: `AuthTokenTest` (7: keep 5 newest tokens, expired tokens, other users untouched, no-password login 401, Google-only profile password 422, `/me` flags, daily prune schedule), `GoogleAuthTest` (14: `google_id` column, redirect, cancel, bad or missing state, unexpected failure, unverified email, new/existing/linked/changed-email/conflict/case-insensitive callbacks), `GoogleSignupTest` (19: exchange, single-use and expiry of code and signup token, `complete`, lock contention, 410 cases, per-route rate limits). Earlier on 2026-11-20 it was 63 passed (247 assertions): `BurmeseTranslationTest` (11), `AnswerEndpointsTest` (15), `LatestOrganStatusTest` (3), `TrackHistoryTest` (4), `ProfileTest` (2), `GenerateDailyHealthReportJobTest` (11), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix. 14 of the 15 `AnswerEndpointsTest` tests were written against the old `AnswerController` first and pass unchanged after it was split into services (step 4c), so they pin the behaviour; the 15th covers the retry parameters saved for new reports |
 | `npm run lint` | ❌ **8 problems: 7 errors, 1 warning** (10 before the symptom checker redesign, 12 before the organ detail redesign, 13 before the Home redesign, 17 before the check-in page redesign, 23 before the 2026-11-21 app shell and question page redesign, 25 before the Login/Register redesign, 33 before the landing redesign, 37 before the 2026-11-20 fixes). The new `components/landing/`, `auth/`, `terms/`, `app/`, `questions/`, `checkin/`, `home/`, `organ/`, `symptoms/` files `settings/` files, `pages/Track.jsx`, `pages/Settings.jsx`, `pages/EditProfile.jsx` and `pages/Thanks.jsx` have none |
 | `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
 
@@ -110,6 +110,9 @@ Recommended priorities, based on the risk found in the code. Rows marked ✅ exi
 - `utils/draftStorage.js` key generation and listing.
 
 ## 6. Manual test checklist (until automation exists)
+
+Google sign-in (real Google round trip, Messenger user agent, production build under the CSP, Google Fonts, photo upload, questionnaire submit, translate): see the checklist in [SETUP_AND_DEVELOPMENT.md §3.4](SETUP_AND_DEVELOPMENT.md#34-manual-end-to-end-checklist-for-google-sign-in).
+
 
 1. Register → log in → confirm `/me` returns `language_preference`.
 2. Switch language in Settings → confirm Home, BottomNav and Questions switch.
