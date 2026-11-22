@@ -9,7 +9,7 @@ class MeController extends Controller
 {
     /**
      * GET /api/me
-     * Returns current user info (id, name, email, gender)
+     * Returns current user info (id, name, email, gender, language, photo URL)
      */
     public function me(Request $request)
     {
@@ -21,6 +21,8 @@ class MeController extends Controller
             'email'               => $user->email,
             'gender'              => $user->gender,
             'language_preference' => $user->language_preference,
+            // Same URL as GET /profile, so the app shell can show the photo.
+            'image'               => $user->image ? asset('storage/' . $user->image) : null,
         ]);
     }
 
