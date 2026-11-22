@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\GoogleAccountConflict;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -40,7 +41,7 @@ class GoogleAuthService
      */
     public function exchange(string $code): ?array
     {
-        $payload = Cache::pull('google_code:'.hash('sha256', $code));
+        $payload = $this->consume('google_code', $code);
         if (! is_array($payload)) {
             return null;
         }
@@ -72,7 +73,7 @@ class GoogleAuthService
      */
     public function completeSignup(string $signupToken, string $gender): ?array
     {
-        $signup = Cache::pull('google_signup:'.hash('sha256', $signupToken));
+        $signup = $this->consume('google_signup', $signupToken);
         if (! is_array($signup)) {
             return null;
         }
@@ -88,13 +89,25 @@ class GoogleAuthService
         }
 
         $user = new User(['name' => $signup['name'], 'email' => $signup['email'], 'gender' => $gender]);
-        $user->forceFill([
-            'google_id' => $signup['google_id'],
-            'password' => null,
-            'language_preference' => $signup['language'],
-        ])->save();
+        try {
+            $user->forceFill([
+                'google_id' => $signup['google_id'],
+                'password' => null,
+                'language_preference' => $signup['language'],
+            ])->save();
+        } catch (UniqueConstraintViolationException) {
+            return null;
+        }
 
         return $this->loggedIn($user, false);
+    }
+
+    /** Read and delete a single-use cache entry under a lock; null if missing or already being consumed. */
+    private function consume(string $prefix, string $secret): mixed
+    {
+        $hash = hash('sha256', $secret);
+
+        return Cache::lock($prefix.'_lock:'.$hash, 10)->get(fn () => Cache::pull($prefix.':'.$hash));
     }
 
     private function loggedIn(User $user, bool $passwordRemoved): array

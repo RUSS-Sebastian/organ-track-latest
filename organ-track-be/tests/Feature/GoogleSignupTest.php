@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\GoogleAuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
 
@@ -133,6 +135,48 @@ class GoogleSignupTest extends TestCase
         User::factory()->create(['email' => 'aye@gmail.com', 'google_id' => 'other']);
         $this->complete($token)->assertStatus(410);
         $this->assertSame(1, User::count());
+    }
+
+    public function test_code_held_by_another_request_returns_410(): void
+    {
+        $code = $this->seedCode();
+        $lock = Cache::lock('google_code_lock:'.hash('sha256', $code), 10);
+        $this->assertTrue($lock->get());
+        $this->postJson('/api/auth/google/exchange', ['code' => $code])->assertStatus(410);
+        $lock->release();
+        $this->postJson('/api/auth/google/exchange', ['code' => $code])->assertOk();
+    }
+
+    public function test_signup_token_held_by_another_request_returns_410(): void
+    {
+        $token = $this->signupToken();
+        $lock = Cache::lock('google_signup_lock:'.hash('sha256', $token), 10);
+        $this->assertTrue($lock->get());
+        $this->complete($token)->assertStatus(410);
+        $this->assertSame(0, User::count());
+    }
+
+    public function test_complete_returns_410_when_creation_hits_a_unique_violation(): void
+    {
+        $token = $this->signupToken();
+        // Another request creates the same user after our re-check but before our save.
+        User::creating(function () {
+            DB::table('users')->insert([
+                'name' => 'Racer', 'gender' => 'male', 'email' => 'aye@gmail.com', 'google_id' => 'g-123',
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+        $this->complete($token)->assertStatus(410);
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_auth_endpoints_have_independent_rate_limits(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/login', ['email' => 'a@b.com', 'password' => 'x'])->assertStatus(401);
+        }
+        $this->postJson('/api/login', ['email' => 'a@b.com', 'password' => 'x'])->assertStatus(429);
+        $this->postJson('/api/auth/google/exchange', ['code' => 'nope'])->assertStatus(410);
     }
 
     public function test_exchange_is_rate_limited(): void

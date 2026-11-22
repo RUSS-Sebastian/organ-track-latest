@@ -14,11 +14,11 @@ use App\Http\Controllers\Api\HealthAnalysisController;
 use App\Http\Controllers\Api\AiTranslationController;
 
 // Rate-limited per IP address to slow down password guessing and spam sign-ups.
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
 
-Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1');
-Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1');
+Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange');
+Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1,google-complete');
 
 Route::middleware('auth:sanctum')->group(function () {
 

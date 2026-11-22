@@ -7,7 +7,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware('throttle:10,1')->prefix('auth/google')->group(function () {
-    Route::get('/redirect', [GoogleAuthController::class, 'redirect']);
-    Route::get('/callback', [GoogleAuthController::class, 'callback']);
+Route::prefix('auth/google')->group(function () {
+    Route::get('/redirect', [GoogleAuthController::class, 'redirect'])->middleware('throttle:10,1,google-redirect');
+    Route::get('/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:10,1,google-callback');
 });
