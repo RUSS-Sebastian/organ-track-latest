@@ -86,7 +86,8 @@ export default function EachOrgan() {
   useEffect(() => {
     let cancelled = false;
     axios
-      .get(`/organ-chart/${organId}`, { params: { range } })
+      // The time zone makes the server's "this week" the same days as the chart's.
+      .get(`/organ-chart/${organId}`, { params: { range, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } })
       .then((res) => {
         if (!cancelled) setChart({ range, data: res.data, failed: false });
       })
