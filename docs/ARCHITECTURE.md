@@ -38,7 +38,7 @@ flowchart TB
     FS[("storage/app/public/profiles<br/>(served via public/storage)")]
     OR["OpenRouter<br/>/api/v1/chat/completions"]
 
-    SPA -- "HTTP JSON + Bearer token<br/>http://127.0.0.1:8000/api" --> MW
+    SPA -- "HTTP JSON + Bearer token<br/>http://localhost:8000/api" --> MW
     M --> DB
     QT --- DB
     C -- "symptom & range reports<br/>(synchronous)" --> OR
@@ -156,7 +156,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `src/components/` | Reusable UI and feature widgets |
 | `src/context/` | `UserContext` (auth user), `OrganContext` (selected organ ID) |
 | `src/components/landing/` | Landing page sections, bilingual `content.js`, shared `styles.js`/`ui.jsx` |
-| `src/api/axios.js` | The only API client: `baseURL` from `VITE_API_URL` (default `http://127.0.0.1:8000/api`), `withCredentials: true`, `Accept: application/json`. Interceptors attach the token and handle 401 |
+| `src/api/axios.js` | The only API client: `baseURL` from `VITE_API_URL` (default `http://localhost:8000/api` when unset or empty), `withCredentials: true`, `Accept: application/json`. Interceptors attach the token and handle 401 |
 | `src/utils/` | `draftStorage.js` (draft keys), `reportUtils.js` (checks at login that a stored pending report belongs to the user) |
 | `src/data/` | Static organ list with IDs and display order (`organ.js`). Organ pictures and localized names come from `components/questions/organVisuals.js` |
 | `src/assets/` | Organ images/SVGs, logo |
@@ -209,7 +209,7 @@ Tailwind CSS 4 through the Vite plugin, plus some component CSS files (`Navbar.c
 | Aspect | Implementation |
 |---|---|
 | Protocol | JSON over HTTP; multipart for the profile image |
-| Base URL | `VITE_API_URL` (see `organ-track-fe/.env.example`), default `http://127.0.0.1:8000/api`, used by every call |
+| Base URL | `VITE_API_URL` (see `organ-track-fe/.env.example`), default `http://localhost:8000/api` (when unset or empty), used by every call |
 | Authentication | A request interceptor adds `Authorization: Bearer <token>` from `localStorage["token"]` to every request |
 | Expired session | A response interceptor treats any 401 (except from `/login`, `/register`) as an expired session: it removes `token` and `pendingReportId` and loads `/login` |
 | `Accept` header | The instance sends `Accept: application/json`, so Laravel returns JSON. Clients that omit a JSON `Accept` header get **500** ("Route [login] not defined") instead of 401 on protected routes (verified with an in-process request) |
