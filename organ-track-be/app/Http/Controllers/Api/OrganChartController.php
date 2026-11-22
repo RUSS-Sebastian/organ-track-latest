@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Organ;
+use App\Services\OrganTrendService;
 use Illuminate\Http\Request;
-use App\Models\OrganScoreHistory;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class OrganChartController extends Controller
 {
@@ -14,55 +14,33 @@ class OrganChartController extends Controller
      * Get organ scores for chart
      * @param organId - organ id
      * @param range - 'week', 'month', 'year'
+     * @param timezone - optional IANA zone (e.g. Asia/Yangon); default is the server zone
      */
-    public function getOrganChart(Request $request, $organId)
+    public function getOrganChart(Request $request, OrganTrendService $trends, $organId)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
         $range = $request->query('range', 'week'); // default week
-        $today = date('Y-m-d');
 
-        // Determine start and end dates based on range
-        if ($range === 'week') {
-            $start = date('Y-m-d', strtotime('monday this week', strtotime($today)));
-            $end   = date('Y-m-d', strtotime('sunday this week', strtotime($today)));
-            $prevStart = date('Y-m-d', strtotime('-1 week monday', strtotime($today)));
-            $prevEnd   = date('Y-m-d', strtotime('-1 week sunday', strtotime($today)));
-        } elseif ($range === 'month') {
-            $start = date('Y-m-01', strtotime($today));
-            $end   = date('Y-m-t', strtotime($today));
-            $prevStart = date('Y-m-01', strtotime('-1 month', strtotime($today)));
-            $prevEnd   = date('Y-m-t', strtotime('-1 month', strtotime($today)));
-        } elseif ($range === 'year') {
-            $start = date('Y-01-01', strtotime($today));
-            $end   = date('Y-12-31', strtotime($today));
-            $prevStart = date('Y-01-01', strtotime('-1 year', strtotime($today)));
-            $prevEnd   = date('Y-12-31', strtotime('-1 year', strtotime($today)));
-        } else {
+        if (!in_array($range, OrganTrendService::RANGES, true)) {
             return response()->json(['error' => 'Invalid range'], 400);
         }
 
-        // Fetch current period scores
-        $currentScores = OrganScoreHistory::where('user_id', $userId)
-            ->where('organ_id', $organId)
-            ->whereBetween('report_date', [$start, $end])
-            ->orderBy('report_date')
-            ->pluck('score', 'report_date')
-            ->toArray();
+        // Unknown organs, and the other gender's organ (Prostate / Uterus),
+        // are not part of this user's report.
+        $organ = Organ::find($organId);
 
-        // Fetch previous period scores
-        $previousScores = OrganScoreHistory::where('user_id', $userId)
-            ->where('organ_id', $organId)
-            ->whereBetween('report_date', [$prevStart, $prevEnd])
-            ->orderBy('report_date')
-            ->pluck('score', 'report_date')
-            ->toArray();
+        if (!$organ || !in_array($organ->gender, ['common', $user->gender], true)) {
+            return response()->json(['error' => 'Organ not found'], 404);
+        }
 
-        // Response structure
+        $timezone = $trends->resolveTimezone($request->query('timezone'));
+        $scores = $trends->trend($user->id, $organ->id, $range, $timezone);
+
         return response()->json([
             'organId' => $organId,
             'range' => $range,
-            'current' => $currentScores,   // e.g., ['2026-03-08' => 70, '2026-03-09' => 75]
-            'previous' => $previousScores, // e.g., ['2026-03-01' => 65, ...]
+            'current' => $scores['current'],   // e.g., ['2026-03-08' => 70, '2026-03-09' => 75]
+            'previous' => $scores['previous'], // e.g., ['2026-03-01' => 65, ...]
         ]);
     }
 }
