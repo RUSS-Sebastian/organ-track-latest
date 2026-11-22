@@ -183,4 +183,16 @@ export const googleText = {
     en: "Signed up with Google? Use the Google button.",
     my: "Google ဖြင့် အကောင့်ဖွင့်ထားပါသလား? Google ခလုတ်ကို သုံးပါ။",
   },
+  // The /auth/google/done page: signing in, then "Finish sign-up" for new Google users.
+  signingIn: { en: "Signing you in…", my: "အကောင့်ဝင်နေသည်…" },
+  finishTitle: { en: "Finish signing up", my: "အကောင့်ဖွင့်ခြင်း ပြီးဆုံးရန်" },
+  finishIntro: {
+    en: "One more step. Choose your gender so OrganTrack shows the right organs for you.",
+    my: "နောက်ဆုံးအဆင့် တစ်ခုသာ ကျန်ပါသည်။ OrganTrack က သင့်အတွက် သင့်တော်သော ကိုယ်အင်္ဂါများကို ပြသနိုင်ရန် ကျား/မ ကို ရွေးချယ်ပါ။",
+  },
+  nameLabel: { en: "Name", my: "အမည်" },
+  emailLabel: { en: "Email (from Google)", my: "အီးမေးလ် (Google မှ)" },
+  createAccount: { en: "Create my account", my: "ကျွန်ုပ်၏ အကောင့်ကို ဖွင့်ရန်" },
+  creating: { en: "Creating account…", my: "အကောင့်ဖွင့်နေသည်…" },
+  backToLogin: { en: "Back to log in", my: "အကောင့်ဝင်ရန် စာမျက်နှာသို့ ပြန်သွားရန်" },
 };

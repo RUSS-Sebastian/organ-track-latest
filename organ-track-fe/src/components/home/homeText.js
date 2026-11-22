@@ -4,6 +4,11 @@
 export const STATUS_KEY = { Good: "good", Moderate: "moderate", "Needs Attention": "attention" };
 
 export const hText = {
+  googleLinked: {
+    en: "Your account is now connected to Google. From now on, sign in with the Google button.",
+    mm: "သင့်အကောင့်ကို Google နှင့် ချိတ်ဆက်ပြီးပါပြီ။ ယခုမှစ၍ Google ခလုတ်ဖြင့် အကောင့်ဝင်ပါ။",
+  },
+  dismiss: { en: "Dismiss this message", mm: "ဤစာကို ပိတ်ရန်" },
   greeting: {
     morning: { en: "Good morning", mm: "မင်္ဂလာရှိသော နံနက်ခင်းပါ" },
     afternoon: { en: "Good afternoon", mm: "မင်္ဂလာရှိသော နေ့လယ်ခင်းလေးဖြစ်ပါစေ" },
