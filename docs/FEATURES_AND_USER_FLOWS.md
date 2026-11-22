@@ -94,15 +94,15 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 ## 3. Logout ✅ Implemented
 
-1. In `/settings` (`pages/Settings1.jsx`) the user confirms logout in `ConfirmModal`.
+1. In `/settings` (`pages/Settings.jsx`, redesigned 2026-11-21; the old `Settings1.jsx` and `ConfirmModal.jsx` were removed) the user taps **Log out** and confirms in an in-page dialog.
 2. Client sends `POST /api/logout`.
 3. Backend `AuthController::logout` deletes the **current** access token only. Other devices' tokens remain valid.
-4. Client removes `token` and `pendingReportId` from `localStorage` and navigates to `/login`.
+4. Client removes `token` and `pendingReportId` from `localStorage`, calls `UserContext.setToken(null)` (clears the in-memory user) and navigates to `/login` (replace).
 
 **Edge cases**
 
-- If the API call fails (for example because the token already expired), the `localStorage` entries are **not** cleared and an error alert is shown.
-- `UserContext` keeps its in-memory `token` state until the next full page load (`Settings1.jsx` does not call `setToken`).
+- If the API call fails, the `localStorage` entries are **not** cleared and the dialog shows an error message (no `alert()`). An expired token returns 401, which the Axios interceptor already sends to `/login`.
+- Before 2026-11-21 the page did not call `setToken`, so the in-memory user stayed set until a full page reload.
 - Questionnaire drafts in `localStorage` are not cleared at logout.
 
 ---
@@ -114,9 +114,15 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 **Flow**
 
 1. Page loads `GET /api/profile`, which returns the `image` as an absolute URL built with `asset('storage/...')`.
-2. On save:
+2. The page (redesigned 2026-11-21; text in `components/settings/profileText.js`) is always editable; there is no separate view/edit mode. It has three cards:
+   - **Profile photo:** preview, Choose photo, Undo. The type (JPG/PNG/GIF) and the 10 MB limit are checked in the browser first.
+   - **Your details:** name; email, read-only, with a note that it can't be changed; gender as two large choices.
+   - **Password:** closed by default. Change password opens New password + Confirm fields with the **same live rule checklist as sign-up** (`PASSWORD_RULES`: 8+ characters, upper, lower, number, one of `@$!%*?&`), plus a note that other devices will be logged out. The old page used a slightly different symbol list and a separate "re-enter password" pop-up.
+3. On save:
    - If a new image was chosen → `POST /api/profile/image` (multipart, field `image`).
-   - If name, gender or password changed → `PUT /api/profile`, sending `password` and `password_confirmation` with the same value.
+   - If name, gender or password changed → `PUT /api/profile` with `password` and `password_confirmation` from the two fields.
+   - Success shows an in-page message and calls `refreshUser()` (no `alert()` or full page reload as before), so the shell's name, avatar photo and gender organ update at once.
+   - "Nothing has changed yet" and field errors are shown in the page. If the photo saved but the details failed, the message says so.
 
 **Backend:** `AuthController::profile`, `updateProfile`, `updateImage`. The image is stored on the `public` disk under `profiles/`, and the previous image file is deleted.
 
@@ -132,6 +138,8 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 **Edge cases**
 
 - Changing gender changes which gender-specific organ is scored and shown **from the next daily report**. Existing history is unchanged.
+- `GET /api/me` also returns `image` (same URL as `/profile`, since 2026-11-21), and `UserAvatar` (`components/app/AppNav.jsx`) shows the photo in the sidebar, top bar and Settings, falling back to the initial when there is none or it fails to load.
+- The password can be changed without entering the current one (unchanged backend behaviour; see open questions).
 - Images are served from `public/storage`, so the storage symlink must exist (see [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#44-storage-link-for-profile-images)).
 
 ---
@@ -140,14 +148,16 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 **Purpose:** choose English or Burmese UI. **Route:** `/settings`.
 
-**Flow:** the user picks a language → `PUT /api/user/language` with `language_preference: "Eng" | "Bur"` → `refreshUser()` re-fetches `/api/me` → components re-render.
+**Flow:** on `/settings` the user taps English or မြန်မာ (two large radio cards, each language written in its own script; no separate Save step) → `PUT /api/user/language` with `language_preference: "Eng" | "Bur"` → "Saved" → `refreshUser()` re-fetches `/api/me` → components re-render. A failed save reverts the choice and shows a message.
+
+**Settings page (2026-11-21):** profile card (initial avatar, name, email, gender, **Edit profile** → `/EditProfile`, a note that gender decides prostate vs uterus), Language, About (Terms of Service plus the wellness/not-a-diagnosis disclaimer) and Account (Log out). The old page listed Security, Notifications, Privacy, Help & Support, Report a problem and Add account. None of them did anything (they only logged to the console), so they were removed.
 
 **How translation works**
 
 - There is **no i18n library**. Each component holds an inline `translations` object with `en` and `mm` (or `my`) strings and checks `user?.language_preference === "Bur"`.
 - Questions and options come from the API with both `*_en` and `*_mm` fields. `Questions.jsx` also has a local toggle that changes the display language without saving it.
 - The public Landing page has its own language switch (`EN` / `မြန်မာ`). The choice is remembered in `localStorage["landingLang"]`, can be set with a `?lang=my` or `?lang=en` link, and is passed to Login, Register and Terms as router `state.lang` (`en`/`my`).
-- AI output is always English. Only the English question and option text is sent to the AI.
+- The AI writes in English (only the English question and option text is sent to it). Since 2026-11-22 the Organ details and Symptom result pages have an **Advice language** switch (English | မြန်မာ). It defaults to the app language and is remembered in `localStorage["aiTextLang"]`. The first time Burmese is chosen for a report, the page asks the server to translate it (`POST …/translate`; see API_DOCUMENTATION) and shows "Translating…". The copy is then saved with the report, so later views are instant. On failure the English stays visible with a Try again button. Burmese text is marked as an AI translation that may contain mistakes. Frontend: `components/ai/` (`AiLanguageSwitch`, `useAiLang`, `useBurmeseText`).
 
 ---
 
@@ -190,7 +200,7 @@ sequenceDiagram
         API->>DB: insert jobs row (dispatch job)
         API-->>FE: {health_report_id, status:"processing"}
         FE->>FE: localStorage.pendingReportId, event "pendingReportChanged"
-        FE-->>U: Navigate to Home; floating progress bubble appears
+        FE-->>U: "Thank you" screen with Go to Home; floating progress bubble appears
         loop every 3 s
             FE->>API: GET /report-status/{id}
         end
@@ -257,7 +267,7 @@ Steps (since 2026-11-20):
 | AI returns too few organs or bad scores | Missing organ → attempt fails and retries (up to 3). Out-of-range or non-numeric scores are bounded, not rejected |
 | Page refresh during generation | `pendingReportId` persists. The bubble restarts polling and its simulated progress (which climbs to 90 % and holds until real completion). |
 | Bubble "Cancel" on failure | Clears `pendingReportId`. The bubble disappears, but the report stays `failed` in the DB. |
-| Countdown test mode | `ENABLE_TEST_MODE = false` in `Countdown.jsx`. When enabled, it shows controls to simulate the timer. |
+| Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 62 answered" when today's draft exists); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
 
 ---
 
@@ -267,22 +277,22 @@ Steps (since 2026-11-20):
 
 **Flow**
 
-1. Fetch the latest `HealthReport` for the user, ordered by `report_date` (any status).
+1. Fetch the user's newest `HealthReport` (by `report_date`) **that already has organ rows** (since 2026-11-21; before, it took the newest report of any status, so Home went empty while today's report was being prepared).
 2. For each `health_report_organs` row, convert the AI organ name to camelCase (`"Gall Bladder"` → `gallBladder`) and derive the status: **≥ 75 Good, ≥ 60 Moderate, else Needs Attention**.
-3. The frontend counts statuses for a summary row, shows one card per non-null organ with `ConditionBadge`, and maps names to organ IDs (`data/organ.js`). Clicking a card navigates to `/each-organ/:organId`.
-4. The page fetches statuses on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps a completed report). Both use the same `fetchOrganStatus` function inside one effect.
+3. Home (redesigned 2026-11-21, `pages/Home.jsx` + `components/home/`) shows a greeting with today's date, a **Today's check-in** card (from `GET /daily-check`: Start, or Done for today), a summary card (counts, proportional bar, "Last updated" from `reportDate`, one-line takeaway), a status filter (All / Needs Attention / Moderate / Good) and one card per organ with picture, localized name, score /100, status and bar. Organs follow `data/organ.js` order and ids; `prostate`/`maleOrgan` and `uterus`/`femaleOrgan` both map to the gender organ (the old page showed a broken image for it). Clicking a card navigates to `/each-organ/:organId`. Loading shows skeletons; errors show Try again; with no results it shows an empty state (or "Your first report is being prepared" when today's check-in is done).
+4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps a completed report).
 
 **Edge cases**
 
 - With no report, every organ is `null` and the grid is empty.
-- If the latest report is still `pending`/`processing`, it has no organ rows yet, so the dashboard shows an empty grid until it completes.
+- A newer report that is still `pending`/`processing` has no organ rows yet; the endpoint skips it and returns the previous results.
 - The response template has `maleOrgan`/`femaleOrgan` keys, but real data arrives under `prostate`/`uterus`. The template keys stay `null` and are filtered out.
 
 ---
 
 ## 8. Organ detail and score charts ✅ Implemented
 
-**Route:** `/each-organ/:organId` (`pages/EachOrgan.jsx`, `components/DatePickerPopover.jsx`).
+**Route:** `/each-organ/:organId` (`pages/EachOrgan.jsx` + `components/organ/`: `ScoreChart.jsx`, `OrganParts.jsx`, `organText.js`; redesigned 2026-11-21).
 
 | Data | API | Backend |
 |---|---|---|
@@ -295,6 +305,16 @@ Steps (since 2026-11-20):
 - If no report exists for that date, or the organ is missing from it, the API returns a **fallback** (`is_fallback: true`): the latest known score (0 if never scored) and an explanatory summary.
 - The chart compares the **current** period with the **previous** one: calendar week (Mon–Sun), calendar month, or calendar year, using the **server's** date (UTC). The response maps `report_date → score`.
 - An invalid `range` returns `400 {"error":"Invalid range"}`.
+
+**Frontend (redesigned 2026-11-21)**
+
+- The page first calls `GET /latest-organ-status` and opens on its `reportDate` (the newest day with results), not on today. The old page opened on today, which usually showed the fallback.
+- A date bar has previous/next day buttons, a native date picker (no future dates) and a **Latest** button. Each date loads `organ-report-specific`. A fallback response shows "No report for this day" plus the latest score; it does not pretend to be a report.
+- The score card shows a ring in the status colour, the status pill and the AI summary. Status uses the API thresholds (**≥75 Good, ≥60 Moderate, else Needs Attention**); the old page used 50/75.
+- The trend chart (custom SVG, no chart library) has Week / Month / Year tabs. Week = Mon–Sun, Month = each day of the calendar month, Year = monthly averages. Points are placed by **date**, and days without a check-in are gaps, never 0. The old chart placed points by array index, drew missing days as 0, and showed made-up month/year axes. It draws good/moderate/attention bands, a dashed line for the previous period, and stats: average (with the change against the previous period), highest, number of check-ins.
+- Four cards list What helped / What hurt / Things to watch / What you can do (`positiveHabits`, `negativeHabits`, `conditions`, `recommendations`).
+- UI text is bilingual. The AI-written summary and lists are English, with an English | မြန်မာ switch that loads a saved AI translation (see §5).
+- If the user has no results at all, an empty state links to the check-in. Network errors show Try again.
 
 ---
 
@@ -326,12 +346,16 @@ Steps (since 2026-11-20):
 
 **User journey**
 
-1. On `/track` (`pages/TrackSyms.jsx`), the user taps to start. `components/OrganSelectOverlay.jsx` lists the 14 common organs plus Prostate or Uterus based on `user.gender`. The list comes from **static** data in `data/organ.js`, not the API.
+1. On `/track` (`pages/TrackSyms.jsx` + `components/symptoms/`, redesigned 2026-11-21), the user taps an organ card in a picture grid. The grid lists the 14 common organs plus Prostate (`gender === "male"`) or Uterus (otherwise). The list comes from **static** data in `data/organ.js`, not the API. The old dropdown overlay (`OrganSelectOverlay.jsx`) was removed. The page also shows:
+   - a severe-symptoms warning (chest pain, trouble breathing and so on → emergency services, not the app);
+   - a three-step "How it works" card;
+   - **Continue where you left off** cards for symptom drafts on this device (organ, answers saved, date; Continue or Discard with a confirm dialog). Organs with a draft are marked "In progress" in the grid.
+   - the history (§11).
 2. Selecting an organ navigates to `/questions/{organId}`. `Questions.jsx` loads `GET /api/organs/{id}` (active symptom questions with options).
-3. The user answers every question. A draft is auto-saved.
+3. The user answers every question. A draft is auto-saved. (Page layout: see §12.)
 4. Submit sends `POST /api/submit-and-generate-report` with `{answers, timezone}`.
-5. The response is `{report_ids: {"<OrganName>": <id>}}`. The client takes the first ID and navigates to `/thanks/syms/{id}`, then **View Now** → `/trackResult/{id}`.
-6. `pages/Track.jsx` loads `GET /api/ai-report/{id}` and renders the risk level, indicators, immediate recommendations, lifestyle adjustments and "seek medical help if" items.
+5. The response is `{report_ids: {"<OrganName>": <id>}}`. The client takes the first ID and navigates to `/thanks/syms/{id}`. That page (`pages/Thanks.jsx`, redesigned 2026-11-21) uses the same confirmation card (`StatusCard`) as the daily check-in. It says "Thank you! Your result is ready." with **View my result** → `/trackResult/{id}` and **Symptom checker** → `/track`, plus a reminder to contact a doctor or emergency services if symptoms are severe. `/thanks/daily` is no longer linked (the daily check-in shows its confirmation in place) but still renders the daily "answers saved, report being prepared" card with Go to Home. The old page was a fixed 362 px English-only card on a green background.
+6. `pages/Track.jsx` (redesigned 2026-11-21; text in `components/symptoms/resultText.js`) loads `GET /api/ai-report/{id}` and renders the risk level (Low / Moderate / High / No result, with a short explanation and three level bars), possible signs, what to do now, healthy habits and a "See a doctor if you notice" card, plus the AI disclaimer. If the AI returned nothing, the empty cards are hidden and a **Check symptoms again** button is shown. It fixes the old page's bugs: `High` had no config (it expected "Needs Attention"), and `Unknown` (failed AI call) or a failed request crashed the page. Now `Unknown` shows "No result", a 404 shows "We couldn't find this result", and other errors show Try again. The AI lists are English only.
 
 **Backend processing (`submitAndGenerateReport`)**
 
@@ -353,16 +377,16 @@ Steps (since 2026-11-20):
 
 ## 11. Symptom history (tracks) ✅ Implemented
 
-**Location:** the history list on `/track` (`components/TrackHistory.jsx`).
+**Location:** "Your past results" on `/track` (`pages/TrackSyms.jsx`, `HistoryRow` in `components/symptoms/SymptomParts.jsx`). Each row shows the organ picture, the report name, the organ and date, and the risk level (Good → Low risk, Moderate, High, Unknown → No result). Rename and delete use in-page dialogs instead of the browser's `prompt()`/`confirm()`; failures show a message in the dialog. The old `components/TrackHistory.jsx` table was removed.
 
 | Action | API | Notes |
 |---|---|---|
-| List | `GET /api/tracks?page=&perPage=` | Paginated `ai_reports` of the user, **oldest first** (`answered_date asc`) |
+| List | `GET /api/tracks?page=&perPage=` | Paginated `ai_reports` of the user, **newest first** (since 2026-11-21; was oldest first, which put new results on the last page). Each item has `risk_level`, `organ_id`, `organ_name` (from its saved answers). `perPage` is clamped to 1–50 (`SymptomHistoryService`) |
 | Rename | `PUT /api/tracks/{id}` `{report_name}` | Max 255 characters |
 | Delete | `DELETE /api/tracks/{id}` | Linked `user_answers` rows are removed by the live-DB FK `ON DELETE CASCADE` |
 | Open | navigate to `/trackResult/{id}` | |
 
-`TrackHistory.jsx` uses the shared Axios instance like the rest of the app (since 2026-11-20; it used to call `fetch` with its own hard-coded URL).
+The page uses the shared Axios instance like the rest of the app.
 
 ---
 
@@ -378,7 +402,14 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 **Rules**
 
 - Draft content: `{organId, organName, answers, currentIndex, version: 1, timestamp, userId?}`.
-- When questions load and a draft exists, a **resume overlay** lets the user continue or start over.
+- When questions load and a draft exists, a **resume dialog** ("You answered 12 of 62") lets the user continue or start over. While it is open the saved draft is no longer wiped.
+
+**Question page (redesigned 2026-11-21, `pages/Questions.jsx` + `components/questions/`)**
+
+- One question at a time with large answer cards backed by real radio buttons (checkboxes for `multiple`), progress bar with answered count, and a question map (side panel on laptops, folding panel on phones) to jump to any question.
+- After a single-choice answer the page moves to the next question by itself after 450 ms (`AUTO_ADVANCE_MS`; 0 turns it off). ← / → keys also move between questions, except when an answer has focus.
+- No browser alerts: unanswered questions, errors (with Try again, answers kept), success (daily: "Thank you" screen) and the 409 "already submitted today" case are shown in the page. Symptom submissions go straight to `/thanks/syms/{id}`.
+- A loading skeleton replaces the old "Loading…" text; questions slide in gently (no motion with reduced motion).
 - A daily draft from a previous calendar day (device local time) is discarded.
 - The draft is removed after a successful submit, or when all answers are cleared.
 - `/track` lists symptom drafts in progress (`utils/draftStorage.js → getUserDrafts`), with **Resume** and **Delete**.

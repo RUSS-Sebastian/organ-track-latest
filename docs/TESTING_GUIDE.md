@@ -51,18 +51,18 @@ npm run build
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **43 passed** (163 assertions): `AnswerEndpointsTest` (15), `GenerateDailyHealthReportJobTest` (11), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix. 14 of the 15 `AnswerEndpointsTest` tests were written against the old `AnswerController` first and pass unchanged after it was split into services (step 4c), so they pin the behaviour; the 15th covers the retry parameters saved for new reports |
-| `npm run lint` | ❌ **23 problems: 15 errors, 8 warnings** (25 before the 2026-11-21 Login/Register redesign, 33 before the landing redesign, 37 before the 2026-11-20 fixes). The new `components/landing/`, `components/auth/` and `components/terms/` files have none |
+| `php artisan test` | ✅ **63 passed** (247 assertions): `BurmeseTranslationTest` (11), `AnswerEndpointsTest` (15), `LatestOrganStatusTest` (3), `TrackHistoryTest` (4), `ProfileTest` (2), `GenerateDailyHealthReportJobTest` (11), `DailySubmissionTest` (3), `AuthSecurityTest` (5), `OpenRouterClientTest` (5), `SymptomReportTest` (2), and the two example tests. The job, submission and auth tests were confirmed to **fail** against the old code where they cover a fix. 14 of the 15 `AnswerEndpointsTest` tests were written against the old `AnswerController` first and pass unchanged after it was split into services (step 4c), so they pin the behaviour; the 15th covers the retry parameters saved for new reports |
+| `npm run lint` | ❌ **8 problems: 7 errors, 1 warning** (10 before the symptom checker redesign, 12 before the organ detail redesign, 13 before the Home redesign, 17 before the check-in page redesign, 23 before the 2026-11-21 app shell and question page redesign, 25 before the Login/Register redesign, 33 before the landing redesign, 37 before the 2026-11-20 fixes). The new `components/landing/`, `auth/`, `terms/`, `app/`, `questions/`, `checkin/`, `home/`, `organ/`, `symptoms/` files `settings/` files, `pages/Track.jsx`, `pages/Settings.jsx`, `pages/EditProfile.jsx` and `pages/Thanks.jsx` have none |
 | `npm run build` (Windows) | ✅ built; main JS chunk ≈ 752 kB (Vite's > 500 kB chunk warning) |
 
 ESLint breakdown:
 
 | Count | Severity | Rule | Notable instances |
 |---|---|---|---|
-| 8 | warning | `react-hooks/exhaustive-deps` | missing effect dependencies |
-| 7 | error | `no-unused-vars` | unused imports and variables across pages and components |
-| 5 | error | `react-hooks/set-state-in-effect` | synchronous `setState` inside effects |
-| 2 | error | `react-refresh/only-export-components` | context files exporting hooks alongside components |
+| 2 | warning | `react-hooks/exhaustive-deps` | missing effect dependencies |
+| 4 | error | `no-unused-vars` | unused imports and variables across pages and components |
+| 4 | error | `react-hooks/set-state-in-effect` | synchronous `setState` inside effects |
+| 1 | error | `react-refresh/only-export-components` | context files exporting hooks alongside components |
 | 1 | error | `no-empty` | empty `catch {}` in `utils/draftStorage.js` |
 
 The two `no-undef` errors found earlier were real runtime defects: `axios` in `utils/reportUtils.js` and `fetchData` in `pages/Home.jsx`. Both were fixed on 2026-11-20. The remaining problems are code-quality issues and have not been confirmed as runtime bugs.

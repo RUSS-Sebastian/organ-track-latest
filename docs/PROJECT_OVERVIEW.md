@@ -43,12 +43,12 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 | Module | Frontend (organ-track-fe) | Backend (organ-track-be) |
 |---|---|---|
 | Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout) |
-| Profile and settings | `pages/EditProfile.jsx`, `pages/Settings1.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
+| Profile and settings | `pages/EditProfile.jsx`, `pages/Settings.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
 | Questionnaire engine | `pages/Questions.jsx` (daily and symptom) | `Api/OrganController` (questions), `Api/AnswerController` (submissions) |
 | Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Services/DailyCheckInService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
-| Organ dashboard | `pages/Home.jsx`, `components/ConditionBadge.jsx` | `OrganScoreController@getLatestOrganStatus` |
-| Organ detail | `pages/EachOrgan.jsx`, `components/DatePickerPopover.jsx` | `Api/OrganReportController`, `Api/OrganChartController` |
-| Symptom tracking | `pages/TrackSyms.jsx`, `components/OrganSelectOverlay.jsx`, `components/TrackHistory.jsx`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Services/SymptomReportService`, `Api/TrackController` |
+| Organ dashboard | `pages/Home.jsx`, `components/home/` | `OrganScoreController@getLatestOrganStatus` |
+| Organ detail | `pages/EachOrgan.jsx`, `components/organ/` | `Api/OrganReportController`, `Api/OrganChartController` |
+| Symptom tracking | `pages/TrackSyms.jsx`, `components/symptoms/`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Services/SymptomReportService`, `Api/TrackController` |
 | Report Store (incomplete) | `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx` | `Api/HealthAnalysisController` |
 | Marketing / legal | `pages/LandingPage.jsx` and its section components, `pages/Terms.jsx` | — |
 

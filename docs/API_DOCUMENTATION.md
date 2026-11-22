@@ -123,7 +123,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`) and `GET /up` (
 
 `MeController@me`: the profile shape used by the SPA's `UserContext`.
 
-**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng"}`
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","image":"http://…/storage/profiles/….jpg"}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`).
 
 ### PUT `/user/language`
 
@@ -288,17 +288,18 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 
 ### GET `/latest-organ-status`
 
-`OrganScoreController@getLatestOrganStatus`: organ statuses from the user's most recent daily report (by `report_date`, any status).
+`OrganScoreController@getLatestOrganStatus`: organ statuses and scores from the user's most recent daily report **that has organ results** (by `report_date`; a report still being prepared is skipped).
 
 **200**
 ```json
-{ "userId": 1, "gender": "male",
-  "organHealth": { "brain": {"status":"Good"}, "lungs": {"status":"Moderate"}, "gallBladder": {"status":"Needs Attention"},
-                   "bloodVessels": {"status":"Good"}, "prostate": {"status":"Good"}, "maleOrgan": null, "femaleOrgan": null, "…": "…" } }
+{ "userId": 1, "gender": "male", "reportDate": "2026-11-20",
+  "organHealth": { "brain": {"status":"Good","score":81}, "lungs": {"status":"Moderate","score":66}, "gallBladder": {"status":"Needs Attention","score":52},
+                   "bloodVessels": {"status":"Good","score":77}, "prostate": {"status":"Good","score":76}, "maleOrgan": null, "femaleOrgan": null, "…": "…" } }
 ```
 - Keys are AI organ names converted to camelCase. The gender organ appears as `prostate` / `uterus`. The template keys `maleOrgan` / `femaleOrgan` stay `null`.
 - Status: score ≥ 75 → `Good`, ≥ 60 → `Moderate`, else `Needs Attention`.
-- With no report: `gender` is `null` and every organ is `null`.
+- With no report: `gender` and `reportDate` are `null` and every organ is `null`.
+- `score` and `reportDate` were added on 2026-11-21 (additive). The endpoint no longer logs every user's scores.
 
 ### GET `/organ-report/{organId}`
 
@@ -367,6 +368,19 @@ Periods use the **server date** (UTC): ISO week Mon–Sun, calendar month, or ca
 
 Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s); each call times out after 30 s.
 
+### POST `/organ-report-specific/{organId}/translate` and POST `/ai-report/{report}/translate`
+
+`AiTranslationController` → `AiTranslationService` (added 2026-11-22). Makes the **Burmese copy** of one report's AI text on the first request and saves it inside that report's `ai_response` JSON under `mm` (no schema change). Later calls return the saved copy without calling the AI. Throttled to 20 requests per minute per user.
+
+| Endpoint | Body | Response `mm` keys |
+|---|---|---|
+| `/organ-report-specific/{organId}/translate` | `{"date": "YYYY-MM-DD"}` (required) | `summary`, `positiveHabits`, `negativeHabits`, `conditions`, `recommendations` |
+| `/ai-report/{report}/translate` | none | `indicators`, `immediateRecommendations`, `lifestyleAdjustments`, `seekMedical` |
+
+**200** `{"mm": {...}}` · **404** report not found or not the caller's · **422** missing/invalid `date` · **502** `{"message":"Translation is not available right now."}`. A 502 means the AI failed, or its reply was rejected: missing keys, different list sizes, or text that is not Burmese script. Nothing is saved, so the user can retry. The English text and scores are never changed. The model is `services.openrouter.translation_model` (`OPENROUTER_TRANSLATION_MODEL`, defaults to `OPENROUTER_MODEL`), with a 90 s timeout.
+
+Both GET endpoints below include `"translations": {"mm": {...} | null}`: the saved Burmese copy in the same shape, or `null` if none has been made yet.
+
 ### GET `/ai-report/{report}`
 
 `AnswerController@getReportById`
@@ -384,18 +398,20 @@ Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row
 
 ### GET `/tracks`
 
-`TrackController@index`: the caller's symptom reports, oldest first.
+`TrackController@index` → `SymptomHistoryService::page`: the caller's symptom reports, **newest first** (`answered_date` desc, then `id` desc).
 
 | Query | Description |
 |---|---|
 | `page` | page number (Laravel paginator; default 1) |
-| `perPage` | items per page (default 10; not validated) |
+| `perPage` | items per page (default 10; clamped to 1–50) |
 
 **200**
 ```json
-{ "data": [ { "id": 12, "report_name": "Track - 12", "answered_date": "2026-11-19 08:30:00" } ],
+{ "data": [ { "id": 12, "report_name": "Track - 12", "answered_date": "2026-11-19 08:30:00",
+              "risk_level": "Moderate", "organ_id": 6, "organ_name": "Stomach" } ],
   "pagination": { "currentPage": 1, "perPage": 10, "totalPages": 1, "totalItems": 1 } }
 ```
+`risk_level` is the AI's `risk_level` (`Good` | `Moderate` | `High`), or `Unknown` when the AI output is missing. `organ_id`/`organ_name` come from the report's saved answers (question → organ). They are `null` if it has none.
 
 ### PUT `/tracks/{id}`
 

@@ -63,6 +63,7 @@ Edit `organ-track-be/.env`. Never commit real values; `.env` is git-ignored.
 | `MAIL_MAILER` | Mail | `log` | `log` (no mail features exist) |
 | `OPENROUTER_API_KEY` | AI provider key | **not in `.env.example`** | add it manually |
 | `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT`, `OPENROUTER_CONNECT_TIMEOUT` | AI model, endpoint and timeouts (`config/services.php`) | not in `.env.example` | optional; defaults `inclusionai/ling-3.0-flash:free`, OpenRouter chat URL, 240 s, 30 s |
+| `OPENROUTER_TRANSLATION_MODEL` | Model for the Burmese copy of AI advice (`AiTranslationService`) | not in `.env.example` | optional; empty = `OPENROUTER_MODEL`. Many models cannot write Burmese: in a 2026-11-22 test, `nvidia/nemotron-3.5-super-vl:free` returned gibberish after 199 s and `nemotron-3-ultra` mistranslated, while `particle-ai/particle-1:free` (8 s) and `baidu/ernie-5.5-flash-preview:free` (10 s) translated well. Free models come and go, so re-test before relying on one |
 | `DB_QUEUE_RETRY_AFTER` | Seconds before the database queue re-runs a job it thinks is stuck | not set | optional; default 300 (must stay above the 280 s job timeout) |
 | `SANCTUM_STATEFUL_DOMAINS` | Sanctum SPA cookie domains | not in `.env.example` | optional; not needed for bearer tokens |
 | `LOG_CHANNEL`, `LOG_LEVEL`, `BCRYPT_ROUNDS`, `REDIS_*`, `AWS_*`, `MAIL_*`, `VITE_APP_NAME` | Laravel defaults | as in example | unchanged (Redis/AWS are unused) |
@@ -156,8 +157,8 @@ npm run dev            # Vite dev server, http://localhost:5173
 | `npm run dev` | fe | Vite dev server | — |
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
-| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 23 problems (15 errors, 8 warnings) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 43 passed |
+| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 8 problems (7 errors, 1 warning) |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 63 passed |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 27 routes |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |

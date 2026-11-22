@@ -204,6 +204,17 @@ Older notes referenced as evidence:
 | **Consequences** | All `tracks` code (migration, `Track` model, `TrackFactory`, `GET /me/organs`) was removed on 2026-11-20 |
 | **Evidence** | `TrackController` uses `AiReport`; the removed `MeController::organs` used `Track` |
 
+## TD-19: Burmese AI text is translated on demand and saved with the report
+
+| | |
+|---|---|
+| **Decision** | (2026-11-22) The AI keeps writing English. A Burmese copy is made only when a reader first asks for it (`AiTranslationService`) and is stored in the report's own `ai_response` JSON under `mm` |
+| **Reasoning** | Asking the daily scoring prompt for both languages would roughly double its output. A cut-off reply fails the whole daily report, so that risk was not taken. On demand also covers every existing report, costs nothing for reports nobody reads in Burmese, and needs no schema change. Replies are accepted only with the same keys and list sizes, and only if the text is mostly Myanmar script. That check catches gibberish but **not** a wrong translation, so the UI labels it as an AI translation |
+| **Consequences** | The first Burmese view of a report waits for one AI call. The translation model is configured separately (`OPENROUTER_TRANSLATION_MODEL`) because many models cannot write Burmese. A Burmese speaker should review samples |
+| **Evidence** | `app/Services/AiTranslationService.php`, `app/Prompts/BurmeseTranslationPrompt.php`, `tests/Feature/BurmeseTranslationTest.php` |
+
+---
+
 ## TD-18: Report Store built UI-first with mock data
 
 | | |
@@ -223,3 +234,4 @@ Older notes referenced as evidence:
 4. ~~Should the XAMPP schema be turned into migrations and seeders (TD-16)?~~ Done 2026-11-20.
 5. ~~Should the legacy `tracks` code be removed (TD-17)?~~ Done 2026-11-20.
 6. What is the intended design and timeline for the Report Store (TD-18)?
+7. Should changing the password require the **current** password? `PUT /profile` accepts a new password from any valid token. Someone using an unlocked, logged-in device could lock the owner out, because the change also revokes the owner's other tokens.

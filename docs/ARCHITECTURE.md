@@ -110,7 +110,7 @@ Other runtime dependencies: Font Awesome, lucide-react, react-icons, react-spinn
 | Routes | `routes/api.php` (all API), `routes/web.php` (welcome page) | URL → controller mapping. Every authenticated route is inside one `auth:sanctum` group |
 | Controllers | `app/Http/Controllers/Api/*`, `app/Http/Controllers/OrganScoreController.php` | Receive the request, call a service, return the response. Only `AnswerController` has been slimmed down this way; the other controllers still hold their own queries and logic |
 | Job | `app/Jobs/GenerateDailyHealthReportJob.php` | Asynchronous daily AI report: build prompt, call AI, persist results, manage status |
-| Services | `app/Services/*` | `DailyCheckInService` (save a daily check-in, queue the job), `SymptomReportService` (symptom reports), `OrganScoreService` (latest score per organ), `AiReportService` (daily AI call), `OpenRouterClient` (every HTTP call to OpenRouter) |
+| Services | `app/Services/*` | `DailyCheckInService` (save a daily check-in, queue the job), `SymptomReportService` (symptom reports), `SymptomHistoryService` (symptom history list for `/tracks`), `AiTranslationService` (on-demand Burmese copy of AI text, saved in `ai_response.mm`), `OrganScoreService` (latest score per organ), `AiReportService` (daily AI call), `OpenRouterClient` (every HTTP call to OpenRouter) |
 | Models | `app/Models/*` | Eloquent mappings, fillable fields, casts, relationships |
 | Persistence | `database/migrations`, `database/seeders` | Schema (incomplete, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)), organ seed |
 
@@ -127,7 +127,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `OrganScoreController` (not in `Api/` namespace) | Home dashboard statuses (`getLatestOrganStatus`) |
 | `Api/OrganReportController` | Organ report for the latest or a specific date |
 | `Api/OrganChartController` | Current vs. previous period score series |
-| `Api/TrackController` | List, rename, delete symptom reports (`ai_reports`) |
+| `Api/TrackController` | List (via `SymptomHistoryService`, newest first), rename, delete symptom reports (`ai_reports`) |
 | `Api/HealthAnalysisController` | Date-range analysis (incomplete) |
 
 `AnswerController::submitDaily` used to call another controller directly. Since 2026-11-20 the previous scores come from `OrganScoreService::latestScores()`.
@@ -158,7 +158,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `src/components/landing/` | Landing page sections, bilingual `content.js`, shared `styles.js`/`ui.jsx` |
 | `src/api/axios.js` | The only API client: `baseURL` from `VITE_API_URL` (default `http://127.0.0.1:8000/api`), `withCredentials: true`, `Accept: application/json`. Interceptors attach the token and handle 401 |
 | `src/utils/` | `draftStorage.js` (draft keys), `reportUtils.js` (checks at login that a stored pending report belongs to the user) |
-| `src/data/` | Static organ list with IDs (`organ.js`), organ image map (`organImages.js`) |
+| `src/data/` | Static organ list with IDs and display order (`organ.js`). Organ pictures and localized names come from `components/questions/organVisuals.js` |
 | `src/assets/` | Organ images/SVGs, logo |
 
 ### 4.2 Routes
@@ -176,7 +176,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `/track` | `TrackSyms` | Private | Bottom nav |
 | `/trackResult/:reportId` | `Track` (`TrackAnalysisPage`) | Private | Bottom nav |
 | `/each-organ/:organId` | `EachOrgan` | Private | Bottom nav |
-| `/settings` | `Settings1` | Private | Bottom nav |
+| `/settings` | `Settings` | Private | Bottom nav |
 | `/EditProfile` | `EditProfile` | Private | Bottom nav |
 | `/report` | `Report` | Private | Bottom nav |
 | `/ReportInput` | `ReportInput` | Private | Bottom nav |
@@ -200,7 +200,7 @@ Bottom-nav tabs: Home `/`, Check-in `/checkin`, Track Symptoms `/track`, Setting
 
 ### 4.4 Styling and UI
 
-Tailwind CSS 4 through the Vite plugin, plus some component CSS files (`Navbar.css`, `EachOrgan.css`, `EditProfile.css`). `src/input.css` / `src/output.css` are a Tailwind CLI setup that `main.jsx` does not import (it imports `index.css`). Layout is mobile-first (many screens are constrained to about 402 px wide).
+Tailwind CSS 4 through the Vite plugin, plus some component CSS files (`Navbar.css`; `EditProfile.css` was removed on 2026-11-21 together with the `index.css` rules that cancelled its global `body` padding). `src/input.css` / `src/output.css` are a Tailwind CLI setup that `main.jsx` does not import (it imports `index.css`). Layout is mobile-first (many screens are constrained to about 402 px wide).
 
 ---
 
@@ -293,7 +293,7 @@ OrganTRACK/
 │   │   ├── Jobs/GenerateDailyHealthReportJob.php
 │   │   ├── Models/                    11 Eloquent models
 │   │   ├── Providers/AppServiceProvider.php
-│   │   └── Services/                  DailyCheckInService, SymptomReportService, OrganScoreService, AiReportService, OpenRouterClient (also under app/: Http/Requests, Http/Resources, Exceptions, Prompts)
+│   │   └── Services/                  DailyCheckInService, SymptomReportService, SymptomHistoryService, AiTranslationService, OrganScoreService, AiReportService, OpenRouterClient (also under app/: Http/Requests, Http/Resources, Exceptions, Prompts)
 │   ├── bootstrap/app.php              Routing, middleware, exceptions
 │   ├── config/                        Laravel config (cors, sanctum, services, queue, …)
 │   ├── database/
