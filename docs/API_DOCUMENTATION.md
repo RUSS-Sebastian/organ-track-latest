@@ -388,7 +388,7 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 |---|---|
 | `organId` (path) | organ ID; must exist and belong to the user (Prostate only for men, Uterus only for women) |
 | `range` (query) | `week` (default) \| `month` \| `year` |
-| `timezone` (query) | optional IANA zone such as `Asia/Yangon` (the app sends the browser's zone). "Today" is the user's own calendar day in that zone; a missing or unknown name falls back to the server zone (UTC) |
+| `timezone` (query) | optional IANA zone such as `Asia/Yangon` (the app sends the browser's zone; old names such as `Asia/Rangoon`, which Chrome and Edge report for Myanmar, are accepted). "Today" is the user's own calendar day in that zone; a missing or unknown name falls back to the server zone (UTC) |
 
 Periods: Monday to Sunday week, calendar month, or calendar year, with all boundary days included. `previous` is the period before, counted back from the first day of the current one (so the 29th to 31st of a month, and a leap day, never pick the wrong period).
 

@@ -159,6 +159,21 @@ class OrganChartTest extends TestCase
         $this->assertSame(['2026-11-22' => 69], $utc['current']);
     }
 
+    public function test_the_old_names_browsers_report_for_a_zone_are_accepted(): void
+    {
+        // Chrome and Edge report Myanmar as "Asia/Rangoon", not "Asia/Yangon".
+        $this->travelTo('2026-11-22 19:30:00'); // Monday 2026-11-23 02:00 in Myanmar
+        $this->score('2026-11-23', 70);
+        $this->score('2026-11-22', 69);
+
+        foreach (['Asia/Rangoon', 'Asia/Yangon'] as $zone) {
+            $json = $this->chart('week', ['timezone' => $zone])->assertOk()->json();
+
+            $this->assertSame(['2026-11-23' => 70], $json['current'], $zone);
+            $this->assertSame(['2026-11-22' => 69], $json['previous'], $zone);
+        }
+    }
+
     public function test_an_unknown_time_zone_falls_back_to_the_server_zone(): void
     {
         $this->travelTo('2026-11-25 12:00:00');

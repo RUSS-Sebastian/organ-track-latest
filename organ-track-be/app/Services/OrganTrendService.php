@@ -17,12 +17,20 @@ class OrganTrendService
 
     /**
      * An IANA zone name such as "Asia/Yangon", or the server zone when the
-     * name is missing or unknown.
+     * name is missing or unknown. Old names that browsers still report
+     * ("Asia/Rangoon", "Asia/Calcutta") are accepted too, so this does not
+     * use timezone_identifiers_list(), which leaves them out.
      */
     public function resolveTimezone(?string $timezone): string
     {
-        if (is_string($timezone) && in_array($timezone, timezone_identifiers_list(), true)) {
-            return $timezone;
+        if (is_string($timezone) && $timezone !== '') {
+            try {
+                new \DateTimeZone($timezone);
+
+                return $timezone;
+            } catch (\Throwable) {
+                // Unknown name: use the server zone below.
+            }
         }
 
         return config('app.timezone');
