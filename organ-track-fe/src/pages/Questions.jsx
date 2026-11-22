@@ -1,309 +1,107 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useOrgan } from "../context/OrganContext";
-import { useEffect, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  CircleAlert,
+  CircleCheck,
+  ClipboardCheck,
+  Grid3x3,
+  House,
+  Info,
+  Loader2,
+  RotateCcw,
+  Save,
+  Send,
+} from "lucide-react";
 import axios from "../api/axios";
+import { useOrgan } from "../context/OrganContext";
 import { useUser } from "../context/UserContext";
+import { LanguageToggle } from "../components/landing/LandingHeader";
+import { btnPrimary, btnSecondary } from "../components/landing/styles";
+import { formatNumber } from "../components/landing/content";
+import {
+  Dialog,
+  OptionList,
+  ProgressHeader,
+  QuestionMap,
+  QuestionSkeleton,
+  StatusCard,
+} from "../components/questions/QuestionParts";
+import { organVisual } from "../components/questions/organVisuals";
+import { qText, tr } from "../components/questions/questionsText";
 
-// ---------- Translations ----------
-const translations = {
-  loadingQuestions: {
-    en: "Loading questions...",
-    mm: "မေးခွန်းများဖွင့်နေသည်...",
-  },
-  processingAnswers: {
-    en: "Processing your answers...",
-    mm: "သင်၏အဖြေများကို လုပ်ဆောင်နေသည်...",
-  },
-  unfinishedSessionTitle: {
-    en: "Unfinished session found",
-    mm: "မပြီးဆုံးသေးသော အစီအစဉ်တစ်ခုတွေ့ရှိပါသည်",
-  },
-  unfinishedSessionMessage: {
-    en: "Do you want to continue where you left off?",
-    mm: "သင်ရပ်ထားသည့်နေရာမှ ဆက်လုပ်လိုပါသလား။",
-  },
-  startOver: { en: "Start Over", mm: "အစကနေစမည်" },
-  resume: { en: "Resume", mm: "ဆက်လုပ်ရန်" },
-  questionNumber: (num) => ({
-    en: `Question ${num}`,
-    mm: `မေးခွန်း ${num}`,
-  }),
-  selectMultiple: {
-    en: "You can select multiple options",
-    mm: "အဖြေများစွာ ရွေးချယ်နိုင်ပါသည်",
-  },
-  previous: { en: "Previous", mm: "နောက်သို့" },
-  next: { en: "Next", mm: "ရှေ့သို့" },
-  submit: { en: "Submit", mm: "တင်ပြမည်" },
-  pleaseCompleteAll: {
-    en: "Please complete all questions first!",
-    mm: "မေးခွန်းအားလုံးကို အရင်ဖြေဆိုပါ။",
-  },
-  submissionFailed: {
-    en: "Failed to submit daily report. Please try again.",
-    mm: "နေ့စဉ်မှတ်တမ်းတင်ပြရန် မအောင်မြင်ပါ။ ထပ်စမ်းကြည့်ပါ။",
-  },
-  generalSubmitFailed: {
-    en: "Submission failed, please try again.",
-    mm: "တင်ပြမှု မအောင်မြင်ပါ၊ ထပ်စမ်းကြည့်ပါ။",
-  },
-  submittedSuccessfully: {
-    en: "Submitted successfully!",
-    mm: "အောင်မြင်စွာ တင်ပြပြီးပါပြီ။",
-  },
-  alreadySubmittedToday: {
-    en: "You have already submitted today's check-in.",
-    mm: "ယနေ့အတွက် နေ့စဉ်မှတ်တမ်းကို တင်ပြပြီးပါပြီ။",
-  },
-};
+gsap.registerPlugin(useGSAP);
 
+// After choosing a single answer, move on by itself so the choice is still
+// visible for a moment first. Set to 0 to turn it off.
+const AUTO_ADVANCE_MS = 450;
+
+function hasAnswer(question, value) {
+  if (value === undefined || value === null) return false;
+  if (question.question_type === "multiple") return Array.isArray(value) && value.length > 0;
+  return true;
+}
+
+/**
+ * Question page for the daily check-in (/questions/daily) and the symptom
+ * checker (/questions/:organId). Drafts, submission and the 409 "already
+ * submitted today" case behave as before; only the presentation changed.
+ */
 export default function Questions() {
   const { user } = useUser();
   const userId = user?.id;
-  const initialLang = user?.language_preference === "Bur" ? "mm" : "en";
-  const [lang, setLang] = useState(initialLang);
-  const isBurmese = lang === "mm"; // local display language, can differ from saved pref
-  const t = (en, mm) => (isBurmese ? mm : en);
+  const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
+  const isMm = lang === "mm";
 
-  const [submitting, setSubmitting] = useState(false);
   const { organId } = useParams();
   const { organ, setOrgan } = useOrgan();
-  const [questions, setQuestions] = useState([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
   const navigate = useNavigate();
-  const [organName, setOrganName] = useState("");
   const isDaily = organId === "daily";
-  const isOrgan = organId && organId !== "daily";
-  const [answers, setAnswers] = useState({});
-  const currentQuestion = questions[currentIndex];
-  const isFirst = currentIndex === 0;
-  const isLast = currentIndex === questions.length - 1;
-  const isLastQuestion = currentIndex === questions.length - 1;
-  const [restored, setRestored] = useState(false);
-  const [showResumeOverlay, setShowResumeOverlay] = useState(false);
-  const [pendingDraft, setPendingDraft] = useState(null);
+  const isOrgan = Boolean(organId) && !isDaily;
+
+  const [questions, setQuestions] = useState([]);
+  const [organName, setOrganName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [pendingDraft, setPendingDraft] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  // null | "submitted" | "already"
+  const [outcome, setOutcome] = useState(null);
+  const [notice, setNotice] = useState(null); // { type: "unanswered", count } | { type: "error" }
 
-  const goNext = () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
-    }
-  };
+  const cardRef = useRef(null);
+  const directionRef = useRef(1);
+  const advanceTimer = useRef(null);
 
-  const goPrev = () => {
-    if (currentIndex > 0) {
-      setCurrentIndex((prev) => prev - 1);
-    }
-  };
+  const getDraftKey = useCallback(
+    (id) => {
+      if (!userId) return null;
+      if (id === "daily") return `draft_daily_user_${userId}`;
+      if (id) return `draft_organ_${id}_user_${userId}`;
+      return null;
+    },
+    [userId],
+  );
 
   // Restore organ if refreshed
   useEffect(() => {
     if (!organ && organId) {
       const numericId = Number(organId);
-      if (!isNaN(numericId)) {
-        setOrgan(numericId);
-      }
+      if (!isNaN(numericId)) setOrgan(numericId);
     }
-  }, [organ, organId]);
+  }, [organ, organId, setOrgan]);
 
-  useEffect(() => {
-    if (isOrgan) {
-      const fetchQuestions = async () => {
-        try {
-          const response = await axios.get(`/organs/${organId}`);
-          setQuestions(response.data.questions);
-          setOrganName(response.data.organ_name);
-        } catch (error) {
-          console.error("Fetch failed", error);
-          navigate("/track");
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchQuestions();
-      return;
-    }
-
-    if (isDaily) {
-      const fetchQuestions = async () => {
-        try {
-          const response = await axios.get(`/daily-questions`);
-          setQuestions(response.data.questions);
-        } catch (error) {
-          console.error("Fetch failed", error);
-          navigate("/checkin");
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchQuestions();
-      return;
-    }
-
-    navigate("/");
-  }, [organId]);
-
-  const handleSelect = (question, optionId) => {
-    setAnswers((prev) => {
-      const currentAnswer = prev[question.id];
-
-      if (question.question_type === "multiple") {
-        const arr = Array.isArray(currentAnswer) ? currentAnswer : [];
-        if (arr.includes(optionId)) {
-          return {
-            ...prev,
-            [question.id]: arr.filter((id) => id !== optionId),
-          };
-        } else {
-          return { ...prev, [question.id]: [...arr, optionId] };
-        }
-      }
-
-      return { ...prev, [question.id]: optionId };
-    });
-  };
-
-  const handleSubmit = async () => {
-    const firstUnansweredIndex = questions.findIndex((q) => {
-      const ans = answers[q.id];
-      if (!ans) return true;
-      if (q.question_type === "multiple" && ans.length === 0) return true;
-      return false;
-    });
-
-    if (firstUnansweredIndex !== -1) {
-      alert(
-        t(translations.pleaseCompleteAll.en, translations.pleaseCompleteAll.mm),
-      );
-      setCurrentIndex(firstUnansweredIndex);
-      return;
-    }
-
-    const payload = {
-      answers: Object.entries(answers).map(([questionId, optionId]) => ({
-        question_id: Number(questionId),
-        option_ids: optionId,
-      })),
-    };
-
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const payloadWithTimezone = { ...payload, timezone };
-
-    if (isDaily) {
-      try {
-        setSubmitting(true);
-        const response = await axios.post("/submit-daily", payloadWithTimezone);
-
-        const { health_report_id } = response.data;
-        // Store the report ID for the bubble
-        localStorage.setItem("pendingReportId", health_report_id);
-        window.dispatchEvent(new Event("pendingReportChanged"));
-        // Clear any draft
-        const draftKey = getDraftKey(organId);
-        if (draftKey) localStorage.removeItem(draftKey);
-
-        alert(
-          t(
-            translations.submittedSuccessfully.en,
-            translations.submittedSuccessfully.mm,
-          ),
-        );
-        navigate("/"); // go to home
-      } catch (err) {
-        // Today's check-in already exists: show its progress instead.
-        if (err.response?.status === 409) {
-          const { health_report_id, status } = err.response.data ?? {};
-          if (health_report_id && status !== "completed") {
-            localStorage.setItem("pendingReportId", health_report_id);
-            window.dispatchEvent(new Event("pendingReportChanged"));
-          }
-          const draftKey = getDraftKey(organId);
-          if (draftKey) localStorage.removeItem(draftKey);
-          alert(
-            t(
-              translations.alreadySubmittedToday.en,
-              translations.alreadySubmittedToday.mm,
-            ),
-          );
-          navigate("/");
-          return;
-        }
-        console.error("Submission failed:", err);
-        setSubmitting(false);
-        alert(
-          t(translations.submissionFailed.en, translations.submissionFailed.mm),
-        );
-      }
-    } else {
-      try {
-        setSubmitting(true);
-        const response = await axios.post(
-          "/submit-and-generate-report",
-          payloadWithTimezone,
-        );
-        const draftKey = getDraftKey(organId);
-        if (draftKey) localStorage.removeItem(draftKey);
-
-        alert(
-          t(
-            translations.submittedSuccessfully.en,
-            translations.submittedSuccessfully.mm,
-          ),
-        );
-
-        let data = response.data;
-        if (typeof data === "string") {
-          const jsonPart = data.substring(data.indexOf("{"));
-          data = JSON.parse(jsonPart);
-        }
-        const reportIds = data.report_ids || {};
-        const reportId = Object.values(reportIds)[0];
-        navigate(`/thanks/syms/${reportId}`);
-      } catch (error) {
-        console.error("Submission failed:", error);
-        alert(
-          t(
-            translations.generalSubmitFailed.en,
-            translations.generalSubmitFailed.mm,
-          ),
-        );
-      } finally {
-        setSubmitting(false);
-      }
-    }
-  };
-
-  const handleResumeDraft = () => {
-    if (!pendingDraft) return;
-    setAnswers(pendingDraft.answers || {});
-    setCurrentIndex(pendingDraft.currentIndex || 0);
-    setRestored(true);
-    setShowResumeOverlay(false);
-  };
-
-  const handleStartFresh = () => {
+  // Offer a saved draft (same rules as before: daily drafts only count today).
+  const findDraft = useCallback(() => {
     const draftKey = getDraftKey(organId);
-    localStorage.removeItem(draftKey);
-    setAnswers({});
-    setCurrentIndex(0);
-    setRestored(true);
-    setShowResumeOverlay(false);
-  };
-
-  const getDraftKey = (organId) => {
-    if (!userId) return null;
-    if (organId === "daily") return `draft_daily_user_${userId}`;
-    if (organId) return `draft_organ_${organId}_user_${userId}`;
-    return null;
-  };
-
-  useEffect(() => {
-    if (loading || questions.length === 0 || !userId) return;
-    const draftKey = getDraftKey(organId);
-    if (!draftKey) return;
+    if (!draftKey) return null;
     const saved = localStorage.getItem(draftKey);
-    if (!saved) return;
-
+    if (!saved) return null;
     try {
       const parsed = JSON.parse(saved);
       if (isDaily) {
@@ -315,274 +113,450 @@ export default function Questions() {
           draftDate.getDate() !== today.getDate()
         ) {
           localStorage.removeItem(draftKey);
-          return;
+          return null;
         }
-        if (parsed.userId && parsed.userId !== userId) return;
+        if (parsed.userId && parsed.userId !== userId) return null;
       }
-      if (parsed.answers && Object.keys(parsed.answers).length > 0) {
-        setPendingDraft(parsed);
-        setShowResumeOverlay(true);
-      }
-    } catch (e) {
-      console.warn("Draft parse failed", e);
+      return parsed.answers && Object.keys(parsed.answers).length > 0 ? parsed : null;
+    } catch {
+      return null;
     }
-  }, [loading, questions, organId, userId]);
+  }, [getDraftKey, organId, isDaily, userId]);
 
+  // Load the questions, then look for a draft.
   useEffect(() => {
-    if (!organId || questions.length === 0) return;
+    if (!isOrgan && !isDaily) {
+      navigate("/");
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await axios.get(isDaily ? "/daily-questions" : `/organs/${organId}`);
+        if (cancelled) return;
+        setQuestions(response.data.questions ?? []);
+        if (isOrgan) setOrganName(response.data.organ_name ?? "");
+        setPendingDraft(findDraft());
+      } catch {
+        if (!cancelled) navigate(isDaily ? "/checkin" : "/track");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [organId, isDaily, isOrgan, navigate, findDraft]);
+
+  // Save a draft whenever answers or position change (unchanged format).
+  useEffect(() => {
+    if (!organId || questions.length === 0 || outcome) return;
     const draftKey = getDraftKey(organId);
     if (!draftKey) return;
 
-    const hasAnswers =
-      answers &&
-      Object.keys(answers).length > 0 &&
-      Object.values(answers).some((val) => {
-        if (Array.isArray(val)) return val.length > 0;
-        return val !== null && val !== undefined;
-      });
-
-    if (!hasAnswers) {
-      localStorage.removeItem(draftKey);
+    const anyAnswer = Object.values(answers).some((val) =>
+      Array.isArray(val) ? val.length > 0 : val !== null && val !== undefined,
+    );
+    if (!anyAnswer) {
+      // Do not wipe a saved draft while the resume dialog is still open.
+      if (!pendingDraft) localStorage.removeItem(draftKey);
       return;
     }
 
-    const draft = {
-      organId,
-      organName,
-      answers,
-      currentIndex,
-      version: 1,
-      timestamp: Date.now(),
-      ...(isDaily && { userId }),
+    localStorage.setItem(
+      draftKey,
+      JSON.stringify({
+        organId,
+        organName,
+        answers,
+        currentIndex,
+        version: 1,
+        timestamp: Date.now(),
+        ...(isDaily && { userId }),
+      }),
+    );
+  }, [answers, currentIndex, organId, questions, organName, getDraftKey, isDaily, userId, outcome, pendingDraft]);
+
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
+
+  const total = questions.length;
+  const currentQuestion = questions[currentIndex];
+  const isFirst = currentIndex === 0;
+  const isLast = currentIndex === total - 1;
+  const answeredCount = questions.filter((q) => hasAnswer(q, answers[q.id])).length;
+
+  const goTo = useCallback(
+    (index) => {
+      clearTimeout(advanceTimer.current);
+      if (index < 0 || index >= total || index === currentIndex) return;
+      directionRef.current = index > currentIndex ? 1 : -1;
+      setCurrentIndex(index);
+    },
+    [total, currentIndex],
+  );
+
+  // ← / → keys move between questions on a keyboard.
+  useEffect(() => {
+    if (loading || outcome || pendingDraft || submitting) return undefined;
+    const onKey = (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      // Arrow keys on a focused answer already move between that question's answers.
+      if (["INPUT", "SELECT", "TEXTAREA"].includes(event.target?.tagName)) return;
+      if (event.key === "ArrowRight") goTo(currentIndex + 1);
+      if (event.key === "ArrowLeft") goTo(currentIndex - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [loading, outcome, pendingDraft, submitting, currentIndex, goTo]);
+
+  // Gentle slide between questions, in the direction of travel.
+  useGSAP(
+    () => {
+      if (!cardRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          cardRef.current,
+          { autoAlpha: 0, x: 18 * directionRef.current },
+          { autoAlpha: 1, x: 0, duration: 0.28, ease: "power2.out", clearProps: "transform" },
+        );
+      });
+    },
+    { dependencies: [currentIndex] },
+  );
+
+  const handleSelect = (question, optionId) => {
+    setNotice(null);
+    setAnswers((prev) => {
+      const current = prev[question.id];
+      if (question.question_type === "multiple") {
+        const arr = Array.isArray(current) ? current : [];
+        return {
+          ...prev,
+          [question.id]: arr.includes(optionId) ? arr.filter((id) => id !== optionId) : [...arr, optionId],
+        };
+      }
+      return { ...prev, [question.id]: optionId };
+    });
+
+    if (AUTO_ADVANCE_MS > 0 && question.question_type !== "multiple" && currentIndex < total - 1) {
+      clearTimeout(advanceTimer.current);
+      const from = currentIndex;
+      advanceTimer.current = setTimeout(() => {
+        directionRef.current = 1;
+        setCurrentIndex((idx) => (idx === from ? idx + 1 : idx));
+      }, AUTO_ADVANCE_MS);
+    }
+  };
+
+  const clearDraft = () => {
+    const draftKey = getDraftKey(organId);
+    if (draftKey) localStorage.removeItem(draftKey);
+  };
+
+  const handleSubmit = async () => {
+    setNotice(null);
+    const unanswered = questions.filter((q) => !hasAnswer(q, answers[q.id]));
+    if (unanswered.length > 0) {
+      setNotice({ type: "unanswered", count: unanswered.length });
+      goTo(questions.indexOf(unanswered[0]));
+      return;
+    }
+
+    const payload = {
+      answers: Object.entries(answers).map(([questionId, optionId]) => ({
+        question_id: Number(questionId),
+        option_ids: optionId,
+      })),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
 
-    localStorage.setItem(draftKey, JSON.stringify(draft));
-  }, [answers, currentIndex, organId, questions, organName]);
+    setSubmitting(true);
+    if (isDaily) {
+      try {
+        const response = await axios.post("/submit-daily", payload);
+        // The progress bubble follows this report.
+        localStorage.setItem("pendingReportId", response.data.health_report_id);
+        window.dispatchEvent(new Event("pendingReportChanged"));
+        clearDraft();
+        setOutcome("submitted");
+      } catch (err) {
+        if (err.response?.status === 409) {
+          // Today's check-in already exists: follow its progress instead.
+          const { health_report_id, status } = err.response.data ?? {};
+          if (health_report_id && status !== "completed") {
+            localStorage.setItem("pendingReportId", health_report_id);
+            window.dispatchEvent(new Event("pendingReportChanged"));
+          }
+          clearDraft();
+          setOutcome("already");
+        } else {
+          setNotice({ type: "error" });
+        }
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-full">
-        <p>
-          {t(
-            translations.loadingQuestions.en,
-            translations.loadingQuestions.mm,
-          )}
-        </p>
-      </div>
-    );
-  }
+    try {
+      const response = await axios.post("/submit-and-generate-report", payload);
+      clearDraft();
+      let data = response.data;
+      if (typeof data === "string") data = JSON.parse(data.substring(data.indexOf("{")));
+      const reportId = Object.values(data.report_ids || {})[0];
+      navigate(`/thanks/syms/${reportId}`);
+    } catch {
+      setNotice({ type: "error" });
+      setSubmitting(false);
+    }
+  };
 
-  return (
-    <div className="w-full min-h-screen flex flex-col bg-gray-50">
-      {/* Spinner overlay */}
-      {submitting && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="flex flex-col items-center">
-            <div className="loader border-4 border-t-4 border-green-500 rounded-full w-12 h-12 sm:w-16 sm:h-16 animate-spin"></div>
-            <p className="mt-4 text-white font-semibold text-sm sm:text-base">
-              {t(
-                translations.processingAnswers.en,
-                translations.processingAnswers.mm,
-              )}
-            </p>
-          </div>
-        </div>
-      )}
+  const handleResume = () => {
+    setAnswers(pendingDraft.answers || {});
+    directionRef.current = 1;
+    setCurrentIndex(Math.min(pendingDraft.currentIndex || 0, Math.max(total - 1, 0)));
+    setPendingDraft(null);
+  };
 
-      {/* Resume overlay */}
-      {showResumeOverlay && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl p-5 sm:p-6 w-full max-w-md text-center shadow-xl">
-            <h2
-              className={`text-lg sm:text-xl font-semibold mb-3 ${isBurmese ? "leading-relaxed" : ""}`}
-            >
-              {t(
-                translations.unfinishedSessionTitle.en,
-                translations.unfinishedSessionTitle.mm,
-              )}
-            </h2>
-            <p
-              className="text-sm sm:text-base text-gray-600 mb-6"
-              style={{ fontFamily: "Roboto" }}
-            >
-              {t(
-                translations.unfinishedSessionMessage.en,
-                translations.unfinishedSessionMessage.mm,
-              )}
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={handleStartFresh}
-                className="flex-1 border border-gray-300 rounded-lg py-2 sm:py-3 text-sm sm:text-base font-medium"
-                style={{ fontFamily: "Roboto" }}
-              >
-                {t(translations.startOver.en, translations.startOver.mm)}
-              </button>
-              <button
-                onClick={handleResumeDraft}
-                className="flex-1 bg-blue-500 text-white rounded-lg py-2 sm:py-3 text-sm sm:text-base font-medium"
-                style={{ fontFamily: "Roboto" }}
-              >
-                {t(translations.resume.en, translations.resume.mm)}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+  const handleStartOver = () => {
+    clearDraft();
+    setAnswers({});
+    setCurrentIndex(0);
+    setPendingDraft(null);
+  };
 
-      {/* Green top container */}
-      <div className="w-full bg-[#14AE5C] relative flex justify-center pt-16 pb-12 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20 px-4">
+  // ---------- Header ----------
+  const organ_ = isOrgan ? organVisual(organName, lang) : null;
+  const OrganIcon = organ_?.icon;
+  const title = isDaily ? tr(qText.titleDaily, lang) : organ_?.label;
+  const eyebrow = isDaily ? tr(qText.eyebrowDaily, lang) : tr(qText.eyebrowSymptom, lang);
+
+  const header = (
+    <>
+      <div className="flex items-center justify-between gap-3">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 sm:top-6 sm:left-6 w-9 h-9 sm:w-10 sm:h-10 bg-[#1BB137] rounded-lg flex items-center justify-center shadow-md active:scale-95 transition"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
         >
-          <span className="text-white text-lg sm:text-xl font-bold">{"<"}</span>
+          <ArrowLeft size={20} aria-hidden="true" />
+          {tr(qText.back, lang)}
         </button>
-        <h1 className="text-white font-['Roboto'] font-bold text-xl sm:text-2xl lg:text-3xl text-center leading-tight">
-          {organName}
-        </h1>
+        <LanguageToggle lang={lang} setLang={setLang} label={tr(qText.language, lang)} />
       </div>
 
-      {/* Floating question card */}
-      <div className="w-full px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 relative z-10 max-w-2xl mx-auto">
-        <div className="bg-[#E3FEE8] rounded-2xl sm:rounded-3xl shadow-lg p-4 sm:p-6">
-          {currentQuestion && (
-            <div>
-              <h1 className="text-lg sm:text-xl font-bold mb-4">
-                {t(
-                  translations.questionNumber(currentIndex + 1).en,
-                  translations.questionNumber(currentIndex + 1).mm,
-                )}
-              </h1>
-
-              {/* LANGUAGE TOGGLE */}
-              <div className="flex items-center gap-3 mb-4 justify-start">
-                <span
-                  className={`font-semibold text-sm sm:text-base ${
-                    lang === "en" ? "text-white" : "text-gray-500"
-                  }`}
-                >
-                  EN
-                </span>
-                <button
-                  onClick={() => setLang(lang === "en" ? "mm" : "en")}
-                  className={`relative w-12 h-6 sm:w-16 sm:h-8 rounded-full transition-colors duration-300 focus:outline-none ${
-                    lang === "en" ? "bg-green-500" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 w-5 h-5 sm:w-7 sm:h-7 bg-white rounded-full shadow-md transform transition-transform duration-300 ${
-                      lang === "mm" ? "translate-x-6 sm:translate-x-8" : ""
-                    }`}
-                  />
-                </button>
-                <span
-                  className={`font-semibold text-sm sm:text-base ${
-                    lang === "mm" ? "text-white" : "text-gray-500"
-                  }`}
-                >
-                  MM
-                </span>
-              </div>
-
-              {/* Question text */}
-              <h2
-                className={`text-base sm:text-lg font-semibold text-left mb-4 ${isBurmese ? "leading-relaxed" : ""}`}
-              >
-                {isBurmese
-                  ? currentQuestion.question_text_mm
-                  : currentQuestion.question_text_en}
-              </h2>
-
-              {currentQuestion.question_type === "multiple" && (
-                <p className="text-xs sm:text-sm text-gray-500 mb-2">
-                  {t(
-                    translations.selectMultiple.en,
-                    translations.selectMultiple.mm,
-                  )}
-                </p>
-              )}
-
-              {/* Question block indicator */}
-              <div className="flex gap-2 mb-4 flex-wrap">
-                {questions.map((question, index) => {
-                  const isCurrent = currentIndex === index;
-                  const isAnswered = answers[question.id] !== undefined;
-                  return (
-                    <button
-                      key={question.id}
-                      onClick={() => setCurrentIndex(index)}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                        isCurrent ? "w-8 sm:w-10" : "w-5 sm:w-6"
-                      }`}
-                      style={{
-                        backgroundColor: isAnswered ? "#14AE5C" : "#FDE31E",
-                      }}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Options */}
-              <div className="flex flex-col gap-3">
-                {currentQuestion.options.map((opt) => {
-                  const isMultiple =
-                    currentQuestion.question_type === "multiple";
-                  const isSelected = isMultiple
-                    ? Array.isArray(answers[currentQuestion.id]) &&
-                      answers[currentQuestion.id].includes(opt.id)
-                    : answers[currentQuestion.id] === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      onClick={() => handleSelect(currentQuestion, opt.id)}
-                      className={`py-3 rounded-lg border transition text-sm sm:text-base ${
-                        isSelected
-                          ? "bg-green-500 text-white border-green-500"
-                          : "bg-white border-gray-300"
-                      }`}
-                    >
-                      {isBurmese ? opt.option_text_mm : opt.option_text_en}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Navigation buttons */}
-          <div className="flex justify-between mt-6 gap-3">
-            <button
-              onClick={goPrev}
-              disabled={isFirst}
-              className={`px-4 py-2 rounded-lg text-sm sm:text-base flex-1 ${
-                isFirst ? "bg-gray-200 text-gray-400" : "bg-white shadow"
-              }`}
-            >
-              {t(translations.previous.en, translations.previous.mm)}
-            </button>
-            <button
-              onClick={goNext}
-              disabled={isLast}
-              className={`px-4 py-2 rounded-lg text-sm sm:text-base flex-1 ${
-                isLast ? "bg-gray-200 text-gray-400" : "bg-[#354CDF] text-white"
-              }`}
-            >
-              {t(translations.next.en, translations.next.mm)}
-            </button>
-          </div>
-
-          <button
-            disabled={!isLastQuestion}
-            onClick={handleSubmit}
-            className={`mt-4 w-full py-3 rounded-lg text-white text-sm sm:text-base font-semibold ${
-              isLastQuestion ? "bg-green-600" : "bg-gray-400 cursor-not-allowed"
-            }`}
+      <div className="mt-6 flex items-center gap-4">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-line bg-white shadow-sm">
+          {isDaily && <ClipboardCheck size={30} className="text-brand-700" aria-hidden="true" />}
+          {organ_?.image && <img src={organ_.image} alt="" width="48" height="48" className="h-12 w-12 object-contain" />}
+          {OrganIcon && <OrganIcon size={30} className="text-brand-700" aria-hidden="true" />}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{eyebrow}</p>
+          <h1
+            className={`font-extrabold text-ink ${isMm ? "text-[1.6rem] leading-[1.5]" : "text-[1.9rem] leading-tight tracking-[-0.02em] sm:text-[2.2rem]"}`}
           >
-            {t(translations.submit.en, translations.submit.mm)}
-          </button>
+            {title || " "}
+          </h1>
         </div>
       </div>
+    </>
+  );
+
+  // ---------- Page ----------
+  return (
+    <div data-lang={lang} className="mx-auto w-full max-w-[1080px] font-display">
+      {header}
+
+      <div className="mt-8">
+        {loading && (
+          <>
+            <p className="sr-only" role="status">
+              {tr(qText.loading, lang)}
+            </p>
+            <div className="max-w-2xl">
+              <QuestionSkeleton />
+            </div>
+          </>
+        )}
+
+        {!loading && outcome === "submitted" && (
+          <StatusCard icon={CircleCheck} title={tr(qText.successTitle, lang)} text={tr(qText.successText, lang)}>
+            <button type="button" onClick={() => navigate("/")} className={btnPrimary} data-autofocus>
+              <House size={20} aria-hidden="true" />
+              {tr(qText.goHome, lang)}
+            </button>
+          </StatusCard>
+        )}
+
+        {!loading && outcome === "already" && (
+          <StatusCard icon={Info} tone="info" title={tr(qText.alreadyTitle, lang)} text={tr(qText.alreadyText, lang)}>
+            <button type="button" onClick={() => navigate("/")} className={btnPrimary}>
+              <House size={20} aria-hidden="true" />
+              {tr(qText.goHome, lang)}
+            </button>
+          </StatusCard>
+        )}
+
+        {!loading && !outcome && currentQuestion && (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-8">
+            <section aria-labelledby="question-title" className="min-w-0">
+              <ProgressHeader lang={lang} index={currentIndex} total={total} answeredCount={answeredCount} />
+
+              <div
+                ref={cardRef}
+                className="mt-6 rounded-3xl border border-line bg-white p-5 shadow-[0_24px_60px_-44px_rgba(15,45,34,0.5)] sm:p-8"
+              >
+                <fieldset>
+                  <legend className="w-full">
+                    <span
+                      id="question-title"
+                      className={`block font-bold text-ink ${isMm ? "text-[1.25rem] leading-[1.7]" : "text-[1.35rem] leading-snug sm:text-[1.5rem]"}`}
+                    >
+                      {isMm ? currentQuestion.question_text_mm : currentQuestion.question_text_en}
+                    </span>
+                    <span className="mt-2 block text-[0.95rem] text-muted">
+                      {currentQuestion.question_type === "multiple" ? tr(qText.chooseMany, lang) : tr(qText.chooseOne, lang)}
+                    </span>
+                  </legend>
+
+                  <OptionList
+                    question={currentQuestion}
+                    value={answers[currentQuestion.id]}
+                    lang={lang}
+                    onSelect={handleSelect}
+                  />
+                </fieldset>
+
+                {notice && (
+                  <div
+                    role="alert"
+                    className="mt-6 flex items-start gap-3 rounded-2xl border border-[#F5D58A] bg-[#FFF8E6] p-4 font-medium leading-relaxed text-[#7A4B00]"
+                  >
+                    <CircleAlert size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <p>
+                      {notice.type === "unanswered"
+                        ? tr(qText.unanswered, lang, { n: formatNumber(notice.count, lang) })
+                        : tr(isDaily ? qText.errorDaily : qText.errorSymptom, lang)}
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-7 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => goTo(currentIndex - 1)}
+                    disabled={isFirst}
+                    className={`${btnSecondary} flex-1 disabled:cursor-not-allowed disabled:opacity-45 sm:flex-none sm:px-7`}
+                  >
+                    <ArrowLeft size={20} aria-hidden="true" />
+                    {tr(qText.previous, lang)}
+                  </button>
+                  {isLast ? (
+                    <button type="button" onClick={handleSubmit} disabled={submitting} className={`${btnPrimary} flex-1`}>
+                      {notice?.type === "error" ? (
+                        <RotateCcw size={20} aria-hidden="true" />
+                      ) : (
+                        <Send size={20} aria-hidden="true" />
+                      )}
+                      {notice?.type === "error" ? tr(qText.tryAgain, lang) : tr(qText.submit, lang)}
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => goTo(currentIndex + 1)} className={`${btnPrimary} flex-1`}>
+                      {tr(qText.next, lang)}
+                      <ArrowRight size={20} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+                <Save size={16} aria-hidden="true" />
+                {tr(qText.savedNote, lang)}
+              </p>
+
+              {/* Phones and tablets: the question map folds away */}
+              <details className="group mt-6 rounded-2xl border border-line bg-white lg:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-bold text-ink [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-2">
+                    <Grid3x3 size={20} className="text-brand-700" aria-hidden="true" />
+                    {tr(qText.allQuestions, lang)}
+                    <span className="font-medium text-muted">
+                      ({formatNumber(answeredCount, lang)}/{formatNumber(total, lang)})
+                    </span>
+                  </span>
+                  <ChevronDown size={20} className="transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="px-5 pb-5">
+                  <p className="mb-3 text-sm text-muted">{tr(qText.mapHint, lang)}</p>
+                  <QuestionMap
+                    lang={lang}
+                    questions={questions}
+                    currentIndex={currentIndex}
+                    isAnswered={(q) => hasAnswer(q, answers[q.id])}
+                    onJump={goTo}
+                  />
+                </div>
+              </details>
+            </section>
+
+            {/* Laptops: question map beside the card */}
+            <aside className="hidden lg:sticky lg:top-8 lg:block">
+              <div className="rounded-3xl border border-line bg-white p-5">
+                <p className="font-bold text-ink">{tr(qText.allQuestions, lang)}</p>
+                <p className="mb-4 mt-1 text-sm text-muted">{tr(qText.mapHint, lang)}</p>
+                <QuestionMap
+                  lang={lang}
+                  questions={questions}
+                  currentIndex={currentIndex}
+                  isAnswered={(q) => hasAnswer(q, answers[q.id])}
+                  onJump={goTo}
+                  compact
+                />
+              </div>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      {pendingDraft && !loading && (
+        <Dialog labelledBy="resume-title" describedBy="resume-text">
+          <h2 id="resume-title" className="text-xl font-extrabold text-ink">
+            {tr(qText.resumeTitle, lang)}
+          </h2>
+          <p id="resume-text" className="mt-3 text-lg leading-relaxed text-body">
+            {tr(qText.resumeText, lang, {
+              n: formatNumber(
+                questions.filter((q) => hasAnswer(q, pendingDraft.answers?.[q.id])).length,
+                lang,
+              ),
+              total: formatNumber(total, lang),
+            })}
+          </p>
+          <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
+            <button type="button" onClick={handleStartOver} className={`${btnSecondary} sm:flex-1`}>
+              <RotateCcw size={20} aria-hidden="true" />
+              {tr(qText.startOver, lang)}
+            </button>
+            <button type="button" onClick={handleResume} className={`${btnPrimary} sm:flex-1`} data-autofocus>
+              {tr(qText.resume, lang)}
+              <ArrowRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </Dialog>
+      )}
+
+      {submitting && (
+        <Dialog labelledBy="sending-title">
+          <div className="flex flex-col items-center text-center" role="status">
+            <Loader2 size={44} className="animate-spin text-brand-700" aria-hidden="true" />
+            <p id="sending-title" className="mt-5 text-lg font-semibold leading-relaxed text-ink">
+              {isDaily ? tr(qText.sendingDaily, lang) : tr(qText.sendingSymptom, lang)}
+            </p>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

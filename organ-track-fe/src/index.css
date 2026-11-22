@@ -58,7 +58,7 @@ body:has(.public-page) {
 }
 
 /* Text fields and the hidden gender radios show their own focus ring instead. */
-:is(.public-page, .app-shell) :focus-visible:not(input:not([type="checkbox"]), select, textarea) {
+:is(.public-page, .app-shell, .app-dialog) :focus-visible:not(input:not([type="checkbox"]), select, textarea) {
   outline: 3px solid #0b7a3e;
   outline-offset: 3px;
 }
