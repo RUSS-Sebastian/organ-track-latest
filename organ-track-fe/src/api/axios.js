@@ -1,7 +1,8 @@
 import axios from "axios";
 
 // Laravel API base. Set VITE_API_URL in organ-track-fe/.env (see .env.example).
-const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api";
+// Default to localhost (not 127.0.0.1): the Google callback host must match, or the session is lost.
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 // The API host without "/api", for full-page links such as the Google redirect.
 export const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
