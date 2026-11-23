@@ -153,6 +153,9 @@ class HealthProfileSummary
 
     private const MAX_PREGNANCY_WEEKS = 42;
 
+    /** Same full-term length HealthProfileService uses to set the due date. */
+    private const FULL_TERM_WEEKS = 40;
+
     public function __construct(private HealthProfileService $profiles) {}
 
     /** The summary, or null when there is no profile, consent is off, or nothing is answered. */
@@ -191,14 +194,17 @@ class HealthProfileSummary
 
         [$age, $measures] = $this->body($this->section($sections, 'body'), $dates['body'] ?? null, $today);
 
+        $stamp = fn (string $step, array $sentences): array => $this->stamp($sentences, $dates[$step] ?? null, $today);
+
+        // Medicines state their age themselves; readings state the date each was measured.
         $rest = array_merge(
-            $this->conditions($this->section($sections, 'conditions'), $notSure),
+            $stamp('conditions', $this->conditions($this->section($sections, 'conditions'), $notSure)),
             $this->medicines($this->section($sections, 'medicines'), $dates['medicines'] ?? null, $today, $notSure),
-            $this->operations($this->section($sections, 'operations'), $gender, $notSure),
-            $this->sexHealth($this->section($sections, 'sex_health'), $gender, $dates['sex_health'] ?? null, $today, $notSure),
-            $this->allergies($this->section($sections, 'allergies'), $notSure),
-            $this->lifestyle($this->section($sections, 'lifestyle'), $notSure),
-            $this->family($this->section($sections, 'family'), $notSure),
+            $stamp('operations', $this->operations($this->section($sections, 'operations'), $gender, $notSure)),
+            $stamp('sex_health', $this->sexHealth($this->section($sections, 'sex_health'), $gender, $dates['sex_health'] ?? null, $today, $notSure)),
+            $stamp('allergies', $this->allergies($this->section($sections, 'allergies'), $notSure)),
+            $stamp('lifestyle', $this->lifestyle($this->section($sections, 'lifestyle'), $notSure)),
+            $stamp('family', $this->family($this->section($sections, 'family'), $notSure)),
             $this->readings($this->section($sections, 'readings'), $dates['readings'] ?? null, $today),
         );
 
@@ -222,6 +228,19 @@ class HealthProfileSummary
         }
 
         return implode(' ', array_map(fn (string $s) => $this->sentence($s), [...$sentences, ...$rest]));
+    }
+
+    /** Add "(updated 3 months ago)" to the first sentence of a step, so each step's data age is stated once. */
+    private function stamp(array $sentences, ?string $date, Carbon $today): array
+    {
+        $when = $this->since($date, $today);
+        if ($sentences === [] || $when === null) {
+            return $sentences;
+        }
+
+        $sentences[0] = rtrim($sentences[0], '. ')." (updated {$when})";
+
+        return $sentences;
     }
 
     /** @return array{0: ?string, 1: ?string} the age text and the measurements text */
@@ -349,7 +368,9 @@ class HealthProfileSummary
         if ($listed === []) {
             $none = ($medicines['none'] ?? null) === true && ! $this->anyStatus($medicines, array_keys(self::MEDICINE_NAMES));
 
-            return $none ? ['No regular medicines'] : [];
+            $when = $this->since($date, $today);
+
+            return $none ? ['No regular medicines'.($when === null ? '' : " (updated {$when})")] : [];
         }
 
         $when = $this->since($date, $today);
@@ -482,16 +503,23 @@ class HealthProfileSummary
     {
         $details = [];
 
+        $due = $this->parseDate($data['due_date'] ?? null);
+
         $weeks = $data['pregnancy_weeks'] ?? null;
-        if (is_int($weeks) && $weeks >= 1) {
+        if ($due !== null && is_int($weeks)) {
+            // The due date is fixed when the weeks are first given and survives re-saves
+            // of the same weeks, while the step date is re-stamped on every save. So the
+            // due date is the reliable clock: completed weeks = 40 - weeks still to go.
+            $daysLeft = max(0, (int) $today->diffInDays($due, false));
+            $details[] = max(1, min(self::MAX_PREGNANCY_WEEKS, self::FULL_TERM_WEEKS - (int) ceil($daysLeft / 7))).' weeks';
+        } elseif (is_int($weeks) && $weeks >= 1) {
+            // No due date: advance the stored weeks by the whole weeks since they were saved.
             $saved = $this->parseDate($date);
             if ($saved !== null) {
                 $weeks += intdiv(max(0, (int) $saved->diffInDays($today)), 7);
             }
             $details[] = min($weeks, self::MAX_PREGNANCY_WEEKS).' weeks';
         }
-
-        $due = $this->parseDate($data['due_date'] ?? null);
         if ($due !== null) {
             $details[] = 'due '.$due->toDateString();
         }

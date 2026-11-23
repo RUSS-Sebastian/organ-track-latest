@@ -207,22 +207,79 @@ class HealthProfileSummaryTest extends TestCase
         $current = $this->user();
         $this->profile(
             $current,
-            ['sex_health' => ['pregnant' => 'yes', 'pregnancy_weeks' => 30, 'due_date' => '2026-11-24']],
+            ['sex_health' => ['pregnant' => 'yes', 'pregnancy_weeks' => 30, 'due_date' => '2027-02-01']],
             ['sex_health' => '2026-11-23'],
         );
-        $this->assertStringContainsString('Pregnant (30 weeks, due 2026-11-24)', $this->build($current));
+        $this->assertStringContainsString('Pregnant (30 weeks, due 2027-02-01)', $this->build($current));
     }
 
-    public function test_pregnancy_weeks_stay_current(): void
+    public function test_pregnancy_weeks_come_from_the_due_date_after_a_resave(): void
+    {
+        // 30 weeks saved on 2026-11-23 gave due 2027-02-01; the same weeks re-saved a month
+        // later keep that due date but re-stamp the step date to the re-save day.
+        $this->today = Carbon::parse('2026-12-23');
+        $user = $this->user();
+        $this->profile(
+            $user,
+            ['sex_health' => ['pregnant' => 'yes', 'pregnancy_weeks' => 30, 'due_date' => '2027-02-01']],
+            ['sex_health' => '2026-12-23'],
+        );
+
+        $this->assertStringContainsString('Pregnant (34 weeks, due 2027-02-01)', $this->build($user));
+
+        $this->today = Carbon::parse('2027-02-01');
+        $this->assertStringContainsString('Pregnant (40 weeks, due 2027-02-01)', $this->build($user));
+    }
+
+    public function test_pregnancy_weeks_advance_when_there_is_no_due_date(): void
     {
         $user = $this->user();
         $this->profile(
             $user,
-            ['sex_health' => ['pregnant' => 'yes', 'pregnancy_weeks' => 10, 'due_date' => '2027-02-01']],
+            ['sex_health' => ['pregnant' => 'yes', 'pregnancy_weeks' => 10]],
             ['sex_health' => $this->today->copy()->subDays(15)->toDateString()],
         );
 
-        $this->assertStringContainsString('Pregnant (12 weeks, due 2027-02-01)', $this->build($user));
+        $this->assertStringContainsString('Pregnant (12 weeks)', $this->build($user));
+    }
+
+    public function test_every_step_states_how_old_its_data_is(): void
+    {
+        $user = $this->user();
+        $this->profile(
+            $user,
+            [
+                'body' => ['birth_year' => 1968, 'height_cm' => 165, 'weight_kg' => 62],
+                'conditions' => ['high_bp' => ['status' => 'yes', 'treated' => 'no']],
+                'medicines' => ['insulin' => ['status' => 'yes']],
+                'operations' => ['removed' => ['gallbladder' => 'yes']],
+                'sex_health' => ['periods' => 'regular'],
+                'allergies' => ['penicillin' => ['status' => 'yes']],
+                'lifestyle' => ['smoking' => ['status' => 'current', 'per_day' => 20], 'exercise_limit' => 'some'],
+                'family' => ['diabetes' => 'yes'],
+                'readings' => ['cholesterol' => ['total_mg_dl' => 200]],
+            ],
+            array_fill_keys(
+                ['body', 'conditions', 'medicines', 'operations', 'sex_health', 'allergies', 'lifestyle', 'family', 'readings'],
+                $this->today->copy()->subMonths(3)->toDateString(),
+            ),
+        );
+
+        $summary = $this->build($user);
+
+        // Eight steps say "(updated 3 months ago)" once; the reading says "(3 months ago)".
+        $this->assertSame(8, substr_count($summary, '(updated 3 months ago)'));
+        $this->assertStringContainsString('Smokes now (20 cigarettes/day) (updated 3 months ago)', $summary);
+        $this->assertStringContainsString('high blood pressure (not treated) (updated 3 months ago)', $summary);
+        $this->assertStringContainsString('total cholesterol 200 mg/dL (3 months ago)', $summary);
+    }
+
+    public function test_steps_without_a_date_state_no_age(): void
+    {
+        $user = $this->user();
+        $this->profile($user, ['family' => ['diabetes' => 'yes']]);
+
+        $this->assertStringNotContainsString('updated', $this->build($user));
     }
 
     public function test_user_text_is_quoted_and_marked(): void
