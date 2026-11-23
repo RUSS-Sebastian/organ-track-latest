@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\AiReport;
 use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\User;
 use App\Models\UserAnswer;
 use App\Prompts\SymptomReportPrompt;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -18,8 +20,11 @@ class SymptomReportService
     // Kept at Laravel's previous default HTTP timeout (30 s).
     public const AI_TIMEOUT = 30;
 
-    public function __construct(private OpenRouterClient $ai)
-    {
+    public function __construct(
+        private OpenRouterClient $ai,
+        private HealthProfileSummary $profileSummary,
+        private HealthProfileService $profiles,
+    ) {
     }
 
     /**
@@ -36,6 +41,9 @@ class SymptomReportService
 
         $organGroups = $this->groupByOrgan($answers);
 
+        // Built fresh for this request and never stored (there is no retry here).
+        ['summary' => $summary, 'removed' => $removedOrgans] = $this->profileContext($userId, $timezone);
+
         $results = [];
 
         // Generate AI report per organ
@@ -50,7 +58,7 @@ class SymptomReportService
 
             // [] on failure, so the report is still saved (shown as "Unknown").
             $aiResult = $this->ai->chatJson(
-                SymptomReportPrompt::build($organName, $formattedQA),
+                SymptomReportPrompt::build($organName, $formattedQA, $summary, in_array($organName, $removedOrgans, true)),
                 'Symptom report AI',
                 self::AI_TIMEOUT,
             ) ?? [];
@@ -93,6 +101,38 @@ class SymptomReportService
         }
 
         return $results;
+    }
+
+    /**
+     * What the AI may be told about the user: the summary and the removed scored
+     * organs, both only with consent. The profile is optional, so if it cannot be
+     * read the check goes on without it. Log the class only, never the message.
+     *
+     * @return array{summary: ?string, removed: list<string>}
+     */
+    private function profileContext(int $userId, string $timezone): array
+    {
+        $none = ['summary' => null, 'removed' => []];
+
+        try {
+            $user = User::find($userId);
+            $profile = $user ? $this->profiles->get($user) : null;
+            if ($user === null || $profile === null || ! $profile->consent) {
+                return $none;
+            }
+
+            return [
+                'summary' => $this->profileSummary->build($user, Carbon::now($timezone)),
+                'removed' => $this->profiles->removedScoredOrgans($profile, (string) $user->gender),
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('symptom report: profile skipped', [
+                'user_id' => $userId,
+                'error' => get_class($e),
+            ]);
+
+            return $none;
+        }
     }
 
     /**
