@@ -214,7 +214,7 @@ function evaluate(field, unit, text, unitLabel) {
 /**
  * A number box with an optional unit switch. The saved value is always in the
  * stored unit (cm, kg, mg/dL); min/max are checked after converting. While the
- * text is not a valid number the answer is left out and the box is marked.
+ * text is not a valid number the box is marked and the last valid answer is kept.
  */
 function NumberField({ id, field, value, onValue, extError, lang, label, hint, big = false }) {
   const units = field.unitOptions;
@@ -229,7 +229,8 @@ function NumberField({ id, field, value, onValue, extError, lang, label, hint, b
     const nextLabel = units?.find((u) => u.key === nextUnit)?.label ?? field.unit;
     const result = evaluate(field, nextUnit, nextText, nextLabel);
     setError(result.error ?? null);
-    onValue(result.error ? undefined : result.value);
+    // While the text is not a valid number, keep the saved answer; only an empty box clears it.
+    if (!result.error) onValue(result.value);
   };
 
   const type = (part, raw) => {

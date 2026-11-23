@@ -247,14 +247,20 @@ export default function HealthProfile() {
     if (prev !== null && prev !== step && prev < REVIEW) engineRef.current.save?.(STEPS[prev].key);
   }, [step]);
 
-  // New step: back to the top and a short fade (skipped for reduced motion).
+  // New step: back to the top, focus its heading (not on first load, so screen
+  // readers hear the new step and keyboard users keep their place), and a short
+  // fade. The fade uses opacity only: visibility: hidden would drop the focus.
+  const headingRef = useRef(null);
+  const firstStepRef = useRef(true);
   useGSAP(
     () => {
       if (step === null) return;
       window.scrollTo(0, 0);
+      if (firstStepRef.current) firstStepRef.current = false;
+      else headingRef.current?.focus({ preventScroll: true });
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(contentRef.current, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out", clearProps: "transform" });
+        gsap.fromTo(contentRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out", clearProps: "transform" });
       });
     },
     { dependencies: [step], scope: contentRef },
@@ -408,6 +414,8 @@ export default function HealthProfile() {
 
       <div ref={contentRef} className="mt-6">
         <h1
+          ref={headingRef}
+          tabIndex={-1}
           className={`font-extrabold text-ink ${
             isMm ? "text-[1.6rem] leading-[1.55]" : "text-[1.9rem] leading-tight tracking-[-0.02em] sm:text-[2.3rem]"
           }`}
