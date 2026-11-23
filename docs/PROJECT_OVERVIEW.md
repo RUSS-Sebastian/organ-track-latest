@@ -84,7 +84,7 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 | **Organ status** | Derived from the score: **≥ 75 Good**, **60–74 Moderate**, **< 60 Needs Attention** | `OrganScoreController::getLatestOrganStatus` |
 | **Track** (symptom report) | An `ai_reports` row with a user-editable `report_name` (default `Track - {id}`). The frontend calls these "tracks". Not the same thing as the legacy `tracks` table | `ai_reports` |
 | **Risk level** | AI-provided `Good`, `Moderate` or `High` for a symptom report; `Unknown` if the AI response was empty | `AnswerController::getReportById` |
-| **Answered today** | True when the user's count of today's non-symptom answers, to the questions that apply to their gender, is at least the number of active daily questions that apply to their gender (59 for men, 61 for women) | `AnswerController::check` |
+| **Answered today** | True when the user already has today's report, or when the user's count of today's non-symptom answers, to the questions that apply to their gender, is at least the number of active daily questions that apply to their gender (59 for men, 61 for women) | `AnswerController::check` |
 
 ## 7. Project scope
 

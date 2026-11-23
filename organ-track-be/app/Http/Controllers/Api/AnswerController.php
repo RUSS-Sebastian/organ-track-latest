@@ -145,7 +145,13 @@ class AnswerController extends Controller
             ->whereDate('answered_date', $today)
             ->count();
 
-        $answeredToday = $todayAnswersCount >= $totalDailyQuestions;
+        // Today's report already exists (e.g. the user changed gender after
+        // submitting): the day is done, a second submit would only get a 409.
+        $hasReportToday = HealthReport::where('user_id', $userId)
+            ->where('report_date', $today)
+            ->exists();
+
+        $answeredToday = $hasReportToday || $todayAnswersCount >= $totalDailyQuestions;
 
         return response()->json([
             'answered_today' => $answeredToday,

@@ -274,7 +274,7 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 
 **200** `{"answered_today":true,"total_daily_questions":59,"today_answers_count":59}` (59 for a male user, 61 for a female user)
 
-Rule: `answered_today = today_answers_count >= total_daily_questions`. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
+Rule: `answered_today` is true when the user has a health report for `today`, or when `today_answers_count >= total_daily_questions`. The report check (added 2026-11-23) keeps a user "done" after switching gender mid-day. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
 
 ### POST `/submit-daily`
 

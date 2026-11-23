@@ -214,6 +214,28 @@ class GenderSpecificDailyQuestionsTest extends TestCase
             ->assertJsonPath('answered_today', false);
     }
 
+    public function test_a_user_with_todays_report_is_done_even_after_switching_gender(): void
+    {
+        $user = $this->actAs('female');
+        $this->answer($user, $this->applicableIds('female'));
+        HealthReport::create(['user_id' => $user->id, 'report_date' => self::TODAY, 'status' => 'completed']);
+
+        $user->update(['gender' => 'male']);
+
+        // Counts stay per gender (58 of 59), but today's report already exists.
+        $this->check()
+            ->assertJsonPath('today_answers_count', 58)
+            ->assertJsonPath('answered_today', true);
+    }
+
+    public function test_a_report_from_another_day_does_not_make_today_done(): void
+    {
+        $user = $this->actAs('male');
+        HealthReport::create(['user_id' => $user->id, 'report_date' => '2026-11-22', 'status' => 'completed']);
+
+        $this->check()->assertJsonPath('answered_today', false);
+    }
+
     public function test_switching_gender_after_answering_counts_only_applicable_answers(): void
     {
         $user = $this->actAs('female');

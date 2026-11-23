@@ -255,8 +255,8 @@ Steps (since 2026-11-20):
 
 - **One report per user per day.** `submitDaily` checks for an existing report first and returns **409** with that report's ID and status. The database unique key `unique_user_report (user_id, report_date)` is the backstop for two simultaneous submissions, which also return 409.
 - **Each user is asked only the questions that fit their gender** (since 2026-11-23). `questions.gender` is `common`, `male` or `female`; a male user gets the `common` and `male` questions (59), a female user the `common` and `female` ones (61). Women-only: 208, 214, 216. Men-only: 235. The old "I am Male" options (748–750) are switched off. `GET /daily-questions`, `GET /daily-check` and `POST /submit-daily` all use this same rule; an answer to a question that does not apply is skipped, not saved and not sent to the AI.
-- **Answered today** = (today's non-symptom answers to the questions that apply to the user's gender) ≥ (count of active daily questions that apply to the user's gender).
-- **Changing gender in Settings mid-day:** answers to questions that no longer apply do not count. A user who already has today's report sees "not done" on the check-in page but gets the normal "already submitted today" (409) message on Start. A browser draft saved under the other gender is ignored (drafts store the gender; older drafts without one are still accepted), and the submit sends only the questions currently shown.
+- **Answered today** = the user already has today's report, **or** (today's non-symptom answers to the questions that apply to the user's gender) ≥ (count of active daily questions that apply to the user's gender).
+- **Changing gender in Settings mid-day:** answers to questions that no longer apply do not count towards the totals (for example 58 of 59 after a woman who answered 61 becomes a man), but because her report for today already exists the day still counts as done and she is not asked to answer again. A browser draft saved under the other gender is discarded (drafts store the gender; older drafts without one are still accepted), and the submit sends only the questions currently shown.
 - **Score change is limited to ±2 per day, within 0–100.** The AI is told this in the prompt, and since 2026-11-20 the job also enforces it before saving.
 - The client requires every question to be answered before submitting. The server does **not** check completeness.
 
@@ -272,7 +272,7 @@ Steps (since 2026-11-20):
 | AI returns too few organs or bad scores | Missing organ → attempt fails and retries (up to 3). Out-of-range or non-numeric scores are bounded, not rejected |
 | Page refresh during generation | `pendingReportId` persists. The bubble restarts polling and its simulated progress (which climbs to 90 % and holds until real completion). |
 | Bubble "Cancel" on failure | Clears `pendingReportId`. The bubble disappears, but the report stays `failed` in the DB. |
-| Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 62 answered" when today's draft exists); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
+| Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 59 answered" when today's draft exists; the total is 59 for men and 61 for women); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
 
 ---
 
