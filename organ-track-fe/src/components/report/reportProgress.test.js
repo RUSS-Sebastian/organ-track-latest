@@ -1,4 +1,4 @@
-// Run with: node --test src/components/report/
+// Run with: node --test "src/components/report/*.test.js"
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { reportProgress, ensureStartedAt, STARTED_AT_KEY, SLOW_AFTER_MS } from "./reportProgress.js";

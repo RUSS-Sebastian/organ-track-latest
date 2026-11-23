@@ -33,3 +33,11 @@ export const rText = {
   hide: { en: "Hide", mm: "ဖျောက်ရန်" },
   keep: { en: "Keep", mm: "ထားရှိရန်" },
 };
+
+const MM_DIGITS = "၀၁၂၃၄၅၆၇၈၉";
+
+// A number in the reader's digits: Burmese digits for Burmese, Western otherwise.
+export function localDigits(n, lang) {
+  const s = String(n);
+  return lang === "mm" ? s.replace(/[0-9]/g, (d) => MM_DIGITS[Number(d)]) : s;
+}

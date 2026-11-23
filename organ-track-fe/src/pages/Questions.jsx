@@ -281,7 +281,7 @@ export default function Questions() {
     if (isDaily) {
       try {
         const response = await axios.post("/submit-daily", payload);
-        // The progress bubble follows this report.
+        // The progress card (ReportBubble) follows this report and records its start time.
         localStorage.setItem("pendingReportId", response.data.health_report_id);
         window.dispatchEvent(new Event("pendingReportChanged"));
         clearDraft();
