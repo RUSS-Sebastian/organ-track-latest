@@ -73,6 +73,18 @@ class HealthProfileDailyReportTest extends TestCase
         );
     }
 
+    public function test_unreadable_profile_does_not_block_the_check_in(): void
+    {
+        $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
+        // Stands for a changed APP_KEY or odd stored data: decrypting fails.
+        DB::table('health_profiles')->where('user_id', $this->user->id)->update(['sections' => 'x']);
+
+        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
+
+        $this->assertNull(HealthReport::findOrFail($id)->profile_snapshot);
+        Queue::assertPushed(GenerateDailyHealthReportJob::class, 1);
+    }
+
     public function test_user_without_a_profile_gets_no_snapshot(): void
     {
         $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');

@@ -104,7 +104,18 @@ class DailyCheckInService
      */
     private function profileSnapshot(User $user, string $reportDate): ?array
     {
-        $snapshot = $this->profileSummary->snapshot($user, Carbon::parse($reportDate));
+        // The profile is optional: if it cannot be read (e.g. APP_KEY changed) the
+        // check-in goes on without it. Log the class only, never the message.
+        try {
+            $snapshot = $this->profileSummary->snapshot($user, Carbon::parse($reportDate));
+        } catch (\Throwable $e) {
+            Log::warning('submitDaily: profile snapshot skipped', [
+                'user_id' => $user->id,
+                'error' => get_class($e),
+            ]);
+
+            return null;
+        }
 
         if ($snapshot['summary'] === null && $snapshot['removed'] === []) {
             return null;
