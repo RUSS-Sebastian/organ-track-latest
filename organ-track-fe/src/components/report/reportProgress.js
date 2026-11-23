@@ -34,3 +34,19 @@ export function ensureStartedAt(reportId, storage, now) {
   storage.setItem(STARTED_AT_KEY, `${reportId}:${now}`);
   return now;
 }
+
+// After each status check: "reset" when the report is no longer ours (logout, another user,
+// 401/404), "stop" on a final status, otherwise "continue" (network errors keep trying).
+export function pollDecision({ storedId, reportId, httpStatus, status }) {
+  if (storedId !== reportId) return "reset";
+  if (httpStatus === 401 || httpStatus === 404) return "reset";
+  if (status === "completed" || status === "failed") return "stop";
+  return "continue";
+}
+
+// What × does: a ready card is cleared for good, a failed one asks first, a working one hides for the session.
+export function closeAction(stage) {
+  if (stage === "ready") return "clear";
+  if (stage === "failed") return "confirm";
+  return "hide";
+}

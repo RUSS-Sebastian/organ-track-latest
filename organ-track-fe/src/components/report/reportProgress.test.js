@@ -1,7 +1,7 @@
 // Run with: node --test "src/components/report/*.test.js"
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reportProgress, ensureStartedAt, STARTED_AT_KEY, SLOW_AFTER_MS } from "./reportProgress.js";
+import { reportProgress, ensureStartedAt, pollDecision, closeAction, STARTED_AT_KEY, SLOW_AFTER_MS } from "./reportProgress.js";
 
 const NOW = 1_800_000_000_000;
 
@@ -64,4 +64,30 @@ test("ensureStartedAt replaces the time of an older report", () => {
   const storage = memoryStorage({ [STARTED_AT_KEY]: "7:1000" });
   assert.equal(ensureStartedAt("8", storage, NOW), NOW);
   assert.equal(storage.getItem(STARTED_AT_KEY), `8:${NOW}`);
+});
+
+// Review I1: after logout or another user's login the stored id changes or the server refuses.
+test("pollDecision resets when the stored report id no longer matches", () => {
+  assert.equal(pollDecision({ storedId: null, reportId: "21", httpStatus: 200, status: "processing" }), "reset");
+  assert.equal(pollDecision({ storedId: "22", reportId: "21", httpStatus: 200, status: "processing" }), "reset");
+});
+
+test("pollDecision resets when the server says the report is not this user's", () => {
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 404 }), "reset");
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 401 }), "reset");
+});
+
+test("pollDecision stops on a final status and keeps going otherwise", () => {
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 200, status: "completed" }), "stop");
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 200, status: "failed" }), "stop");
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 200, status: "processing" }), "continue");
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: 500 }), "continue");
+  assert.equal(pollDecision({ storedId: "21", reportId: "21", httpStatus: null }), "continue");
+});
+
+// Review I2: closing a ready card should clear it for good.
+test("closeAction clears a ready card, confirms a failed one, hides a working one", () => {
+  assert.equal(closeAction("ready"), "clear");
+  assert.equal(closeAction("failed"), "confirm");
+  assert.equal(closeAction("working"), "hide");
 });

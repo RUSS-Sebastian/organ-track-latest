@@ -90,7 +90,7 @@ export default function Layout() {
         {/* Bottom padding keeps content clear of the phone tab bar */}
         <div
           ref={pageRef}
-          className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(100px+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
+          className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(100px+var(--report-card-space,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
         >
           <Outlet />
         </div>

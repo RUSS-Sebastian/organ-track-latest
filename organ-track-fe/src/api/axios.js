@@ -34,6 +34,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isCredentialRequest) {
       localStorage.removeItem("token");
       localStorage.removeItem("pendingReportId");
+      window.dispatchEvent(new Event("pendingReportChanged"));
       if (window.location.pathname !== "/login") {
         window.location.assign("/login");
       }

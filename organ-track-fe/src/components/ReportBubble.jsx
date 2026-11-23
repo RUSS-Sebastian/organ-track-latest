@@ -7,7 +7,7 @@ import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { tr } from "./questions/questionsText";
 import { rText, localDigits } from "./report/reportText";
-import { ensureStartedAt, reportProgress, STARTED_AT_KEY } from "./report/reportProgress";
+import { closeAction, ensureStartedAt, pollDecision, reportProgress, STARTED_AT_KEY } from "./report/reportProgress";
 
 const POLL_MS = 3000;
 // Only used to notice when the "taking longer" time has passed.
@@ -70,14 +70,29 @@ export default function ReportBubble() {
     let stopped = false;
     let timer;
     const poll = async () => {
+      let httpStatus = null;
+      let nextStatus;
       try {
         const res = await axios.get(`/report-status/${reportId}`);
-        if (stopped) return;
-        setStatus(res.data.status);
-        if (res.data.status === "completed" || res.data.status === "failed") return;
-      } catch {
-        if (stopped) return;
+        httpStatus = res.status;
+        nextStatus = res.data.status;
+      } catch (error) {
+        httpStatus = error.response?.status ?? null;
       }
+      if (stopped) return;
+      const storedId = localStorage.getItem("pendingReportId");
+      const decision = pollDecision({ storedId, reportId, httpStatus, status: nextStatus });
+      if (decision === "reset") {
+        // Not ours any more (logout, another user, 401/404): forget it and re-read storage.
+        if (storedId === reportId) {
+          localStorage.removeItem("pendingReportId");
+          localStorage.removeItem(STARTED_AT_KEY);
+        }
+        window.dispatchEvent(new Event("pendingReportChanged"));
+        return;
+      }
+      if (nextStatus) setStatus(nextStatus);
+      if (decision === "stop") return;
       timer = setTimeout(poll, POLL_MS);
     };
     poll();
@@ -117,6 +132,22 @@ export default function ReportBubble() {
   }, [panelOpen]);
 
   const visible = Boolean(reportId) && !hidden;
+
+  // On phones the card floats above the bottom menu; reserve its height at the end of the page
+  // (Layout.jsx reads --report-card-space) so the last content can scroll clear of it.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!visible || !el || typeof ResizeObserver === "undefined") return undefined;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--report-card-space", `${Math.ceil(el.offsetHeight) + 12}px`);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--report-card-space");
+    };
+  }, [visible]);
 
   // Card slides in once; the newest filled bar segment grows; the panel fades in.
   const { contextSafe } = useGSAP(
@@ -188,11 +219,20 @@ export default function ReportBubble() {
   };
 
   const handleClose = () => {
-    if (view.stage === "failed") {
+    const action = closeAction(view.stage);
+    if (action === "confirm") {
       setConfirmHide(true);
       return;
     }
     setPanelOpen(false);
+    if (action === "clear") {
+      // A finished report the user dismissed stays dismissed; Home still refreshes.
+      fadeOut(() => {
+        clearReport();
+        window.dispatchEvent(new Event("reportCompleted"));
+      });
+      return;
+    }
     fadeOut(() => setHidden(true));
   };
 
@@ -356,7 +396,7 @@ export default function ReportBubble() {
           data-panel
           role="dialog"
           aria-labelledby={`${panelId}-title`}
-          className="rounded-2xl border border-line bg-white p-4 shadow-[0_14px_36px_-14px_rgba(15,45,34,0.4)]"
+          className="max-h-[calc(100dvh-21rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-4 shadow-[0_14px_36px_-14px_rgba(15,45,34,0.4)] lg:max-h-[calc(100dvh-14rem)]"
         >
           <div className="flex items-start justify-between gap-2">
             <h2
