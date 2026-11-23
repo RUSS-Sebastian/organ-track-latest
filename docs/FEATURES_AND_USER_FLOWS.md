@@ -80,7 +80,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 1. User opens `/login` (`pages/Login.jsx`) and enters email and password.
 2. Client validates presence and email format, then sends `POST /api/login`. Errors are shown in English or Burmese: wrong email or password (401/422), too many attempts (429) or no connection. After a failed attempt only the password is cleared. The page language comes from router state, `?lang=`, or the landing page choice.
 3. On success the token is saved to `localStorage["token"]` and pushed into `UserContext` with `setToken`.
-4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress bubble resumes; otherwise (404/401) it is removed.
+4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress card resumes; otherwise (404/401) it is removed.
 5. Navigate to `/`.
 
 The page also offers **Continue with Google** (§15). Since 2026-11-22 each login keeps only the user's 5 newest tokens.
@@ -172,7 +172,7 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 
 | Layer | Items |
 |---|---|
-| Frontend | `pages/Countdown.jsx` (`/checkin`), `pages/Questions.jsx` (`/questions/daily`), `components/ReportBubble.jsx` (mounted globally in `App.jsx`), `components/ProgressRing.jsx`, `pages/Home.jsx` |
+| Frontend | `pages/Countdown.jsx` (`/checkin`), `pages/Questions.jsx` (`/questions/daily`), `components/ReportBubble.jsx` (the floating progress card, mounted globally in `App.jsx`), `components/report/` (`reportProgress.js` turns the real status into a step, `reportText.js` holds its bilingual text), `pages/Home.jsx` |
 | API | `GET /api/daily-check`, `GET /api/daily-questions`, `POST /api/submit-daily`, `GET /api/report-status/{id}`, `POST /api/retry-report/{id}` |
 | Backend | `AnswerController::check / submitDaily / reportStatus / retryReport`, `Services/DailyCheckInService`, `Services/OrganScoreService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
 | Data | `questions`, `question_options`, `user_answers`, `health_reports`, `health_report_organs`, `organ_score_histories`, `jobs`, `failed_jobs` |
@@ -203,7 +203,7 @@ sequenceDiagram
         API->>DB: insert jobs row (dispatch job)
         API-->>FE: {health_report_id, status:"processing"}
         FE->>FE: localStorage.pendingReportId, event "pendingReportChanged"
-        FE-->>U: "Thank you" screen with Go to Home; floating progress bubble appears
+        FE-->>U: "Thank you" screen with Go to Home; floating progress card appears ("Preparing your report", step 2 of 3)
         loop every 3 s
             FE->>API: GET /report-status/{id}
         end
@@ -213,7 +213,7 @@ sequenceDiagram
         W->>DB: insert health_report_organs ×15, organ_score_histories ×15
         W->>DB: status = completed
         API-->>FE: status completed (+ organs)
-        U->>FE: Tap green bubble
+        U->>FE: Tap View on the "Your report is ready" card
         FE->>FE: clear pendingReportId, fire event "reportCompleted"
         FE->>API: Home re-fetches GET /latest-organ-status
     end
@@ -264,14 +264,14 @@ Steps (since 2026-11-20):
 
 | Situation | Current behavior |
 |---|---|
-| Second submission on the same day | **409** `{code: "already_submitted", health_report_id, status}` before anything is saved. Answers and report are written in one transaction, so a rejected submission leaves no answers. The client shows a bilingual "already submitted today" message, shows the existing report's progress bubble if it is not completed, and returns Home. *(Fixed 2026-11-20; before, this was a 500 that left duplicate answers.)* |
-| Queue worker not running | The report stays `pending` forever and the bubble keeps polling. The development database contains 6 `pending` reports. |
-| AI fails 3 times | Status becomes `failed` → red bubble → **Try Again** calls `POST /retry-report/{id}` |
+| Second submission on the same day | **409** `{code: "already_submitted", health_report_id, status}` before anything is saved. Answers and report are written in one transaction, so a rejected submission leaves no answers. The client shows a bilingual "already submitted today" message, shows the existing report's progress card if it is not completed, and returns Home. *(Fixed 2026-11-20; before, this was a 500 that left duplicate answers.)* |
+| Queue worker not running | The report stays `pending` and the card keeps polling. It shows "Waiting to start"; after 5 minutes (counted from the stored start time) it says the report is taking longer than usual and the user can keep using the app. The development database contains 6 `pending` reports. |
+| AI fails 3 times | Status becomes `failed` → the card says "We couldn't prepare your report" with a red step → **Try again** calls `POST /retry-report/{id}`, restarts the start time and polling. A failed retry shows an inline message |
 | Retry after partial save | *Fixed 2026-11-20:* results are saved in one transaction with `updateOrCreate`, so a retry cannot duplicate rows or hit `unique_user_organ_date`. Covered by tests |
 | Long AI call vs. queue `retry_after` | *Fixed 2026-11-20:* `retry_after` is 300 s (was 90 s), above the job's 280 s timeout. A duplicate run of a completed report is skipped |
 | AI returns too few organs or bad scores | Missing organ → attempt fails and retries (up to 3). Out-of-range or non-numeric scores are bounded, not rejected |
-| Page refresh during generation | `pendingReportId` persists. The bubble restarts polling and its simulated progress (which climbs to 90 % and holds until real completion). |
-| Bubble "Cancel" on failure | Clears `pendingReportId`. The bubble disappears, but the report stays `failed` in the DB. |
+| Page refresh during generation | `pendingReportId` and `pendingReportStartedAt` (`"<id>:<ms>"`) persist. The card shows the same real step again; the start time is kept, so the "taking longer" line is not reset. A start time stored for a different report id is replaced. There is no simulated percentage any more |
+| Closing the card (×) | While working or ready, × hides the card for this session only (it returns on reload). On a failed card, × asks for confirmation first; confirming clears `pendingReportId` and the card disappears, but the report stays `failed` in the DB. View on a ready card clears the stored keys, fires `reportCompleted` and opens Home |
 | Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 59 answered" when today's draft exists; the total is 59 for men and 61 for women); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
 
 ---
@@ -285,7 +285,7 @@ Steps (since 2026-11-20):
 1. Fetch the user's newest `HealthReport` (by `report_date`) **that already has organ rows** (since 2026-11-21; before, it took the newest report of any status, so Home went empty while today's report was being prepared).
 2. For each `health_report_organs` row, convert the AI organ name to camelCase (`"Gall Bladder"` → `gallBladder`) and derive the status: **≥ 75 Good, ≥ 60 Moderate, else Needs Attention**.
 3. Home (redesigned 2026-11-21, `pages/Home.jsx` + `components/home/`) shows a greeting with today's date, a **Today's check-in** card (from `GET /daily-check`: Start, or Done for today), a summary card (counts, proportional bar, "Last updated" from `reportDate`, one-line takeaway), a status filter (All / Needs Attention / Moderate / Good) and one card per organ with picture, localized name, score /100, status and bar. Organs follow `data/organ.js` order and ids; `prostate`/`maleOrgan` and `uterus`/`femaleOrgan` both map to the gender organ (the old page showed a broken image for it). Clicking a card navigates to `/each-organ/:organId`. Loading shows skeletons; errors show Try again; with no results it shows an empty state (or "Your first report is being prepared" when today's check-in is done).
-4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps a completed report).
+4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps View on a ready report).
 
 **Edge cases**
 
