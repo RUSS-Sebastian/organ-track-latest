@@ -11,7 +11,7 @@ OrganTRACK is a mobile-first web application for **lifestyle-based organ health 
 
 It has two main loops:
 
-1. **Daily habit check-in.** Once a day, the user answers a questionnaire about their habits (62 active daily questions exist in the development database). The backend sends the answers, together with the user's previous organ scores, to an AI model. The model returns a score (0–100), a summary, positive and negative effects, identified conditions and recommendations for each of 15 organs.
+1. **Daily habit check-in.** Once a day, the user answers a questionnaire about their habits (62 active daily questions exist in the development database; each user is asked the ones for their gender: 59 for men, 61 for women). The backend sends the answers, together with the user's previous organ scores, to an AI model. The model returns a score (0–100), a summary, positive and negative effects, identified conditions and recommendations for each of 15 organs.
 2. **Symptom tracking.** The user picks one organ, answers symptom questions about it, and receives a risk report: a risk level, possible indicators, immediate recommendations, lifestyle adjustments, and when to seek medical help.
 
 The AI output is explicitly framed as **not a medical diagnosis**: every AI prompt in the backend says so.
@@ -84,7 +84,7 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 | **Organ status** | Derived from the score: **≥ 75 Good**, **60–74 Moderate**, **< 60 Needs Attention** | `OrganScoreController::getLatestOrganStatus` |
 | **Track** (symptom report) | An `ai_reports` row with a user-editable `report_name` (default `Track - {id}`). The frontend calls these "tracks". Not the same thing as the legacy `tracks` table | `ai_reports` |
 | **Risk level** | AI-provided `Good`, `Moderate` or `High` for a symptom report; `Unknown` if the AI response was empty | `AnswerController::getReportById` |
-| **Answered today** | True when the user's count of non-symptom answers dated today is at least the number of active daily questions | `AnswerController::check` |
+| **Answered today** | True when the user already has today's report, or when the user's count of today's non-symptom answers, to the questions that apply to their gender, is at least the number of active daily questions that apply to their gender (59 for men, 61 for women) | `AnswerController::check` |
 
 ## 7. Project scope
 

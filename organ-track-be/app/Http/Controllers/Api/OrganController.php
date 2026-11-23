@@ -46,7 +46,7 @@ class OrganController extends Controller
             'question_type'
         ])
         ->with(['options' => function ($q) {
-            $q->select([
+            $q->where('is_active', true)->select([
                 'id',
                 'question_id',
                 'option_text_en',
@@ -62,10 +62,12 @@ class OrganController extends Controller
     ]);
 }
 
-public function showDailyQuestions()
+public function showDailyQuestions(Request $request)
 {
+    // Only the questions that apply to this user's gender.
     $questions = Question::where('category_type', 'Daily')
         ->where('is_active', true)
+        ->forGender($request->user()->gender)
         ->select([
             'id',
             'question_text_en',
@@ -73,7 +75,7 @@ public function showDailyQuestions()
             'question_type'
         ])
         ->with(['options' => function ($q) {
-            $q->select([
+            $q->where('is_active', true)->select([
                 'id',
                 'question_id',
                 'option_text_en',

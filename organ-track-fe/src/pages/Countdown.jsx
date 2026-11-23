@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { draftMatchesGender } from "../utils/draftStorage";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { formatNumber } from "../components/landing/content";
 import { tr } from "../components/questions/questionsText";
@@ -48,7 +49,7 @@ function nextMidnight(from = new Date()) {
 }
 
 /** Today's unfinished daily draft (same rules as the question page), or null. */
-function readTodayDraft(userId) {
+function readTodayDraft(userId, gender) {
   if (!userId) return null;
   try {
     const parsed = JSON.parse(
@@ -58,6 +59,8 @@ function readTodayDraft(userId) {
     if (localDateString(new Date(parsed.timestamp)) !== localDateString())
       return null;
     if (parsed.userId && parsed.userId !== userId) return null;
+    // Saved for the other gender: those answers do not count towards today's questions.
+    if (!draftMatchesGender(parsed, gender)) return null;
     const answered = Object.values(parsed.answers).filter((v) =>
       Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined,
     ).length;
@@ -80,7 +83,7 @@ export default function Countdown() {
   // "loading" | "ready" (can answer) | "done" (answered today) | "error"
   const [status, setStatus] = useState("loading");
   const [total, setTotal] = useState(0);
-  const [draft] = useState(() => readTodayDraft(user?.id));
+  const [draft] = useState(() => readTodayDraft(user?.id, user?.gender));
   const [now, setNow] = useState(() => new Date());
   const [target, setTarget] = useState(nextMidnight);
 

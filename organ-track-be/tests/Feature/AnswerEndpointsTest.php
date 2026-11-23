@@ -126,7 +126,7 @@ class AnswerEndpointsTest extends TestCase
 
         $this->getJson('/api/daily-check?today=2026-11-20')->assertOk()->assertExactJson([
             'answered_today' => false,
-            'total_daily_questions' => Question::where('category_type', 'Daily')->where('is_active', true)->count(),
+            'total_daily_questions' => Question::where('category_type', 'Daily')->where('is_active', true)->forGender('male')->count(),
             'today_answers_count' => 3,
         ]);
 
