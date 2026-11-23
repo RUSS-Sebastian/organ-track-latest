@@ -135,13 +135,10 @@ export default function Home() {
       : tr(hText.updated, lang, { date: formatShortDate(reportDate, lang) })
     : "";
 
-  // Wait for the profile too, so the reminder does not push the page down later.
-  const pageReady = status === "ready" && profile.loaded;
-
   // Cards fade up once when results arrive (skipped for reduced motion).
   useGSAP(
     () => {
-      if (!pageReady || organList.length === 0) return;
+      if (status !== "ready" || organList.length === 0) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-organ-card]", {
@@ -154,7 +151,7 @@ export default function Home() {
         });
       });
     },
-    { scope: gridRef, dependencies: [pageReady, organList.length] },
+    { scope: gridRef, dependencies: [status, organList.length] },
   );
 
   const greeting = tr(hText.greeting[greetingKey(new Date().getHours())], lang);
@@ -169,6 +166,20 @@ export default function Home() {
     axios.post("/health-profile/reminder/dismiss").catch(() => {});
   };
   const ageNote = profileAgeNote(profile.data);
+
+  // Home never waits for the profile: the reminder slot fills in when it
+  // arrives, with a quiet fade (skipped for reduced motion).
+  const reminderRef = useRef(null);
+  useGSAP(
+    () => {
+      if (!reminder || !reminderRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(reminderRef.current, { autoAlpha: 0, duration: 0.35, ease: "power1.out", clearProps: "opacity,visibility" });
+      });
+    },
+    { dependencies: [reminder, status] },
+  );
 
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[1120px] font-display">
@@ -202,7 +213,7 @@ export default function Home() {
       </header>
 
       <div className="mt-8">
-        {(status === "loading" || (status === "ready" && !pageReady)) && (
+        {status === "loading" && (
           <>
             <p className="sr-only" role="status">
               {tr(hText.loading, lang)}
@@ -225,10 +236,10 @@ export default function Home() {
           </div>
         )}
 
-        {pageReady && (
+        {status === "ready" && (
           <>
             {reminder && (
-              <div className="mb-5">
+              <div ref={reminderRef} className="mb-5">
                 <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} />
               </div>
             )}
