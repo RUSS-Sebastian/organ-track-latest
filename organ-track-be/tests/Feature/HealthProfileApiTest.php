@@ -256,6 +256,46 @@ class HealthProfileApiTest extends TestCase
             ->assertJsonMissingPath('sections.sex_health.due_date');
     }
 
+    public function test_resaving_the_same_weeks_keeps_the_due_date(): void
+    {
+        $this->travelTo('2026-11-23 10:00:00');
+        $this->signIn(['gender' => 'female']);
+        $this->putSection('sex_health', ['pregnant' => 'yes', 'pregnancy_weeks' => 30])
+            ->assertJsonPath('sections.sex_health.due_date', '2027-02-01');
+
+        $this->travelTo('2026-12-23 10:00:00');
+        $this->putSection('sex_health', ['pregnant' => 'yes', 'pregnancy_weeks' => 30, 'breastfeeding' => 'no'])
+            ->assertOk()
+            ->assertJsonPath('sections.sex_health.due_date', '2027-02-01')
+            ->assertJsonPath('section_dates.sex_health', '2026-12-23');
+    }
+
+    public function test_changing_the_weeks_recomputes_the_due_date(): void
+    {
+        $this->travelTo('2026-11-23 10:00:00');
+        $this->signIn(['gender' => 'female']);
+        $this->putSection('sex_health', ['pregnant' => 'yes', 'pregnancy_weeks' => 30])->assertOk();
+
+        $this->travelTo('2026-12-23 10:00:00');
+        // 32 weeks on Dec 23 -> 8 weeks left -> Feb 17.
+        $this->putSection('sex_health', ['pregnant' => 'yes', 'pregnancy_weeks' => 32])
+            ->assertOk()
+            ->assertJsonPath('sections.sex_health.due_date', '2027-02-17');
+    }
+
+    public function test_no_or_not_sure_pregnancy_stores_no_due_date(): void
+    {
+        $this->travelTo('2026-11-23 10:00:00');
+        $this->signIn(['gender' => 'female']);
+        $this->putSection('sex_health', ['pregnant' => 'yes', 'pregnancy_weeks' => 30])->assertOk();
+
+        foreach (['no', 'not_sure'] as $answer) {
+            $this->putSection('sex_health', ['pregnant' => $answer, 'pregnancy_weeks' => 30])
+                ->assertOk()
+                ->assertJsonMissingPath('sections.sex_health.due_date');
+        }
+    }
+
     public function test_consent_on_and_off(): void
     {
         $this->travelTo('2026-11-23 10:00:00');

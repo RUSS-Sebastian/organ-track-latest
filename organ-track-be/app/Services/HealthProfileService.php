@@ -30,13 +30,14 @@ class HealthProfileService
     /** Replace one section with the (already validated) data and stamp today's date. */
     public function saveSection(User $user, string $section, array $data, Carbon $today): HealthProfile
     {
-        if ($section === 'sex_health') {
-            $data = $this->withDueDate($data, $today);
-        }
-
         $profile = $this->getOrCreate($user);
 
         $sections = $profile->sections ?? [];
+
+        if ($section === 'sex_health') {
+            $data = $this->withDueDate($data, $sections['sex_health'] ?? [], $today);
+        }
+
         $sections[$section] = $data;
 
         $dates = $profile->section_dates ?? [];
@@ -167,17 +168,30 @@ class HealthProfileService
             ->update(['profile_snapshot' => null]);
     }
 
-    /** The due date is derived from the weeks, never taken from the client. */
-    private function withDueDate(array $data, Carbon $today): array
+    /**
+     * The due date is derived from the weeks, never taken from the client. It is
+     * worked out when the weeks are first given or change; saving the same weeks
+     * again (the form re-sends the whole step) keeps the stored date.
+     */
+    private function withDueDate(array $data, array $stored, Carbon $today): array
     {
         unset($data['due_date']);
 
         $weeks = $data['pregnancy_weeks'] ?? null;
-        if (is_int($weeks) && ($data['pregnant'] ?? null) !== 'no') {
-            $data['due_date'] = $today->copy()->startOfDay()
-                ->addWeeks(max(0, self::FULL_TERM_WEEKS - $weeks))
-                ->toDateString();
+        if (! is_int($weeks) || in_array($data['pregnant'] ?? null, ['no', 'not_sure'], true)) {
+            return $data;
         }
+
+        $storedDue = $stored['due_date'] ?? null;
+        if (($stored['pregnancy_weeks'] ?? null) === $weeks && is_string($storedDue)) {
+            $data['due_date'] = $storedDue;
+
+            return $data;
+        }
+
+        $data['due_date'] = $today->copy()->startOfDay()
+            ->addWeeks(max(0, self::FULL_TERM_WEEKS - $weeks))
+            ->toDateString();
 
         return $data;
     }
