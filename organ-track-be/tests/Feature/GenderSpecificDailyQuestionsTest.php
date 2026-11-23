@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\HealthReport;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
@@ -111,6 +112,71 @@ class GenderSpecificDailyQuestionsTest extends TestCase
 
         $this->assertGreaterThan(0, $returned);
         $this->assertSame($stored, $returned);
+    }
+
+    // ----- submitting -----
+
+    /** Posts the given [questionId => optionId] answers as the daily check-in. */
+    private function submit(array $answers): \Illuminate\Testing\TestResponse
+    {
+        $payload = collect($answers)->map(fn ($optionId, $questionId) => [
+            'question_id' => $questionId,
+            'option_ids' => $optionId,
+        ])->values()->all();
+
+        return $this->postJson('/api/submit-daily', ['answers' => $payload, 'timezone' => 'UTC']);
+    }
+
+    private function firstOption(int $questionId): int
+    {
+        return QuestionOption::where('question_id', $questionId)->orderBy('id')->value('id');
+    }
+
+    /** The question text sent to the AI for the user's only report. */
+    private function textSentToAi(): string
+    {
+        // job_params is stored as a JSON string (the model has no cast).
+        return json_decode(HealthReport::firstOrFail()->job_params, true)['formattedQA'];
+    }
+
+    public function test_answers_to_the_other_genders_questions_are_dropped(): void
+    {
+        $user = $this->actAs('male');
+
+        $this->submit([174 => $this->firstOption(174), 208 => 646])->assertOk();
+
+        $this->assertSame([174], UserAnswer::where('user_id', $user->id)->pluck('question_id')->all());
+        $this->assertStringNotContainsString('front to back', $this->textSentToAi());
+    }
+
+    public function test_a_womans_own_question_is_saved_and_sent(): void
+    {
+        $user = $this->actAs('female');
+
+        $this->submit([174 => $this->firstOption(174), 208 => 646])->assertOk();
+
+        $this->assertEqualsCanonicalizing([174, 208], UserAnswer::where('user_id', $user->id)->pluck('question_id')->all());
+        $this->assertStringContainsString('front to back', $this->textSentToAi());
+    }
+
+    public function test_a_switched_off_option_is_dropped(): void
+    {
+        $user = $this->actAs('female');
+
+        $this->submit([174 => $this->firstOption(174), 208 => 748])->assertOk();
+
+        $this->assertSame([174], UserAnswer::where('user_id', $user->id)->pluck('question_id')->all());
+        $this->assertStringNotContainsString('I am Male', $this->textSentToAi());
+    }
+
+    public function test_an_inactive_question_is_dropped(): void
+    {
+        $user = $this->actAs('male');
+        Question::whereKey(175)->update(['is_active' => false]);
+
+        $this->submit([174 => $this->firstOption(174), 175 => $this->firstOption(175)])->assertOk();
+
+        $this->assertSame([174], UserAnswer::where('user_id', $user->id)->pluck('question_id')->all());
     }
 
     // ----- done today -----

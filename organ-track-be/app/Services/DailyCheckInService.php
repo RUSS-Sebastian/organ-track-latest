@@ -44,7 +44,7 @@ class DailyCheckInService
             throw new DailyCheckInAlreadySubmitted($existingReport);
         }
 
-        [$formattedQA, $answerRows] = $this->collectAnswers($userId, $answers, $now);
+        [$formattedQA, $answerRows] = $this->collectAnswers($userId, $user->gender, $answers, $now);
 
         // Determine gender-specific organ
         $genderOrgan = $user->gender === 'male' ? 'Prostate' : 'Uterus';
@@ -99,11 +99,12 @@ class DailyCheckInService
      * Match the submitted ids to real questions and options.
      *
      * Returns the Q&A text for the AI and the rows to save as UserAnswers.
-     * Answers whose question or option does not exist are skipped.
+     * Answers are skipped when the question or option does not exist, is
+     * switched off, or the question is meant for the other gender.
      *
      * @return array{0: string, 1: array<int, array<string, mixed>>}
      */
-    private function collectAnswers(int $userId, array $answers, string $now): array
+    private function collectAnswers(int $userId, string $gender, array $answers, string $now): array
     {
         $aiFormat = [];
         $answerRows = [];
@@ -112,8 +113,13 @@ class DailyCheckInService
         $questionIds = collect($answers)->pluck('question_id');
         $optionIds = collect($answers)->pluck('option_ids');
 
-        $questions = Question::whereIn('id', $questionIds)->get()->keyBy('id');
-        $options = QuestionOption::whereIn('id', $optionIds)->get()->keyBy('id');
+        $questions = Question::whereIn('id', $questionIds)
+            ->where('is_active', true)
+            ->forGender($gender)
+            ->get()->keyBy('id');
+        $options = QuestionOption::whereIn('id', $optionIds)
+            ->where('is_active', true)
+            ->get()->keyBy('id');
 
         foreach ($answers as $answer) {
             $question = $questions[$answer['question_id']] ?? null;
