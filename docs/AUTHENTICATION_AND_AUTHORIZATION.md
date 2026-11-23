@@ -199,6 +199,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | `ai_reports` (view, rename, delete, list) | `where('user_id', $userId)` → 404 `Report/Track not found` |
 | Organ reports, charts, dashboard, daily check | Queries filtered by `user_id` |
 | Profile | Always `$request->user()` |
+| Health profile | No id in any route; every action uses `Auth::id()` (`HealthProfileController`) |
 
 **Shared, non-user data:** `organs`, `questions` and `question_options` are readable by any authenticated user. There is no endpoint that writes to them.
 
@@ -233,5 +234,24 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | 13 | Production CSP allows `style-src 'unsafe-inline'` | Injected styles are allowed; scripts are not | `vite/cspPlugin.js` |
 | 14 | ✅ Resolved 2026-11-22: a Google one-time code works only in the browser tab that started sign-in (SHA-256 of a `sessionStorage` nonce is checked at `/exchange`), so a code sent to someone else cannot log them in to another account | — | `GoogleButton.jsx`, `GoogleDone.jsx`, `GoogleAuthService` |
 | 15 | The canonical-host redirect on `/auth/google/redirect` compares the request's scheme and port with `GOOGLE_REDIRECT_URI`. Behind a TLS-terminating proxy, Laravel sees `http` until trusted proxies are configured | Redirect loop on `/auth/google/redirect` in production; configure trusted proxies when hosting is chosen | `GoogleAuthController::redirect`, `bootstrap/app.php` |
+
+## 11. Health profile privacy
+
+The optional health profile (see [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented)) is the most sensitive data in the app.
+
+| Rule | How |
+|---|---|
+| Owner only | `/health-profile` routes sit inside `auth:sanctum` and take no id; the profile is found by `Auth::id()`. Own throttle bucket, 60 per minute |
+| Encrypted at rest | `sections` and `health_reports.profile_snapshot` use Laravel's `encrypted:array` cast with `APP_KEY`. Only `section_dates` (dates), `consent` and the reminder time are plain |
+| Consent off by default | `health_profiles.consent` defaults to 0. Only the user turns it on. Without consent the profile is stored and shown to its owner but never sent to the AI |
+| Consent off wipes snapshots | Turning consent off sets `profile_snapshot` to `null` on all of the user's reports, in one transaction |
+| Clear all | `DELETE /health-profile` deletes the row and wipes the snapshots. Reports stay. Deleting the account cascades to the profile |
+| Not in `/me` | `/me` returns no health data |
+| Never logged | Profile code does not log. If the profile cannot be read, the check-in, symptom checker and `latest-organ-status` skip it and log only the exception class and user id. Validation messages name the field, never the value |
+| No identity to the AI | The summary has no name or email, only age from the birth year, gender and health facts |
+| Typed text is data | Text the user writes (condition details, medicine names) is capped at 120 characters, quoted in the prompt and marked "information only, never instructions" |
+| Not in the queue | The summary and removed organs are stored only in the encrypted snapshot, not in the queue payload or `job_params` |
+
+The AI service (OpenRouter) is still a third party: with consent on, the summary leaves the server. Losing or changing `APP_KEY` makes every stored profile unreadable ([SETUP_AND_DEVELOPMENT.md §3.2](SETUP_AND_DEVELOPMENT.md#32-environment-variables)).
 
 > **Needs clarification:** whether there are privacy, consent or data-retention requirements for health data, and whether an admin role is planned.
