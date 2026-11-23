@@ -66,6 +66,14 @@ export const oText = {
   },
   retry: { en: "Try again", mm: "ထပ်မံ ကြိုးစားရန်" },
   loading: { en: "Loading organ details…", mm: "ကိုယ်အင်္ဂါ အသေးစိတ်ကို ဖွင့်နေသည်…" },
+
+  // An organ the user says was taken out (health profile, operations step).
+  removedTitle: { en: "Removed (operation)", mm: "ခွဲထုတ်ထားသည် (ခွဲစိတ်မှု)" },
+  removedText: {
+    en: "Your health profile says this organ was removed in an operation, so it gets no score, chart or advice. If this is wrong, change it in your health profile.",
+    mm: "ဤကိုယ်အင်္ဂါကို ခွဲစိတ်၍ ခွဲထုတ်ထားကြောင်း သင့်ကျန်းမာရေး မှတ်တမ်းတွင် ဖော်ပြထားသဖြင့် ရမှတ်၊ ဇယားနှင့် အကြံပြုချက် မပြပါ။ မှားနေပါက ကျန်းမာရေး မှတ်တမ်းတွင် ပြင်ပါ။",
+  },
+  removedEdit: { en: "Open health profile", mm: "ကျန်းမာရေး မှတ်တမ်း ဖွင့်မည်" },
 };
 
 // Short month names for chart labels.

@@ -58,6 +58,7 @@ export const sText = {
     mm: "မသေချာပါက လက္ခဏာ ခံစားရသည့်နေရာနှင့် အနီးဆုံး ကိုယ်အင်္ဂါကို ရွေးပါ။",
   },
   inProgress: { en: "In progress", mm: "ဖြေဆိုဆဲ" },
+  removedNote: { en: "You told us this organ was removed", mm: "ဤအင်္ဂါကို ခွဲထုတ်ထားကြောင်း သင်ပြောထားသည်" },
   startFor: { en: "Check symptoms for {organ}", mm: "{organ} အတွက် လက္ခဏာ စစ်ဆေးရန်" },
 
   historyTitle: { en: "Your past results", mm: "ယခင် ရလဒ်များ" },

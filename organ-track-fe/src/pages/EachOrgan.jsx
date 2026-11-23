@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarX, Eye, Info, ListChecks, RotateCcw, ThumbsDown, ThumbsUp, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarX, Eye, Info, ListChecks, RotateCcw, Scissors, ThumbsDown, ThumbsUp, WifiOff } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { content, formatNumber } from "../components/landing/content";
-import { btnPrimary } from "../components/landing/styles";
+import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusPill } from "../components/landing/ui";
-import { organVisual } from "../components/questions/organVisuals";
+import { organKey, organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
 import { formatShortDate } from "../components/home/homeText";
 import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
@@ -15,6 +15,9 @@ import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
 import ScoreChart from "../components/organ/ScoreChart";
 import { DateNav, InsightCard, OrganSkeleton, ScoreRing } from "../components/organ/OrganParts";
 import { oText, statusForScore, ymd } from "../components/organ/organText";
+import AgeNote from "../components/healthProfile/AgeNote";
+import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
+import { OPERATIONS_STEP, profileAgeNote } from "../components/healthProfile/profileEntry";
 
 const ALL_ORGANS = [...ORGAN_LIST.common, ...ORGAN_LIST.male, ...ORGAN_LIST.female];
 const RANGES = ["week", "month", "year"];
@@ -39,7 +42,8 @@ export default function EachOrgan() {
   const OrganIcon = visual?.icon;
   const today = ymd(new Date());
 
-  const [init, setInit] = useState({ status: "loading", latest: null }); // newest report date with results
+  // newest report date with results, and whether the user says this organ was removed
+  const [init, setInit] = useState({ status: "loading", latest: null, removed: false });
   const [selectedDate, setSelectedDate] = useState(null);
   const [report, setReport] = useState({ date: null, data: null, failed: false });
   const [range, setRange] = useState("week");
@@ -54,16 +58,19 @@ export default function EachOrgan() {
       .then((res) => {
         if (cancelled) return;
         const latest = res.data.reportDate ?? null;
-        setInit({ status: "ready", latest });
-        setSelectedDate((current) => current ?? latest ?? today);
+        const removedList = Array.isArray(res.data.removedOrgans) ? res.data.removedOrgans : [];
+        const removed = Boolean(meta) && removedList.includes(organKey(meta.name));
+        setInit({ status: "ready", latest, removed });
+        // A removed organ shows a message only: no report or chart is loaded.
+        if (!removed) setSelectedDate((current) => current ?? latest ?? today);
       })
       .catch(() => {
-        if (!cancelled) setInit({ status: "error", latest: null });
+        if (!cancelled) setInit({ status: "error", latest: null, removed: false });
       });
     return () => {
       cancelled = true;
     };
-  }, [organId, reloadKey, today]);
+  }, [organId, reloadKey, today, meta]);
 
   // 2) The report for the chosen day.
   useEffect(() => {
@@ -82,8 +89,10 @@ export default function EachOrgan() {
     };
   }, [organId, selectedDate, reloadKey]);
 
-  // 3) The trend for the chosen range.
+  // 3) The trend for the chosen range (once we know the organ is not removed).
+  const chartWanted = init.status === "ready" && !init.removed;
   useEffect(() => {
+    if (!chartWanted) return undefined;
     let cancelled = false;
     axios
       // The time zone makes the server's "this week" the same days as the chart's.
@@ -97,10 +106,10 @@ export default function EachOrgan() {
     return () => {
       cancelled = true;
     };
-  }, [organId, range, reloadKey]);
+  }, [organId, range, reloadKey, chartWanted]);
 
   const retry = () => {
-    setInit({ status: "loading", latest: null });
+    setInit({ status: "loading", latest: null, removed: false });
     setReloadKey((k) => k + 1);
   };
 
@@ -108,6 +117,10 @@ export default function EachOrgan() {
   const data = reportLoading ? null : report.data;
   const noReport = data?.is_fallback === true;
   const hasAnyResults = init.latest !== null;
+  const removed = init.status === "ready" && init.removed;
+  // Under-18 note (spec 5.4); a failed profile request just means no note.
+  const [profile] = useHealthProfile();
+  const ageNote = profileAgeNote(profile.data);
   const score = typeof data?.score === "number" ? data.score : Number(data?.score ?? 0);
   const statusKey = statusForScore(score);
   const statusLabels = content[isMm ? "mm" : "en"].status;
@@ -180,7 +193,27 @@ export default function EachOrgan() {
           </div>
         )}
 
-        {init.status === "ready" && meta && !hasAnyResults && (
+        {removed && meta && (
+          <section aria-labelledby="removed-title" className="rounded-3xl border border-dashed border-[#C9D6CF] bg-[#F4F7F5] p-6 sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-muted">
+                <Scissors size={26} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 id="removed-title" className={`text-xl font-bold text-ink ${isMm ? "leading-[1.7]" : "leading-snug"}`}>
+                  {tr(oText.removedTitle, lang)}
+                </h2>
+                <p className={`mt-2 max-w-2xl text-body ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>{tr(oText.removedText, lang)}</p>
+                <Link to={`/health-profile?step=${OPERATIONS_STEP}`} className={`${btnSecondary} mt-5`}>
+                  {tr(oText.removedEdit, lang)}
+                  <ArrowRight size={19} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {init.status === "ready" && meta && !removed && !hasAnyResults && (
           <div className="rounded-3xl border border-dashed border-brand-300 bg-white p-8 text-center">
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-700">
               <CalendarX size={30} aria-hidden="true" />
@@ -194,7 +227,7 @@ export default function EachOrgan() {
           </div>
         )}
 
-        {init.status === "ready" && meta && hasAnyResults && (
+        {init.status === "ready" && meta && !removed && hasAnyResults && (
           <>
             {/* Score for the chosen day */}
             <section className="rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_-44px_rgba(15,45,34,0.5)] sm:p-8">
@@ -321,6 +354,7 @@ export default function EachOrgan() {
                 </p>
               </>
             )}
+            <AgeNote lang={lang} note={ageNote} className="mt-6" />
           </>
         )}
       </div>

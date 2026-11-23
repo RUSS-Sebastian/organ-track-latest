@@ -25,6 +25,8 @@ import {
   UrgentCard,
 } from "../components/symptoms/SymptomParts";
 import { sText } from "../components/symptoms/symptomText";
+import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
+import { isRemovedName } from "../components/healthProfile/profileEntry";
 
 gsap.registerPlugin(useGSAP);
 
@@ -68,6 +70,8 @@ export default function TrackSyms() {
 
   // Same organ list as before: common organs plus the user's gender organ.
   const pickList = [...ORGAN_LIST.common, ...(user?.gender === "male" ? ORGAN_LIST.male : ORGAN_LIST.female)];
+  // Removed organs stay selectable, with a note. A failed request just means no notes.
+  const [profile] = useHealthProfile();
 
   const [page, setPage] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
@@ -229,6 +233,7 @@ export default function TrackSyms() {
                     lang={lang}
                     visual={organVisual(organ.name, lang)}
                     hasDraft={draftIds.has(String(organ.id))}
+                    removed={isRemovedName(profile.data, organ.name)}
                     onPick={() => startCheck(organ.id)}
                   />
                 </li>
