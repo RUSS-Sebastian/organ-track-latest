@@ -20,6 +20,7 @@ import {
 import axios from "../api/axios";
 import { useOrgan } from "../context/OrganContext";
 import { useUser } from "../context/UserContext";
+import { draftMatchesGender } from "../utils/draftStorage";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { formatNumber } from "../components/landing/content";
@@ -54,6 +55,7 @@ function hasAnswer(question, value) {
 export default function Questions() {
   const { user } = useUser();
   const userId = user?.id;
+  const gender = user?.gender;
   const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
   const isMm = lang === "mm";
 
@@ -116,12 +118,14 @@ export default function Questions() {
           return null;
         }
         if (parsed.userId && parsed.userId !== userId) return null;
+        // Saved for the other gender: those questions are no longer asked.
+        if (!draftMatchesGender(parsed, gender)) return null;
       }
       return parsed.answers && Object.keys(parsed.answers).length > 0 ? parsed : null;
     } catch {
       return null;
     }
-  }, [getDraftKey, organId, isDaily, userId]);
+  }, [getDraftKey, organId, isDaily, userId, gender]);
 
   // Load the questions, then look for a draft.
   useEffect(() => {
@@ -172,10 +176,10 @@ export default function Questions() {
         currentIndex,
         version: 1,
         timestamp: Date.now(),
-        ...(isDaily && { userId }),
+        ...(isDaily && { userId, gender }),
       }),
     );
-  }, [answers, currentIndex, organId, questions, organName, getDraftKey, isDaily, userId, outcome, pendingDraft]);
+  }, [answers, currentIndex, organId, questions, organName, getDraftKey, isDaily, userId, gender, outcome, pendingDraft]);
 
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
@@ -264,9 +268,11 @@ export default function Questions() {
     }
 
     const payload = {
-      answers: Object.entries(answers).map(([questionId, optionId]) => ({
-        question_id: Number(questionId),
-        option_ids: optionId,
+      // Only the questions asked now: a leftover draft answer to a question
+      // that is no longer shown (e.g. after a gender change) is never sent.
+      answers: questions.map((q) => ({
+        question_id: q.id,
+        option_ids: answers[q.id],
       })),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
