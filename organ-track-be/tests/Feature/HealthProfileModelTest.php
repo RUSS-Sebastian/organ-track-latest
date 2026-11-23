@@ -19,13 +19,14 @@ class HealthProfileModelTest extends TestCase
     public function test_sections_are_encrypted_at_rest(): void
     {
         $user = User::factory()->create();
-        $sections = ['conditions' => ['hiv' => ['status' => 'yes']]];
+        $sections = ['conditions' => ['other' => ['status' => 'yes', 'detail' => 'hiv-marker-value-xyz']]];
 
         HealthProfile::create(['user_id' => $user->id, 'sections' => $sections]);
 
         $raw = DB::table('health_profiles')->value('sections');
         $this->assertNotNull($raw);
-        $this->assertStringNotContainsString('hiv', $raw);
+        $this->assertStringNotContainsString('hiv-marker-value-xyz', $raw);
+        $this->assertStringNotContainsString('conditions', $raw);
         $this->assertSame($sections, HealthProfile::first()->sections);
     }
 
