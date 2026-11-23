@@ -202,6 +202,7 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 |---|---|---|---|---|
 | `category_type` | enum('Daily','Symptom') | no | | |
 | `organ_id` | bigint unsigned | yes | | FK → `organs.id` **ON DELETE CASCADE** (live) |
+| `gender` | enum('common','male','female') | no | `'common'` | Who is asked the question, same values as `organs.gender`. Daily questions 208, 214, 216 are `female`, 235 is `male`, all others `common`. Added 2026-11-23 (`add_gender_to_questions_table`); see the note below the options table |
 | `question_text_en` / `question_text_mm` | text | no | | English / Burmese |
 | `question_type` | enum('single','multiple') | no | | All current rows are `single` |
 | `is_active` | tinyint(1) | no | 1 | Inactive questions are not served |
@@ -213,7 +214,9 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | `question_id` | bigint unsigned | yes | | FK → `questions.id` ON DELETE SET NULL |
 | `option_text_en` / `option_text_mm` | text | no | | |
 | `score` | int | no | | 0–3 in dev data; **not used by application logic** and not returned by the questions API |
-| `is_active` | tinyint(1) | no | 1 | **Not filtered** by the questions API (inactive options are still returned) |
+| `is_active` | tinyint(1) | no | 1 | Inactive options are not served by the questions API or accepted on daily submit (since 2026-11-23). Options 748–750 ("I am Male") are switched off |
+
+**Gender-specific daily questions (2026-11-23).** A male user is asked 59 daily questions (`common` + `male`) and a female user 61 (`common` + `female`); the 62 active daily questions in total are unchanged. The three "I am Male" options (748, 749, 750) on questions 208, 214 and 216 were switched off, not deleted, because past answers point to them. The migration `add_gender_to_questions_table` adds the column and also updates existing rows, so it works on the hand-built dev database; `questions.json` and `question_options.json` carry the same values for fresh databases. Past answers of either gender are kept.
 
 Questions and options are seeded by `QuestionSeeder` from `database/seeders/data/questions.json` and `question_options.json` (exported from the dev database on 2026-11-20, IDs preserved). IDs 1–173 are symptom questions and 174–235 are daily questions.
 
@@ -359,6 +362,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | `2026_07_11_080258_add_job_params_to_health_reports_table` | 3 | `health_reports.job_params` |
 | `2026_07_11_101438_create_cache_table` | 4 | Cache tables |
 | `2026_07_29_082754_create_failed_jobs_table` | 5 | Failed jobs |
+| `2026_11_23_000000_add_gender_to_questions_table` | not yet run on the dev DB (owner step) | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
 
 **Conventions observed**
 

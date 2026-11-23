@@ -252,13 +252,13 @@ Stores the file on the `public` disk in `profiles/` and deletes the previous fil
 ```
 **404** `{"message":"Organ not found"}`.
 
-Rules: questions are filtered by `organ_id` and `is_active = true`. It does **not** filter on `category_type`. Options are **not** filtered by `is_active`, and option `score` is not returned.
+Rules: questions are filtered by `organ_id` and `is_active = true`. It does **not** filter on `category_type`. Options are filtered by `is_active = true` (since 2026-11-23), and option `score` is not returned. Questions are **not** filtered by the user's gender here (the symptom questions are all `common`); the app only offers the user's own gender organ.
 
 ### GET `/daily-questions`
 
 `OrganController@showDailyQuestions`
 
-**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above; questions are filtered by `category_type = 'Daily'` and `is_active = true`.
+**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above. Questions are filtered by `category_type = 'Daily'`, `is_active = true` and the **user's gender** (`questions.gender` is `common` or equals `users.gender`, since 2026-11-23): 59 questions for a male user, 61 for a female user. Only active options are returned, so the old "I am Male" options never appear.
 
 ---
 
@@ -272,9 +272,9 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 |---|---|
 | `today` | `YYYY-MM-DD` in the user's local date. Not validated; if omitted, the date filter receives `null` |
 
-**200** `{"answered_today":true,"total_daily_questions":62,"today_answers_count":62}`
+**200** `{"answered_today":true,"total_daily_questions":59,"today_answers_count":59}` (59 for a male user, 61 for a female user)
 
-Rule: `answered_today = today_answers_count >= total_daily_questions`, where `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date.
+Rule: `answered_today = today_answers_count >= total_daily_questions`. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
 
 ### POST `/submit-daily`
 
@@ -288,7 +288,7 @@ Rule: `answered_today = today_answers_count >= total_daily_questions`, where `to
 
 | Field | Rules (enforced in code, not by a validator) |
 |---|---|
-| `answers` | non-empty array, otherwise 400. Entries with unknown question/option IDs are skipped silently |
+| `answers` | non-empty array, otherwise 400. Entries are skipped silently (status stays 200) when the question or option does not exist, is switched off, or the question is meant for the other gender (since 2026-11-23). Skipped answers are neither saved nor sent to the AI |
 | `answers[].option_ids` | integer, or array (only the first element is used) |
 | `timezone` | optional IANA name; default `UTC`. An invalid name throws → 500 |
 

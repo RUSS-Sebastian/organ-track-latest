@@ -254,7 +254,9 @@ Steps (since 2026-11-20):
 ### Business rules
 
 - **One report per user per day.** `submitDaily` checks for an existing report first and returns **409** with that report's ID and status. The database unique key `unique_user_report (user_id, report_date)` is the backstop for two simultaneous submissions, which also return 409.
-- **Answered today** = (non-symptom answers dated `today`) ≥ (count of active daily questions).
+- **Each user is asked only the questions that fit their gender** (since 2026-11-23). `questions.gender` is `common`, `male` or `female`; a male user gets the `common` and `male` questions (59), a female user the `common` and `female` ones (61). Women-only: 208, 214, 216. Men-only: 235. The old "I am Male" options (748–750) are switched off. `GET /daily-questions`, `GET /daily-check` and `POST /submit-daily` all use this same rule; an answer to a question that does not apply is skipped, not saved and not sent to the AI.
+- **Answered today** = (today's non-symptom answers to the questions that apply to the user's gender) ≥ (count of active daily questions that apply to the user's gender).
+- **Changing gender in Settings mid-day:** answers to questions that no longer apply do not count. A user who already has today's report sees "not done" on the check-in page but gets the normal "already submitted today" (409) message on Start. A browser draft saved under the other gender is ignored (drafts store the gender; older drafts without one are still accepted), and the submit sends only the questions currently shown.
 - **Score change is limited to ±2 per day, within 0–100.** The AI is told this in the prompt, and since 2026-11-20 the job also enforces it before saving.
 - The client requires every question to be answered before submitting. The server does **not** check completeness.
 
