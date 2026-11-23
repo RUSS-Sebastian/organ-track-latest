@@ -13,6 +13,12 @@ import {
   ageNote,
   isSectionVisible,
   firstUnsavedStep,
+  parseNumberText,
+  toStoredUnit,
+  fromStoredUnit,
+  cleanSection,
+  readingErrors,
+  stripPaths,
 } from "./profileLogic.js";
 
 test("unit conversions round to one decimal", () => {
@@ -119,4 +125,141 @@ test("firstUnsavedStep skips the hidden section", () => {
   const dates = { body: "d", conditions: "d", medicines: "d", operations: "d" };
   assert.equal(firstUnsavedStep(dates, undefined), 5);
   assert.equal(firstUnsavedStep(dates, "male"), 4);
+});
+
+// ---- Form helpers (Task 7) ----
+
+test("parseNumberText reads Latin and Burmese digits, comma decimals, and flags bad text", () => {
+  assert.equal(parseNumberText("165"), 165);
+  assert.equal(parseNumberText(" 72.5 "), 72.5);
+  assert.equal(parseNumberText("72,5"), 72.5);
+  assert.equal(parseNumberText("၁၉၈၅"), 1985);
+  assert.equal(parseNumberText(""), null);
+  assert.equal(parseNumberText("   "), null);
+  assert.ok(Number.isNaN(parseNumberText("abc")));
+  assert.ok(Number.isNaN(parseNumberText("1.2.3")));
+});
+
+test("toStoredUnit converts typed units to the stored cm, kg and mg/dL", () => {
+  assert.equal(toStoredUnit("cm", 170), 170);
+  assert.equal(toStoredUnit("inch", 36), 91.4);
+  assert.equal(toStoredUnit("ft_in", 5, { inch: 5 }), 165.1);
+  assert.equal(toStoredUnit("lb", 150), 68);
+  assert.equal(toStoredUnit("mmol_l", 7, { fieldKey: "fasting_mg_dl" }), 126);
+  assert.equal(toStoredUnit("mmol_l", 6, { fieldKey: "total_mg_dl" }), 232);
+  assert.equal(toStoredUnit(undefined, 42), 42);
+  assert.equal(toStoredUnit("inch", null), null);
+});
+
+test("fromStoredUnit shows a stored value in the chosen unit", () => {
+  assert.equal(fromStoredUnit("inch", 91.4), 36);
+  assert.equal(fromStoredUnit("lb", 68), 149.9);
+  assert.deepEqual(fromStoredUnit("ft_in", 165.1), { ft: 5, inch: 5 });
+  assert.equal(fromStoredUnit("mmol_l", 126, "fasting_mg_dl"), 7);
+  assert.equal(fromStoredUnit("cm", 170), 170);
+  assert.equal(fromStoredUnit("inch", undefined), null);
+});
+
+test("cleanSection drops empty answers, the server-set due date and hidden follow-ups", () => {
+  assert.deepEqual(
+    cleanSection("sex_health", {
+      pregnant: "no",
+      pregnancy_weeks: 12,
+      due_date: "2027-01-01",
+      periods: "regular",
+      menopause_age: 50,
+      breastfeeding: "",
+    }),
+    { pregnant: "no", periods: "regular" },
+  );
+  assert.deepEqual(
+    cleanSection("sex_health", { pregnant: "yes", pregnancy_weeks: 12, periods: "stopped", menopause_age: 50 }, { birthYear: 1970 }),
+    { pregnant: "yes", pregnancy_weeks: 12, periods: "stopped", menopause_age: 50 },
+  );
+  // Menopause age is hidden (and dropped) under 18.
+  const year = new Date().getFullYear();
+  assert.deepEqual(
+    cleanSection("sex_health", { periods: "stopped", menopause_age: 50 }, { birthYear: year - 15 }),
+    { periods: "stopped" },
+  );
+});
+
+test("cleanSection keeps condition follow-ups only for a yes", () => {
+  assert.deepEqual(
+    cleanSection("conditions", {
+      diabetes: { status: "yes", treated: "yes", type: "type2" },
+      cancer: { status: "no", treated: "yes", detail: "x", when: "past" },
+      other: { status: "yes", detail: "   " },
+      none_groups: ["lungs"],
+      high_bp: {},
+    }),
+    {
+      diabetes: { status: "yes", treated: "yes", type: "type2" },
+      cancer: { status: "no" },
+      other: { status: "yes" },
+      none_groups: ["lungs"],
+    },
+  );
+  assert.deepEqual(cleanSection("conditions", { none_groups: [] }), {});
+});
+
+test("cleanSection handles ticks, removed organs, allergies and none", () => {
+  assert.deepEqual(
+    cleanSection("medicines", { insulin: { status: "yes", detail: " Mixtard 10u " }, tb: { status: "not_sure", detail: "x" }, none: false }),
+    { insulin: { status: "yes", detail: "Mixtard 10u" }, tb: { status: "not_sure" } },
+  );
+  assert.deepEqual(cleanSection("medicines", { none: true }), { none: true });
+  assert.deepEqual(
+    cleanSection("operations", { removed: { gallbladder: "yes", kidney: "" }, transplant: { status: "no", detail: "x" } }),
+    { removed: { gallbladder: "yes" }, transplant: { status: "no" } },
+  );
+  assert.deepEqual(cleanSection("operations", { removed: {} }), {});
+  assert.deepEqual(
+    cleanSection("allergies", { penicillin: { status: "yes", reaction: "swelling", detail: "" } }),
+    { penicillin: { status: "yes", reaction: "swelling" } },
+  );
+});
+
+test("cleanSection keeps habit amounts only for the matching status", () => {
+  assert.deepEqual(
+    cleanSection("lifestyle", {
+      smoking: { status: "former", quit_year: 2015, per_day: 10 },
+      betel: { status: "current", quit_year: 2000, per_day: 5 },
+      alcohol: { status: "never", days_per_week: 2 },
+    }),
+    {
+      smoking: { status: "former", quit_year: 2015 },
+      betel: { status: "current", per_day: 5 },
+      alcohol: { status: "never" },
+    },
+  );
+});
+
+test("cleanSection keeps reading values and drops empty readings", () => {
+  assert.deepEqual(
+    cleanSection("readings", {
+      bp: { systolic: 150, diastolic: 95, date: "2026-11-01" },
+      sugar: { fasting_mg_dl: undefined, date: "" },
+      cholesterol: {},
+    }),
+    { bp: { systolic: 150, diastolic: 95, date: "2026-11-01" } },
+  );
+});
+
+test("readingErrors flags diastolic not below systolic and future dates", () => {
+  assert.deepEqual(readingErrors({ bp: { systolic: 120, diastolic: 80 } }, "2026-11-23"), {});
+  assert.deepEqual(readingErrors({ bp: { systolic: 120, diastolic: 120 } }, "2026-11-23"), { "bp.diastolic": "diastolic" });
+  assert.deepEqual(readingErrors({ sugar: { date: "2026-11-24" } }, "2026-11-23"), { "sugar.date": "future" });
+  assert.deepEqual(readingErrors({ cholesterol: { date: "2026-11-23" } }, "2026-11-23"), {});
+  assert.deepEqual(readingErrors(undefined, "2026-11-23"), {});
+});
+
+test("stripPaths removes the given top-level and nested answers", () => {
+  assert.deepEqual(
+    stripPaths({ bp: { systolic: 120, diastolic: 130 }, birth_year: 1900 }, ["bp.diastolic", "birth_year"]),
+    { bp: { systolic: 120 } },
+  );
+  const input = { a: { b: 1 } };
+  stripPaths(input, ["a.b"]);
+  assert.deepEqual(input, { a: { b: 1 } }, "the input is not changed");
 });

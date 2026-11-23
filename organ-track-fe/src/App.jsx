@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import Report from "./pages/Report";
 import TrackSyms from "./pages/TrackSyms";
 import Settings from "./pages/Settings";
+import HealthProfile from "./pages/HealthProfile";
 import Terms from "./pages/Terms";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -50,6 +51,14 @@ function App() {
             element={
               <PrivateRoute>
                 <Settings />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/health-profile"
+            element={
+              <PrivateRoute>
+                <HealthProfile />
               </PrivateRoute>
             }
           />
