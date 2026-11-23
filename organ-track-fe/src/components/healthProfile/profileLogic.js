@@ -58,7 +58,7 @@ export function cholesterolToMgDl(value, unit) {
   return unit === "mmol_l" ? round1(n * MG_DL_PER_MMOL_CHOLESTEROL) : round1(n);
 }
 
-/** "today" | "soon" | null. Missing inputs never throw; they just do not trigger a rule. */
+/** pregnant: true or the stored answer "yes". "today" | "soon" | null. Missing inputs never throw; they just do not trigger a rule. */
 export function bpWarning(systolic, diastolic, pregnant = false) {
   const s = toNumber(systolic);
   const d = toNumber(diastolic);
@@ -66,7 +66,7 @@ export function bpWarning(systolic, diastolic, pregnant = false) {
   const high = (limitS, limitD) => (s !== null && s >= limitS) || (d !== null && d >= limitD);
 
   if (high(180, 120)) return "today";
-  if (pregnant === true && high(140, 90)) return "today";
+  if ((pregnant === true || pregnant === "yes") && high(140, 90)) return "today";
   if (high(160, 100)) return "soon";
   if (s !== null && s < 90) return "soon";
   return null;

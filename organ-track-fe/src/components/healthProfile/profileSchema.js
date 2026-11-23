@@ -241,7 +241,7 @@ export const STEPS = [
         "Heart attack or blocked heart arteries",
         "နှလုံးထိခိုက်ခြင်း သို့မဟုတ် နှလုံးသွေးကြောပိတ်ခြင်း",
       ),
-      condition("heart", "heart_failure", "Heart failure", "နှလုံးအားနည်းခြင်း (နှလုံးပျက်ခြင်း)"),
+      condition("heart", "heart_failure", "Heart failure", "နှလုံးအလုပ်မလုပ်နိုင်ခြင်း (နှလုံးကြွက်သား အားနည်းခြင်း)"),
       condition("heart", "irregular_heartbeat", "Irregular heartbeat", "နှလုံးခုန်မမှန်ခြင်း"),
       condition("heart", "stroke", "Stroke or mini-stroke", "လေဖြတ်ခြင်း သို့မဟုတ် ယာယီလေဖြတ်ခြင်း"),
       // Sugar and hormones
@@ -297,7 +297,7 @@ export const STEPS = [
         "အူလမ်းကြောင်း အလုပ်မမှန်ခြင်း သို့မဟုတ် အူရောင်ရောဂါ",
       ),
       // Brain and mind
-      condition("brain", "epilepsy", "Epilepsy", "ဝက်ရူးပြန်ရောဂါ (အတက်ရောဂါ)"),
+      condition("brain", "epilepsy", "Epilepsy", "အတက်ရောဂါ (တက်တတ်သော ရောဂါ)"),
       condition("brain", "migraine", "Migraine", "ခေါင်းတစ်ခြမ်းကိုက်ခြင်း"),
       condition("brain", "depression", "Depression", "စိတ်ဓာတ်ကျခြင်း (စိတ်ကျရောဂါ)"),
       condition("brain", "anxiety", "Anxiety", "စိတ်ပူပန်ခြင်း (စိုးရိမ်ပူပန်မှုရောဂါ)"),

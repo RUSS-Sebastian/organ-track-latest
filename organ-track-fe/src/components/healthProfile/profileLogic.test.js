@@ -54,6 +54,11 @@ test("bpWarning", () => {
   assert.equal(bpWarning(139, 89, true), null);
   assert.equal(bpWarning(130, 85), null);
   assert.equal(bpWarning(140, 90, false), null);
+  assert.equal(bpWarning(150, 95, "yes"), "today");
+  assert.equal(bpWarning(140, 80, true), "today");
+  assert.equal(bpWarning(130, 90, "yes"), "today");
+  assert.equal(bpWarning(150, 95, "no"), null);
+  assert.equal(bpWarning(150, 95, "not_sure"), null);
 });
 
 test("bpWarning never throws on missing input", () => {
