@@ -41,6 +41,9 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     protected $prevScores;
     protected $genderOrgan;
 
+    /** Organs the user had removed when the report was submitted (read from the report's snapshot). */
+    protected array $removedOrgans = [];
+
     public function __construct($healthReportId, $formattedQA, $prevScores, $genderOrgan)
     {
         $this->healthReportId = $healthReportId;
@@ -67,7 +70,25 @@ class GenerateDailyHealthReportJob implements ShouldQueue
 
         $report->update(['status' => 'processing']);
 
-        $prompt = DailyHealthReportPrompt::build($this->formattedQA, $this->prevScores, $this->genderOrgan);
+        // The profile summary and removed organs live only in the report's encrypted
+        // snapshot, never in the queue payload or job_params. No snapshot (no profile,
+        // or wiped by consent off / clear) means no summary and no removed organs.
+        $snapshot = $report->profile_snapshot;
+        $profileSummary = is_array($snapshot) && is_string($snapshot['summary'] ?? null) ? $snapshot['summary'] : null;
+        $this->removedOrgans = is_array($snapshot) && is_array($snapshot['removed'] ?? null)
+            ? array_values(array_filter($snapshot['removed'], 'is_string'))
+            : [];
+
+        // A removed organ is neither asked for nor given a previous score.
+        $prevScores = array_diff_key($this->prevScores, array_flip($this->removedOrgans));
+
+        $prompt = DailyHealthReportPrompt::build(
+            $this->formattedQA,
+            $prevScores,
+            $this->genderOrgan,
+            $profileSummary,
+            $this->removedOrgans,
+        );
 
         // Call AI service
         $result = $aiService->generateDailyHealthReportAI($prompt);
@@ -103,11 +124,12 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     }
 
     /**
-     * Match the AI's organs to the 15 expected organs and bound their scores.
+     * Match the AI's organs to the expected organs (15, minus any removed) and bound their scores.
      *
      * Organ IDs come from the `organs` table. Returns [organ_id => organ data]
      * with a canonical `name` and a bounded integer `score`. Organ names are
-     * matched case-insensitively; extra or unknown organs are ignored.
+     * matched case-insensitively; extra or unknown organs (including a removed
+     * organ the AI returned anyway) are ignored.
      *
      * @throws \RuntimeException when an expected organ is missing
      */
@@ -153,11 +175,14 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     }
 
     /**
-     * The 14 common organs plus the user's gender-specific organ.
+     * The 14 common organs plus the user's gender-specific organ, without
+     * the organs the user had removed.
      */
     protected function expectedOrganNames(Collection $organs): array
     {
-        return [...$organs->where('gender', 'common')->pluck('name')->all(), $this->genderOrgan];
+        $names = [...$organs->where('gender', 'common')->pluck('name')->all(), $this->genderOrgan];
+
+        return array_values(array_diff($names, $this->removedOrgans));
     }
 
     /**

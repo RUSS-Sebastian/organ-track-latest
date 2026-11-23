@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class HealthReport extends Model
 {
     
-    protected $fillable = ['user_id', 'report_date', 'status', 'job_params'];
+    protected $fillable = ['user_id', 'report_date', 'status', 'job_params', 'profile_snapshot'];
 
     protected function casts(): array
     {
