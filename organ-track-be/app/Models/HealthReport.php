@@ -9,6 +9,14 @@ class HealthReport extends Model
     
     protected $fillable = ['user_id', 'report_date', 'status', 'job_params'];
 
+    protected function casts(): array
+    {
+        return [
+            // Encrypted at rest; shape {"summary": string|null, "removed": string[]}.
+            'profile_snapshot' => 'encrypted:array',
+        ];
+    }
+
     public function organs()
     {
         return $this->hasMany(HealthReportOrgan::class);
