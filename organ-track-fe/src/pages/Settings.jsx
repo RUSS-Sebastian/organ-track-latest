@@ -64,6 +64,7 @@ export default function Settings() {
       .then(() => {
         localStorage.removeItem("token");
         localStorage.removeItem("pendingReportId");
+        window.dispatchEvent(new Event("pendingReportChanged"));
         // Also clear the signed-in user in memory (the old page left it set).
         setToken(null);
         navigate("/login", { replace: true });

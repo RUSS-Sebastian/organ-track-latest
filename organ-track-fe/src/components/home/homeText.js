@@ -63,8 +63,8 @@ export const hText = {
   },
   preparingTitle: { en: "Your first report is being prepared", mm: "သင့်ပထမဆုံး အစီရင်ခံစာကို ပြင်ဆင်နေပါသည်" },
   preparingText: {
-    en: "You can follow its progress in the small circle on your screen. Your results will appear here when it is ready.",
-    mm: "ဖန်သားပြင်ပေါ်ရှိ စက်ဝိုင်းငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။ အဆင်သင့်ဖြစ်သည့်အခါ ရလဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
+    en: "You can follow its progress in the small card on your screen. Your results will appear here when it is ready.",
+    mm: "ဖန်သားပြင်ပေါ်ရှိ ကတ်ငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။ အဆင်သင့်ဖြစ်သည့်အခါ ရလဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
   },
   errorTitle: { en: "We couldn't load your organ health.", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်၍ မရပါ။" },
   errorText: {

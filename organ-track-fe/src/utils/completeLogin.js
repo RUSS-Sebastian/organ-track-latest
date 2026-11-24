@@ -8,6 +8,9 @@ export async function completeLogin(token, setToken) {
   const pendingId = localStorage.getItem("pendingReportId");
   if (pendingId) {
     const isValid = await validatePendingReport(pendingId);
-    if (!isValid) localStorage.removeItem("pendingReportId");
+    if (!isValid) {
+      localStorage.removeItem("pendingReportId");
+      window.dispatchEvent(new Event("pendingReportChanged"));
+    }
   }
 }
