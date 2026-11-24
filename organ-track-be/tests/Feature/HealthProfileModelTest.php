@@ -46,6 +46,19 @@ class HealthProfileModelTest extends TestCase
         $this->assertSame($snapshot, HealthReport::first()->profile_snapshot);
     }
 
+    public function test_health_report_hides_the_snapshot_and_job_params(): void
+    {
+        $user = User::factory()->create();
+        $report = HealthReport::create([
+            'user_id' => $user->id, 'report_date' => '2026-11-23',
+            'profile_snapshot' => ['summary' => 'Age 58', 'removed' => []], 'job_params' => '{"x":1}',
+        ]);
+
+        $array = $report->fresh()->toArray();
+        $this->assertArrayNotHasKey('profile_snapshot', $array);
+        $this->assertArrayNotHasKey('job_params', $array);
+    }
+
     public function test_deleting_user_deletes_profile(): void
     {
         $user = User::factory()->create();

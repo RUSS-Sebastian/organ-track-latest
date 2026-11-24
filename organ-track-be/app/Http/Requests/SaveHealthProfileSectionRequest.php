@@ -182,7 +182,7 @@ class SaveHealthProfileSectionRequest extends FormRequest
 
     private function pastDate(): array
     {
-        return ['date_format:Y-m-d', 'before_or_equal:today'];
+        return ['date_format:Y-m-d', 'before_or_equal:tomorrow'];
     }
 
     /**

@@ -68,6 +68,24 @@ class OpenRouterClientTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_failure_logs_never_contain_the_reply_text(): void
+    {
+        $logged = [];
+        \Illuminate\Support\Facades\Log::listen(function ($event) use (&$logged) {
+            $logged[] = $event->message.json_encode($event->context);
+        });
+
+        $this->fakeReply('{MARKER-xyz not json}');
+        $this->assertNull(app(OpenRouterClient::class)->chatJson('x'));
+
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => ['MARKER-xyz']]]]])]);
+        $this->assertNull(app(OpenRouterClient::class)->chatJson('x'));
+
+        $this->assertNotEmpty($logged);
+        $this->assertStringNotContainsString('MARKER-xyz', implode("
+", $logged));
+    }
+
     private function fakeReply(string $content): void
     {
         Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => $content]]]])]);

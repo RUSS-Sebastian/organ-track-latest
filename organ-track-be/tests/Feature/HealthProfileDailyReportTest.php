@@ -239,6 +239,66 @@ class HealthProfileDailyReportTest extends TestCase
         $this->assertStringNotContainsString('born 1990', $this->lastPrompt());
     }
 
+    public function test_consent_off_then_retry_still_skips_a_removed_organ(): void
+    {
+        $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
+        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
+        HealthReport::whereKey($id)->update(['status' => 'failed']);
+
+        app(HealthProfileService::class)->setConsent($this->user, false);
+
+        $snapshot = HealthReport::findOrFail($id)->profile_snapshot;
+        $this->assertNull($snapshot['summary']);
+        $this->assertSame(['Gall Bladder'], $snapshot['removed']);
+
+        $this->postJson("/api/retry-report/{$id}")->assertOk();
+        $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
+        $this->fakeAi($this->aiOrgans(except: ['Uterus', 'Gall Bladder']));
+        $retried->handle(app(AiReportService::class));
+
+        $this->assertStringContainsString('Return exactly 14 organs', $this->lastPrompt());
+        $report = HealthReport::findOrFail($id);
+        $this->assertSame('completed', $report->status);
+        $this->assertSame(14, $report->organs()->count());
+        $gall = Organ::where('name', 'Gall Bladder')->value('id');
+        $this->assertSame(0, $report->organs()->where('organ_id', $gall)->count());
+    }
+
+    public function test_consent_off_keeps_a_removed_uterus_for_a_female_user(): void
+    {
+        $woman = User::factory()->create(['gender' => 'female']);
+        Sanctum::actingAs($woman);
+        HealthProfile::create([
+            'user_id' => $woman->id, 'consent' => true,
+            'sections' => ['body' => ['birth_year' => 1968], 'operations' => ['removed' => ['uterus_ovaries' => 'yes']]],
+            'section_dates' => ['body' => '2026-11-01'],
+        ]);
+        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
+        HealthReport::whereKey($id)->update(['status' => 'failed']);
+
+        app(HealthProfileService::class)->setConsent($woman, false);
+
+        $this->assertSame(['summary' => null, 'removed' => ['Uterus']], HealthReport::findOrFail($id)->profile_snapshot);
+
+        $this->postJson("/api/retry-report/{$id}")->assertOk();
+        $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
+        $this->fakeAi($this->aiOrgans(except: ['Prostate', 'Uterus']));
+        $retried->handle(app(AiReportService::class));
+
+        $report = HealthReport::findOrFail($id);
+        $this->assertSame(0, $report->organs()->where('organ_id', Organ::where('name', 'Uterus')->value('id'))->count());
+    }
+
+    public function test_clearing_the_profile_wipes_snapshots_completely(): void
+    {
+        $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
+        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
+
+        app(HealthProfileService::class)->clear($this->user);
+
+        $this->assertNull(HealthReport::findOrFail($id)->profile_snapshot);
+    }
+
     public function test_unmarking_resumes_scoring_from_last_score(): void
     {
         $gall = Organ::where('name', 'Gall Bladder')->value('id');

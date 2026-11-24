@@ -22,6 +22,9 @@ class HealthProfileService
     /** Gestation in weeks used to work out the expected due date. */
     private const FULL_TERM_WEEKS = 40;
 
+    /** Weeks after which a pregnancy saved without weeks (so without a due date) is treated as over. */
+    private const EXPIRE_UNDATED_PREGNANCY_WEEKS = 42;
+
     public function get(User $user): ?HealthProfile
     {
         return HealthProfile::where('user_id', $user->id)->first();
@@ -70,7 +73,7 @@ class HealthProfileService
             $profile->consent_at = null;
             $profile->save();
 
-            $this->wipeSnapshots($user);
+            $this->stripSummaries($user);
         });
 
         return $profile;
@@ -108,6 +111,13 @@ class HealthProfileService
         $dueDate = $sexHealth['due_date'] ?? null;
         if (($sexHealth['pregnant'] ?? null) !== 'no' && is_string($dueDate)
             && Carbon::parse($dueDate)->startOfDay()->lt($today)) {
+            return 'pregnancy';
+        }
+
+        // "Pregnant" with no weeks has no due date: treat it as over 42 weeks after it was saved.
+        $savedOn = $profile->section_dates['sex_health'] ?? null;
+        if (($sexHealth['pregnant'] ?? null) === 'yes' && ! is_string($dueDate) && is_string($savedOn)
+            && Carbon::parse($savedOn)->startOfDay()->addWeeks(self::EXPIRE_UNDATED_PREGNANCY_WEEKS)->lt($today)) {
             return 'pregnancy';
         }
 
@@ -159,6 +169,20 @@ class HealthProfileService
 
         // A new row has its database defaults (consent false) only after a reload.
         return $profile->wasRecentlyCreated ? $profile->refresh() : $profile;
+    }
+
+    /** Consent off: drop the AI summary from each snapshot but keep the removed-organ list. */
+    private function stripSummaries(User $user): void
+    {
+        HealthReport::where('user_id', $user->id)
+            ->whereNotNull('profile_snapshot')
+            ->each(function (HealthReport $report) {
+                $removed = $report->profile_snapshot['removed'] ?? [];
+                $report->profile_snapshot = is_array($removed) && $removed !== []
+                    ? ['summary' => null, 'removed' => array_values($removed)]
+                    : null;
+                $report->save();
+            });
     }
 
     private function wipeSnapshots(User $user): void

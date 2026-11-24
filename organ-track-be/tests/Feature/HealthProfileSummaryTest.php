@@ -194,6 +194,17 @@ class HealthProfileSummaryTest extends TestCase
         $this->assertStringNotContainsString('at night', $womanSummary);
     }
 
+    public function test_pregnancy_without_weeks_expires_42_weeks_after_the_step_date(): void
+    {
+        $old = $this->user();
+        $this->profile($old, ['sex_health' => ['pregnant' => 'yes', 'pcos' => 'yes']], ['sex_health' => '2025-11-01']);
+        $this->assertStringNotContainsStringIgnoringCase('pregnan', $this->build($old));
+
+        $recent = $this->user();
+        $this->profile($recent, ['sex_health' => ['pregnant' => 'yes', 'pcos' => 'yes']], ['sex_health' => '2026-10-01']);
+        $this->assertStringContainsStringIgnoringCase('pregnan', $this->build($recent));
+    }
+
     public function test_pregnancy_past_due_date_is_left_out(): void
     {
         $past = $this->user();

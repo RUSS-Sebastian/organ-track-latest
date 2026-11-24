@@ -447,7 +447,7 @@ class HealthProfileSummary
             if ($pregnant === 'not_sure') {
                 $notSure[] = 'pregnancy';
             }
-            if ($pregnant === 'yes' && ! $this->pastDue($data['due_date'] ?? null, $today)) {
+            if ($pregnant === 'yes' && ! $this->pastDue($data['due_date'] ?? null, $date, $today)) {
                 $parts[] = $this->pregnancy($data, $date, $today);
             }
             if (($data['breastfeeding'] ?? null) === 'yes') {
@@ -528,9 +528,16 @@ class HealthProfileSummary
     }
 
     /** Past the expected due date: the pregnancy is left out until the user answers again. */
-    private function pastDue(mixed $dueDate, Carbon $today): bool
+    private function pastDue(mixed $dueDate, ?string $savedOn, Carbon $today): bool
     {
         $due = $this->parseDate($dueDate);
+
+        // No due date (weeks left empty): the pregnancy is over 42 weeks after it was saved.
+        if ($due === null) {
+            $saved = $this->parseDate($savedOn);
+
+            return $saved !== null && $saved->copy()->addWeeks(42)->lt($today);
+        }
 
         return $due !== null && $due->lt($today);
     }

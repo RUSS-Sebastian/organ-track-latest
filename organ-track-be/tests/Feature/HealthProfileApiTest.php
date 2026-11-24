@@ -233,6 +233,16 @@ class HealthProfileApiTest extends TestCase
         $this->putSection('sex_health', ['pregnancy_weeks' => 1, 'menopause_age' => 20])->assertOk();
     }
 
+    public function test_reading_date_may_be_one_day_ahead_of_the_server(): void
+    {
+        $this->signIn();
+
+        $tomorrow = now()->addDay()->toDateString();
+        $this->putSection('readings', ['bp' => ['systolic' => 120, 'date' => $tomorrow]])->assertOk();
+        $this->putSection('readings', ['bp' => ['systolic' => 120, 'date' => now()->addDays(2)->toDateString()]])
+            ->assertStatus(422);
+    }
+
     public function test_partial_readings_are_allowed(): void
     {
         $this->signIn();
@@ -450,6 +460,21 @@ class HealthProfileApiTest extends TestCase
         // Due today: not yet.
         $profile->update(['sections' => ['sex_health' => ['pregnant' => 'yes', 'due_date' => '2026-11-23']]]);
         $this->assertNull($this->getJson('/api/health-profile')->json('reminder'));
+    }
+
+    public function test_pregnancy_without_weeks_asks_for_an_update_after_42_weeks(): void
+    {
+        $user = $this->signIn();
+        $this->travelTo('2026-11-23 10:00:00');
+        $profile = HealthProfile::create([
+            'user_id' => $user->id,
+            'sections' => ['sex_health' => ['pregnant' => 'yes']],
+            'section_dates' => ['sex_health' => '2026-10-01'],
+        ]);
+        $this->assertNull($this->getJson('/api/health-profile')->json('reminder'));
+
+        $profile->update(['section_dates' => ['sex_health' => '2025-11-01']]);
+        $this->assertSame('pregnancy', $this->getJson('/api/health-profile')->json('reminder'));
     }
 
     public function test_dismiss_creates_the_row_when_missing(): void
