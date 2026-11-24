@@ -44,11 +44,11 @@ export function lbToKg(lb) {
   return n === null ? null : round1(n * KG_PER_LB);
 }
 
-/** Blood sugar to mg/dL. unit is "mg_dl" (default) or "mmol_l". */
+/** Blood sugar to mg/dL (mmol/L gives a whole number, so 22.2 is 400 not 399.6). unit is "mg_dl" (default) or "mmol_l". */
 export function sugarToMgDl(value, unit) {
   const n = toNumber(value);
   if (n === null) return null;
-  return unit === "mmol_l" ? round1(n * MG_DL_PER_MMOL_SUGAR) : round1(n);
+  return unit === "mmol_l" ? Math.round(n * MG_DL_PER_MMOL_SUGAR) : round1(n);
 }
 
 /** Total cholesterol to mg/dL. unit is "mg_dl" (default) or "mmol_l". */

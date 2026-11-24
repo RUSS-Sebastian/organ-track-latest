@@ -263,3 +263,10 @@ test("stripPaths removes the given top-level and nested answers", () => {
   stripPaths(input, ["a.b"]);
   assert.deepEqual(input, { a: { b: 1 } }, "the input is not changed");
 });
+
+test("sugar typed in mmol/L is stored as whole mg/dL so the warning matches the spec", () => {
+  assert.equal(sugarToMgDl(22.2, "mmol_l"), 400);
+  assert.equal(sugarWarning(sugarToMgDl(22.2, "mmol_l")), "today");
+  assert.equal(sugarWarning(sugarToMgDl(3.9, "mmol_l")), null);
+  assert.equal(sugarWarning(sugarToMgDl(13.9, "mmol_l")), "soon");
+});

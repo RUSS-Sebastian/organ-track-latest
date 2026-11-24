@@ -202,12 +202,12 @@ npm run dev            # Vite dev server, http://localhost:5173
 
 ## 7. Build and quality commands
 
-| Command | Where | What it does | Status on 2026-11-20 (tests and routes: 2026-11-22) |
+| Command | Where | What it does | Status on 2026-11-24 |
 |---|---|---|---|
 | `npm run dev` | fe | Vite dev server | — |
 | `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
-| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 8 problems (7 errors, 1 warning) |
+| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 9 problems (8 errors, 1 warning), all in files the health profile branch did not touch (2026-11-24) |
 | `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 272 passed (2026-11-24) |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
 | `php artisan route:list --except-vendor` | be | Show all routes | ✅ 38 routes (2026-11-24) |
