@@ -69,7 +69,8 @@ export default function Login() {
     try {
       const res = await api.post("/login", { email: formData.email, password: formData.password });
       await completeLogin(res.data.token, setToken);
-      navigate("/");
+      // A new account starts on the optional health profile ("Finish later" goes Home).
+      navigate(justRegistered ? "/health-profile" : "/");
     } catch (err) {
       const status = err.response?.status;
       if (!err.response) setApiError("network");

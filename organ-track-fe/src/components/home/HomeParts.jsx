@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, CircleCheckBig, ClipboardCheck } from "lucide-react";
+import { ArrowRight, Baby, ChevronRight, CircleCheckBig, ClipboardCheck, ClipboardPlus, RefreshCw, Scissors, X } from "lucide-react";
 import { formatNumber } from "../landing/content";
 import { statusStyles } from "../landing/styles";
 import { StatusPill } from "../landing/ui";
@@ -99,7 +99,7 @@ export function SummaryCard({ lang, counts, updatedLabel, statusLabels }) {
 /** Segmented filter: All / Needs attention / Moderate / Good, with counts. */
 export function StatusFilter({ lang, value, onChange, counts, statusLabels }) {
   const options = [
-    ["all", tr(hText.all, lang), counts.good + counts.moderate + counts.attention],
+    ["all", tr(hText.all, lang), counts.all ?? counts.good + counts.moderate + counts.attention],
     ["attention", statusLabels.attention, counts.attention],
     ["moderate", statusLabels.moderate, counts.moderate],
     ["good", statusLabels.good, counts.good],
@@ -132,6 +132,7 @@ export function StatusFilter({ lang, value, onChange, counts, statusLabels }) {
 
 /** One organ: picture, name, score, status and a small bar. Opens the organ page. */
 export function OrganCard({ lang, organ, statusLabel }) {
+  if (organ.removed) return <RemovedOrganCard lang={lang} organ={organ} />;
   const style = statusStyles[organ.statusKey];
   const Icon = organ.icon;
   const hasScore = typeof organ.score === "number";
@@ -173,6 +174,91 @@ export function OrganCard({ lang, organ, statusLabel }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+/** An organ taken out in an operation: muted, no score or status. Still opens the organ page. */
+function RemovedOrganCard({ lang, organ }) {
+  const Icon = organ.icon;
+  return (
+    <Link
+      data-organ-card
+      to={`/each-organ/${organ.id}`}
+      aria-label={tr(hText.removedAria, lang, { name: organ.label })}
+      className="group flex h-full flex-col rounded-3xl border border-dashed border-[#C9D6CF] bg-[#F4F7F5] p-4 transition-colors duration-300 hover:border-brand-300 sm:p-5"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/80">
+          {organ.image ? (
+            <img src={organ.image} alt="" width="52" height="52" loading="lazy" decoding="async" className="h-[52px] w-[52px] object-contain opacity-45 grayscale" />
+          ) : (
+            Icon && <Icon size={28} className="text-muted" aria-hidden="true" />
+          )}
+        </span>
+        <ChevronRight size={20} className="mt-1 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+      </div>
+
+      <p className={`mt-3 font-bold text-body ${lang === "mm" ? "text-[1rem] leading-[1.6]" : "text-[1.05rem] leading-snug"}`}>
+        {organ.label}
+      </p>
+
+      <div className="mt-auto pt-3">
+        <p className={`flex items-start gap-1.5 text-sm font-semibold text-muted ${lang === "mm" ? "leading-[1.7]" : "leading-snug"}`}>
+          <Scissors size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          {tr(hText.removed, lang)}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
+const REMINDER_ICONS = { start: ClipboardPlus, review: RefreshCw, pregnancy: Baby };
+
+/**
+ * Health profile reminder (start / review / pregnancy). Start and review can be
+ * dismissed; the pregnancy one only offers "Update".
+ */
+export function HealthReminder({ lang, kind, to, onDismiss }) {
+  const text = hText.reminder[kind];
+  if (!text) return null;
+  const Icon = REMINDER_ICONS[kind];
+  const canDismiss = kind !== "pregnancy";
+  return (
+    <section
+      aria-labelledby="hp-reminder-title"
+      className="flex flex-col gap-4 rounded-3xl border border-brand-200 bg-brand-50 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-700">
+          <Icon size={24} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="hp-reminder-title" className={`text-lg font-bold text-ink ${lang === "mm" ? "leading-[1.7]" : "leading-snug"}`}>
+            {tr(text.title, lang)}
+          </h2>
+          <p className={`mt-1 text-body ${lang === "mm" ? "leading-[1.8]" : "leading-relaxed"}`}>{tr(text.text, lang)}</p>
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+        <Link
+          to={to}
+          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand-700 px-6 font-semibold text-white transition-colors duration-200 hover:bg-brand-800 sm:flex-none"
+        >
+          {tr(text.action, lang)}
+          <ArrowRight size={19} aria-hidden="true" />
+        </Link>
+        {canDismiss && (
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-body transition-colors duration-200 hover:text-ink sm:flex-none"
+          >
+            <X size={19} aria-hidden="true" />
+            {tr(hText.reminderDismiss, lang)}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 

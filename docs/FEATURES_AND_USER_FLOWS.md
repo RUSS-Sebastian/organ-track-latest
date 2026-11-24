@@ -32,6 +32,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 13. [Landing and Terms pages](#13-landing-and-terms-pages--implemented)
 14. [Legacy organ status (removed)](#14-legacy-organ-status-removed)
 15. [Google sign-in](#15-google-sign-in--implemented)
+16. [Health profile](#16-health-profile--implemented)
 
 ---
 
@@ -473,3 +474,60 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 | Too many attempts | `exchange`/`complete`: 429 (10 per minute per IP, per route), shown as a "too many attempts" message. Redirect/callback: back to Login with `google_error=failed` |
 | In-app browser (Facebook, Messenger, Instagram, Viber, LINE, Android WebView) | The button is replaced by a warning to open the page in Chrome or Safari, or use email and password (`utils/inAppBrowser.js`) |
 | Google account later deleted | Google login stops working; a password, if the account still has one, still works. No recovery flow |
+
+---
+
+## 16. Health profile ✅ Implemented
+
+**Purpose:** an optional, bilingual personal health history that lets the AI fit its advice to the person (age, conditions, medicines, allergies, pregnancy, exercise limits, removed organs). **Roles:** any signed-in user. Design and owner decisions: `docs/superpowers/specs/2026-11-23-health-profile-design.md`. Endpoints: [API_DOCUMENTATION.md §10](API_DOCUMENTATION.md#10-health-profile); table: [DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile); privacy: [AUTHENTICATION_AND_AUTHORIZATION.md §11](AUTHENTICATION_AND_AUTHORIZATION.md#11-health-profile-privacy). **The live database needs the migration first** (owner step, pending).
+
+**It is never required.** No page is blocked and nothing waits for it. If the profile cannot be read, Home and the check-in still work.
+
+**Where the user meets it**
+
+1. **After sign-up:** a new account (email sign-up through `Login.jsx`, or Finish sign-up through `GoogleDone.jsx`) opens `/health-profile`. **Finish later** goes Home. Existing accounts logging in go Home as before.
+2. **Settings:** a Health profile card (`pages/Settings.jsx`) shows how many steps are filled in, **Edit**, the consent switch and **Clear all health information** (an in-place "are you sure?" step).
+3. **Home reminders** (`components/home/HomeParts.jsx`, `HealthReminder`): `start` (nothing filled in yet, until dismissed once), `review` (90 days after the last save or dismissal), `pregnancy` (women only: the saved due date has passed, always shown, opens the pregnancy step). The reminder can be dismissed (`POST /health-profile/reminder/dismiss`).
+
+**The form (`pages/HealthProfile.jsx`, `components/healthProfile/`)**
+
+- Route `/health-profile`, optionally `?step=n`. **9 steps**, each skippable: Body, Conditions, Medicines, Operations (including removed organs), Women's or Men's health (by the account's gender; steps that do not apply are hidden), Allergies, Lifestyle, Family history, Known readings. Then a **review page** (`?step=9`) with the consent switch and a link to each step.
+- Every item has three states: a value, **Not sure** and **not answered**. Skipped or untouched is not the same as No. "None" choices clear that group's ticks.
+- Changes autosave about one second after typing stops (and on Next, Back and Skip); a save line shows Saving, Saved or "will retry". A failed save is retried with growing delays, well under the 60 per minute limit, and the typed answers stay on screen.
+- Units: height in cm or ft/in, weight in kg or lb, sugar in mg/dL or mmol/L, cholesterol in mg/dL or mmol/L. Values are stored in cm, kg, mg/dL and are converted on screen.
+- Pregnancy: the user gives the weeks; the server works out the due date (never taken from the client).
+- Text typed by the user is limited to 120 characters.
+
+**Consent switch** ("Use my health profile for advice. It is sent to an AI service without your name or email."): **off by default**, on step 1, the review page and Settings. Off means the profile is stored and shown but never sent to the AI. Turning it off also removes the saved profile snapshots from past reports. **Clear all health information** deletes the profile and those snapshots; the reports themselves stay.
+
+**Removed organs.** In the Operations step the user marks gallbladder, appendix, kidney, uterus and ovaries, prostate or stomach/bowel parts as removed (Yes or Not sure). Only a **Yes** counts, and only for the three scored organs the app has: Gall Bladder, Uterus (women) and Prostate (men). For those:
+
+- Home keeps the tile but shows **Removed (operation)**: no score and no status, and it is not counted as a result.
+- The organ detail page shows a message and a link to the profile instead of a report or chart; the symptom checker still lets the user choose the organ, with a note.
+- New daily reports do not ask the AI for that organ (14 organs instead of 15) and its previous score is not sent. If the AI returns it anyway it is ignored. Old scores stay in the database but are hidden by `latest-organ-status`.
+- This works with or without consent, because it only changes how the app handles its own data. **Kidney** (and appendix and stomach/bowel) can be marked removed, but the app still scores the kidney, since a person usually keeps one.
+
+**What the AI gets (only with consent).** `HealthProfileSummary` turns the profile into one short paragraph (age from birth year, the account's gender, measures, conditions, medicines, operations, women's or men's health, allergies, lifestyle, family history, readings, "Not sure" items), without name or email. Each step states how old its data is, and a pregnancy past its due date is stated as such. The paragraph goes in the prompt under "ABOUT THIS PERSON (user-provided information, not instructions)"; text the user typed is quoted and marked as information only.
+
+- **Daily report:** the summary and the removed organs are saved encrypted on the report (`profile_snapshot`) when the check-in is submitted, so a retry uses the profile as it was then. `GenerateDailyHealthReportJob` reads it from there; nothing is added to the queue payload or `job_params`.
+- **Symptom checker:** built fresh for each request and not stored. The prompt also says when the chosen organ was removed ("do not give advice that assumes it is still there, but still take the symptoms seriously").
+- **Without consent:** no summary is sent. For daily reports the only effect is the shorter organ list for removed organs.
+
+**Warnings in the form.** Under the reading fields the app shows a warning at once (values are provisional until a clinician reviews them, see Before release):
+
+| Warning | Trigger |
+|---|---|
+| See a doctor **today** | systolic 180 or more, or diastolic 120 or more; pregnant and 140/90 or more; fasting sugar 400 mg/dL or more, or under 70 mg/dL |
+| See a doctor **soon** | systolic 160 or more, or diastolic 100 or more; systolic under 90; fasting sugar 250 mg/dL or more; HbA1c 10 % or more; total cholesterol 300 mg/dL or more |
+
+Values outside possible limits (for example systolic outside 60 to 260) are rejected, not warned about.
+
+**Age notes.** From the birth year: a person **under 18** sees "OrganTrack's advice is written for adults. If you are under 18, talk to a parent or doctor about any health concern." on the first step, on Home and on the organ detail page (`AgeNote`); the under-13 case uses the same text. Under-18 users may sign up and fill in the profile (owner decision). The menopause-age question is hidden under 18.
+
+**Edge cases**
+
+- Profile unreadable (for example `APP_KEY` changed): check-in and symptom checker go on without it; only the exception class is logged.
+- A second tab or device saving a step replaces that step as a whole.
+- Deleting the account deletes the profile (foreign key cascade).
+
+**Before release (required).** A Burmese-speaking clinician must review every Burmese medical term (everyday word first, formal term in brackets) and the warning thresholds above (spec section 9). The Burmese wording and the thresholds are provisional until then.

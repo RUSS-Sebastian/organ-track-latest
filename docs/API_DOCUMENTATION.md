@@ -65,6 +65,11 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | Symptom tracking | GET | [`/tracks`](#get-tracks) | Bearer |
 | Symptom tracking | PUT | [`/tracks/{id}`](#put-tracksid) | Bearer |
 | Symptom tracking | DELETE | [`/tracks/{id}`](#delete-tracksid) | Bearer |
+| Health profile | GET | [`/health-profile`](#10-health-profile) | Bearer |
+| Health profile | PUT | [`/health-profile/sections/{section}`](#10-health-profile) | Bearer |
+| Health profile | PUT | [`/health-profile/consent`](#10-health-profile) | Bearer |
+| Health profile | DELETE | [`/health-profile`](#10-health-profile) | Bearer |
+| Health profile | POST | [`/health-profile/reminder/dismiss`](#10-health-profile) | Bearer |
 | Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
 | Diagnostics | GET | [`/test`](#get-test) | Public |
 
@@ -348,6 +353,7 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 - Keys are AI organ names converted to camelCase. The gender organ appears as `prostate` / `uterus`. The template keys `maleOrgan` / `femaleOrgan` stay `null`.
 - Status: score ≥ 75 → `Good`, ≥ 60 → `Moderate`, else `Needs Attention`.
 - With no report: `gender` and `reportDate` are `null` and every organ is `null`.
+- `removedOrgans` (added 2026-11-24, additive): list of organ keys, in the same camelCase as `organHealth`, that the user says were removed by an operation (`gallBladder`, `uterus`, `prostate`; the uterus applies to women and the prostate to men only). Each listed organ is `null` in `organHealth` even if an older report has a score, and `prostate` also nulls `maleOrgan`, `uterus` also nulls `femaleOrgan`. It is `[]` without a profile and applies with or without consent (it only changes how the app shows its own data). If the profile cannot be read the list is empty and the endpoint still answers (only the exception class is logged).
 - `score` and `reportDate` were added on 2026-11-21 (additive). The endpoint no longer logs every user's scores.
 
 ### GET `/organ-report/{organId}`
@@ -496,7 +502,45 @@ Responses visible in the code: **422** validation; **500** `{"success":false,"me
 
 ---
 
-## 10. Diagnostics (public)
+## 10. Health profile
+
+`HealthProfileController`, all inside `auth:sanctum` and scoped to the caller (no id in any route). One shared throttle bucket, `throttle:60,1,health-profile` (60 requests per minute), because the form autosaves about once a second. Design: `docs/superpowers/specs/2026-11-23-health-profile-design.md`; rules: [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented). **The table does not exist in the live DB until the owner runs the migration** ([DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile)).
+
+Every endpoint answers **200** with the same shape (even the first save that creates the row):
+
+```json
+{ "consent": false,
+  "sections": { "body": { "birth_year": 1980, "height_cm": 165 }, "…": {} },
+  "section_dates": { "body": "2026-11-24" },
+  "completed_sections": 1,
+  "reminder": "start",
+  "removed_organs": ["Gall Bladder"] }
+```
+
+- With no profile, `sections` and `section_dates` are `{}`, `completed_sections` is 0 and `consent` is `false`.
+- `sections` holds only the sections the user has saved; each is returned exactly as stored (empty ones as `{}`).
+- `reminder` is `"start"` (nothing saved and not dismissed), `"review"` (90 days since the last save or dismissal), `"pregnancy"` (the saved due date has passed and the user did not answer `pregnant: "no"`; always shown, even after a dismissal) or `null`.
+- `removed_organs`: names (as in `organs.name`) of scored organs the user says were removed (`Gall Bladder`, `Uterus` for women, `Prostate` for men).
+- Never part of `/me`.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| GET `/health-profile` | none | The caller's profile, or the empty one |
+| PUT `/health-profile/sections/{section}` | `{"data": {…}}` | `{section}` is one of `body`, `conditions`, `medicines`, `operations`, `sex_health`, `allergies`, `lifestyle`, `family`, `readings`; any other value is **404**. Replaces that section and stamps today's date in `section_dates` |
+| PUT `/health-profile/consent` | `{"consent": true\|false}` | `consent` required, boolean (**422** otherwise). Turning it **off** also sets `profile_snapshot` to `null` on all of the user's reports |
+| DELETE `/health-profile` | none | Deletes the row and wipes all `profile_snapshot` values; answers with the empty profile |
+| POST `/health-profile/reminder/dismiss` | none | Stores the dismissal time (creates the row if needed) |
+
+**Section validation (422)**
+
+- `data` is required and an array (`{}` is allowed: it records "step done, nothing entered").
+- **JSON numbers only** (strict): `"170"` for `height_cm` is rejected, `170` is accepted.
+- **Unknown keys are rejected at every level**, so a typo or an extra field never reaches the database. `due_date` is never accepted: the server works it out from `pregnancy_weeks` (weeks given, today plus the weeks left to 40) and keeps the stored date when the same weeks are sent again.
+- Ranges: `birth_year` 1900 to this year; `height_cm` 50 to 250; `weight_kg` 10 to 300; `waist_cm` 40 to 200; `pregnancy_weeks` 1 to 42; `menopause_age` 20 to 70; alcohol `days_per_week` 0 to 7; blood pressure systolic 60 to 260, diastolic 30 to 160 and lower than the systolic value; `readings.sugar.fasting_mg_dl` 20 to 900; `hba1c` 3 to 20; `readings.cholesterol.total_mg_dl` 50 to 1000 (readings are stored in mg/dL and %; the app converts mmol/L).
+- Yes/no items accept `yes`, `no`, `not_sure`; free text is limited to 120 characters; reading dates must be `Y-m-d` and not in the future.
+- The error message names the field, never the value that was sent.
+
+## 11. Diagnostics (public)
 
 ### GET `/test`
 

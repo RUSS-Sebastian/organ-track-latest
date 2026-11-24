@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, FileText, Info, Languages, Loader2, LogOut, Mail, PencilLine } from "lucide-react";
+import { Check, ChevronRight, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2 } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { UserAvatar } from "../components/app/AppNav";
@@ -9,6 +9,11 @@ import { btnSecondary } from "../components/landing/styles";
 import { Dialog } from "../components/questions/QuestionParts";
 import { tr } from "../components/questions/questionsText";
 import { LANGUAGES, stText } from "../components/settings/settingsText";
+import ConsentSwitch from "../components/healthProfile/ConsentSwitch";
+import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
+import { stepsDone } from "../components/healthProfile/profileEntry";
+import { STEPS } from "../components/healthProfile/profileSchema";
+import { formatNumber } from "../components/landing/content";
 
 const card = "rounded-3xl border border-line bg-white p-5 sm:p-6";
 const rowLink =
@@ -27,7 +32,174 @@ function RowIcon({ icon, tone = "brand" }) {
   );
 }
 
-/** /settings: profile summary, language, about and log out. */
+const dangerBtn =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C62828] px-6 text-[1.0625rem] font-semibold text-white transition-colors duration-200 hover:bg-[#A61F1F] disabled:opacity-70";
+
+/**
+ * Health profile: steps filled in, Edit, the consent switch and "Clear all"
+ * with a confirm step in place. A failed load counts as "no profile".
+ */
+function HealthProfileCard({ lang }) {
+  const isMm = lang === "mm";
+  const [profile, setProfile] = useHealthProfile();
+  const data = profile.data;
+  const done = stepsDone(data);
+  const total = STEPS.length;
+  const consent = Boolean(data?.consent);
+
+  const [consentState, setConsentState] = useState({ busy: false, error: false });
+  // null | { busy, error }: the in-place "are you sure?" step of Clear all
+  const [clearing, setClearing] = useState(null);
+  const [cleared, setCleared] = useState(false);
+  const confirmRef = useRef(null);
+  const clearBtnRef = useRef(null);
+  const confirmOpen = clearing !== null;
+
+  useEffect(() => {
+    if (confirmOpen) confirmRef.current?.focus();
+  }, [confirmOpen]);
+
+  const changeConsent = (next) => {
+    setConsentState({ busy: true, error: false });
+    api
+      .put("/health-profile/consent", { consent: next })
+      .then((res) => {
+        setProfile({ loaded: true, data: res.data });
+        setConsentState({ busy: false, error: false });
+      })
+      .catch(() => setConsentState({ busy: false, error: true }));
+  };
+
+  const cancelClear = () => {
+    setClearing(null);
+    // Put focus back on the button that opened the confirm step.
+    requestAnimationFrame(() => clearBtnRef.current?.focus());
+  };
+
+  const confirmClear = () => {
+    setClearing({ busy: true, error: false });
+    api
+      .delete("/health-profile")
+      .then((res) => {
+        setProfile({ loaded: true, data: res.data });
+        setClearing(null);
+        setCleared(true);
+      })
+      .catch(() => setClearing({ busy: false, error: true }));
+  };
+
+  const canClear = done > 0 || consent;
+
+  return (
+    <section aria-labelledby="health-title" className={card}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-4">
+          <RowIcon icon={HeartPulse} />
+          <div className="min-w-0">
+            <h2 id="health-title" className="text-lg font-bold text-ink">
+              {tr(stText.healthTitle, lang)}
+            </h2>
+            <p className={`mt-1 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>{tr(stText.healthHint, lang)}</p>
+          </div>
+        </div>
+        <Link to="/health-profile" className={`${btnSecondary} w-full shrink-0 sm:w-auto`}>
+          <PencilLine size={19} aria-hidden="true" />
+          {tr(done > 0 ? stText.healthEdit : stText.healthStart, lang)}
+        </Link>
+      </div>
+
+      {!profile.loaded ? (
+        <div aria-hidden="true" className="mt-5 animate-pulse space-y-3 motion-reduce:animate-none">
+          <div className="h-5 w-48 rounded-full bg-[#EEF2F0]" />
+          <div className="h-2.5 w-full rounded-full bg-[#EEF2F0]" />
+          <div className="h-40 w-full rounded-3xl bg-[#F4F8F6]" />
+        </div>
+      ) : (
+        <>
+          <div className="mt-5">
+            <p className="font-semibold text-ink">
+              {tr(stText.healthSteps, lang, { n: formatNumber(done, lang), total: formatNumber(total, lang) })}
+            </p>
+            <div className="mt-2 grid grid-cols-9 gap-1" aria-hidden="true">
+              {STEPS.map((step, i) => (
+                <span key={step.key} className={`h-2.5 rounded-full ${i < done ? "bg-brand-600" : "bg-line"}`} />
+              ))}
+            </div>
+          </div>
+
+          {cleared && (
+            <p role="status" className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-50 p-3 text-brand-900">
+              <Check size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              {tr(stText.healthCleared, lang)}
+            </p>
+          )}
+
+          <div className="mt-5">
+            <ConsentSwitch
+              id="settings-consent"
+              consent={consent}
+              onChange={changeConsent}
+              busy={consentState.busy}
+              error={consentState.error}
+            />
+          </div>
+
+          {canClear && !confirmOpen && (
+            <button
+              ref={clearBtnRef}
+              type="button"
+              onClick={() => {
+                setCleared(false);
+                setClearing({ busy: false, error: false });
+              }}
+              className="mt-4 flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[#FFF5F5]"
+            >
+              <RowIcon icon={Trash2} tone="danger" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-[#B91C1C]">{tr(stText.healthClear, lang)}</span>
+                <span className="block text-sm text-body">{tr(stText.healthClearHint, lang)}</span>
+              </span>
+            </button>
+          )}
+
+          {confirmOpen && (
+            <div
+              ref={confirmRef}
+              tabIndex={-1}
+              role="group"
+              aria-labelledby="health-clear-title"
+              aria-describedby="health-clear-text"
+              className="mt-4 rounded-3xl border-2 border-[#F3C4C4] bg-[#FFF7F7] p-5"
+            >
+              <h3 id="health-clear-title" className={`text-lg font-extrabold text-ink ${isMm ? "leading-[1.7]" : ""}`}>
+                {tr(stText.healthClearTitle, lang)}
+              </h3>
+              <p id="health-clear-text" className={`mt-2 text-body ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>
+                {tr(stText.healthClearText, lang)}
+              </p>
+              {clearing.error && (
+                <p role="alert" className="mt-3 rounded-2xl bg-white p-3 text-[#B91C1C]">
+                  {tr(stText.healthClearFailed, lang)}
+                </p>
+              )}
+              <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
+                <button type="button" onClick={cancelClear} disabled={clearing.busy} className={`${btnSecondary} sm:flex-1`}>
+                  {tr(stText.cancel, lang)}
+                </button>
+                <button type="button" onClick={confirmClear} disabled={clearing.busy} className={`${dangerBtn} sm:flex-1`}>
+                  {clearing.busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <Trash2 size={20} aria-hidden="true" />}
+                  {tr(stText.healthClearYes, lang)}
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** /settings: profile summary, health profile, language, about and log out. */
 export default function Settings() {
   const navigate = useNavigate();
   const { user, refreshUser, setToken } = useUser();
@@ -119,6 +291,8 @@ export default function Settings() {
           </div>
           <p className="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-muted">{tr(stText.genderNote, lang)}</p>
         </section>
+
+        <HealthProfileCard lang={lang} />
 
         {/* Language */}
         <section aria-labelledby="language-title" className={card}>

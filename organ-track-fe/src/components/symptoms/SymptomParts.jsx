@@ -109,13 +109,14 @@ export function DraftCard({ lang, draft, visual, onContinue, onDiscard }) {
 }
 
 /** One organ in the picker. */
-export function OrganPickCard({ lang, visual, hasDraft, onPick }) {
+export function OrganPickCard({ lang, visual, hasDraft, removed = false, onPick }) {
+  const label = tr(sText.startFor, lang, { organ: visual.label });
   return (
     <button
       type="button"
       data-organ-pick
       onClick={onPick}
-      aria-label={tr(sText.startFor, lang, { organ: visual.label })}
+      aria-label={removed ? `${label}. ${tr(sText.removedNote, lang)}` : label}
       className="group flex h-full w-full flex-col items-center gap-2.5 rounded-3xl border border-line bg-white px-2 py-4 text-center transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_20px_40px_-28px_rgba(15,45,34,0.5)] sm:gap-3 sm:p-5"
     >
       <OrganThumb visual={visual} size={52} />
@@ -123,6 +124,11 @@ export function OrganPickCard({ lang, visual, hasDraft, onPick }) {
       {hasDraft && (
         <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-semibold text-brand-800">
           {tr(sText.inProgress, lang)}
+        </span>
+      )}
+      {removed && (
+        <span className={`text-xs font-semibold text-muted sm:text-sm ${lang === "mm" ? "leading-[1.7]" : "leading-snug"}`}>
+          {tr(sText.removedNote, lang)}
         </span>
       )}
     </button>

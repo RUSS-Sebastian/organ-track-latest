@@ -10,6 +10,7 @@ use App\Models\QuestionOption;
 use App\Models\User;
 use App\Models\UserAnswer;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -18,8 +19,10 @@ use Illuminate\Support\Facades\Log;
  */
 class DailyCheckInService
 {
-    public function __construct(private OrganScoreService $organScores)
-    {
+    public function __construct(
+        private OrganScoreService $organScores,
+        private HealthProfileSummary $profileSummary,
+    ) {
     }
 
     /**
@@ -51,10 +54,13 @@ class DailyCheckInService
 
         $prevScores = $this->previousScores($user, $genderOrgan);
 
+        // The profile as it is now: a retry uses this, not the later profile.
+        $snapshot = $this->profileSnapshot($user, $reportDate);
+
         // Save the answers and the pending HealthReport together, so a
         // rejected submission leaves no answers behind.
         try {
-            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan) {
+            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot) {
                 foreach ($answerRows as $row) {
                     UserAnswer::create($row);
                 }
@@ -68,6 +74,7 @@ class DailyCheckInService
                         'prevScores'  => $prevScores,
                         'genderOrgan' => $genderOrgan,
                     ]),
+                    'profile_snapshot' => $snapshot,
                 ]);
             });
         } catch (UniqueConstraintViolationException $e) {
@@ -86,6 +93,35 @@ class DailyCheckInService
         Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
         return $healthReport;
+    }
+
+    /**
+     * The encrypted snapshot saved on the report: the AI summary (null without
+     * consent) and the scored organs the user had removed. Null when there is
+     * nothing to keep, so users without a profile are unaffected.
+     *
+     * @return array{summary: ?string, removed: list<string>}|null
+     */
+    private function profileSnapshot(User $user, string $reportDate): ?array
+    {
+        // The profile is optional: if it cannot be read (e.g. APP_KEY changed) the
+        // check-in goes on without it. Log the class only, never the message.
+        try {
+            $snapshot = $this->profileSummary->snapshot($user, Carbon::parse($reportDate));
+        } catch (\Throwable $e) {
+            Log::warning('submitDaily: profile snapshot skipped', [
+                'user_id' => $user->id,
+                'error' => get_class($e),
+            ]);
+
+            return null;
+        }
+
+        if ($snapshot['summary'] === null && $snapshot['removed'] === []) {
+            return null;
+        }
+
+        return $snapshot;
     }
 
     private function reportFor(int $userId, string $reportDate): ?HealthReport
