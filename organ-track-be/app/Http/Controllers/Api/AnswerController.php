@@ -131,18 +131,27 @@ class AnswerController extends Controller
         $today = $request->query('today'); // YYYY-MM-DD from user device
 
 
-        // Count of active Daily questions
-        $totalDailyQuestions = Question::where('category_type', 'Daily')
+        // Active Daily questions that apply to this user's gender
+        $applicableIds = Question::where('category_type', 'Daily')
             ->where('is_active', true) // tinyint 1
-            ->count();
+            ->forGender($request->user()->gender)
+            ->pluck('id');
+        $totalDailyQuestions = $applicableIds->count();
 
-        // Count of today's answers by this user for Daily questions
+        // Count of today's answers by this user to those questions
         $todayAnswersCount = UserAnswer::where('user_id', $userId)
             ->whereNull('ai_report_id') // only Daily questions
+            ->whereIn('question_id', $applicableIds)
             ->whereDate('answered_date', $today)
             ->count();
 
-        $answeredToday = $todayAnswersCount >= $totalDailyQuestions;
+        // Today's report already exists (e.g. the user changed gender after
+        // submitting): the day is done, a second submit would only get a 409.
+        $hasReportToday = HealthReport::where('user_id', $userId)
+            ->where('report_date', $today)
+            ->exists();
+
+        $answeredToday = $hasReportToday || $todayAnswersCount >= $totalDailyQuestions;
 
         return response()->json([
             'answered_today' => $answeredToday,

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\HealthReport;
+use App\Models\User;
+use App\Services\HealthProfileService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class OrganScoreController extends Controller
 {
@@ -33,9 +36,10 @@ class OrganScoreController extends Controller
      * still being prepared (no organs yet) is skipped, so Home keeps showing
      * the previous results instead of going empty.
      */
-    public function getLatestOrganStatus()
+    public function getLatestOrganStatus(HealthProfileService $profiles)
     {
         $userId = Auth::id();
+        $removedOrgans = $this->removedOrgans($profiles);
 
         $latestReport = HealthReport::with('organs', 'user')
             ->where('user_id', $userId)
@@ -49,6 +53,7 @@ class OrganScoreController extends Controller
                 "gender" => null,
                 "reportDate" => null,
                 "organHealth" => self::EMPTY_ORGANS,
+                "removedOrgans" => $removedOrgans,
             ]);
         }
 
@@ -75,11 +80,47 @@ class OrganScoreController extends Controller
             $organHealth[$name] = ["status" => $status, "score" => $score];
         }
 
+        // A removed organ shows no score, even if an older report has one.
+        foreach ($removedOrgans as $key) {
+            $organHealth[$key] = null;
+        }
+        if (in_array('prostate', $removedOrgans, true)) {
+            $organHealth['maleOrgan'] = null;
+        }
+        if (in_array('uterus', $removedOrgans, true)) {
+            $organHealth['femaleOrgan'] = null;
+        }
+
         return response()->json([
             "userId" => $userId,
             "gender" => $latestReport->user->gender ?? null,
             "reportDate" => $latestReport->report_date,
             "organHealth" => $organHealth,
+            "removedOrgans" => $removedOrgans,
         ]);
+    }
+
+    /**
+     * Keys (same as organHealth) of the scored organs the user says were removed.
+     * Applies with or without consent: it only changes how the app shows its own
+     * data. The profile is optional, so if it cannot be read the list is empty.
+     *
+     * @return list<string>
+     */
+    private function removedOrgans(HealthProfileService $profiles): array
+    {
+        try {
+            $user = User::find(Auth::id());
+            $names = $user ? $profiles->removedScoredOrgans($profiles->get($user), (string) $user->gender) : [];
+        } catch (\Throwable $e) {
+            Log::warning('latest-organ-status: profile skipped', [
+                'user_id' => Auth::id(),
+                'error' => get_class($e),
+            ]);
+
+            return [];
+        }
+
+        return array_map(fn (string $name) => lcfirst(str_replace(' ', '', $name)), $names);
     }
 }

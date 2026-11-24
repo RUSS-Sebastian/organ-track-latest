@@ -12,6 +12,8 @@ use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
 use App\Http\Controllers\Api\HealthAnalysisController;
 use App\Http\Controllers\Api\AiTranslationController;
+use App\Http\Controllers\Api\HealthProfileController;
+use App\Support\HealthProfileSchema;
 
 // Rate-limited per IP address to slow down password guessing and spam sign-ups.
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
@@ -52,6 +54,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/organ-report-specific/{organId}/translate', [AiTranslationController::class, 'organReport'])->middleware('throttle:20,1');
     Route::post('/ai-report/{report}/translate', [AiTranslationController::class, 'symptomReport'])->middleware('throttle:20,1');
     Route::post('/health-report/generate', [HealthAnalysisController::class, 'generatePrompt']);
+
+    // The caller's own optional health profile (no id in any route). Own throttle bucket
+    // because the form autosaves about once a second.
+    Route::middleware('throttle:60,1,health-profile')->prefix('health-profile')->group(function () {
+        Route::get('/', [HealthProfileController::class, 'show']);
+        Route::put('/sections/{section}', [HealthProfileController::class, 'saveSection'])
+            ->whereIn('section', HealthProfileSchema::SECTIONS);
+        Route::put('/consent', [HealthProfileController::class, 'setConsent']);
+        Route::delete('/', [HealthProfileController::class, 'clear']);
+        Route::post('/reminder/dismiss', [HealthProfileController::class, 'dismissReminder']);
+    });
 
 });
 

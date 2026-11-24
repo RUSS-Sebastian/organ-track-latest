@@ -44,8 +44,8 @@ export const qText = {
   },
   successTitle: { en: "Thank you! Your answers are saved.", mm: "ကျေးဇူးတင်ပါသည်! သင့်အဖြေများကို သိမ်းဆည်းပြီးပါပြီ။" },
   successText: {
-    en: "Your organ report is being prepared. You can follow its progress in the small circle on your screen.",
-    mm: "သင့်ကိုယ်အင်္ဂါ အစီရင်ခံစာကို ပြင်ဆင်နေပါသည်။ ဖန်သားပြင်ပေါ်ရှိ စက်ဝိုင်းငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။",
+    en: "Your organ report is being prepared. You can follow its progress in the small card on your screen.",
+    mm: "သင့်ကိုယ်အင်္ဂါ အစီရင်ခံစာကို ပြင်ဆင်နေပါသည်။ ဖန်သားပြင်ပေါ်ရှိ ကတ်ငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။",
   },
   alreadyTitle: {
     en: "You have already submitted today's check-in.",

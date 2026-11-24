@@ -11,8 +11,17 @@ import { FormAlert } from "../components/auth/FormControls";
 import { btnPrimary } from "../components/landing/styles";
 import { organKey, organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
-import { CheckinCard, HomeSkeleton, OrganCard, StatusFilter, SummaryCard } from "../components/home/HomeParts";
+import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, StatusFilter, SummaryCard } from "../components/home/HomeParts";
 import { formatLongDate, formatShortDate, greetingKey, hText, STATUS_KEY } from "../components/home/homeText";
+import AgeNote from "../components/healthProfile/AgeNote";
+import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
+import {
+  organCounts,
+  PREGNANCY_STEP,
+  profileAgeNote,
+  reminderToShow,
+  visibleOrgans,
+} from "../components/healthProfile/profileEntry";
 
 gsap.registerPlugin(useGSAP);
 
@@ -52,6 +61,9 @@ export default function Home() {
   const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
   const [filter, setFilter] = useState("all");
   const [reloadKey, setReloadKey] = useState(0);
+  // Health profile: reminder and under-18 note. A failed request means "no profile".
+  const [profile] = useHealthProfile();
+  const [reminderHidden, setReminderHidden] = useState(false);
 
   // Organ results and today's check-in status. Refreshes when a daily
   // report finishes (ReportBubble fires "reportCompleted").
@@ -92,36 +104,29 @@ export default function Home() {
 
   const statusLabels = content[isMm ? "mm" : "en"].status;
 
-  // Organs that have a result, in body order.
+  // Organs that have a result, in body order. An organ the user says was
+  // removed keeps its place as a "Removed (operation)" tile (no score, no status).
   const organList = useMemo(() => {
     const health = organData?.organHealth ?? {};
+    const removed = Array.isArray(organData?.removedOrgans) ? organData.removedOrgans : [];
     return ALL_ORGANS.map((o) => {
       const key = organKey(o.name);
+      const visual = organVisual(o.name, lang);
+      const base = { id: o.id, key, label: visual.label, image: visual.image, icon: visual.icon };
+      if (removed.includes(key)) return { ...base, removed: true, score: null, statusKey: null };
       const result = resultFor(health, key);
       if (!result?.status) return null;
-      const visual = organVisual(o.name, lang);
       return {
-        id: o.id,
-        key,
-        label: visual.label,
-        image: visual.image,
-        icon: visual.icon,
+        ...base,
         score: typeof result.score === "number" ? result.score : null,
         statusKey: STATUS_KEY[result.status] ?? "moderate",
       };
     }).filter(Boolean);
   }, [organData, lang]);
 
-  const counts = useMemo(
-    () => ({
-      good: organList.filter((o) => o.statusKey === "good").length,
-      moderate: organList.filter((o) => o.statusKey === "moderate").length,
-      attention: organList.filter((o) => o.statusKey === "attention").length,
-    }),
-    [organList],
-  );
+  const counts = useMemo(() => organCounts(organList), [organList]);
 
-  const visible = filter === "all" ? organList : organList.filter((o) => o.statusKey === filter);
+  const visible = visibleOrgans(organList, filter);
 
   const reportDate = organData?.reportDate;
   const updatedLabel = reportDate
@@ -150,7 +155,31 @@ export default function Home() {
   );
 
   const greeting = tr(hText.greeting[greetingKey(new Date().getHours())], lang);
-  const hasResults = organList.length > 0;
+  // Removed tiles alone are not results: the empty state stays until a score exists.
+  const hasResults = organList.some((o) => !o.removed);
+
+  const reminder = reminderHidden ? null : reminderToShow(profile.data, user?.gender);
+  const reminderTo = reminder === "pregnancy" ? `/health-profile?step=${PREGNANCY_STEP}` : "/health-profile";
+  const dismissReminder = () => {
+    // Hide at once; if the request fails the reminder simply comes back next time.
+    setReminderHidden(true);
+    axios.post("/health-profile/reminder/dismiss").catch(() => {});
+  };
+  const ageNote = profileAgeNote(profile.data);
+
+  // Home never waits for the profile: the reminder slot fills in when it
+  // arrives, with a quiet fade (skipped for reduced motion).
+  const reminderRef = useRef(null);
+  useGSAP(
+    () => {
+      if (!reminder || !reminderRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(reminderRef.current, { autoAlpha: 0, duration: 0.35, ease: "power1.out", clearProps: "opacity,visibility" });
+      });
+    },
+    { dependencies: [reminder, status] },
+  );
 
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[1120px] font-display">
@@ -209,6 +238,11 @@ export default function Home() {
 
         {status === "ready" && (
           <>
+            {reminder && (
+              <div ref={reminderRef} className="mb-5">
+                <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} />
+              </div>
+            )}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <CheckinCard lang={lang} state={checkin} />
               {hasResults ? (
@@ -255,6 +289,7 @@ export default function Home() {
                   )}
                 </div>
 
+                <AgeNote lang={lang} note={ageNote} className="mt-6" />
                 <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
                   <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                   {tr(hText.disclaimer, lang)}

@@ -37,6 +37,7 @@
 | `health_reports` | One daily report per user per day | ✅ | ✅ | `HealthReport` | 18 |
 | `health_report_organs` | Per-organ AI output of a daily report | ✅ | ✅ | `HealthReportOrgan` | 225 |
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
+| `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -202,6 +203,7 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 |---|---|---|---|---|
 | `category_type` | enum('Daily','Symptom') | no | | |
 | `organ_id` | bigint unsigned | yes | | FK → `organs.id` **ON DELETE CASCADE** (live) |
+| `gender` | enum('common','male','female') | no | `'common'` | Who is asked the question, same values as `organs.gender`. Daily questions 208, 214, 216 are `female`, 235 is `male`, all others `common`. Added 2026-11-23 (`add_gender_to_questions_table`); see the note below the options table |
 | `question_text_en` / `question_text_mm` | text | no | | English / Burmese |
 | `question_type` | enum('single','multiple') | no | | All current rows are `single` |
 | `is_active` | tinyint(1) | no | 1 | Inactive questions are not served |
@@ -213,7 +215,9 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | `question_id` | bigint unsigned | yes | | FK → `questions.id` ON DELETE SET NULL |
 | `option_text_en` / `option_text_mm` | text | no | | |
 | `score` | int | no | | 0–3 in dev data; **not used by application logic** and not returned by the questions API |
-| `is_active` | tinyint(1) | no | 1 | **Not filtered** by the questions API (inactive options are still returned) |
+| `is_active` | tinyint(1) | no | 1 | Inactive options are not served by the questions API or accepted on daily submit (since 2026-11-23). Options 748–750 ("I am Male") are switched off |
+
+**Gender-specific daily questions (2026-11-23).** A male user is asked 59 daily questions (`common` + `male`) and a female user 61 (`common` + `female`); the 62 active daily questions in total are unchanged. The three "I am Male" options (748, 749, 750) on questions 208, 214 and 216 were switched off, not deleted, because past answers point to them. The migration `add_gender_to_questions_table` adds the column and also updates existing rows, so it works on the hand-built dev database; `questions.json` and `question_options.json` carry the same values for fresh databases. Past answers of either gender are kept.
 
 Questions and options are seeded by `QuestionSeeder` from `database/seeders/data/questions.json` and `question_options.json` (exported from the dev database on 2026-11-20, IDs preserved). IDs 1–173 are symptom questions and 174–235 are daily questions.
 
@@ -257,6 +261,31 @@ Indexes: one per FK column. There is no uniqueness, so the same question can be 
 **Unique** `unique_user_report (user_id, report_date)`: one daily report per user per day.
 
 In the dev data, reports 1–6 (March 2026) have organ results but status `pending`: they were created before the `status` column existed and received its default.
+
+### 4.8a `health_profiles` (optional personal health profile)
+
+Created by `2026_11_24_000000_create_health_profiles_table`. **Not in the live `organ_track` database yet:** the table (and `health_reports.profile_snapshot`, §4.8) appear only after the owner backs up the database and runs `php artisan migrate`. Until then the profile endpoints cannot work on the live DB. Rules: [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented), privacy: [AUTHENTICATION_AND_AUTHORIZATION.md §11](AUTHENTICATION_AND_AUTHORIZATION.md#11-health-profile-privacy).
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| `id` | bigint unsigned | no | auto | |
+| `user_id` | bigint unsigned | no | | FK `health_profiles_user_id_foreign` → `users.id` ON DELETE CASCADE. **Unique** `health_profiles_user_id_unique`: one row per user |
+| `consent` | tinyint(1) | no | `0` | "Use my health profile for advice". Off by default |
+| `consent_at` | timestamp | yes | | Set when consent is turned on, cleared when it is turned off |
+| `sections` | text | yes | | **Encrypted** (`encrypted:array` cast, Laravel `APP_KEY`). Holds `{section: {…answers}}` for the nine sections `body`, `conditions`, `medicines`, `operations`, `sex_health`, `allergies`, `lifestyle`, `family`, `readings`. Not queryable in SQL |
+| `section_dates` | JSON | yes | | **Plain** `{section: "YYYY-MM-DD"}`: the day each step was last saved. Dates only, no health values |
+| `reminder_dismissed_at` | timestamp | yes | | When the user last dismissed the Home reminder |
+| `created_at` / `updated_at` | timestamp | yes | | |
+
+The row is created on the first save, consent change or reminder dismissal. Charset `utf8mb4_unicode_ci` on MariaDB. `sections` is a `text` column because the encrypted value is not valid JSON.
+
+`health_reports` gets one more column from the same migration:
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `profile_snapshot` | text | yes | **Encrypted** (`encrypted:array`): `{summary, removed}`, the profile summary text and the removed organs as they were when the daily report was submitted. `null` when there is no profile or no consent. Read by the job, never put in the queue payload or `job_params`. Wiped (set to `null`) on all of the user's reports when consent is turned off or the profile is cleared |
+
+> The migration skips each step if the table or column already exists. `down()` drops the column and the table, so only run `migrate:rollback` for this batch deliberately.
 
 ### 4.9 `health_report_organs`
 
@@ -335,7 +364,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 - **Daily vs. symptom answers** share `user_answers` and are told apart only by `ai_report_id IS NULL`.
 - **One daily report per day** is checked in `submitDaily` (409) and backed by the unique key on `health_reports`.
 - **Organ scores** exist twice: inside `health_report_organs.ai_response.score` (shown on Home and organ detail) and in `organ_score_histories.score` (used for charts, the fallback score and the AI's "previous scores"). Both are written by the same job, so they stay consistent unless a partial failure occurs.
-- **Deleting a user** cascades to answers, AI reports, health reports (and their organ rows) and score histories. Sanctum tokens are polymorphic and have **no FK**, so they are not deleted automatically.
+- **Deleting a user** cascades to answers, AI reports, health reports (and their organ rows), score histories and the health profile. Sanctum tokens are polymorphic and have **no FK**, so they are not deleted automatically.
 - **Deleting a symptom report** (`DELETE /api/tracks/{id}`) cascades to its `user_answers`.
 
 ---
@@ -359,6 +388,8 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | `2026_07_11_080258_add_job_params_to_health_reports_table` | 3 | `health_reports.job_params` |
 | `2026_07_11_101438_create_cache_table` | 4 | Cache tables |
 | `2026_07_29_082754_create_failed_jobs_table` | 5 | Failed jobs |
+| `2026_11_23_000000_add_gender_to_questions_table` | not yet run on the dev DB (owner step) | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
+| `2026_11_24_000000_create_health_profiles_table` | not yet run on the dev DB (owner step) | `health_profiles` table and `health_reports.profile_snapshot` |
 
 **Conventions observed**
 

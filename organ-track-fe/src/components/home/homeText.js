@@ -63,8 +63,8 @@ export const hText = {
   },
   preparingTitle: { en: "Your first report is being prepared", mm: "သင့်ပထမဆုံး အစီရင်ခံစာကို ပြင်ဆင်နေပါသည်" },
   preparingText: {
-    en: "You can follow its progress in the small circle on your screen. Your results will appear here when it is ready.",
-    mm: "ဖန်သားပြင်ပေါ်ရှိ စက်ဝိုင်းငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။ အဆင်သင့်ဖြစ်သည့်အခါ ရလဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
+    en: "You can follow its progress in the small card on your screen. Your results will appear here when it is ready.",
+    mm: "ဖန်သားပြင်ပေါ်ရှိ ကတ်ငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။ အဆင်သင့်ဖြစ်သည့်အခါ ရလဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
   },
   errorTitle: { en: "We couldn't load your organ health.", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်၍ မရပါ။" },
   errorText: {
@@ -77,6 +77,39 @@ export const hText = {
     mm: "ရမှတ်များသည် သင့်အဖြေများမှ ကျန်းမာရေး လမ်းညွှန်ချက်သာ ဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ ရောဂါအတည်ပြုချက် မဟုတ်ပါ။",
   },
   loading: { en: "Loading your organ health…", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်နေသည်…" },
+
+  // An organ the user says was taken out (health profile, operations step).
+  removed: { en: "Removed (operation)", mm: "ခွဲထုတ်ထားသည် (ခွဲစိတ်မှု)" },
+  removedAria: { en: "{name}: removed in an operation. Open details.", mm: "{name}: ခွဲစိတ်၍ ခွဲထုတ်ထားသည်။ အသေးစိတ် ကြည့်ရန်။" },
+
+  // Health profile reminders (one slot; the API decides which one).
+  reminder: {
+    start: {
+      title: { en: "Add your health profile", mm: "သင့်ကျန်းမာရေး မှတ်တမ်းကို ဖြည့်ပါ" },
+      text: {
+        en: "Tell us about illnesses, medicines and operations, so advice fits you better. Every question is optional.",
+        mm: "ရောဂါများ၊ သောက်နေသောဆေးများနှင့် ခွဲစိတ်မှုများအကြောင်း ပြောပြပါ။ သင့်အတွက် ပိုသင့်တော်သော အကြံပြုချက် ရစေပါမည်။ မေးခွန်းတိုင်းကို ဖြေရန် မလိုအပ်ပါ။",
+      },
+      action: { en: "Open", mm: "ဖွင့်မည်" },
+    },
+    review: {
+      title: { en: "Is your health profile still right?", mm: "သင့်ကျန်းမာရေး မှတ်တမ်း မှန်နေဆဲလား။" },
+      text: {
+        en: "It has been 3 months since you last changed it. A quick check keeps your advice right for you.",
+        mm: "နောက်ဆုံး ပြင်ခဲ့သည်မှာ ၃ လ ရှိပါပြီ။ ခဏ ပြန်စစ်ပေးခြင်းဖြင့် အကြံပြုချက်များ သင့်အတွက် မှန်ကန်နေစေပါမည်။",
+      },
+      action: { en: "Review", mm: "ပြန်စစ်မည်" },
+    },
+    pregnancy: {
+      title: { en: "Are you still pregnant?", mm: "ကိုယ်ဝန် ရှိနေဆဲလား။" },
+      text: {
+        en: "The due date in your health profile has passed. Please update it, so advice stays right for you.",
+        mm: "သင့်ကျန်းမာရေး မှတ်တမ်းရှိ မွေးဖွားမည့်ရက် ကျော်လွန်သွားပါပြီ။ အကြံပြုချက်များ မှန်ကန်နေစေရန် ပြင်ပေးပါ။",
+      },
+      action: { en: "Update", mm: "ပြင်မည်" },
+    },
+  },
+  reminderDismiss: { en: "Dismiss", mm: "ပိတ်မည်" },
 };
 
 const MY_MONTHS = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];

@@ -47,10 +47,12 @@ export default function GoogleDone() {
   // sure only the first run posts it; a second post would get 410.
   const started = useRef(false);
 
-  const finish = async (data) => {
+  // newAccount: the sign-up form was just completed, so the optional health
+  // profile opens first ("Finish later" goes Home). Existing accounts go Home.
+  const finish = async (data, { newAccount = false } = {}) => {
     await completeLogin(data.token, setToken);
     if (data.password_removed) navigate("/", { state: { googleLinked: true } });
-    else navigate("/");
+    else navigate(newAccount ? "/health-profile" : "/");
   };
 
   useEffect(() => {
@@ -125,7 +127,7 @@ export default function GoogleDone() {
         agree: true,
         language: lang === "my" ? "Bur" : "Eng",
       });
-      await finish(res.data);
+      await finish(res.data, { newAccount: true });
     } catch (err) {
       setIsSubmitting(false);
       const key = errorKey(err);

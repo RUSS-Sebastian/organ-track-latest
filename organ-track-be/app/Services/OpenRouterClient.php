@@ -54,7 +54,10 @@ class OpenRouterClient
             $content = $response->json('choices.0.message.content');
 
             if (!is_string($content)) {
-                Log::error("{$label}: Missing AI content", ['response' => $response->json()]);
+                Log::error("{$label}: Missing AI content", [
+                    'status' => $response->status(),
+                    'finish_reason' => $this->safeScalar($response->json('choices.0.finish_reason')),
+                ]);
                 return null;
             }
 
@@ -63,6 +66,12 @@ class OpenRouterClient
             Log::error("{$label}: Exception occurred", ['error' => $e->getMessage()]);
             return null;
         }
+    }
+
+    /** A short scalar for a log line; anything else (arrays, long text) becomes null. */
+    private function safeScalar(mixed $value): ?string
+    {
+        return is_string($value) && strlen($value) <= 40 ? $value : null;
     }
 
     /**
@@ -84,7 +93,7 @@ class OpenRouterClient
         if (!is_array($decoded)) {
             Log::error("{$label}: Invalid JSON", [
                 'json_error' => json_last_error_msg(),
-                'raw' => $raw,
+                'length' => strlen($raw),
             ]);
             return null;
         }

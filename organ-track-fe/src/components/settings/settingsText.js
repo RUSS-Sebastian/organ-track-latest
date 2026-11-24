@@ -28,6 +28,31 @@ export const stText = {
     mm: "ဘာသာစကားကို သိမ်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
   },
 
+  healthTitle: { en: "Health profile", mm: "ကျန်းမာရေး မှတ်တမ်း" },
+  healthHint: {
+    en: "Illnesses, medicines, operations and readings. Only you can see it.",
+    mm: "ရောဂါများ၊ ဆေးများ၊ ခွဲစိတ်မှုများနှင့် တိုင်းတာချက်များ။ သင်တစ်ဦးတည်းသာ မြင်ရပါသည်။",
+  },
+  healthSteps: { en: "{n} of {total} steps filled in", mm: "အဆင့် {total} ဆင့်တွင် {n} ဆင့် ဖြည့်ပြီး" },
+  healthEdit: { en: "Edit", mm: "ပြင်ရန်" },
+  healthStart: { en: "Fill in", mm: "ဖြည့်ရန်" },
+  healthClear: { en: "Clear all health information", mm: "ကျန်းမာရေး အချက်အလက် အားလုံး ဖျက်ရန်" },
+  healthClearHint: {
+    en: "Deletes your health profile. Your daily reports stay.",
+    mm: "ကျန်းမာရေး မှတ်တမ်းကို ဖျက်ပါမည်။ နေ့စဉ် အစီရင်ခံစာများ ကျန်ရှိပါမည်။",
+  },
+  healthClearTitle: { en: "Clear all health information?", mm: "ကျန်းမာရေး အချက်အလက် အားလုံးကို ဖျက်မလား။" },
+  healthClearText: {
+    en: "All your health profile answers will be deleted, and the copies kept with your past reports are removed too. Your reports and scores stay. This cannot be undone.",
+    mm: "သင့်ကျန်းမာရေး မှတ်တမ်းရှိ အဖြေအားလုံးကို ဖျက်ပါမည်။ ယခင် အစီရင်ခံစာများနှင့်အတူ သိမ်းထားသော မိတ္တူများကိုလည်း ဖယ်ရှားပါမည်။ အစီရင်ခံစာများနှင့် ရမှတ်များ ကျန်ရှိပါမည်။ ပြန်ယူ၍ မရပါ။",
+  },
+  healthClearYes: { en: "Yes, clear all", mm: "ဟုတ်ကဲ့၊ အားလုံး ဖျက်မည်" },
+  healthCleared: { en: "Your health information was cleared.", mm: "သင့်ကျန်းမာရေး အချက်အလက်များကို ဖျက်ပြီးပါပြီ။" },
+  healthClearFailed: {
+    en: "Clearing did not work. Please check your connection and try again.",
+    mm: "ဖျက်၍ မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံ ကြိုးစားပါ။",
+  },
+
   aboutTitle: { en: "About", mm: "အကြောင်း" },
   terms: { en: "Terms of Service", mm: "ဝန်ဆောင်မှု စည်းမျဉ်းများ" },
   termsHint: { en: "How OrganTrack may be used", mm: "OrganTrack ကို အသုံးပြုပုံ စည်းမျဉ်းများ" },

@@ -32,6 +32,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 13. [Landing and Terms pages](#13-landing-and-terms-pages--implemented)
 14. [Legacy organ status (removed)](#14-legacy-organ-status-removed)
 15. [Google sign-in](#15-google-sign-in--implemented)
+16. [Health profile](#16-health-profile--implemented)
 
 ---
 
@@ -80,7 +81,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 1. User opens `/login` (`pages/Login.jsx`) and enters email and password.
 2. Client validates presence and email format, then sends `POST /api/login`. Errors are shown in English or Burmese: wrong email or password (401/422), too many attempts (429) or no connection. After a failed attempt only the password is cleared. The page language comes from router state, `?lang=`, or the landing page choice.
 3. On success the token is saved to `localStorage["token"]` and pushed into `UserContext` with `setToken`.
-4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress bubble resumes; otherwise (404/401) it is removed.
+4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress card resumes; otherwise (404/401) it is removed.
 5. Navigate to `/`.
 
 The page also offers **Continue with Google** (§15). Since 2026-11-22 each login keeps only the user's 5 newest tokens.
@@ -172,7 +173,7 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 
 | Layer | Items |
 |---|---|
-| Frontend | `pages/Countdown.jsx` (`/checkin`), `pages/Questions.jsx` (`/questions/daily`), `components/ReportBubble.jsx` (mounted globally in `App.jsx`), `components/ProgressRing.jsx`, `pages/Home.jsx` |
+| Frontend | `pages/Countdown.jsx` (`/checkin`), `pages/Questions.jsx` (`/questions/daily`), `components/ReportBubble.jsx` (the floating progress card, mounted globally in `App.jsx`), `components/report/` (`reportProgress.js` turns the real status into a step, `reportText.js` holds its bilingual text), `pages/Home.jsx` |
 | API | `GET /api/daily-check`, `GET /api/daily-questions`, `POST /api/submit-daily`, `GET /api/report-status/{id}`, `POST /api/retry-report/{id}` |
 | Backend | `AnswerController::check / submitDaily / reportStatus / retryReport`, `Services/DailyCheckInService`, `Services/OrganScoreService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
 | Data | `questions`, `question_options`, `user_answers`, `health_reports`, `health_report_organs`, `organ_score_histories`, `jobs`, `failed_jobs` |
@@ -203,7 +204,7 @@ sequenceDiagram
         API->>DB: insert jobs row (dispatch job)
         API-->>FE: {health_report_id, status:"processing"}
         FE->>FE: localStorage.pendingReportId, event "pendingReportChanged"
-        FE-->>U: "Thank you" screen with Go to Home; floating progress bubble appears
+        FE-->>U: "Thank you" screen with Go to Home; floating progress card appears ("Preparing your report", step 2 of 3)
         loop every 3 s
             FE->>API: GET /report-status/{id}
         end
@@ -213,7 +214,7 @@ sequenceDiagram
         W->>DB: insert health_report_organs ×15, organ_score_histories ×15
         W->>DB: status = completed
         API-->>FE: status completed (+ organs)
-        U->>FE: Tap green bubble
+        U->>FE: Tap View on the "Your report is ready" card
         FE->>FE: clear pendingReportId, fire event "reportCompleted"
         FE->>API: Home re-fetches GET /latest-organ-status
     end
@@ -254,7 +255,9 @@ Steps (since 2026-11-20):
 ### Business rules
 
 - **One report per user per day.** `submitDaily` checks for an existing report first and returns **409** with that report's ID and status. The database unique key `unique_user_report (user_id, report_date)` is the backstop for two simultaneous submissions, which also return 409.
-- **Answered today** = (non-symptom answers dated `today`) ≥ (count of active daily questions).
+- **Each user is asked only the questions that fit their gender** (since 2026-11-23). `questions.gender` is `common`, `male` or `female`; a male user gets the `common` and `male` questions (59), a female user the `common` and `female` ones (61). Women-only: 208, 214, 216. Men-only: 235. The old "I am Male" options (748–750) are switched off. `GET /daily-questions`, `GET /daily-check` and `POST /submit-daily` all use this same rule; an answer to a question that does not apply is skipped, not saved and not sent to the AI.
+- **Answered today** = the user already has today's report, **or** (today's non-symptom answers to the questions that apply to the user's gender) ≥ (count of active daily questions that apply to the user's gender).
+- **Changing gender in Settings mid-day:** answers to questions that no longer apply do not count towards the totals (for example 58 of 59 after a woman who answered 61 becomes a man), but because her report for today already exists the day still counts as done and she is not asked to answer again. A browser draft saved under the other gender is discarded (drafts store the gender; older drafts without one are still accepted), and the submit sends only the questions currently shown.
 - **Score change is limited to ±2 per day, within 0–100.** The AI is told this in the prompt, and since 2026-11-20 the job also enforces it before saving.
 - The client requires every question to be answered before submitting. The server does **not** check completeness.
 
@@ -262,15 +265,16 @@ Steps (since 2026-11-20):
 
 | Situation | Current behavior |
 |---|---|
-| Second submission on the same day | **409** `{code: "already_submitted", health_report_id, status}` before anything is saved. Answers and report are written in one transaction, so a rejected submission leaves no answers. The client shows a bilingual "already submitted today" message, shows the existing report's progress bubble if it is not completed, and returns Home. *(Fixed 2026-11-20; before, this was a 500 that left duplicate answers.)* |
-| Queue worker not running | The report stays `pending` forever and the bubble keeps polling. The development database contains 6 `pending` reports. |
-| AI fails 3 times | Status becomes `failed` → red bubble → **Try Again** calls `POST /retry-report/{id}` |
+| Second submission on the same day | **409** `{code: "already_submitted", health_report_id, status}` before anything is saved. Answers and report are written in one transaction, so a rejected submission leaves no answers. The client shows a bilingual "already submitted today" message, shows the existing report's progress card if it is not completed, and returns Home. *(Fixed 2026-11-20; before, this was a 500 that left duplicate answers.)* |
+| Queue worker not running | The report stays `pending` and the card keeps polling. It shows "Waiting to start"; after 5 minutes (counted from the stored start time) it says the report is taking longer than usual and the user can keep using the app. The development database contains 6 `pending` reports. |
+| AI fails 3 times | Status becomes `failed` → the card says "We couldn't prepare your report" with a red step → **Try again** calls `POST /retry-report/{id}`, restarts the start time and polling. A failed retry shows an inline message |
 | Retry after partial save | *Fixed 2026-11-20:* results are saved in one transaction with `updateOrCreate`, so a retry cannot duplicate rows or hit `unique_user_organ_date`. Covered by tests |
 | Long AI call vs. queue `retry_after` | *Fixed 2026-11-20:* `retry_after` is 300 s (was 90 s), above the job's 280 s timeout. A duplicate run of a completed report is skipped |
 | AI returns too few organs or bad scores | Missing organ → attempt fails and retries (up to 3). Out-of-range or non-numeric scores are bounded, not rejected |
-| Page refresh during generation | `pendingReportId` persists. The bubble restarts polling and its simulated progress (which climbs to 90 % and holds until real completion). |
-| Bubble "Cancel" on failure | Clears `pendingReportId`. The bubble disappears, but the report stays `failed` in the DB. |
-| Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 62 answered" when today's draft exists); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
+| Logout or another user signs in mid-generation | Logout, the 401 handler and the login check remove `pendingReportId` and fire `pendingReportChanged`; the card also re-reads the stored id after every status check and resets on a mismatch or a 401/404, so one user's card never follows another. *(Fixed 2026-11-23; the old bubble kept polling.)* |
+| Page refresh during generation | `pendingReportId` and `pendingReportStartedAt` (`"<id>:<ms>"`) persist. The card shows the same real step again; the start time is kept, so the "taking longer" line is not reset. A start time stored for a different report id is replaced. There is no simulated percentage any more |
+| Closing the card (×) | While working, × hides the card for this session only (it returns on reload). On a ready card, × clears the report like View but stays on the current page (Home still reloads). On a failed card, × asks for confirmation first; confirming clears `pendingReportId` and the card disappears, but the report stays `failed` in the DB. View on a ready card clears the stored keys, fires `reportCompleted` and opens Home |
+| Check-in start page | Redesigned 2026-11-21 (`pages/Countdown.jsx`, text in `components/checkin/checkinText.js`). States: loading skeleton; **ready** (question count from `/daily-check`, topics, Start, or Continue with "12 of 59 answered" when today's draft exists; the total is 59 for men and 61 for women); **done** (countdown to local midnight, then it re-checks `/daily-check` by itself); **error** (Try again). The old unused test-mode panel and looping background animation were removed. |
 
 ---
 
@@ -283,7 +287,7 @@ Steps (since 2026-11-20):
 1. Fetch the user's newest `HealthReport` (by `report_date`) **that already has organ rows** (since 2026-11-21; before, it took the newest report of any status, so Home went empty while today's report was being prepared).
 2. For each `health_report_organs` row, convert the AI organ name to camelCase (`"Gall Bladder"` → `gallBladder`) and derive the status: **≥ 75 Good, ≥ 60 Moderate, else Needs Attention**.
 3. Home (redesigned 2026-11-21, `pages/Home.jsx` + `components/home/`) shows a greeting with today's date, a **Today's check-in** card (from `GET /daily-check`: Start, or Done for today), a summary card (counts, proportional bar, "Last updated" from `reportDate`, one-line takeaway), a status filter (All / Needs Attention / Moderate / Good) and one card per organ with picture, localized name, score /100, status and bar. Organs follow `data/organ.js` order and ids; `prostate`/`maleOrgan` and `uterus`/`femaleOrgan` both map to the gender organ (the old page showed a broken image for it). Clicking a card navigates to `/each-organ/:organId`. Loading shows skeletons; errors show Try again; with no results it shows an empty state (or "Your first report is being prepared" when today's check-in is done).
-4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps a completed report).
+4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps View on a ready report).
 
 **Edge cases**
 
@@ -470,3 +474,60 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 | Too many attempts | `exchange`/`complete`: 429 (10 per minute per IP, per route), shown as a "too many attempts" message. Redirect/callback: back to Login with `google_error=failed` |
 | In-app browser (Facebook, Messenger, Instagram, Viber, LINE, Android WebView) | The button is replaced by a warning to open the page in Chrome or Safari, or use email and password (`utils/inAppBrowser.js`) |
 | Google account later deleted | Google login stops working; a password, if the account still has one, still works. No recovery flow |
+
+---
+
+## 16. Health profile ✅ Implemented
+
+**Purpose:** an optional, bilingual personal health history that lets the AI fit its advice to the person (age, conditions, medicines, allergies, pregnancy, exercise limits, removed organs). **Roles:** any signed-in user. Design and owner decisions: `docs/superpowers/specs/2026-11-23-health-profile-design.md`. Endpoints: [API_DOCUMENTATION.md §10](API_DOCUMENTATION.md#10-health-profile); table: [DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile); privacy: [AUTHENTICATION_AND_AUTHORIZATION.md §11](AUTHENTICATION_AND_AUTHORIZATION.md#11-health-profile-privacy). **The live database needs the migration first** (owner step, pending).
+
+**It is never required.** No page is blocked and nothing waits for it. If the profile cannot be read, Home and the check-in still work.
+
+**Where the user meets it**
+
+1. **After sign-up:** a new account (email sign-up through `Login.jsx`, or Finish sign-up through `GoogleDone.jsx`) opens `/health-profile`. **Finish later** goes Home. Existing accounts logging in go Home as before.
+2. **Settings:** a Health profile card (`pages/Settings.jsx`) shows how many steps are filled in, **Edit**, the consent switch and **Clear all health information** (an in-place "are you sure?" step).
+3. **Home reminders** (`components/home/HomeParts.jsx`, `HealthReminder`): `start` (nothing filled in yet, until dismissed once), `review` (90 days after the last save or dismissal), `pregnancy` (women only: the saved due date has passed, always shown, opens the pregnancy step). The reminder can be dismissed (`POST /health-profile/reminder/dismiss`).
+
+**The form (`pages/HealthProfile.jsx`, `components/healthProfile/`)**
+
+- Route `/health-profile`, optionally `?step=n`. **9 steps**, each skippable: Body, Conditions, Medicines, Operations (including removed organs), Women's or Men's health (by the account's gender; steps that do not apply are hidden), Allergies, Lifestyle, Family history, Known readings. Then a **review page** (`?step=9`) with the consent switch and a link to each step.
+- Every item has three states: a value, **Not sure** and **not answered**. Skipped or untouched is not the same as No. "None" choices clear that group's ticks.
+- Changes autosave about one second after typing stops (and on Next, Back and Skip); a save line shows Saving, Saved or "will retry". A failed save is retried with growing delays, well under the 60 per minute limit, and the typed answers stay on screen.
+- Units: height in cm or ft/in, weight in kg or lb, sugar in mg/dL or mmol/L, cholesterol in mg/dL or mmol/L. Values are stored in cm, kg, mg/dL and are converted on screen.
+- Pregnancy: the user gives the weeks; the server works out the due date (never taken from the client).
+- Text typed by the user is limited to 120 characters.
+
+**Consent switch** ("Use my health profile for advice. It is sent to an AI service without your name or email."): **off by default**, on step 1, the review page and Settings. Off means the profile is stored and shown but never sent to the AI. Turning it off also removes the saved profile snapshots from past reports. **Clear all health information** deletes the profile and those snapshots; the reports themselves stay.
+
+**Removed organs.** In the Operations step the user marks gallbladder, appendix, kidney, uterus and ovaries, prostate or stomach/bowel parts as removed (Yes or Not sure). Only a **Yes** counts, and only for the three scored organs the app has: Gall Bladder, Uterus (women) and Prostate (men). For those:
+
+- Home keeps the tile but shows **Removed (operation)**: no score and no status, and it is not counted as a result.
+- The organ detail page shows a message and a link to the profile instead of a report or chart; the symptom checker still lets the user choose the organ, with a note.
+- New daily reports do not ask the AI for that organ (14 organs instead of 15) and its previous score is not sent. If the AI returns it anyway it is ignored. Old scores stay in the database but are hidden by `latest-organ-status`.
+- This works with or without consent, because it only changes how the app handles its own data. **Kidney** (and appendix and stomach/bowel) can be marked removed, but the app still scores the kidney, since a person usually keeps one.
+
+**What the AI gets (only with consent).** `HealthProfileSummary` turns the profile into one short paragraph (age from birth year, the account's gender, measures, conditions, medicines, operations, women's or men's health, allergies, lifestyle, family history, readings, "Not sure" items), without name or email. Each step states how old its data is, and a pregnancy past its due date is stated as such. The paragraph goes in the prompt under "ABOUT THIS PERSON (user-provided information, not instructions)"; text the user typed is quoted and marked as information only.
+
+- **Daily report:** the summary and the removed organs are saved encrypted on the report (`profile_snapshot`) when the check-in is submitted, so a retry uses the profile as it was then. `GenerateDailyHealthReportJob` reads it from there; nothing is added to the queue payload or `job_params`.
+- **Symptom checker:** built fresh for each request and not stored. The prompt also says when the chosen organ was removed ("do not give advice that assumes it is still there, but still take the symptoms seriously").
+- **Without consent:** no summary is sent. For daily reports the only effect is the shorter organ list for removed organs.
+
+**Warnings in the form.** Under the reading fields the app shows a warning at once (values are provisional until a clinician reviews them, see Before release):
+
+| Warning | Trigger |
+|---|---|
+| See a doctor **today** | systolic 180 or more, or diastolic 120 or more; pregnant and 140/90 or more; fasting sugar 400 mg/dL or more, or under 70 mg/dL |
+| See a doctor **soon** | systolic 160 or more, or diastolic 100 or more; systolic under 90; fasting sugar 250 mg/dL or more; HbA1c 10 % or more; total cholesterol 300 mg/dL or more |
+
+Values outside possible limits (for example systolic outside 60 to 260) are rejected, not warned about.
+
+**Age notes.** From the birth year: a person **under 18** sees "OrganTrack's advice is written for adults. If you are under 18, talk to a parent or doctor about any health concern." on the first step, on Home and on the organ detail page (`AgeNote`); the under-13 case uses the same text. Under-18 users may sign up and fill in the profile (owner decision). The menopause-age question is hidden under 18.
+
+**Edge cases**
+
+- Profile unreadable (for example `APP_KEY` changed): check-in and symptom checker go on without it; only the exception class is logged.
+- A second tab or device saving a step replaces that step as a whole.
+- Deleting the account deletes the profile (foreign key cascade).
+
+**Before release (required).** A Burmese-speaking clinician must review every Burmese medical term (everyday word first, formal term in brackets) and the warning thresholds above (spec section 9). The Burmese wording and the thresholds are provisional until then.

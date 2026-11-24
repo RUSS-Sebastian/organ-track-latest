@@ -1,0 +1,26 @@
+{
+  "body": ["birth_year", "height_cm", "waist_cm", "weight_kg"],
+  "conditions": [
+    "acid_reflux", "anaemia", "anxiety", "arthritis", "asthma", "bleeding", "cancer", "cirrhosis", "copd",
+    "depression", "diabetes", "eczema", "epilepsy", "fatty_liver", "gallstones", "gastritis_ulcer", "gout",
+    "heart_attack", "heart_failure", "hepatitis_b", "hepatitis_c", "high_bp", "high_cholesterol", "hiv",
+    "ibs_ibd", "irregular_heartbeat", "kidney_disease", "kidney_stones", "memory", "migraine", "none_groups",
+    "osteoporosis", "other", "pancreatitis", "prediabetes", "psoriasis", "stroke", "thalassaemia", "thyroid",
+    "tuberculosis", "urine_infections"
+  ],
+  "medicines": [
+    "blood_pressure", "blood_thinner", "cholesterol", "diabetes_tablets", "heart_other", "hepatitis", "hiv",
+    "hormones", "inhalers", "insulin", "none", "other", "painkillers", "sleep_mental", "steroids",
+    "stomach_acid", "tb", "thyroid", "traditional", "unknown_purpose", "vitamins"
+  ],
+  "operations": ["hospital_12m", "other", "removed", "stent_bypass", "transplant"],
+  "sex_health": [
+    "breastfeeding", "due_date", "endometriosis", "enlarged_prostate", "fibroids", "menopause_age",
+    "night_urination", "pcos", "periods", "pregnancy_diabetes_bp", "pregnancy_weeks", "pregnant",
+    "prostate_cancer"
+  ],
+  "allergies": ["foods", "none", "other", "other_medicine", "painkillers", "penicillin", "sulfa"],
+  "lifestyle": ["alcohol", "betel", "exercise_limit", "hepb_vaccine", "night_shift", "smoking", "work"],
+  "family": ["cancer", "diabetes", "heart_stroke_before_60", "high_bp", "kidney", "liver_hepb"],
+  "readings": ["bp", "cholesterol", "sugar"]
+}
