@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,5 +36,25 @@ class AppServiceProvider extends ServiceProvider
                 'failed',
                 $request->hasSession() && $request->session()->get('google_lang') === 'Bur' ? 'my' : 'en'
             ))));
+
+        // Bound password-guessing attempts per authenticated account when changing passwords.
+        RateLimiter::for('change-password', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->user()?->id ?? $request->ip()));
+
+        RateLimiter::for('verification-resend', function (Request $request) {
+            $rawEmail = $request->input('email');
+            $email = is_string($rawEmail) ? Str::lower(trim($rawEmail)) : '';
+
+            return [
+                Limit::perMinute(3)->by($request->ip().'|'.$email),
+                Limit::perMinute(15)->by($request->ip()),
+            ];
+        });
+
+        RateLimiter::for('verification-verify', fn (Request $request) => Limit::perMinute(15)
+            ->by($request->ip())
+            ->response(fn () => redirect()->away(
+                FrontendUrl::to('/verify-email?status=failed'.($request->query('lang') === 'my' ? '&lang=my' : ''))
+            )));
     }
 }

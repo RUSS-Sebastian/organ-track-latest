@@ -1,6 +1,6 @@
 # API Documentation
 
-All endpoints were verified against `organ-track-be/routes/api.php`, the controller code, and `php artisan route:list` (27 routes, 2026-11-20).
+All endpoints were verified against `organ-track-be/routes/api.php`, the controller code, and `php artisan route:list` (41 routes on 2026-11-26).
 
 ---
 
@@ -41,6 +41,7 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 |---|---|---|---|
 | Auth | POST | [`/register`](#post-register) | Public |
 | Auth | POST | [`/login`](#post-login) | Public |
+| Auth | POST | [`/email/verification-notification`](#post-emailverification-notification) | Public |
 | Auth | POST | [`/auth/google/exchange`](#post-authgoogleexchange) | Public |
 | Auth | POST | [`/auth/google/complete`](#post-authgooglecomplete) | Public |
 | Auth | POST | [`/logout`](#post-logout) | Bearer |
@@ -48,6 +49,7 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | User | PUT | [`/user/language`](#put-userlanguage) | Bearer |
 | Profile | GET | [`/profile`](#get-profile) | Bearer |
 | Profile | PUT | [`/profile`](#put-profile) | Bearer |
+| Profile | PUT | [`/profile/password`](#put-profilepassword) | Bearer |
 | Profile | POST | [`/profile/image`](#post-profileimage) | Bearer |
 | Organs & questions | GET | [`/organs`](#get-organs) | Bearer |
 | Organs & questions | GET | [`/organs/{id}`](#get-organsid) | Bearer |
@@ -73,7 +75,7 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
 | Diagnostics | GET | [`/test`](#get-test) | Public |
 
-Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (health check) and the two browser redirects of Google sign-in, `GET /auth/google/redirect` and `GET /auth/google/callback` (`routes/web.php`, see [below](#google-sign-in-browser-routes)).
+Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (health check), the email verification link `GET /auth/email/verify/{id}/{hash}` (`routes/web.php`, see [below](#email-verification-browser-route)), and the two browser redirects of Google sign-in, `GET /auth/google/redirect` and `GET /auth/google/callback` (`routes/web.php`, see [below](#google-sign-in-browser-routes)).
 
 ---
 
@@ -81,27 +83,28 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 
 ### POST `/register`
 
-`AuthController@register`: creates an account. **No token is returned.**
+`AuthController@register`: creates an unverified account (`email_verified_at = null`) and sends a temporary signed verification link synchronously (`VerifyEmailNotification`, valid 60 minutes). **No token is returned.**
 
 | Body field | Rules |
 |---|---|
 | `name` | required, string, max 255 |
-| `email` | required, email, unique in `users` |
+| `email` | required, email, trimmed & lower-cased, unique in `users` |
 | `password` | required, string, min 8, confirmed |
 | `password_confirmation` | must equal `password` |
 | `gender` | required, `male` \| `female` |
+| `language_preference` | optional, `Eng` \| `Bur` (default `Eng`) |
 
 **201**
 ```json
-{ "message": "User registered successfully",
+{ "message": "User registered successfully. Please verify your email.",
+  "requires_verification": true,
   "user": { "id": 19, "name": "…", "email": "…", "gender": "female", "created_at": "…", "updated_at": "…" } }
 ```
-**Errors:** 422 validation; **429** after 5 attempts per minute from the same IP.
-**Errors:** 422 validation (for example, email already taken).
+**Errors:** 422 validation (for example, email already taken); **429** after 5 attempts per minute from the same IP.
 
 ### POST `/login`
 
-`AuthController@login`: issues a Sanctum token named `api-token` that expires in 7 days. After issuing it, the user's expired tokens are deleted and only the 5 newest tokens are kept (`AuthTokenService`).
+`AuthController@login`: looks up the user case-insensitively by email, verifies the password, requires a verified email, and issues a Sanctum token named `api-token` that expires in 7 days. After issuing it, the user's expired tokens are deleted and only the 5 newest tokens are kept (`AuthTokenService`).
 
 | Body field | Rules |
 |---|---|
@@ -110,11 +113,32 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 
 **200**
 ```json
-{ "user": { "id": 1, "name": "…", "email": "…", "gender": "male", "image": "profiles/x.jpg",
+{ "user": { "id": 1, "name": "…", "email": "…", "email_verified_at": "…", "gender": "male", "image": "profiles/x.jpg",
             "language_preference": "Eng", "created_at": "…", "updated_at": "…" },
-  "token": "12|plain-text-token" }
+  "token": "12|plain-text-token",
+  "has_health_profile": false }
 ```
-**Errors:** 401 `{"message":"Invalid credentials"}` (also for an account that has no password because it signs in with Google); 422 validation; **429** after 10 attempts per minute from the same IP.
+`has_health_profile` lets the login page route a newly verified user (`?verified=1`) to `/health-profile` on their first login when they have not set up a health profile yet.
+
+**Errors:** 401 `{"message":"Invalid credentials"}` (wrong password, unknown email, or Google-only account without a password); **403** `{"message":"Please verify your email address before logging in.","code":"email_not_verified"}` (only returned after the password matches); 422 validation; **429** after 10 attempts per minute from the same IP.
+
+### POST `/email/verification-notification`
+
+`Auth\EmailVerificationController@resend`: sends a fresh verification link if an unverified account exists for the email (`ResendVerificationRequest`). Public, throttled (`verification-resend`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). Always returns **200** with the same message so account existence and verification status are not leaked.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, email |
+
+**200** `{"message":"If an unverified account exists for that email, a verification link has been sent."}` · **422** validation · **429** Too Many Requests.
+
+### Email verification browser route
+
+`GET /auth/email/verify/{id}/{hash}` (`verification.verify` in `routes/web.php`, `Auth\EmailVerificationController@verify`), throttled (`verification-verify`: 15 per minute per IP, redirecting to `{FRONTEND_URL}/verify-email?status=failed` on excess; appends `&lang=my` when `lang=my` is present).
+
+- Checks `$request->hasValidSignature()` (missing, expired > 60 min, or tampered → 302 to `{FRONTEND_URL}/verify-email?status=expired`, preserving `&lang=my` when present).
+- Checks numeric `{id}` and `hash_equals(sha1($user->getEmailForVerification()), $hash)` (mismatch or unknown user → 302 to `{FRONTEND_URL}/verify-email?status=invalid`, preserving `&lang=my` when present).
+- Marks `email_verified_at = now()` if null (idempotent if already verified) and redirects 302 to `{FRONTEND_URL}/login?verified=1` (appending `&lang=my` when the user's `language_preference` is `Bur` or `lang=my` is in the URL).
 
 ### Google sign-in browser routes
 
@@ -199,20 +223,31 @@ This legacy endpoint read the non-existent `tracks` table and always failed. It 
 
 ### PUT `/profile`
 
-`AuthController@updateProfile`. Only the fields that are sent are updated.
+`AuthController@updateProfile`. Only `name` and `gender` can be updated here (sent fields only).
 
 | Body field | Rules |
 |---|---|
 | `name` | sometimes, string, max 255 |
 | `gender` | sometimes, `male` \| `female` |
-| `password` | nullable, string, **min 8**, confirmed; updated only if non-empty |
-| `password_confirmation` | required when `password` is sent |
+| `password` | **prohibited** (`422` pointing to `PUT /api/profile/password`) |
 
-A user without a password (Google-only) cannot set one: sending `password` returns **422** `{"error":"Validation failed","messages":{"password":["This account signs in with Google."]}}`.
+**200** `{"message":"Profile updated successfully","user":{…}}` · **422** `{"error":"Validation failed","messages":{…}}` · **500** `{"error":"Could not update profile."}`.
 
-When the password changes, every other token of the user is deleted (other devices are logged out). The token used for this request stays valid.
+### PUT `/profile/password`
 
-**200** `{"message":"Profile updated successfully","user":{…}}` · **422** `{"error":"Validation failed","messages":{…}}` · **500** `{"error":"<exception message>"}`.
+`AuthController@updatePassword` (`ChangePasswordRequest` + `PasswordService`). Rate-limited to **5 attempts per minute** per authenticated user (`throttle:change-password`).
+
+| Body field | Rules |
+|---|---|
+| `current_password` | required, string, must match the user's current password hash |
+| `password` | required, string, **min 8**, confirmed, different from `current_password`, must include uppercase, lowercase, number, and symbol (`@$!%*?&`) |
+| `password_confirmation` | required, must match `password` |
+
+A user without a password (Google-only) cannot set one: returns **422** `{"message":"…","errors":{"password":["This account signs in with Google."]}}`.
+
+When the password changes, every other token of the user is deleted in the same transaction (other devices are logged out); the token used for this request stays valid.
+
+**200** `{"message":"Password updated successfully."}` · **422** `{"message":"…","errors":{…}}` · **429** Too Many Requests.
 
 ### POST `/profile/image`
 
@@ -224,7 +259,7 @@ When the password changes, every other token of the user is deleted (other devic
 
 Stores the file on the `public` disk in `profiles/` and deletes the previous file.
 
-**200** `{"message":"Image updated successfully","user":{… "image":"profiles/<hash>.jpg"}}`. Note that `user.image` is the **relative** path here, unlike `GET /profile`. **422** / **500** as for `PUT /profile`.
+**200** `{"message":"Image updated successfully","user":{… "image":"profiles/<hash>.jpg"}}`. Note that `user.image` is the **relative** path here, unlike `GET /profile`. **422** as for `PUT /profile` · **500** `{"error":"Could not update image."}`.
 
 ---
 

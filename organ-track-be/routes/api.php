@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OrganController;
@@ -18,17 +19,23 @@ use App\Support\HealthProfileSchema;
 // Rate-limited per IP address to slow down password guessing and spam sign-ups.
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
+Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->middleware('throttle:verification-resend');
 
 Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange');
 Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1,google-complete');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+});
+
+Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     Route::get('/me', [MeController::class, 'me']);
     Route::put('/user/language', [MeController::class, 'updateLanguage']);
 
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::put('/profile/password', [AuthController::class, 'updatePassword'])->middleware('throttle:change-password');
     Route::post('/profile/image', [AuthController::class, 'updateImage']);
 
     Route::get('/organs', [OrganController::class, 'index']);
@@ -42,7 +49,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/submit-and-generate-report', [AnswerController::class, 'submitAndGenerateReport']);
     Route::get('/daily-check', [AnswerController::class, 'check']);
     Route::get('/ai-report/{report}', [AnswerController::class, 'getReportById']);
-    Route::post('/logout', [AuthController::class, 'logout']);
     Route::post('/submit-daily', [AnswerController::class, 'submitDaily']);
     Route::get('/report-status/{id}', [AnswerController::class, 'reportStatus']);
     Route::post('/retry-report/{id}', [AnswerController::class, 'retryReport']);

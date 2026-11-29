@@ -43,17 +43,38 @@ export const pText = {
   },
   changePassword: { en: "Change password", mm: "စကားဝှက် ပြောင်းရန်" },
   keepPassword: { en: "Keep current password", mm: "မပြောင်းတော့ပါ" },
+  currentPassword: { en: "Current password", mm: "လက်ရှိ စကားဝှက်" },
+  currentRequired: { en: "Please enter your current password.", mm: "သင့်လက်ရှိ စကားဝှက်ကို ထည့်ပါ။" },
+  currentWrong: { en: "Your current password is not correct.", mm: "သင့်လက်ရှိ စကားဝှက် မမှန်ပါ။" },
   newPassword: { en: "New password", mm: "စကားဝှက်အသစ်" },
   confirmPassword: { en: "Confirm new password", mm: "စကားဝှက်အသစ်ကို ထပ်ထည့်ပါ" },
   showPassword: { en: "Show password", mm: "စကားဝှက်ကို ပြရန်" },
   hidePassword: { en: "Hide password", mm: "စကားဝှက်ကို ဖျောက်ရန်" },
   passwordRequired: { en: "Please enter a new password.", mm: "စကားဝှက်အသစ် ထည့်ပါ။" },
   passwordWeak: { en: "Your password does not meet all the rules yet.", mm: "စကားဝှက်သည် စည်းမျဉ်းအားလုံးနှင့် မကိုက်ညီသေးပါ။" },
+  sameAsCurrent: {
+    en: "Choose a new password that is different from your current one.",
+    mm: "လက်ရှိ စကားဝှက်နှင့် မတူသော စကားဝှက်အသစ်ကို ရွေးပါ။",
+  },
   confirmRequired: { en: "Please type the new password again.", mm: "စကားဝှက်အသစ်ကို ထပ်မံ ရိုက်ထည့်ပါ။" },
   mismatch: { en: "The two passwords do not match.", mm: "စကားဝှက် နှစ်ခု မတူညီပါ။" },
   otherDevices: {
     en: "Changing your password logs you out on your other phones and computers.",
     mm: "စကားဝှက် ပြောင်းပါက အခြားဖုန်းနှင့် ကွန်ပျူတာများမှ အကောင့်ထွက်သွားပါမည်။",
+  },
+  updatePassword: { en: "Update password", mm: "စကားဝှက် အသစ်ပြောင်းရန်" },
+  updatingPassword: { en: "Updating password…", mm: "စကားဝှက် ပြောင်းနေသည်…" },
+  passwordSaved: {
+    en: "Your password has been updated. Other devices have been logged out.",
+    mm: "သင့်စကားဝှက်ကို ပြောင်းလဲပြီးပါပြီ။ အခြားစက်များမှ အကောင့်ထွက်သွားပါပြီ။",
+  },
+  passwordTooMany: {
+    en: "Too many password attempts. Please wait a minute and try again.",
+    mm: "စကားဝှက် ပြောင်းရန် ကြိုးစားမှု များလွန်းပါသည်။ တစ်မိနစ်ခန့် စောင့်ပြီး ထပ်မံ ကြိုးစားပါ။",
+  },
+  passwordSaveFailed: {
+    en: "Your password could not be updated. Please check your connection and try again.",
+    mm: "စကားဝှက်ကို ပြောင်းလဲ၍ မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံ ကြိုးစားပါ။",
   },
 
   save: { en: "Save changes", mm: "သိမ်းရန်" },

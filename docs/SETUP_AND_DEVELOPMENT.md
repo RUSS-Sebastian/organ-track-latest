@@ -60,7 +60,7 @@ Edit `organ-track-be/.env`. Never commit real values; `.env` is git-ignored.
 | `QUEUE_CONNECTION` | Queue driver | `database` | `database` |
 | `CACHE_STORE` | Cache driver | `database` | `database` (or `file`) |
 | `FILESYSTEM_DISK` | Default disk | `local` | `local` (profile images explicitly use `public`) |
-| `MAIL_MAILER` | Mail | `log` | `log` (no mail features exist) |
+| `MAIL_MAILER` | Mail | `log` | `log` locally (writes verification links to `storage/logs/laravel.log`); use `smtp` with real `MAIL_*` credentials in production |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client (`config/services.php`); empty in `.env.example`, filled in by the owner (§3.3) | empty | required for the Google button |
 | `GOOGLE_REDIRECT_URI` | OAuth callback | `http://localhost:8000/auth/google/callback` | same; must match the Google console |
 | `FRONTEND_URL` | Where the API sends the browser after Google, and the one CORS origin (`config('app.frontend_url')`; a trailing `/` is ignored) | `http://localhost:5173` | same |
@@ -133,7 +133,7 @@ CREATE DATABASE organ_track CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 php artisan migrate
 ```
 
-**Existing XAMPP database (`organ_track`):** its tables were created by hand. Each `create` migration skips itself when its table exists, so `php artisan migrate` only records them and changes nothing. This was done on 2026-11-20 (batch 6); all 15 migrations now show as Ran. **Health profile migration (pending):** `2026_11_24_000000_create_health_profiles_table` adds the `health_profiles` table and `health_reports.profile_snapshot`. Back up `organ_track` first, then run `php artisan migrate` and check with `php artisan migrate:status`. Until it is run, the live DB has neither, so `/health-profile` fails there (check-ins keep working, without a profile).
+**Existing XAMPP database (`organ_track`):** its tables were created by hand. Each `create` migration skips itself when its table exists, so `php artisan migrate` only records them and changes nothing. This was done on 2026-11-20 (batch 6); all 15 migrations now show as Ran. **Pending owner migrations:** `2026_11_23_000000_add_gender_to_questions_table`, `2026_11_24_000000_create_health_profiles_table` (`health_profiles` table + `health_reports.profile_snapshot`), and `2026_11_26_000000_add_email_verified_at_to_users_table` (adds `users.email_verified_at` and backfills existing users so they are not locked out). Back up `organ_track` first, then run `php artisan migrate` and check with `php artisan migrate:status`. Until they run, `/health-profile` fails on the live DB and email verification cannot persist `email_verified_at`.
 
 **Never run `migrate:rollback` there:** rolling back batch 6 would drop the real tables.
 
@@ -202,15 +202,15 @@ npm run dev            # Vite dev server, http://localhost:5173
 
 ## 7. Build and quality commands
 
-| Command | Where | What it does | Status on 2026-11-24 |
+| Command | Where | What it does | Status on 2026-11-26 |
 |---|---|---|---|
 | `npm run dev` | fe | Vite dev server | — |
-| `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 752 kB, triggering Vite's > 500 kB warning) |
+| `npm run build` | fe | Production build to `dist/` | ✅ builds (main JS chunk ≈ 843.55 kB, triggering Vite's > 500 kB warning) |
 | `npm run preview` | fe | Serve the built `dist/` | — |
-| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 9 problems (8 errors, 1 warning), all in files the health profile branch did not touch (2026-11-24) |
-| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 272 passed (2026-11-24) |
+| `npm run lint` | fe | ESLint (flat config, `eslint.config.js`) | ❌ 7 problems (7 errors, 0 warnings), all in untouched files |
+| `php artisan test` / `composer test` | be | PHPUnit (SQLite in-memory) | ✅ 296 passed (1252 assertions) |
 | `./vendor/bin/pint` | be | Laravel Pint code formatter | Not run; no Pint config file |
-| `php artisan route:list --except-vendor` | be | Show all routes | ✅ 38 routes (2026-11-24) |
+| `php artisan route:list --except-vendor` | be | Show all routes | ✅ 41 routes (2026-11-26) |
 | `php artisan migrate:status` | be | Show migration state | Works against the dev DB |
 
 Details: [TESTING_GUIDE.md](TESTING_GUIDE.md).

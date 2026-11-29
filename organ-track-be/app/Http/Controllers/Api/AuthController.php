@@ -3,35 +3,52 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ChangePasswordRequest;
 use App\Models\User;
 use App\Services\AuthTokenService;
+use App\Services\EmailVerificationService;
+use App\Services\PasswordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    public function register(Request $request, EmailVerificationService $verification)
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => Str::lower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             // Same minimum as updateProfile and the frontend forms.
             'password' => 'required|string|min:8|confirmed',
             'gender' => 'required|in:male,female',
+            'language_preference' => 'sometimes|in:Eng,Bur',
         ]);
 
-        $user = User::create([
+        $user = new User([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'gender' => $validated['gender'],
         ]);
+        if (isset($validated['language_preference'])) {
+            $user->language_preference = $validated['language_preference'];
+        }
+        $user->save();
+
+        $verification->send($user);
 
         return response()->json([
-            'message' => 'User registered successfully',
-            'user' => $user
+            'message' => 'User registered successfully. Please verify your email.',
+            'requires_verification' => true,
+            'user' => $user,
         ], 201);
     }
 
@@ -46,10 +63,17 @@ class AuthController extends Controller
         'password' => 'required',
     ]);
 
-    $user = User::where('email', $credentials['email'])->first();
+    $user = User::whereRaw('LOWER(email) = ?', [Str::lower(trim($credentials['email']))])->first();
 
     if (!$user || $user->password === null || !Hash::check($credentials['password'], $user->password)) {
         return response()->json(['message' => 'Invalid credentials'], 401);
+    }
+
+    if (!$user->hasVerifiedEmail()) {
+        return response()->json([
+            'message' => 'Please verify your email address before logging in.',
+            'code' => 'email_not_verified',
+        ], 403);
     }
 
     // create a token for API access
@@ -58,7 +82,8 @@ class AuthController extends Controller
 
     return response()->json([
         'user' => $user,
-        'token' => $token
+        'token' => $token,
+        'has_health_profile' => $user->healthProfile()->exists(),
     ]);
 }
 
@@ -98,7 +123,7 @@ public function logout(Request $request)
     ]);
 }
 
-    // UPDATE PROFILE
+    // UPDATE PROFILE (name & gender only; password changes go through updatePassword)
     public function updateProfile(Request $request)
     {
         try {
@@ -107,16 +132,10 @@ public function logout(Request $request)
             $request->validate([
                 'name' => 'sometimes|string|max:255',
                 'gender' => 'sometimes|in:male,female',
-                'password' => 'nullable|string|min:8|confirmed',
+                'password' => 'prohibited',
+            ], [
+                'password.prohibited' => 'Use PUT /api/profile/password to change your password.',
             ]);
-
-            // Accounts that sign in with Google have no password to set.
-            if ($request->filled('password') && $user->password === null) {
-                return response()->json([
-                    'error' => 'Validation failed',
-                    'messages' => ['password' => ['This account signs in with Google.']],
-                ], 422);
-            }
 
             if ($request->has('name')) {
                 $user->name = $request->name;
@@ -126,21 +145,7 @@ public function logout(Request $request)
                 $user->gender = $request->gender;
             }
 
-            // Only update password if user entered one
-            $passwordChanged = $request->filled('password');
-            if ($passwordChanged) {
-                $user->password = Hash::make($request->password);
-            }
-
             $user->save();
-
-            // A new password logs out every other device: revoke all tokens
-            // except the one making this request.
-            if ($passwordChanged) {
-                $user->tokens()
-                    ->where('id', '!=', $user->currentAccessToken()->id)
-                    ->delete();
-            }
 
             return response()->json([
                 'message' => 'Profile updated successfully',
@@ -153,10 +158,25 @@ public function logout(Request $request)
                 'messages' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
+            Log::error('Profile update failed', [
+                'user_id' => $request->user()?->id,
+                'error' => get_class($e),
+            ]);
+
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => 'Could not update profile.'
             ], 500);
         }
+    }
+
+    // UPDATE PASSWORD
+    public function updatePassword(ChangePasswordRequest $request, PasswordService $passwords)
+    {
+        $passwords->update($request->user(), $request->validated('password'));
+
+        return response()->json([
+            'message' => 'Password updated successfully.',
+        ]);
     }
 
 
@@ -190,8 +210,13 @@ public function logout(Request $request)
                 'messages' => $e->errors()
             ], 422);
         } catch (\Exception $e) {
+            Log::error('Profile image update failed', [
+                'user_id' => $request->user()?->id,
+                'error' => get_class($e),
+            ]);
+
             return response()->json([
-                'error' => $e->getMessage()
+                'error' => 'Could not update image.'
             ], 500);
         }
     }

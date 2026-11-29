@@ -110,6 +110,7 @@ class GoogleAuthService
             $user->forceFill([
                 'google_id' => $signup['google_id'],
                 'password' => null,
+                'email_verified_at' => now(),
                 'language_preference' => $language ?? $signup['language'],
             ])->save();
         } catch (UniqueConstraintViolationException) {
@@ -160,7 +161,11 @@ class GoogleAuthService
         }
 
         DB::transaction(function () use ($byEmail, $googleId) {
-            $byEmail->forceFill(['google_id' => $googleId, 'password' => null])->save();
+            $byEmail->forceFill([
+                'google_id' => $googleId,
+                'password' => null,
+                'email_verified_at' => $byEmail->email_verified_at ?? now(),
+            ])->save();
             $byEmail->tokens()->delete();
         });
 

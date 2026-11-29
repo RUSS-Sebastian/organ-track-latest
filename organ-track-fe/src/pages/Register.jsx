@@ -102,9 +102,10 @@ export default function Register() {
         password: formData.password,
         password_confirmation: formData.confirmPassword,
         gender: formData.gender,
+        language_preference: lang === "my" ? "Bur" : "Eng",
       });
       clearPasswordDraft();
-      navigate("/login", { state: { lang, registered: true, email: formData.email } });
+      navigate("/verify-email", { state: { lang, email: formData.email.trim(), justRegistered: true } });
     } catch (err) {
       const status = err.response?.status;
       const serverErrors = err.response?.data?.errors;

@@ -5,6 +5,12 @@
  * Pick the page language: router state first (Landing, Terms and Register
  * pass it), then a ?lang= link, then the landing page choice, then English.
  */
+export function formatAuthDigits(value, lang) {
+  const digits = "၀၁၂၃၄၅၆၇၈၉";
+  const str = String(value);
+  return lang === "my" ? str.replace(/\d/g, (d) => digits[Number(d)]) : str;
+}
+
 export function initialAuthLang(location) {
   const fromState = location.state?.lang;
   if (fromState === "en" || fromState === "my") return fromState;
@@ -68,6 +74,26 @@ export const loginText = {
   registered: {
     en: "Your account has been created. Please log in.",
     my: "သင့်အကောင့်ကို ဖွင့်ပြီးပါပြီ။ ကျေးဇူးပြု၍ အကောင့်ဝင်ပါ။",
+  },
+  verified: {
+    en: "Your email is verified! Please log in to continue.",
+    my: "သင့်အီးမေးလ်ကို အတည်ပြုပြီးပါပြီ။ ဆက်လက်အသုံးပြုရန် အကောင့်ဝင်ပါ။",
+  },
+  emailNotVerified: {
+    en: "Your email address is not verified yet. Please check your inbox for the verification link, or resend a new one.",
+    my: "သင့်အီးမေးလ်ကို အတည်မပြုရသေးပါ။ အတည်ပြုလင့်ခ်အတွက် သင့်ဝင်စာပုံးကို စစ်ဆေးပါ သို့မဟုတ် လင့်ခ်အသစ် ထပ်ပို့ပါ။",
+  },
+  resendVerification: {
+    en: "Resend verification email",
+    my: "အတည်ပြုအီးမေးလ် ထပ်ပို့ရန်",
+  },
+  resendingVerification: {
+    en: "Sending…",
+    my: "ပို့နေသည်…",
+  },
+  resendSuccess: {
+    en: "If your email needs verification, a new link has been sent. Please check your inbox and spam folder.",
+    my: "အတည်ပြုရန် လိုအပ်ပါက လင့်ခ်အသစ် ပို့ပေးပြီးပါပြီ။ သင့်ဝင်စာပုံးနှင့် Spam ဖိုင်တွဲကို စစ်ဆေးပါ။",
   },
   invalidCredentials: {
     en: "The email or password is not correct. Please try again.",
@@ -195,4 +221,65 @@ export const googleText = {
   createAccount: { en: "Create my account", my: "ကျွန်ုပ်၏ အကောင့်ကို ဖွင့်ရန်" },
   creating: { en: "Creating account…", my: "အကောင့်ဖွင့်နေသည်…" },
   backToLogin: { en: "Back to log in", my: "အကောင့်ဝင်ရန် စာမျက်နှာသို့ ပြန်သွားရန်" },
+};
+
+export const verifyText = {
+  pageTitle: { en: "Verify email — OrganTrack", my: "အီးမေးလ် အတည်ပြုရန် — OrganTrack" },
+  title: { en: "Check your email", my: "သင့်အီးမေးလ်ကို စစ်ဆေးပါ" },
+  subtitleWithEmail: {
+    en: "We sent a verification link to the email below. Tap the link inside to activate your account.",
+    my: "အောက်ပါအီးမေးလ်သို့ အတည်ပြုလင့်ခ် ပို့ပေးပြီးပါပြီ။ သင့်အကောင့်ကို စတင်အသုံးပြုနိုင်ရန် အီးမေးလ်ထဲမှ လင့်ခ်ကို နှိပ်ပါ။",
+  },
+  subtitleNoEmail: {
+    en: "Enter the email you signed up with and we will send you a fresh verification link.",
+    my: "အကောင့်ဖွင့်ထားသော အီးမေးလ်ကို ထည့်သွင်းပါ။ အတည်ပြုလင့်ခ်အသစ် ပို့ပေးပါမည်။",
+  },
+  spamHint: {
+    en: "The link expires in 60 minutes. Can't find it? Check your spam or junk folder.",
+    my: "လင့်ခ်သည် မိနစ် ၆၀ အတွင်း သက်တမ်းကုန်ဆုံးပါမည်။ မတွေ့ပါက Spam သို့မဟုတ် Junk ဖိုင်တွဲကို စစ်ဆေးပါ။",
+  },
+  resend: { en: "Resend verification email", my: "အတည်ပြုအီးမေးလ် ထပ်ပို့ရန်" },
+  sendNewLink: { en: "Send a new link", my: "လင့်ခ်အသစ် ပို့ရန်" },
+  sending: { en: "Sending…", my: "ပို့နေသည်…" },
+  resendCooldown: {
+    en: "You can request another email in",
+    my: "နောက်တစ်ကြိမ် ထပ်ပို့နိုင်ရန် ကျန်ရှိချိန်-",
+  },
+  secondsShort: { en: "s", my: " စက္ကန့်" },
+  resendSent: {
+    en: "If an unverified account exists for that email, a verification link has been sent. Please check your inbox.",
+    my: "ထိုအီးမေးလ်ဖြင့် အတည်မပြုရသေးသော အကောင့်ရှိပါက အတည်ပြုလင့်ခ် ပို့ပေးပြီးပါပြီ။ သင့်ဝင်စာပုံးကို စစ်ဆေးပါ။",
+  },
+  expiredTitle: { en: "Verification link expired", my: "အတည်ပြုလင့်ခ် သက်တမ်းကုန်သွားပါပြီ" },
+  expiredMessage: {
+    en: "This verification link has expired or is no longer valid. Enter your email below to get a fresh link.",
+    my: "ဤအတည်ပြုလင့်ခ်သည် သက်တမ်းကုန်သွားပြီ သို့မဟုတ် အသုံးမပြုနိုင်တော့ပါ။ လင့်ခ်အသစ်ရယူရန် သင့်အီးမေးလ်ကို အောက်တွင် ထည့်ပါ။",
+  },
+  invalidTitle: { en: "Invalid verification link", my: "အတည်ပြုလင့်ခ် မမှန်ကန်ပါ" },
+  invalidMessage: {
+    en: "This verification link is not valid. Enter your email below to receive a new link.",
+    my: "ဤအတည်ပြုလင့်ခ် မမှန်ကန်ပါ။ လင့်ခ်အသစ်ရယူရန် သင့်အီးမေးလ်ကို အောက်တွင် ထည့်ပါ။",
+  },
+  failedTitle: { en: "Too many attempts", my: "ကြိုးစားမှု များလွန်းပါသည်" },
+  failedMessage: {
+    en: "Too many verification attempts. Please wait a minute or request a new link below.",
+    my: "အတည်ပြုရန် ကြိုးစားမှု များလွန်းပါသည်။ တစ်မိနစ်ခန့် စောင့်ပါ သို့မဟုတ် အောက်တွင် လင့်ခ်အသစ် တောင်းဆိုပါ။",
+  },
+  verifiedTitle: { en: "Email verified", my: "အီးမေးလ် အတည်ပြုပြီးပါပြီ" },
+  verifiedMessage: {
+    en: "Your email is verified. You can log in to your OrganTrack account now.",
+    my: "သင့်အီးမေးလ်ကို အတည်ပြုပြီးပါပြီ။ ယခု OrganTrack အကောင့်သို့ ဝင်ရောက်နိုင်ပါပြီ။",
+  },
+  goToLogin: { en: "Go to log in", my: "အကောင့်ဝင်ရန် စာမျက်နှာသို့" },
+  backToLogin: { en: "Back to log in", my: "အကောင့်ဝင်ရန် စာမျက်နှာသို့ ပြန်သွားရန်" },
+  differentEmail: { en: "Use a different email", my: "အခြားအီးမေးလ် သုံးရန်" },
+  asideTitle: {
+    en: "One quick step to protect your account",
+    my: "သင့်အကောင့်ကို ကာကွယ်ရန် လွယ်ကူသော အဆင့်တစ်ခု",
+  },
+  asidePoints: [
+    { en: "Confirms we have the right email address", my: "မှန်ကန်သော အီးမေးလ်ဖြစ်ကြောင်း အတည်ပြုပေးသည်" },
+    { en: "Protects your health records from unauthorized sign-ups", my: "သင့်ကျန်းမာရေး အချက်အလက်များကို ခွင့်ပြုချက်မရှိဘဲ အသုံးပြုခြင်းမှ ကာကွယ်ပေးသည်" },
+    { en: "Takes just one tap from your inbox", my: "သင့်အီးမေးလ်မှ တစ်ချက်နှိပ်ရုံဖြင့် ပြီးစီးပါသည်" },
+  ],
 };

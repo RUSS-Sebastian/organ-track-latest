@@ -71,8 +71,10 @@ erDiagram
         bigint id PK
         varchar name
         varchar email UK
+        timestamp email_verified_at "nullable"
+        varchar google_id "nullable, UK"
         enum gender "male|female"
-        varchar password
+        varchar password "nullable"
         varchar remember_token
         varchar image "nullable, path on public disk"
         enum language_preference "Eng|Bur, default Eng"
@@ -159,6 +161,7 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 |---|---|---|---|---|
 | `name` | varchar(255) | no | | |
 | `email` | varchar(255) | no | | **Unique** `users_email_unique` |
+| `email_verified_at` | timestamp | yes | NULL | When the user verified their email. Added 2026-11-26 (`add_email_verified_at_to_users_table`, **pending** on live DB until owner runs `php artisan migrate`; backfills existing users so they are not locked out). Set automatically on Google sign-up/linking |
 | `google_id` | varchar(255) | yes | NULL | Google account id (`sub`); **unique** `users_google_id_unique`, collation `utf8mb4_unicode_ci`; hidden from JSON. Added 2026-11-22 (`add_google_id_to_users_table`) |
 | `gender` | enum('male','female') | no | | Selects the gender-specific organ |
 | `password` | varchar(255) | yes | NULL | bcrypt hash; hidden from JSON. `NULL` for accounts that sign in with Google only (nullable since 2026-11-22) |
@@ -167,7 +170,7 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 | `language_preference` | enum('Eng','Bur') | no | `'Eng'` | Not in `User::$fillable` (set by direct assignment) |
 | `created_at`, `updated_at` | timestamp | yes | NULL | |
 
-`User` casts `email_verified_at`, but that column does not exist. Email verification is not implemented.
+`User` implements `MustVerifyEmail` and casts `email_verified_at` to `datetime`.
 
 ### 4.2 `personal_access_tokens` (Laravel Sanctum)
 
@@ -390,6 +393,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | `2026_07_29_082754_create_failed_jobs_table` | 5 | Failed jobs |
 | `2026_11_23_000000_add_gender_to_questions_table` | not yet run on the dev DB (owner step) | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
 | `2026_11_24_000000_create_health_profiles_table` | not yet run on the dev DB (owner step) | `health_profiles` table and `health_reports.profile_snapshot` |
+| `2026_11_26_000000_add_email_verified_at_to_users_table` | not yet run on the dev DB (owner step) | `users.email_verified_at` + backfills existing rows with `now()` |
 
 **Conventions observed**
 

@@ -234,4 +234,4 @@ Older notes referenced as evidence:
 4. ~~Should the XAMPP schema be turned into migrations and seeders (TD-16)?~~ Done 2026-11-20.
 5. ~~Should the legacy `tracks` code be removed (TD-17)?~~ Done 2026-11-20.
 6. What is the intended design and timeline for the Report Store (TD-18)?
-7. Should changing the password require the **current** password? `PUT /profile` accepts a new password from any valid token. Someone using an unlocked, logged-in device could lock the owner out, because the change also revokes the owner's other tokens.
+7. ~~Should changing the password require the **current** password?~~ Resolved 2026-11-26: password updates moved to `PUT /api/profile/password`, which requires `current_password`, enforces complexity rules and `different:current_password`, rate-limits attempts (`5/min` per user), and revokes other tokens; `PUT /api/profile` now prohibits `password`.
