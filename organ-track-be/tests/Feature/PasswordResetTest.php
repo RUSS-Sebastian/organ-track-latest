@@ -232,7 +232,9 @@ class PasswordResetTest extends TestCase
     {
         $user = User::factory()->create(['password' => null, 'google_id' => 'g-1']);
 
-        $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'any-token'))
+        $token = $this->tokenFor($user);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $token))
             ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
         $this->assertNull($user->fresh()->password);
     }

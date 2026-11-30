@@ -44,15 +44,18 @@ class PasswordResetService
     public function reset(string $email, string $token, string $password): bool
     {
         $user = $this->findUser($email);
+        $applied = false;
 
-        // Google-only accounts never get a password through this flow.
-        if (! $user || $user->password === null) {
-            return false;
-        }
-
+        // Every request goes through the broker, which runs in a fixed-time box, so
+        // unknown emails and Google-only accounts take as long as real ones.
         $status = Password::reset(
-            ['email' => $user->email, 'token' => $token, 'password' => $password],
-            function (User $user, string $password) {
+            ['email' => $user?->email ?? Str::lower(trim($email)), 'token' => $token, 'password' => $password],
+            function (User $user, string $password) use (&$applied) {
+                // Google-only accounts never get a password through this flow.
+                if ($user->password === null) {
+                    return;
+                }
+
                 DB::transaction(function () use ($user, $password) {
                     $user->password = Hash::make($password);
                     $user->remember_token = Str::random(60);
@@ -67,10 +70,12 @@ class PasswordResetService
 
                     event(new PasswordReset($user));
                 });
+
+                $applied = true;
             }
         );
 
-        return $status === Password::PASSWORD_RESET;
+        return $status === Password::PASSWORD_RESET && $applied;
     }
 
     private function findUser(string $email): ?User
