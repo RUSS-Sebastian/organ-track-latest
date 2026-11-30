@@ -29,6 +29,7 @@ export default function Login() {
   const [resendState, setResendState] = useState({ sending: false, sent: false, error: "" });
   const [resendCooldown, setResendCooldown] = useState(0);
   const justRegistered = Boolean(location.state?.registered);
+  const justReset = Boolean(location.state?.passwordReset);
   const justVerified = new URLSearchParams(location.search).get("verified") === "1";
   // The server sends failed Google sign-ins back here as ?google_error=...
   const googleError = new URLSearchParams(location.search).get("google_error");
@@ -150,6 +151,7 @@ export default function Login() {
       <div className="mt-6 space-y-3">
         {justVerified && !apiError && <FormAlert tone="success">{t.verified[lang]}</FormAlert>}
         {justRegistered && !justVerified && !apiError && <FormAlert tone="success">{t.registered[lang]}</FormAlert>}
+        {justReset && !apiError && <FormAlert tone="success">{t.passwordReset[lang]}</FormAlert>}
         <FormAlert>{message(apiError) || googleMessage}</FormAlert>
         {needsVerification && (
           <div className="space-y-3">
@@ -218,6 +220,15 @@ export default function Login() {
           onChange={handleChange}
           error={message(errors.password)}
         />
+        <div className="-mt-2 flex justify-end">
+          <Link
+            to="/forgot-password"
+            state={{ lang, email: formData.email.trim() || undefined }}
+            className="inline-flex min-h-12 items-center text-[0.95rem] font-bold text-brand-700 underline underline-offset-4 hover:text-brand-800"
+          >
+            {t.forgotLink[lang]}
+          </Link>
+        </div>
 
         <button type="submit" disabled={isSubmitting} className={`${btnPrimary} w-full disabled:cursor-not-allowed disabled:opacity-70`}>
           {isSubmitting ? (

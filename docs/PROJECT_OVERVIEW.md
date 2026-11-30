@@ -65,6 +65,7 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 | Feature | Status |
 |---|---|
 | Register, log in, log out, email verification, Google sign-in | Implemented |
+| Password reset by emailed link (`/forgot-password`, `/reset-password`) | Implemented |
 | View/edit profile, upload avatar | Implemented |
 | Language preference (`Eng` / `Bur`) | Implemented |
 | Daily check-in with asynchronous AI report and a progress bubble | Implemented |
@@ -101,7 +102,6 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 **Not implemented (no code exists):**
 
 - Admin/content management for questions and options.
-- Password reset.
 - Notifications or reminders.
 - Sharing data with clinicians, or export.
 - Automated tests beyond the framework's example tests.
