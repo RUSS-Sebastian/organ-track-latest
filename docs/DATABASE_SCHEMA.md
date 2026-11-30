@@ -38,6 +38,7 @@
 | `health_report_organs` | Per-organ AI output of a daily report | ✅ | ✅ | `HealthReportOrgan` | 225 |
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
 | `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
+| `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -45,7 +46,7 @@
 | `tracks` | Legacy symptom tracking (invalid) | ❌ removed 2026-11-20 | ❌ **absent** | — (removed) | — |
 | `health_range_reports` | Date-range reports (planned) | ❌ | ❌ **absent** | `HealthRangeReport` | — |
 
-There is no `sessions` or `password_reset_tokens` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
+There is no `sessions` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
 
 ---
 
