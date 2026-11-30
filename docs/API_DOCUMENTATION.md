@@ -42,6 +42,7 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | Auth | POST | [`/register`](#post-register) | Public |
 | Auth | POST | [`/login`](#post-login) | Public |
 | Auth | POST | [`/email/verification-notification`](#post-emailverification-notification) | Public |
+| Auth | POST | [`/forgot-password`](#post-forgot-password) | Public |
 | Auth | POST | [`/auth/google/exchange`](#post-authgoogleexchange) | Public |
 | Auth | POST | [`/auth/google/complete`](#post-authgooglecomplete) | Public |
 | Auth | POST | [`/logout`](#post-logout) | Bearer |
@@ -134,6 +135,16 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 | `email` | required, email |
 
 **200** `{"message":"If an unverified account exists for that email, a verification link has been sent."}` · **422** validation · **429** Too Many Requests.
+
+### POST `/forgot-password`
+
+`Auth\PasswordResetController@sendLink`: emails a password reset link (`ForgotPasswordRequest`, `PasswordResetService`). Public, throttled (`password-email`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). The email is matched case-insensitively and trimmed. For a password account the broker stores a hashed token in `password_reset_tokens` and the link `{FRONTEND_URL}/reset-password?token=…&email=…` (plus `&lang=my` for Burmese users) is mailed; it expires after 60 minutes, and the broker's own 60 second throttle silently skips repeat requests. A Google-only account (no password) gets an email saying it signs in with Google, and no token is stored. Always returns **200** with the same message so account existence and type are not leaked, including when sending fails (the failure is only logged, by exception class).
+
+| Body field | Rules |
+|---|---|
+| `email` | required, string, email |
+
+**200** `{"message":"If an account exists for that email, we have sent instructions to reset the password."}` · **422** validation (including a non-string `email`) · **429** Too Many Requests.
 
 ### Email verification browser route
 

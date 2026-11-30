@@ -51,6 +51,16 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('password-email', function (Request $request) {
+            $rawEmail = $request->input('email');
+            $email = is_string($rawEmail) ? Str::lower(trim($rawEmail)) : '';
+
+            return [
+                Limit::perMinute(3)->by($request->ip().'|'.$email),
+                Limit::perMinute(15)->by($request->ip()),
+            ];
+        });
+
         RateLimiter::for('verification-verify', fn (Request $request) => Limit::perMinute(15)
             ->by($request->ip())
             ->response(fn () => redirect()->away(

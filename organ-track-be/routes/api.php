@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OrganController;
 use App\Http\Controllers\Api\TrackController;
@@ -20,6 +21,7 @@ use App\Support\HealthProfileSchema;
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
 Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->middleware('throttle:verification-resend');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:password-email');
 
 Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange');
 Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1,google-complete');
