@@ -45,10 +45,11 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 1. User opens `/register` (`pages/Register.jsx`).
 2. User fills in name, email, password, confirm password and gender, and ticks the terms checkbox.
 3. The "Terms of Service" link navigates to `/terms`, passing the in-progress form (without the passwords) and language in router state. The passwords are kept in memory only (`utils/registerDraft.js`), so they never enter browser history. `Terms.jsx` can send the user back with `termsAccepted`, and the form, passwords included, is restored.
-4. On submit, the client validates fields, then sends `POST /api/register`.
-5. On success the app goes to `/login` with `{lang, registered: true, email}` in router state: Login shows "Your account has been created" and pre-fills the email. **No token is issued at registration.**
+4. On submit, the client validates fields, then sends `POST /api/register` (including `language_preference: "Bur" | "Eng"`).
+5. On success (`201`, `{requires_verification: true}`), the app navigates to `/verify-email` (`pages/VerifyEmail.jsx`) with `{lang, email, justRegistered: true}` in router state. The page shows the target email, 60-minute expiry & spam-folder guidance, a **Resend verification email** button (`POST /api/email/verification-notification`, 60-second cooldown), and a link to `/login`. **No token is issued at registration.** If `verification_email_sent` is `false`, the page says the email could not be sent and asks the user to resend it.
+6. Clicking the signed link in the verification email hits `GET /auth/email/verify/{id}/{hash}`: valid links mark `email_verified_at` and redirect to `/login?verified=1`; expired, tampered, or invalid links redirect to `/verify-email?status=expired|invalid|failed` with an email input to request a fresh link.
 
-**Backend:** `AuthController::register` validates, hashes the password with `Hash::make` (bcrypt) and creates the `User`.
+**Backend:** `AuthController::register` lower-cases the email, validates, hashes the password with `Hash::make` (bcrypt), creates the unverified `User`, and sends `VerifyEmailNotification` synchronously via `EmailVerificationService`.
 
 **Data:** `users`.
 
@@ -78,17 +79,17 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 **User journey**
 
-1. User opens `/login` (`pages/Login.jsx`) and enters email and password.
-2. Client validates presence and email format, then sends `POST /api/login`. Errors are shown in English or Burmese: wrong email or password (401/422), too many attempts (429) or no connection. After a failed attempt only the password is cleared. The page language comes from router state, `?lang=`, or the landing page choice.
+1. User opens `/login` (`pages/Login.jsx`) and enters email and password. If arriving from a verification link (`/login?verified=1`), a green alert confirms their email is verified.
+2. Client validates presence and email format, then sends `POST /api/login`. Errors are shown in English or Burmese: wrong email or password (401/422), unverified email (`403` with `code: "email_not_verified"`, showing an inline warning and a **Resend verification email** button with a 60-second cooldown), too many attempts (429), or no connection. After a failed attempt only the password is cleared. The page language comes from router state, `?lang=`, or the landing page choice.
 3. On success the token is saved to `localStorage["token"]` and pushed into `UserContext` with `setToken`.
 4. If `localStorage["pendingReportId"]` exists, `validatePendingReport` (`utils/reportUtils.js`) calls `GET /api/report-status/{id}` with the new token. If the report belongs to this user it is kept and the progress card resumes; otherwise (404/401) it is removed.
-5. Navigate to `/`.
+5. Navigate to `/health-profile` when arriving from registration or `?verified=1` with `has_health_profile === false`; otherwise navigate to `/`.
 
 The page also offers **Continue with Google** (§15). Since 2026-11-22 each login keeps only the user's 5 newest tokens.
 
 **Session restore:** on every app load, `UserProvider` (`context/UserContext.jsx`) reads the token and calls `GET /api/me`. While the first user data loads (token present, no user yet), a branded loading screen replaces the app; it fades in after 0.25 s so fast loads do not flash it. Later refreshes (`refreshUser()`, e.g. after a language change) keep the current page on screen (since 2026-11-21; before, every refresh replaced the whole app with a spinner). If the call fails, `user` becomes `null`, but the token is **not** removed.
 
-**Backend:** `AuthController::login` looks up the user by email, checks the password with `Hash::check`, and creates a Sanctum token named `api-token` that expires **7 days** after creation.
+**Backend:** `AuthController::login` looks up the user case-insensitively by email, checks the password with `Hash::check`, blocks unverified accounts with `403 email_not_verified`, and creates a Sanctum token named `api-token` that expires **7 days** after creation.
 
 **Known defects**
 
@@ -118,17 +119,16 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 **Flow**
 
 1. Page loads `GET /api/profile`, which returns the `image` as an absolute URL built with `asset('storage/...')`.
-2. The page (redesigned 2026-11-21; text in `components/settings/profileText.js`) is always editable; there is no separate view/edit mode. It has three cards:
-   - **Profile photo:** preview, Choose photo, Undo. The type (JPG/PNG/GIF) and the 10 MB limit are checked in the browser first.
-   - **Your details:** name; email, read-only, with a note that it can't be changed; gender as two large choices.
-   - **Password:** closed by default. Change password opens New password + Confirm fields with the **same live rule checklist as sign-up** (`PASSWORD_RULES`: 8+ characters, upper, lower, number, one of `@$!%*?&`), plus a note that other devices will be logged out. The old page used a slightly different symbol list and a separate "re-enter password" pop-up.
+2. The page (redesigned 2026-11-21; password flow separated 2026-11-26; text in `components/settings/profileText.js`) is always editable; there is no separate view/edit mode. It has two independent forms across three cards:
+   - **Profile photo & Your details form:**
+     - **Profile photo:** preview, Choose photo, Undo. The type (JPG/PNG/GIF) and the 10 MB limit are checked in the browser first.
+     - **Your details:** name; email, read-only, with a note that it can't be changed; gender as two large choices.
+   - **Password card (separate form, hidden for Google-only accounts):** closed by default. **Change password** opens **Current password**, **New password** (with the **same live rule checklist as sign-up** `PASSWORD_RULES`: 8+ characters, upper, lower, number, one of `@$!%*?&`), **Confirm new password**, a note that other devices will be logged out, and an independent **Update password** button.
 3. On save:
-   - If a new image was chosen → `POST /api/profile/image` (multipart, field `image`).
-   - If name, gender or password changed → `PUT /api/profile` with `password` and `password_confirmation` from the two fields.
-   - Success shows an in-page message and calls `refreshUser()` (no `alert()` or full page reload as before), so the shell's name, avatar photo and gender organ update at once.
-   - "Nothing has changed yet" and field errors are shown in the page. If the photo saved but the details failed, the message says so.
+   - **Profile form (`Save changes`):** uploads photo via `POST /api/profile/image` and/or updates `name`/`gender` via `PUT /api/profile` (which prohibits `password`). Success shows an in-page message and calls `refreshUser()` so the shell's name, avatar photo and gender organ update at once. "Nothing has changed yet" and field errors are shown in the page. If the photo saved but the details failed, the message says so.
+   - **Password form (`Update password`):** validates client-side (`validatePasswordForm` in `components/settings/passwordValidation.js`), then sends `PUT /api/profile/password` with `{current_password, password, password_confirmation}`. On success, clears the fields, collapses the card, and shows a confirmation alert; on 422/429/network error, keeps typed inputs so the user can fix the highlighted field.
 
-**Backend:** `AuthController::profile`, `updateProfile`, `updateImage`. The image is stored on the `public` disk under `profiles/`, and the previous image file is deleted.
+**Backend:** `AuthController::profile`, `updateProfile`, `updateImage`, `updatePassword` (`ChangePasswordRequest` + `PasswordService`). Profile images are stored on the `public` disk under `profiles/`, and the previous image file is deleted.
 
 **Rules**
 
@@ -136,14 +136,15 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 |---|---|
 | `name` | sometimes, string, max 255 |
 | `gender` | sometimes, `male` / `female` |
-| `password` | nullable, string, min 8, confirmed (only updated when non-empty) |
+| `current_password` (`PUT /profile/password`) | required, string, must match current password hash (`5/min` per-user rate limit) |
+| `password` (`PUT /profile/password`) | required, string, min 8, upper/lower/number/`@$!%*?&`, `different:current_password`, `confirmed` (`prohibited` on `PUT /profile`) |
 | `image` | required, image, jpg/jpeg/png/gif, max 10 240 KB |
 
 **Edge cases**
 
 - Changing gender changes which gender-specific organ is scored and shown **from the next daily report**. Existing history is unchanged.
 - `GET /api/me` also returns `image` (same URL as `/profile`, since 2026-11-21), and `UserAvatar` (`components/app/AppNav.jsx`) shows the photo in the sidebar, top bar and Settings, falling back to the initial when there is none or it fails to load.
-- The password can be changed without entering the current one (unchanged backend behaviour; see open questions).
+- Since 2026-11-26, changing the password requires the current password, disallows reusing the current password, and is rate-limited to 5 attempts per minute per user (`429`).
 - Images are served from `public/storage`, so the storage symlink must exist (see [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#44-storage-link-for-profile-images)).
 
 ---
@@ -451,9 +452,9 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 
 **Rules**
 
-- Matching by `google_id` first, then by lower-cased email, only at `exchange` and only with the right nonce. Linking by email removes the account's password and all its tokens (an account that already has another `google_id` is never relinked: 409). If the exchange never happens, the account is unchanged.
+- Matching by `google_id` first, then by lower-cased email, only at `exchange` and only with the right nonce. Linking by email removes the account's password and all its tokens, and sets `email_verified_at` if null (an account that already has another `google_id` is never relinked: 409). New Google users also have `email_verified_at` set automatically at `/complete`. If the exchange never happens, the account is unchanged.
 - A one-time code only works in the browser tab that started sign-in (login-CSRF protection): another browser, or the same browser after the tab was closed, gets the "took too long" message.
-- Google users have `password = NULL`. Password login for them returns the generic 401; Login shows a hint line. `PUT /profile` with a password returns 422 for them.
+- Google users have `password = NULL`. Password login for them returns the generic 401; Login shows a hint line. `PUT /profile/password` returns 422 for them.
 - Edit profile and Settings show a "Connected with Google" badge (`GoogleBadge`) from `/me.google_connected`; the password section is hidden when `has_password` is false. Status only: there is no disconnect and no "create a password".
 - No Google profile photo is copied.
 

@@ -4,10 +4,10 @@ export const container = "mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8";
 
 // Large tap targets (48px+) and high-contrast colours for older users.
 export const btnPrimary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-700 px-6 text-[1.0625rem] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(11,122,62,0.65)] transition-colors duration-200 hover:bg-brand-800";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-700 px-6 py-2.5 text-center text-[1.0625rem] font-semibold leading-snug text-white shadow-[0_10px_24px_-10px_rgba(11,122,62,0.65)] transition-colors duration-200 hover:bg-brand-800";
 
 export const btnSecondary =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-6 text-[1.0625rem] font-semibold text-ink transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-6 py-2.5 text-center text-[1.0625rem] font-semibold leading-snug text-ink transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50";
 
 // Colours for the three organ statuses (same meaning as the app's badges).
 export const statusStyles = {

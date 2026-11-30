@@ -61,8 +61,12 @@ class AuthTokenTest extends TestCase
     {
         $user = User::factory()->create(['password' => null, 'google_id' => 'g-1']);
 
-        $this->actingAs($user)->putJson('/api/profile', ['password' => 'NewPass1!', 'password_confirmation' => 'NewPass1!'])
-            ->assertStatus(422)->assertJsonPath('messages.password.0', 'This account signs in with Google.');
+        $this->actingAs($user)->putJson('/api/profile/password', [
+            'password' => 'NewPass1!',
+            'password_confirmation' => 'NewPass1!',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.password.0', 'This account signs in with Google.');
         $this->assertNull($user->fresh()->password);
     }
 

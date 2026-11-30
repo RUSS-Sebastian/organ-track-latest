@@ -13,7 +13,6 @@
 # Laravel storage
 /organ-track-be/storage/*.key
 /organ-track-be/storage/app/*
-/organ-track-be/storage/framework/*
 /organ-track-be/storage/logs/*
 
 # Laravel build / cache

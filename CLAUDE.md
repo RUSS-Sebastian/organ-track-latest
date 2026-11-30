@@ -50,5 +50,6 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The li
 | `docs/SETUP_AND_DEVELOPMENT.md` | Environment variables, DB provisioning, commands, troubleshooting |
 | `docs/TESTING_GUIDE.md` | Test tooling, current results, gaps, scenarios to cover |
 | `docs/TECHNICAL_DECISIONS.md` | Why things are built the way they are, and open questions |
+| `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |
 
 `docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.

@@ -10,6 +10,7 @@ import HealthProfile from "./pages/HealthProfile";
 import Terms from "./pages/Terms";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import VerifyEmail from "./pages/VerifyEmail";
 import GoogleDone from "./pages/GoogleDone";
 import Questions from "./pages/Questions";
 import Thanks from "./pages/Thanks";
@@ -30,6 +31,7 @@ function App() {
         {/* Pages WITHOUT Navbar */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/auth/google/done" element={<GoogleDone />} />
         <Route path="/Terms" element={<Terms />} />
         <Route path="/Landing" element={<LandingPage />} />

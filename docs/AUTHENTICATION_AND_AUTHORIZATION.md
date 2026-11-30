@@ -11,7 +11,7 @@ This document covers only mechanisms that exist in the code. OrganTRACK uses **L
 | Credential storage | bcrypt hash in `users.password` (`Hash::make`); `NULL` for Google-only accounts, which carry `users.google_id` instead | `AuthController::register`, `updateProfile`, `GoogleAuthService` |
 | Token type | Sanctum personal access token (`<id>|<random string>`); only a SHA-256 hash of the random part is stored | `personal_access_tokens` |
 | Token issue | `AuthTokenService::issue()`: `createToken('api-token', [], now()->addDays(7))`, then keeps the 5 newest tokens | `AuthController::login`, `GoogleAuthService` |
-| Token check | `auth:sanctum` middleware | `routes/api.php` (one route group) |
+| Token check | `auth:sanctum` + `verified` middleware (`POST /logout` uses `auth:sanctum` only) | `routes/api.php` |
 | Token transport | `Authorization: Bearer <token>` header | Each frontend call site |
 | Client storage | `localStorage["token"]` | `Login.jsx`, `GoogleDone.jsx`, read by every page |
 | Client route guard | `PrivateRoute` (token presence only) | `src/components/PrivateRoute.jsx` |
@@ -22,11 +22,23 @@ This document covers only mechanisms that exist in the code. OrganTRACK uses **L
 
 ## 2. Registration
 
-1. `POST /api/register` with `name`, `email`, `password`, `password_confirmation` and `gender`.
-2. The server validates (email unique, password min 8 and confirmed, gender `male`/`female`) and stores a bcrypt hash. `POST /register` is limited to 5 requests per minute per IP (429 after that).
-3. Response 201 with the user. **No token is created**, so the user must log in afterwards.
+1. `POST /api/register` with `name`, `email`, `password`, `password_confirmation`, `gender`, and optional `language_preference` (`Eng` \| `Bur`).
+2. The server trims and lower-cases `email`, validates (email unique, password min 8 and confirmed, gender `male`/`female`), stores a bcrypt hash with `email_verified_at = NULL`, and synchronously sends `VerifyEmailNotification`. `POST /register` is limited to 5 requests per minute per IP (429 after that).
+3. Response 201 with `requires_verification: true`, `verification_email_sent` and the user. If sending the email fails, the account is kept, the flag is `false` and the failure is logged. **No token is created**, so the user must verify their email and log in afterwards.
 
-There is no email verification, CAPTCHA or password-strength rule beyond the minimum length.
+There is no CAPTCHA.
+
+## 2a. Email verification
+
+Added 2026-11-26. `User` implements `Illuminate\Contracts\Auth\MustVerifyEmail`.
+
+1. `VerifyEmailNotification` sends a temporary signed link (`URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), ['id' => ..., 'hash' => sha1($email)])`, adding `'lang' => 'my'` when `language_preference === 'Bur'`) synchronously (not queued) so sign-ups never stall when `queue:work` is stopped.
+2. Tapping the link hits `GET /auth/email/verify/{id}/{hash}` (`Auth\EmailVerificationController@verify`, throttled `verification-verify`: 15/min per IP → `/verify-email?status=failed`, preserving `&lang=my` when present).
+   - Invalid or expired signature → 302 to `{FRONTEND_URL}/verify-email?status=expired` (preserving `&lang=my`).
+   - Non-numeric ID, missing user, or `hash_equals` mismatch → 302 to `{FRONTEND_URL}/verify-email?status=invalid` (preserving `&lang=my`).
+   - Valid → marks `email_verified_at = now()` if null (idempotent if already verified) and redirects 302 to `{FRONTEND_URL}/login?verified=1` (appending `&lang=my` for `Bur` users).
+3. `POST /api/email/verification-notification` (`ResendVerificationRequest`, throttled `verification-resend`: 3/min per IP + lower-cased email and 15/min per IP) sends a fresh email only when the account exists and is unverified, always returning **200** with a generic message so account existence and verification status are not leaked. A mail failure is logged and gets the same response.
+4. `GoogleAuthService` sets `email_verified_at = now()` automatically on new Google sign-ups and when linking an existing email/password account to Google.
 
 ## 3. Login and token creation
 
@@ -55,6 +67,7 @@ sequenceDiagram
 **Details**
 
 - Every successful login (password or Google) creates a **new** token through `AuthTokenService::issue()`, which then deletes the user's expired tokens and keeps only the **5 newest** (`MAX_TOKENS`), so phone, laptop and tablet can stay logged in together. Changing the password revokes all of the user's other tokens (§8).
+- Unverified email/password accounts receive **403** `{"message":"Please verify your email address before logging in.","code":"email_not_verified"}` **only after** `Hash::check` succeeds, so wrong passwords still return `401 Invalid credentials` without revealing whether an email is registered or unverified.
 - An account with `password = NULL` (Google-only) cannot log in here: the same `401 Invalid credentials` is returned, so the response does not reveal that the account exists. `Login.jsx` shows a hint "Signed up with Google? Use the Google button."
 - `POST /login` is limited to 10 requests per minute per IP (429 after that).
 - Abilities are an empty array: tokens carry no scopes, and no endpoint checks abilities.
@@ -112,7 +125,7 @@ sequenceDiagram
 
 Every login (cases 2 and 3, and `/complete`) issues its token through `AuthTokenService::issue()`, so the keep-the-5-newest rule applies to Google logins too.
 
-**Linking rule.** OrganTRACK has no email verification, so someone could register `victim@gmail.com` with a password before the real owner uses the app ("pre-account takeover"). When Google joins an existing account by email, the account's **password is set to `NULL`** and **all of its tokens are deleted** (one transaction). Linking happens **only at `/exchange`**, after the nonce check: if the user never reaches the exchange (code expired on a slow phone, tab closed), nothing about their account has changed. The response then carries `password_removed: true`, and the SPA shows a one-time notice on Home. From then on the account signs in with Google only; the person linking has just proved they own the address. If the matching account already has a **different** `google_id`, it is never relinked: `GoogleAccountConflict` is thrown, `/exchange` answers **409** `{"message":"This email is already connected to a different Google account."}` (the SPA shows the "didn't work" message), and `/complete` answers 410.
+**Linking rule.** Before email verification existed, someone could register `victim@gmail.com` with a password before the real owner used the app ("pre-account takeover"); today unverified email/password accounts cannot log in, and when Google joins an existing account by email, the account's **password is set to `NULL`**, **all of its tokens are deleted**, and `email_verified_at` is set if null (one transaction). Linking happens **only at `/exchange`**, after the nonce check: if the user never reaches the exchange (code expired on a slow phone, tab closed), nothing about their account has changed. The response then carries `password_removed: true`, and the SPA shows a one-time notice on Home. From then on the account signs in with Google only; the person linking has just proved they own the address. If the matching account already has a **different** `google_id`, it is never relinked: `GoogleAccountConflict` is thrown, `/exchange` answers **409** `{"message":"This email is already connected to a different Google account."}` (the SPA shows the "didn't work" message), and `/complete` answers 410.
 
 **One-time code and signup token**
 
@@ -139,7 +152,7 @@ The SPA only shows these four values; anything else falls back to the `failed` m
 
 - `GOOGLE_CLIENT_SECRET` lives only in `organ-track-be/.env` and is read with `config('services.google')`. Scopes are `openid email profile`. The Google profile photo is not copied. Codes, nonces, tokens and the secret are never logged.
 - Every auth route has its **own** rate-limit bucket, so traffic on one route cannot lock out another: `login`, `register` (5 per minute), `google-exchange` and `google-complete` (the third `throttle` argument is a prefix; an exceeded limit answers JSON 429), and the web routes `google-redirect` and `google-callback`, which are named limiters in `AppServiceProvider` whose exceeded-limit response is a 302 to `/login?google_error=failed&lang=…` instead of Laravel's HTML 429 page; 10 per minute per IP unless stated.
-- `/me` returns `google_connected` and `has_password`; `google_id` is in `User::$hidden`. A Google-only user cannot set a password (`PUT /profile` with `password` → 422), and Edit profile hides the password section for them.
+- `/me` returns `google_connected` and `has_password`; `google_id` is in `User::$hidden`. A Google-only user cannot set a password (`PUT /profile/password` → 422), and Edit profile hides the password section for them.
 - Google refuses sign-in inside in-app browsers (embedded web views). `src/utils/inAppBrowser.js` (user agent matches `FBAN|FBAV|FB_IAB|Instagram|Messenger|Viber|Line\/|; wv\)`: Facebook, Messenger, Instagram, Viber, LINE and Android WebViews) makes the button show a warning instead of starting the flow.
 
 ## 3b. Content-Security-Policy (production build only)
@@ -161,7 +174,7 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 
 ## 4. Token validation
 
-- All protected routes are inside `Route::middleware('auth:sanctum')->group(...)` in `routes/api.php`.
+- All protected routes are inside `Route::middleware(['auth:sanctum', 'verified'])->group(...)` in `routes/api.php`, except `POST /logout` which uses `auth:sanctum` alone so any token can revoke itself.
 - Sanctum finds the token by ID, compares the hash, and rejects it if `expires_at` has passed.
 - `config/sanctum.php`: `expiration => null` (no global expiry), so **the per-token 7-day `expires_at` is the only expiry**. A token without `expires_at` never expires. In the dev DB, token #1 (`test@example.com`, created 2026-03-05, probably before the 7-day expiry was added *(inferred)*) is such a token, with abilities `["*"]`. `guard => ['web']` is listed, but the SPA sends no session cookies, so bearer-token authentication is what actually applies.
 - `last_used_at` is updated by Sanctum on use.
@@ -181,13 +194,13 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 
 ### Server
 
-| Public | Protected (`auth:sanctum`) |
+| Public | Protected (`auth:sanctum` + `verified`) |
 |---|---|
-| `POST /register`, `POST /login`, `POST /auth/google/exchange`, `POST /auth/google/complete`, `GET /test`; web routes `GET /auth/google/redirect`, `GET /auth/google/callback` | Everything else under `/api` (23 routes); see [API_DOCUMENTATION.md](API_DOCUMENTATION.md#2-endpoint-index) |
+| `POST /register`, `POST /login`, `POST /email/verification-notification`, `POST /auth/google/exchange`, `POST /auth/google/complete`, `GET /test`; web routes `GET /auth/email/verify/{id}/{hash}`, `GET /auth/google/redirect`, `GET /auth/google/callback` | Everything else under `/api` (`POST /logout` requires `auth:sanctum` only); see [API_DOCUMENTATION.md](API_DOCUMENTATION.md#2-endpoint-index) |
 
 ### Client
 
-Public SPA routes include `/auth/google/done` (`pages/GoogleDone.jsx`: exchanges the code once with the tab's nonce, guarded against React StrictMode's double effect, then logs in or shows Finish sign-up). `PrivateRoute` wraps every route inside `Layout` (`/`, `/checkin`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/report`, `/ReportInput`, `/report-details`, `/thanks/...`). With no token it shows an alert ("You are not logged in…") and redirects to `/login`. It does **not** validate the token.
+Public SPA routes include `/verify-email` (`pages/VerifyEmail.jsx`: pending inbox prompt, expired/invalid/failed link recovery, verified banner, and 60s-cooldown resend) and `/auth/google/done` (`pages/GoogleDone.jsx`: exchanges the code once with the tab's nonce, guarded against React StrictMode's double effect, then logs in or shows Finish sign-up). `PrivateRoute` wraps every route inside `Layout` (`/`, `/checkin`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/report`, `/ReportInput`, `/report-details`, `/thanks/...`). With no token it shows an alert ("You are not logged in…") and redirects to `/login`. It does **not** validate the token.
 
 ## 7. Authorization (ownership)
 
@@ -209,7 +222,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 |---|---|---|
 | Logout (`POST /logout`) | Deletes **only the current** token | Removes `token` and `pendingReportId` from `localStorage`, then navigates to `/login`. Skipped if the API call fails |
 | Token reaches 7 days | Sanctum rejects with 401 | No automatic handling (see §5) |
-| Password change (`PUT /profile` with `password`) | All of the user's **other** tokens are deleted; the token that made the request stays valid | Other devices get 401 and are sent to `/login` |
+| Password change (`PUT /profile/password`) | Requires `current_password`, complexity rules, and `different:current_password` (rate-limited 5/min per user). All of the user's **other** tokens are deleted in a transaction; the token that made the request stays valid | Other devices get 401 and are sent to `/login` |
 
 ## 9. CORS
 
@@ -223,14 +236,14 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | 2 | ✅ Resolved 2026-11-20: the public `POST /api/test-register` echo endpoint was removed | — | `routes/api.php` |
 | 3 | ✅ Resolved 2026-11-20: `/login` is throttled to 10 and `/register` to 5 requests per minute per IP | — | `routes/api.php` |
 | 4 | ✅ Resolved 2026-11-22: a password change revokes all other tokens, a login keeps only the 5 newest and deletes expired ones, and expired tokens are pruned daily | A token stolen earlier can still live up to 7 days while it is among the 5 newest | `AuthTokenService`, `routes/console.php` |
-| 5 | `APP_DEBUG=true` locally; some handlers return `$e->getMessage()` | Internal details leak if debug mode or these handlers reach production | `.env`, `AuthController` |
+| 5 | `APP_DEBUG=true` locally (`AuthController` profile/image handlers updated 2026-11-26 to log and return generic 500 errors instead of `$e->getMessage()`) | Internal details leak if `APP_DEBUG=true` reaches production | `.env` |
 | 6 | Missing JSON `Accept` header on unauthenticated requests → 500 instead of 401 | Confusing errors for non-browser clients | Laravel default `Authenticate` redirect to an undefined `login` route |
 | 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `SymptomReportService`, `HealthAnalysisController` |
 | 8 | ✅ Resolved 2026-11-20: the key is read with `config('services.openrouter.api_key')` | — | `OpenRouterClient` |
 | 9 | ✅ Resolved 2026-11-20: minimum 8 characters at registration and on profile update (matching the frontend forms) | — | `AuthController` |
 | 10 | Dev token #1 has no expiry and abilities `["*"]` | Valid forever if leaked; delete the row | `personal_access_tokens` (dev data) |
 | 11 | Full DB exports contain real users' emails, password hashes, token hashes and health answers (also inside `failed_jobs.payload`) | Personal-data leak if committed or shared | Share only schema + reference data |
-| 12 | Google sign-in links to an existing account by email, and there is no email verification | Pre-account takeover; mitigated by removing the password and all tokens on linking, which happens only at `/exchange` after the browser-nonce check (§3a) | `GoogleAuthService` |
+| 12 | ✅ Resolved 2026-11-26: Email verification now blocks unverified password logins (`403`), and Google sign-in sets `email_verified_at` while removing any pre-registered password and tokens on linking (§2a, §3a) | — | `EmailVerificationService`, `GoogleAuthService` |
 | 13 | Production CSP allows `style-src 'unsafe-inline'` | Injected styles are allowed; scripts are not | `vite/cspPlugin.js` |
 | 14 | ✅ Resolved 2026-11-22: a Google one-time code works only in the browser tab that started sign-in (SHA-256 of a `sessionStorage` nonce is checked at `/exchange`), so a code sent to someone else cannot log them in to another account | — | `GoogleButton.jsx`, `GoogleDone.jsx`, `GoogleAuthService` |
 | 15 | The canonical-host redirect on `/auth/google/redirect` compares the request's scheme and port with `GOOGLE_REDIRECT_URI`. Behind a TLS-terminating proxy, Laravel sees `http` until trusted proxies are configured | Redirect loop on `/auth/google/redirect` in production; configure trusted proxies when hosting is chosen | `GoogleAuthController::redirect`, `bootstrap/app.php` |

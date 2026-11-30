@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Loader2, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, Loader2, LockKeyhole, Mail, RefreshCw } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { completeLogin } from "../utils/completeLogin";
 import AuthLayout from "../components/auth/AuthLayout";
 import GoogleButton from "../components/auth/GoogleButton";
 import { FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
-import { common, EMAIL_PATTERN, googleText, initialAuthLang, loginText as t } from "../components/auth/authText";
-import { btnPrimary } from "../components/landing/styles";
+import { common, EMAIL_PATTERN, formatAuthDigits, googleText, initialAuthLang, loginText as t, verifyText } from "../components/auth/authText";
+import { btnPrimary, btnSecondary } from "../components/landing/styles";
 
 const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
 // The only google_error values the server sends; anything else is shown as "failed".
@@ -25,10 +25,20 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [needsVerification, setNeedsVerification] = useState(false);
+  const [resendState, setResendState] = useState({ sending: false, sent: false, error: "" });
+  const [resendCooldown, setResendCooldown] = useState(0);
   const justRegistered = Boolean(location.state?.registered);
+  const justVerified = new URLSearchParams(location.search).get("verified") === "1";
   // The server sends failed Google sign-ins back here as ?google_error=...
   const googleError = new URLSearchParams(location.search).get("google_error");
   const googleMessage = googleError ? googleText[GOOGLE_ERRORS.includes(googleError) ? googleError : "failed"][lang] : "";
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = setTimeout(() => setResendCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [resendCooldown]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -47,6 +57,10 @@ export default function Login() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name === "email" && needsVerification) {
+      setNeedsVerification(false);
+      setResendState({ sending: false, sent: false, error: "" });
+    }
   };
 
   // Error keys are stored, not text, so switching language re-translates them.
@@ -63,6 +77,8 @@ export default function Login() {
     const newErrors = validate();
     setErrors(newErrors);
     setApiError("");
+    setNeedsVerification(false);
+    setResendState({ sending: false, sent: false, error: "" });
     if (Object.keys(newErrors).length > 0) return;
 
     setIsSubmitting(true);
@@ -70,17 +86,46 @@ export default function Login() {
       const res = await api.post("/login", { email: formData.email, password: formData.password });
       await completeLogin(res.data.token, setToken);
       // A new account starts on the optional health profile ("Finish later" goes Home).
-      navigate(justRegistered ? "/health-profile" : "/");
+      const shouldStartHealthProfile = justRegistered || (justVerified && res.data.has_health_profile === false);
+      navigate(shouldStartHealthProfile ? "/health-profile" : "/");
     } catch (err) {
       const status = err.response?.status;
+      const code = err.response?.data?.code;
       if (!err.response) setApiError("network");
-      else if (status === 401 || status === 422) setApiError("invalidCredentials");
+      else if (status === 403 && code === "email_not_verified") {
+        setApiError("emailNotVerified");
+        setNeedsVerification(true);
+      } else if (status === 401 || status === 422) setApiError("invalidCredentials");
       else if (status === 429) setApiError("tooMany");
       else setApiError("somethingWrong");
       // Keep the email so the user only retypes the password.
       setFormData((prev) => ({ ...prev, password: "" }));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    const targetEmail = formData.email.trim();
+    if (!targetEmail || !EMAIL_PATTERN.test(targetEmail)) {
+      setErrors((prev) => ({ ...prev, email: targetEmail ? "emailInvalid" : "emailRequired" }));
+      return;
+    }
+
+    setResendState({ sending: true, sent: false, error: "" });
+    try {
+      await api.post("/email/verification-notification", { email: targetEmail });
+      setResendState({ sending: false, sent: true, error: "" });
+      setResendCooldown(60);
+    } catch (err) {
+      const status = err.response?.status;
+      if (status === 422) {
+        setErrors((prev) => ({ ...prev, email: "emailInvalid" }));
+        setResendState({ sending: false, sent: false, error: "" });
+        return;
+      }
+      const errorKey = !err.response ? "network" : status === 429 ? "tooMany" : "somethingWrong";
+      setResendState({ sending: false, sent: false, error: errorKey });
     }
   };
 
@@ -103,8 +148,39 @@ export default function Login() {
       <p className="mt-3 text-lg leading-relaxed text-body">{t.subtitle[lang]}</p>
 
       <div className="mt-6 space-y-3">
-        {justRegistered && !apiError && <FormAlert tone="success">{t.registered[lang]}</FormAlert>}
+        {justVerified && !apiError && <FormAlert tone="success">{t.verified[lang]}</FormAlert>}
+        {justRegistered && !justVerified && !apiError && <FormAlert tone="success">{t.registered[lang]}</FormAlert>}
         <FormAlert>{message(apiError) || googleMessage}</FormAlert>
+        {needsVerification && (
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={resendState.sending || resendCooldown > 0}
+              className={`${btnSecondary} w-full disabled:cursor-not-allowed disabled:opacity-70`}
+            >
+              {resendState.sending ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  {t.resendingVerification[lang]}
+                </>
+              ) : (
+                <>
+                  <RefreshCw size={18} aria-hidden="true" />
+                  {t.resendVerification[lang]}
+                </>
+              )}
+            </button>
+            {resendCooldown > 0 && (
+              <p role="status" className="text-center text-sm font-medium text-muted">
+                {verifyText.resendCooldown[lang]} {formatAuthDigits(resendCooldown, lang)}
+                {verifyText.secondsShort[lang]}
+              </p>
+            )}
+            {resendState.sent && <FormAlert tone="success">{t.resendSuccess[lang]}</FormAlert>}
+            {resendState.error && <FormAlert>{message(resendState.error)}</FormAlert>}
+          </div>
+        )}
       </div>
 
       <div className="mt-6">

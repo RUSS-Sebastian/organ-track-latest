@@ -25,13 +25,21 @@ The AI output is explicitly framed as **not a medical diagnosis**: every AI prom
 | Symptoms are hard to interpret without guidance | The symptom tracker produces a calm, structured risk report with red-flag symptoms to watch for |
 | Burmese-speaking users are under-served | Questions, options and most UI text exist in English and Burmese |
 
-> **Needs clarification:** the repository has no product brief, so the target market, business goals and success metrics are not documented. The problem statements above are inferred from implemented behavior.
+### Product goal (stated by the owner, 2026-11-24)
+
+**Small things, done every day, become big health problems.** People ignore small daily habits (one drink, one salty meal, one day sitting) and small signs, because one day seems harmless. Repeated for years, they add up to liver disease, kidney disease, heart disease or cancer, and families suffer. OrganTRACK should make people **notice their health every day**: see how today's small habits add up for each organ, change one thing at a time, and act on small warning signs before they become serious.
+
+- **Who:** everyone, with Myanmar as the main market (Burmese first, English second). Older users must be able to use it comfortably.
+- **What the app is not:** a diagnosis or a replacement for a doctor. It must not frighten people or give false reassurance, and its health claims must be evidence-based and checked by a clinician.
+- **Success means:** people keep checking in; their habits measurably improve over 30–90 days; people who report warning signs go to a doctor; users understand and trust why each score is what it is.
+
+Design consequences are in `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` (section 0).
 
 ## 3. Target users and roles
 
 | Role | Exists in code? | Notes |
 |---|---|---|
-| Anonymous visitor | Yes | Can view `/Landing`, `/login`, `/register`, `/Terms` |
+| Anonymous visitor | Yes | Can view `/Landing`, `/login`, `/register`, `/verify-email`, `/Terms` |
 | Registered user | Yes | The only authenticated role. All authenticated users share the same API permissions |
 | Administrator / content manager | **No** | There is no admin role, admin UI or admin API. Questions are not managed through the app (see §6) |
 | Clinician / reviewer | **No** | Not implemented |
@@ -42,7 +50,7 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 
 | Module | Frontend (organ-track-fe) | Backend (organ-track-be) |
 |---|---|---|
-| Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout) |
+| Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `pages/VerifyEmail.jsx`, `pages/GoogleDone.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout), `Auth/EmailVerificationController`, `Auth/GoogleAuthController`, `Services/EmailVerificationService` |
 | Profile and settings | `pages/EditProfile.jsx`, `pages/Settings.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
 | Questionnaire engine | `pages/Questions.jsx` (daily and symptom) | `Api/OrganController` (questions), `Api/AnswerController` (submissions) |
 | Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Services/DailyCheckInService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
@@ -56,7 +64,7 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 
 | Feature | Status |
 |---|---|
-| Register, log in, log out | Implemented |
+| Register, log in, log out, email verification, Google sign-in | Implemented |
 | View/edit profile, upload avatar | Implemented |
 | Language preference (`Eng` / `Bur`) | Implemented |
 | Daily check-in with asynchronous AI report and a progress bubble | Implemented |
@@ -93,7 +101,7 @@ Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATU
 **Not implemented (no code exists):**
 
 - Admin/content management for questions and options.
-- Email verification, password reset, or social login.
+- Password reset.
 - Notifications or reminders.
 - Sharing data with clinicians, or export.
 - Automated tests beyond the framework's example tests.
