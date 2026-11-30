@@ -61,6 +61,9 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Bound token guessing on the reset endpoint.
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         RateLimiter::for('verification-verify', fn (Request $request) => Limit::perMinute(15)
             ->by($request->ip())
             ->response(fn () => redirect()->away(

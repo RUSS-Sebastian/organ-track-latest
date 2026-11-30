@@ -8,7 +8,9 @@ use App\Notifications\GoogleAccountPasswordNotification;
 use App\Notifications\ResetPasswordNotification;
 use App\Services\FrontendUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -124,5 +126,114 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/forgot-password', ['email' => ['x@example.com']])
             ->assertStatus(422)
             ->assertJsonValidationErrors('email');
+    }
+
+    private function tokenFor(User $user): string
+    {
+        return Password::createToken($user);
+    }
+
+    private function resetPayload(string $email, string $token, string $password = 'NewPass1!x', ?string $confirmation = null): array
+    {
+        return [
+            'email' => $email,
+            'token' => $token,
+            'password' => $password,
+            'password_confirmation' => $confirmation ?? $password,
+        ];
+    }
+
+    public function test_valid_token_resets_password_logs_out_everywhere_and_verifies_email(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'hla@example.com', 'password' => Hash::make('OldPass1!x')]);
+        $user->createToken('phone');
+        $user->createToken('laptop');
+
+        $this->postJson('/api/reset-password', [
+            'email' => ' HLA@example.com ', 'token' => $this->tokenFor($user),
+            'password' => 'NewPass1!x', 'password_confirmation' => 'NewPass1!x',
+        ])->assertOk()->assertJson(['message' => 'Password reset successfully. Please log in with your new password.']);
+
+        $user->refresh();
+        $this->assertTrue(Hash::check('NewPass1!x', $user->password));
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => 'hla@example.com']);
+        $this->postJson('/api/login', ['email' => 'hla@example.com', 'password' => 'OldPass1!x'])->assertStatus(401);
+        $this->postJson('/api/login', ['email' => 'hla@example.com', 'password' => 'NewPass1!x'])->assertOk();
+    }
+
+    public function test_invalid_expired_or_reused_token_is_rejected_without_changing_password(): void
+    {
+        $user = User::factory()->create(['email' => 'hla@example.com', 'password' => Hash::make('OldPass1!x')]);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'wrong-token'))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->assertTrue(Hash::check('OldPass1!x', $user->fresh()->password));
+
+        $expired = $this->tokenFor($user);
+        $this->travel(61)->minutes();
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $expired))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->assertTrue(Hash::check('OldPass1!x', $user->fresh()->password));
+        $this->travelBack();
+
+        $token = $this->tokenFor($user);
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $token))->assertOk();
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $token, 'Another1!x'))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->assertTrue(Hash::check('NewPass1!x', $user->fresh()->password));
+    }
+
+    public function test_only_the_newest_link_works_after_two_requests(): void
+    {
+        $user = User::factory()->create();
+        $first = $this->tokenFor($user);
+        $second = $this->tokenFor($user);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $first))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $second))->assertOk();
+    }
+
+    public function test_token_for_another_email_is_rejected(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create(['password' => Hash::make('OldPass1!x')]);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($b->email, $this->tokenFor($a)))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->assertTrue(Hash::check('OldPass1!x', $b->fresh()->password));
+    }
+
+    public function test_reset_rejects_weak_or_unconfirmed_passwords(): void
+    {
+        $user = User::factory()->create();
+        $token = $this->tokenFor($user);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $token, 'weakpass'))
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, $token, 'NewPass1!x', 'NewPass1!y'))
+            ->assertStatus(422)->assertJsonValidationErrors('password');
+    }
+
+    public function test_reset_is_rate_limited_after_10_attempts_per_minute(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'wrong-token'))->assertStatus(422);
+        }
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'wrong-token'))->assertStatus(429);
+    }
+
+    public function test_google_only_account_cannot_get_a_password_through_reset(): void
+    {
+        $user = User::factory()->create(['password' => null, 'google_id' => 'g-1']);
+
+        $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'any-token'))
+            ->assertStatus(422)->assertJson(['code' => 'invalid_token']);
+        $this->assertNull($user->fresh()->password);
     }
 }

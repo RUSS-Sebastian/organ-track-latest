@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\PasswordRules;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,17 +24,7 @@ class ChangePasswordRequest extends FormRequest
 
         return [
             'current_password' => ['required', 'string', 'current_password'],
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-                'different:current_password',
-                'regex:/[A-Z]/',
-                'regex:/[a-z]/',
-                'regex:/\d/',
-                'regex:/[@$!%*?&]/',
-            ],
+            'password' => [...PasswordRules::strong(), 'different:current_password'],
         ];
     }
 
@@ -41,7 +32,7 @@ class ChangePasswordRequest extends FormRequest
     {
         return [
             'password.different' => 'The new password must be different from your current password.',
-            'password.regex' => 'The password must include uppercase, lowercase, a number, and a symbol (@$!%*?&).',
+            'password.regex' => PasswordRules::MESSAGE_REGEX,
         ];
     }
 
