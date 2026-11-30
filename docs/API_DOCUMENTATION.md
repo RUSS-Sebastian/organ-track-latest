@@ -42,6 +42,8 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | Auth | POST | [`/register`](#post-register) | Public |
 | Auth | POST | [`/login`](#post-login) | Public |
 | Auth | POST | [`/email/verification-notification`](#post-emailverification-notification) | Public |
+| Auth | POST | [`/forgot-password`](#post-forgot-password) | Public |
+| Auth | POST | [`/reset-password`](#post-reset-password) | Public |
 | Auth | POST | [`/auth/google/exchange`](#post-authgoogleexchange) | Public |
 | Auth | POST | [`/auth/google/complete`](#post-authgooglecomplete) | Public |
 | Auth | POST | [`/logout`](#post-logout) | Bearer |
@@ -134,6 +136,28 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 | `email` | required, email |
 
 **200** `{"message":"If an unverified account exists for that email, a verification link has been sent."}` · **422** validation · **429** Too Many Requests.
+
+### POST `/forgot-password`
+
+`Auth\PasswordResetController@sendLink`: emails a password reset link (`ForgotPasswordRequest`, `PasswordResetService`). Public, throttled (`password-email`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). The email is matched case-insensitively and trimmed. For a password account the broker stores a hashed token in `password_reset_tokens` and the link `{FRONTEND_URL}/reset-password?token=…&email=…` (plus `&lang=my` for Burmese users) is mailed; it expires after 60 minutes, and the broker's own 60 second throttle silently skips repeat requests. A Google-only account (no password) gets an email saying it signs in with Google, and no token is stored. Always returns **200** with the same message, so the body and status code do not reveal whether an account exists or its type, including when sending fails (the failure is only logged, by exception class). Response time can still differ, because mail is sent synchronously (the same as the email verification resend): an unknown email returns at once, a real account waits for SMTP.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, string, email |
+
+**200** `{"message":"If an account exists for that email, we have sent instructions to reset the password."}` · **422** validation (including a non-string `email`) · **429** Too Many Requests.
+
+### POST `/reset-password`
+
+`Auth\PasswordResetController@reset`: sets a new password using the token from the emailed link (`ResetPasswordRequest`, `PasswordResetService::reset`). Public, throttled (`password-reset`: 10 per minute per IP). The email is matched case-insensitively and trimmed. On success the password is replaced, `remember_token` is rotated, the email is marked verified if it was not (the link proves control of the address), **all Sanctum tokens of the user are deleted** (logged out everywhere), the reset token is consumed and `Illuminate\Auth\Events\PasswordReset` fires. The user must then log in again; no token is returned. Only the newest link works. A wrong, expired (60 minutes), reused or other-account token, an unknown email and a Google-only account (no password) all give the same 422 `invalid_token`.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, string, email |
+| `token` | required, string |
+| `password` | required, string, min 8, confirmed (`password_confirmation`), with an uppercase letter, a lowercase letter, a digit and a symbol from `@$!%*?&` |
+
+**200** `{"message":"Password reset successfully. Please log in with your new password."}` · **422** `{"message":"This reset link is invalid or has expired.","code":"invalid_token"}` or validation errors (`errors.password`) · **429** Too Many Requests.
 
 ### Email verification browser route
 

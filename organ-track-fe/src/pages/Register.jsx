@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Circle, CircleCheck, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, Loader2, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import api from "../api/axios";
 import AuthLayout from "../components/auth/AuthLayout";
 import GenderChoice from "../components/auth/GenderChoice";
+import PasswordChecklist from "../components/auth/PasswordChecklist";
 import GoogleButton from "../components/auth/GoogleButton";
 import { FieldError, FormAlert, PasswordField, TextField } from "../components/auth/FormControls";
 import {
@@ -66,8 +67,7 @@ export default function Register() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
-  const ruleResults = PASSWORD_RULES.map(([key, test]) => [key, test(formData.password)]);
-  const passwordStrong = ruleResults.every(([, ok]) => ok);
+  const passwordStrong = PASSWORD_RULES.every(([, test]) => test(formData.password));
 
   // Same rules as before; error keys (not text) so a language switch re-translates them.
   const validate = () => {
@@ -217,25 +217,7 @@ export default function Register() {
             onChange={handleChange}
             error={message(errors.password)}
           />
-          {/* Live checklist: each rule turns green as it is met */}
-          <div id="password-rules" className="mt-3 rounded-2xl border border-line bg-brand-50/60 p-4">
-            <p className="text-sm font-semibold text-ink">{t.rulesTitle[lang]}</p>
-            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-              {ruleResults.map(([key, ok]) => (
-                <li key={key} className={`flex items-center gap-2 text-sm ${ok ? "font-semibold text-brand-800" : "text-body"}`}>
-                  {ok ? (
-                    <CircleCheck size={18} className="shrink-0 text-brand-600" aria-hidden="true" />
-                  ) : (
-                    <Circle size={18} className="shrink-0 text-muted/60" aria-hidden="true" />
-                  )}
-                  <span>
-                    {t.rules[key][lang]}
-                    <span className="sr-only"> ({ok ? t.ruleMet[lang] : t.ruleNotMet[lang]})</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <PasswordChecklist password={formData.password} lang={lang} id="password-rules" />
         </div>
 
         <PasswordField

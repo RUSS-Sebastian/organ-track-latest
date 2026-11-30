@@ -95,6 +95,11 @@ export const loginText = {
     en: "If your email needs verification, a new link has been sent. Please check your inbox and spam folder.",
     my: "အတည်ပြုရန် လိုအပ်ပါက လင့်ခ်အသစ် ပို့ပေးပြီးပါပြီ။ သင့်ဝင်စာပုံးနှင့် Spam ဖိုင်တွဲကို စစ်ဆေးပါ။",
   },
+  forgotLink: { en: "Forgot password?", my: "စကားဝှက် မေ့နေပါသလား?" },
+  passwordReset: {
+    en: "Your password has been reset. Please log in with your new password.",
+    my: "သင့်စကားဝှက်ကို ပြန်သတ်မှတ်ပြီးပါပြီ။ စကားဝှက်အသစ်ဖြင့် အကောင့်ဝင်ပါ။",
+  },
   invalidCredentials: {
     en: "The email or password is not correct. Please try again.",
     my: "အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ပါ။ ထပ်မံ ကြိုးစားပါ။",
@@ -285,5 +290,74 @@ export const verifyText = {
     { en: "Confirms we have the right email address", my: "မှန်ကန်သော အီးမေးလ်ဖြစ်ကြောင်း အတည်ပြုပေးသည်" },
     { en: "Protects your health records from unauthorized sign-ups", my: "သင့်ကျန်းမာရေး အချက်အလက်များကို ခွင့်ပြုချက်မရှိဘဲ အသုံးပြုခြင်းမှ ကာကွယ်ပေးသည်" },
     { en: "Takes just one tap from your inbox", my: "သင့်အီးမေးလ်မှ တစ်ချက်နှိပ်ရုံဖြင့် ပြီးစီးပါသည်" },
+  ],
+};
+
+// Forgot password: the "send me a link" page.
+export const forgotText = {
+  pageTitle: { en: "Forgot password — OrganTrack", my: "စကားဝှက် မေ့နေပါသလား — OrganTrack" },
+  title: { en: "Forgot your password?", my: "စကားဝှက် မေ့နေပါသလား?" },
+  subtitle: {
+    en: "Enter the email you signed up with. We will send you a link to choose a new password.",
+    my: "အကောင့်ဖွင့်ထားသော အီးမေးလ်ကို ထည့်ပါ။ စကားဝှက်အသစ် ရွေးချယ်ရန် လင့်ခ်တစ်ခု ပို့ပေးပါမည်။",
+  },
+  submit: { en: "Send reset link", my: "ပြန်သတ်မှတ်ရန် လင့်ခ် ပို့ရန်" },
+  sending: { en: "Sending…", my: "ပို့နေသည်…" },
+  sent: {
+    en: "If an account exists for that email, we've sent a link to reset your password. Please check your inbox and spam folder.",
+    my: "ထိုအီးမေးလ်ဖြင့် အကောင့်ရှိပါက စကားဝှက် ပြန်သတ်မှတ်ရန် လင့်ခ် ပို့ပေးပြီးပါပြီ။ သင့်ဝင်စာပုံးနှင့် Spam ဖိုင်တွဲကို စစ်ဆေးပါ။",
+  },
+  cooldown: {
+    en: "You can ask for another link in",
+    my: "နောက်တစ်ကြိမ် လင့်ခ် တောင်းနိုင်ရန် ကျန်ရှိချိန်-",
+  },
+  secondsShort: { en: "s", my: " စက္ကန့်" },
+  backToLogin: { en: "Back to log in", my: "အကောင့်ဝင်ရန် စာမျက်နှာသို့ ပြန်သွားရန်" },
+  asideTitle: {
+    en: "Getting back in is simple",
+    my: "ပြန်လည် ဝင်ရောက်ရန် လွယ်ကူပါသည်",
+  },
+  asidePoints: [
+    { en: "We email you a secure link", my: "လုံခြုံသော လင့်ခ်တစ်ခုကို အီးမေးလ်ဖြင့် ပို့ပေးပါမည်" },
+    { en: "Your health records stay as they are", my: "သင့်ကျန်းမာရေး မှတ်တမ်းများ မပြောင်းလဲဘဲ ရှိနေပါမည်" },
+    { en: "If you don't see it, check your spam folder", my: "မတွေ့ပါက Spam ဖိုင်တွဲကို စစ်ဆေးပါ" },
+  ],
+};
+
+// Reset password: the page the emailed link opens.
+export const resetText = {
+  pageTitle: { en: "Reset password — OrganTrack", my: "စကားဝှက် ပြန်သတ်မှတ်ရန် — OrganTrack" },
+  title: { en: "Choose a new password", my: "စကားဝှက်အသစ် ရွေးချယ်ပါ" },
+  subtitle: {
+    en: "Type your new password twice to make sure it is right.",
+    my: "စကားဝှက်အသစ်ကို မှန်ကန်ကြောင်း သေချာစေရန် နှစ်ကြိမ် ရိုက်ထည့်ပါ။",
+  },
+  newPassword: { en: "New password", my: "စကားဝှက်အသစ်" },
+  confirmPassword: { en: "Confirm new password", my: "စကားဝှက်အသစ် ထပ်မံထည့်ပါ" },
+  submit: { en: "Reset password", my: "စကားဝှက် ပြန်သတ်မှတ်ရန်" },
+  submitting: { en: "Saving…", my: "သိမ်းဆည်းနေသည်…" },
+  invalidTitle: { en: "This link cannot be used", my: "ဤလင့်ခ်ကို အသုံးပြု၍ မရပါ" },
+  invalidMessage: {
+    en: "This reset link is invalid or has expired. Please ask for a new one.",
+    my: "ဤလင့်ခ်သည် မမှန်ကန်ပါ သို့မဟုတ် သက်တမ်းကုန်သွားပါပြီ။ လင့်ခ်အသစ် တောင်းဆိုပါ။",
+  },
+  invalidLink: {
+    en: "This reset link is invalid or has expired. Please ask for a new one.",
+    my: "ဤလင့်ခ်သည် မမှန်ကန်ပါ သို့မဟုတ် သက်တမ်းကုန်သွားပါပြီ။ လင့်ခ်အသစ် တောင်းဆိုပါ။",
+  },
+  requestNewLink: { en: "Ask for a new link", my: "လင့်ခ်အသစ် တောင်းဆိုရန်" },
+  mismatch: registerText.mismatch,
+  passwordWeak: registerText.passwordWeak,
+  passwordRequired: { en: "Please enter a new password.", my: "စကားဝှက်အသစ် ထည့်ပါ။" },
+  confirmRequired: registerText.confirmRequired,
+  checkFields: registerText.checkFields,
+  asideTitle: {
+    en: "Pick a password only you know",
+    my: "သင်တစ်ဦးတည်း သိသော စကားဝှက်ကို ရွေးပါ",
+  },
+  asidePoints: [
+    { en: "Use at least 8 characters", my: "အနည်းဆုံး စာလုံး ၈ လုံး သုံးပါ" },
+    { en: "Mix letters, a number and a symbol", my: "စာလုံး၊ ဂဏန်းနှင့် သင်္ကေတ ရောစပ်ပါ" },
+    { en: "You will log in with it right after", my: "သိမ်းပြီးသည်နှင့် ၎င်းဖြင့် အကောင့်ဝင်နိုင်ပါမည်" },
   ],
 };

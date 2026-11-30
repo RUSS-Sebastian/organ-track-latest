@@ -38,6 +38,7 @@
 | `health_report_organs` | Per-organ AI output of a daily report | ✅ | ✅ | `HealthReportOrgan` | 225 |
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
 | `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
+| `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -45,7 +46,7 @@
 | `tracks` | Legacy symptom tracking (invalid) | ❌ removed 2026-11-20 | ❌ **absent** | — (removed) | — |
 | `health_range_reports` | Date-range reports (planned) | ❌ | ❌ **absent** | `HealthRangeReport` | — |
 
-There is no `sessions` or `password_reset_tokens` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
+There is no `sessions` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
 
 ---
 
@@ -322,6 +323,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | `jobs` | Laravel database queue (`queue` indexed) |
 | `failed_jobs` | Failed jobs (`uuid` unique) |
 | `cache`, `cache_locks` | `CACHE_STORE=database` |
+| `password_reset_tokens` | Used by Laravel's password broker for forgot-password. Columns `email` (PK), `token` (hashed, never the plain token), `created_at`. Rows expire after 60 minutes (`config auth.passwords.users.expire`). Created by `2026_11_30_000000_create_password_reset_tokens_table`, **not yet run on the dev DB** (owner step). Flow: [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md) "Password reset" |
 
 ### 4.12 Tables referenced but missing
 
@@ -394,6 +396,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | `2026_11_23_000000_add_gender_to_questions_table` | not yet run on the dev DB (owner step) | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
 | `2026_11_24_000000_create_health_profiles_table` | not yet run on the dev DB (owner step) | `health_profiles` table and `health_reports.profile_snapshot` |
 | `2026_11_26_000000_add_email_verified_at_to_users_table` | not yet run on the dev DB (owner step) | `users.email_verified_at` + backfills existing rows with `now()` |
+| `2026_11_30_000000_create_password_reset_tokens_table` | not yet run on the dev DB (owner step) | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
 
 **Conventions observed**
 

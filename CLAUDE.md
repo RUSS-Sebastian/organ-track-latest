@@ -51,5 +51,6 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The li
 | `docs/TESTING_GUIDE.md` | Test tooling, current results, gaps, scenarios to cover |
 | `docs/TECHNICAL_DECISIONS.md` | Why things are built the way they are, and open questions |
 | `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |
+| `docs/PROJECT_ANALYSIS_AND_ROADMAP.md` | Whole-project analysis (2026-11-30): status, prioritised suggestions, roadmap, useful skills |
 
 `docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.

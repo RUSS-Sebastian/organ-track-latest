@@ -19,6 +19,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 
 1. [Registration](#1-registration--implemented)
 2. [Login and session restore](#2-login-and-session-restore--implemented)
+   - [Password reset](#2a-password-reset--implemented)
 3. [Logout](#3-logout--implemented)
 4. [Profile and avatar](#4-profile-and-avatar--implemented)
 5. [Language preference](#5-language-preference--implemented)
@@ -94,6 +95,30 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 **Known defects**
 
 - An invalid or expired token stays in `localStorage`. `PrivateRoute` checks only that a token exists, so the user still sees protected pages, but API calls fail. See [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md).
+
+---
+
+## 2a. Password reset ✅ Implemented
+
+**Purpose:** let a user who forgot their password choose a new one through an emailed link. **Roles:** anonymous visitor.
+
+**User journey**
+
+1. On `/login` the user taps **Forgot password?** (right-aligned under the password field). The typed email and the page language are passed in router state.
+2. `/forgot-password` (`pages/ForgotPassword.jsx`) shows an email field (prefilled). Submitting sends `POST /api/forgot-password` with `{email}`. The route is rate-limited (`throttle:password-email`); 429 shows "too many attempts" and a network failure shows a connection message.
+3. On 200 the page always shows the same message: "If an account exists for that email, we've sent a link...". It never says whether the account exists. The button then has a 60-second cooldown.
+4. The email contains a link to `/reset-password?token=...&email=...`. The link is valid for **one hour**. Google-only accounts (no password) receive an email saying the account uses Google sign-in instead of a reset link.
+5. `/reset-password` (`pages/ResetPassword.jsx`) reads `token` and `email` from the query string (`readResetLink`). If either is missing it shows an "invalid link" state with a link to `/forgot-password`. Otherwise it shows the email read-only, a new-password field with the live checklist (`components/auth/PasswordChecklist.jsx`) and a confirm field.
+6. Submit validates client-side (`validateResetForm`), then sends `POST /api/reset-password` with `{email, token, password, password_confirmation}` (`throttle:password-reset`).
+7. On 200 the app navigates to `/login` with `replace: true` (so the token is not in the back button) and `{lang, email, passwordReset: true}`; Login shows a green "Your password has been reset" alert.
+8. An invalid or used token (`422`, `code: "invalid_token"`) switches the page to the invalid state. A weak password (422 on `password`) keeps what the user typed and shows the rules. Other errors keep the typed passwords.
+
+**Backend:** `Auth/PasswordResetController` (`sendLink`, `reset`). A successful reset also **logs the user out of every device**: all of the user's Sanctum tokens are deleted, so they must log in again with the new password.
+
+**Edge cases**
+
+- A reset link works once. Opening it again shows the invalid state.
+- The page language follows router state, `?lang=` or the landing page choice, like the other auth pages.
 
 ---
 

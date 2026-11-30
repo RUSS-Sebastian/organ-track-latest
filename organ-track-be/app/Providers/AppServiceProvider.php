@@ -51,6 +51,19 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('password-email', function (Request $request) {
+            $rawEmail = $request->input('email');
+            $email = is_string($rawEmail) ? Str::lower(trim($rawEmail)) : '';
+
+            return [
+                Limit::perMinute(3)->by($request->ip().'|'.$email),
+                Limit::perMinute(15)->by($request->ip()),
+            ];
+        });
+
+        // Bound token guessing on the reset endpoint.
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         RateLimiter::for('verification-verify', fn (Request $request) => Limit::perMinute(15)
             ->by($request->ip())
             ->response(fn () => redirect()->away(
