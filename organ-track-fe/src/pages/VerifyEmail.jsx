@@ -15,6 +15,7 @@ export default function VerifyEmail() {
   const isVerified = status === "verified";
   const isErrorStatus = status === "expired" || status === "invalid" || status === "failed";
   const initialEmail = location.state?.email ?? "";
+  const emailSendFailed = Boolean(location.state?.emailSendFailed);
 
   const [lang, setLang] = useState(() => initialAuthLang(location));
   const [email, setEmail] = useState(initialEmail);
@@ -132,7 +133,7 @@ export default function VerifyEmail() {
         </div>
       ) : (
         <>
-          {!isErrorStatus && (
+          {!isErrorStatus && (!emailSendFailed || resendSuccess) && (
             <p className="mt-3 text-lg leading-relaxed text-body">
               {!editingEmail && email ? t.subtitleWithEmail[lang] : t.subtitleNoEmail[lang]}
             </p>
@@ -140,6 +141,7 @@ export default function VerifyEmail() {
 
           <div className="mt-6 space-y-3">
             {!resendSuccess && statusErrorMessage && <FormAlert>{statusErrorMessage}</FormAlert>}
+            {emailSendFailed && !isErrorStatus && !resendSuccess && !apiError && <FormAlert>{t.sendFailed[lang]}</FormAlert>}
             {resendSuccess && !apiError && <FormAlert tone="success">{t.resendSent[lang]}</FormAlert>}
             {apiError && <FormAlert>{message(apiError)}</FormAlert>}
           </div>

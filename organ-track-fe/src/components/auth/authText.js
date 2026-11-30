@@ -224,6 +224,10 @@ export const googleText = {
 };
 
 export const verifyText = {
+  sendFailed: {
+    en: "Your account was created, but we could not send the verification email. Please press the button below to send it again.",
+    my: "သင့်အကောင့်ကို ဖွင့်ပြီးပါပြီ။ သို့သော် အတည်ပြုအီးမေးလ်ကို ပို့၍ မရပါ။ ထပ်ပို့ရန် အောက်ပါခလုတ်ကို နှိပ်ပါ။",
+  },
   pageTitle: { en: "Verify email — OrganTrack", my: "အီးမေးလ် အတည်ပြုရန် — OrganTrack" },
   title: { en: "Check your email", my: "သင့်အီးမေးလ်ကို စစ်ဆေးပါ" },
   subtitleWithEmail: {

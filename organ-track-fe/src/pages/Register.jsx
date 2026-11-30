@@ -96,7 +96,7 @@ export default function Register() {
 
     setIsSubmitting(true);
     try {
-      await api.post("/register", {
+      const res = await api.post("/register", {
         name: formData.username,
         email: formData.email,
         password: formData.password,
@@ -105,7 +105,14 @@ export default function Register() {
         language_preference: lang === "my" ? "Bur" : "Eng",
       });
       clearPasswordDraft();
-      navigate("/verify-email", { state: { lang, email: formData.email.trim(), justRegistered: true } });
+      navigate("/verify-email", {
+        state: {
+          lang,
+          email: formData.email.trim(),
+          justRegistered: true,
+          emailSendFailed: res.data?.verification_email_sent === false,
+        },
+      });
     } catch (err) {
       const status = err.response?.status;
       const serverErrors = err.response?.data?.errors;

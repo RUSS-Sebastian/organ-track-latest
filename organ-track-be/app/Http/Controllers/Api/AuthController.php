@@ -43,11 +43,21 @@ class AuthController extends Controller
         }
         $user->save();
 
-        $verification->send($user);
+        // The account is already saved, so a mail failure must not fail the request:
+        // retrying would be refused as "email taken". The user can resend instead.
+        $emailSent = true;
+        try {
+            $verification->send($user);
+        } catch (\Throwable $e) {
+            $emailSent = false;
+            // Class only: mail errors can contain addresses or credentials.
+            Log::error('Verification email failed', ['user_id' => $user->id, 'exception' => $e::class]);
+        }
 
         return response()->json([
             'message' => 'User registered successfully. Please verify your email.',
             'requires_verification' => true,
+            'verification_email_sent' => $emailSent,
             'user' => $user,
         ], 201);
     }

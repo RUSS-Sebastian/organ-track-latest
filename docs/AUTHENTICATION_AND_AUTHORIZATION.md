@@ -24,7 +24,7 @@ This document covers only mechanisms that exist in the code. OrganTRACK uses **L
 
 1. `POST /api/register` with `name`, `email`, `password`, `password_confirmation`, `gender`, and optional `language_preference` (`Eng` \| `Bur`).
 2. The server trims and lower-cases `email`, validates (email unique, password min 8 and confirmed, gender `male`/`female`), stores a bcrypt hash with `email_verified_at = NULL`, and synchronously sends `VerifyEmailNotification`. `POST /register` is limited to 5 requests per minute per IP (429 after that).
-3. Response 201 with `requires_verification: true` and the user. **No token is created**, so the user must verify their email and log in afterwards.
+3. Response 201 with `requires_verification: true`, `verification_email_sent` and the user. If sending the email fails, the account is kept, the flag is `false` and the failure is logged. **No token is created**, so the user must verify their email and log in afterwards.
 
 There is no CAPTCHA.
 
@@ -37,7 +37,7 @@ Added 2026-11-26. `User` implements `Illuminate\Contracts\Auth\MustVerifyEmail`.
    - Invalid or expired signature → 302 to `{FRONTEND_URL}/verify-email?status=expired` (preserving `&lang=my`).
    - Non-numeric ID, missing user, or `hash_equals` mismatch → 302 to `{FRONTEND_URL}/verify-email?status=invalid` (preserving `&lang=my`).
    - Valid → marks `email_verified_at = now()` if null (idempotent if already verified) and redirects 302 to `{FRONTEND_URL}/login?verified=1` (appending `&lang=my` for `Bur` users).
-3. `POST /api/email/verification-notification` (`ResendVerificationRequest`, throttled `verification-resend`: 3/min per IP + lower-cased email and 15/min per IP) sends a fresh email only when the account exists and is unverified, always returning **200** with a generic message so account existence and verification status are not leaked.
+3. `POST /api/email/verification-notification` (`ResendVerificationRequest`, throttled `verification-resend`: 3/min per IP + lower-cased email and 15/min per IP) sends a fresh email only when the account exists and is unverified, always returning **200** with a generic message so account existence and verification status are not leaked. A mail failure is logged and gets the same response.
 4. `GoogleAuthService` sets `email_verified_at = now()` automatically on new Google sign-ups and when linking an existing email/password account to Google.
 
 ## 3. Login and token creation

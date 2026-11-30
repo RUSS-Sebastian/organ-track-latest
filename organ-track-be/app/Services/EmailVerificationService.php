@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class EmailVerificationService
@@ -57,6 +58,13 @@ class EmailVerificationService
             return;
         }
 
-        $this->send($user);
+        // Only unverified accounts reach this point, so an error response here
+        // would reveal that the account exists. Log it and answer as usual.
+        try {
+            $this->send($user);
+        } catch (\Throwable $e) {
+            // Class only: mail errors can contain addresses or credentials.
+            Log::error('Verification email failed', ['user_id' => $user->id, 'exception' => $e::class]);
+        }
     }
 }

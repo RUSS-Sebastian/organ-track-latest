@@ -98,8 +98,11 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 ```json
 { "message": "User registered successfully. Please verify your email.",
   "requires_verification": true,
+  "verification_email_sent": true,
   "user": { "id": 19, "name": "…", "email": "…", "gender": "female", "created_at": "…", "updated_at": "…" } }
 ```
+`verification_email_sent` is `false` if the email could not be sent. The account is still created (the failure is logged), and the user can use **Resend**.
+
 **Errors:** 422 validation (for example, email already taken); **429** after 5 attempts per minute from the same IP.
 
 ### POST `/login`
@@ -124,7 +127,7 @@ Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (hea
 
 ### POST `/email/verification-notification`
 
-`Auth\EmailVerificationController@resend`: sends a fresh verification link if an unverified account exists for the email (`ResendVerificationRequest`). Public, throttled (`verification-resend`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). Always returns **200** with the same message so account existence and verification status are not leaked.
+`Auth\EmailVerificationController@resend`: sends a fresh verification link if an unverified account exists for the email (`ResendVerificationRequest`). Public, throttled (`verification-resend`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). Always returns **200** with the same message so account existence and verification status are not leaked, including when sending the email fails (the failure is only logged).
 
 | Body field | Rules |
 |---|---|

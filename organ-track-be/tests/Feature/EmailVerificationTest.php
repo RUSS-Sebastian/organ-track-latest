@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\HealthProfile;
 use App\Models\User;
 use App\Notifications\VerifyEmailNotification;
+use App\Services\EmailVerificationService;
 use App\Services\FrontendUrl;
 use App\Services\GoogleAuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,6 +37,7 @@ class EmailVerificationTest extends TestCase
         $res->assertCreated()
             ->assertJson([
                 'requires_verification' => true,
+                'verification_email_sent' => true,
             ]);
 
         $user = User::where('email', 'hla@example.com')->firstOrFail();
@@ -51,6 +53,30 @@ class EmailVerificationTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_registration_still_succeeds_when_the_verification_email_fails(): void
+    {
+        $this->mock(EmailVerificationService::class)
+            ->shouldReceive('send')
+            ->once()
+            ->andThrow(new \RuntimeException('SMTP down'));
+
+        $res = $this->postJson('/api/register', [
+            'name' => 'Hla Hla',
+            'email' => 'hla@example.com',
+            'password' => 'StrongPass1!',
+            'password_confirmation' => 'StrongPass1!',
+            'gender' => 'female',
+        ]);
+
+        $res->assertCreated()
+            ->assertJson([
+                'requires_verification' => true,
+                'verification_email_sent' => false,
+            ]);
+
+        $this->assertFalse(User::where('email', 'hla@example.com')->firstOrFail()->hasVerifiedEmail());
     }
 
     public function test_unverified_user_cannot_login_with_correct_password_and_gets_403(): void
@@ -186,6 +212,19 @@ class EmailVerificationTest extends TestCase
         $this->postJson('/api/email/verification-notification', ['email' => 'not-an-email'])
             ->assertStatus(422)
             ->assertJsonValidationErrors('email');
+    }
+
+    public function test_resend_keeps_the_uniform_response_when_the_email_fails(): void
+    {
+        Notification::shouldReceive('send')
+            ->once()
+            ->andThrow(new \RuntimeException('SMTP down'));
+
+        User::factory()->unverified()->create(['email' => 'unverified@example.com']);
+
+        $this->postJson('/api/email/verification-notification', ['email' => 'unverified@example.com'])
+            ->assertOk()
+            ->assertExactJson(['message' => 'If an unverified account exists for that email, a verification link has been sent.']);
     }
 
     public function test_resend_is_rate_limited_after_3_attempts_per_minute_per_email(): void
