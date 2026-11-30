@@ -31,7 +31,7 @@ There is no CAPTCHA.
 ### Password reset
 
 1. `POST /api/forgot-password` (`PasswordResetService::sendLink`, throttled `password-email`) mails a link `{FRONTEND_URL}/reset-password?token=…&email=…` (plus `&lang=my` for Burmese users). The broker stores only a hash of the token in `password_reset_tokens`; the link is valid for 60 minutes and a newer request replaces the older link.
-2. The response is always the same **200** message, whether or not the account exists and even if the email fails to send, so the endpoint cannot be used to find accounts. A Google-only account (no password) gets an email saying it signs in with Google, and no token.
+2. The response is always the same **200** message, whether or not the account exists and even if the email fails to send, so the body and status code do not reveal whether an account exists. Response time can still differ, because mail is sent synchronously (the same as the email verification resend): an unknown email returns at once, a real account waits for SMTP. A Google-only account (no password) gets an email saying it signs in with Google, and no token.
 3. `POST /api/reset-password` (`PasswordResetService::reset`, throttled `password-reset`: 10/min per IP) takes `email`, `token`, `password`, `password_confirmation`, using the same strength rules as a password change (`App\Support\PasswordRules`). Any bad token, unknown email or Google-only account gives the same 422 `invalid_token`.
 4. On success, in one transaction: the password is replaced, the email is marked verified if it was not (the link proves control of the address), and all Sanctum tokens are deleted so every device is logged out. The user logs in again with the new password.
 
