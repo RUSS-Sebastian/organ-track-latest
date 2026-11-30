@@ -39,6 +39,7 @@ export function mapResetApiError(err) {
 
   if (status === 422) {
     if (data?.code === "invalid_token") return { fields: {}, bannerKey: "invalidLink" };
+    if (data?.errors?.email || data?.errors?.token) return { fields: {}, bannerKey: "invalidLink" };
     if (data?.errors?.password) return { fields: { password: "passwordWeak" }, bannerKey: "checkFields" };
   }
 

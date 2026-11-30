@@ -27,6 +27,8 @@ test("mapResetApiError maps server answers to banner keys", () => {
     fields: { password: "passwordWeak" },
     bannerKey: "checkFields",
   });
+  assert.deepEqual(mapResetApiError(res(422, { errors: { email: ["x"] } })), { fields: {}, bannerKey: "invalidLink" });
+  assert.deepEqual(mapResetApiError(res(422, { errors: { token: ["x"] } })), { fields: {}, bannerKey: "invalidLink" });
   assert.deepEqual(mapResetApiError(res(429)), { fields: {}, bannerKey: "tooMany" });
   assert.deepEqual(mapResetApiError({}), { fields: {}, bannerKey: "network" });
   assert.deepEqual(mapResetApiError(res(500)), { fields: {}, bannerKey: "somethingWrong" });

@@ -228,6 +228,30 @@ class PasswordResetTest extends TestCase
         $this->postJson('/api/reset-password', $this->resetPayload($user->email, 'wrong-token'))->assertStatus(429);
     }
 
+    public function test_google_notice_action_link_follows_the_language_preference(): void
+    {
+        $bur = User::factory()->create(['language_preference' => 'Bur']);
+        $eng = User::factory()->create(['language_preference' => 'Eng']);
+
+        $burUrl = (new GoogleAccountPasswordNotification)->toMail($bur)->actionUrl;
+        $engUrl = (new GoogleAccountPasswordNotification)->toMail($eng)->actionUrl;
+
+        $this->assertStringEndsWith('/login?lang=my', $burUrl);
+        $this->assertStringEndsWith('/login', $engUrl);
+        $this->assertStringNotContainsString('lang', $engUrl);
+    }
+
+    public function test_reset_email_expiry_line_follows_the_configured_minutes(): void
+    {
+        config(['auth.passwords.users.expire' => 45]);
+        $user = User::factory()->create();
+
+        $lines = implode(' ', (new ResetPasswordNotification('tok'))->toMail($user)->outroLines);
+
+        $this->assertStringContainsString('45 minutes', $lines);
+        $this->assertStringContainsString('၄၅', $lines);
+    }
+
     public function test_google_only_account_cannot_get_a_password_through_reset(): void
     {
         $user = User::factory()->create(['password' => null, 'google_id' => 'g-1']);

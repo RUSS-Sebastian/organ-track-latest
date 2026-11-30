@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CircleAlert, KeyRound, Loader2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import api from "../api/axios";
+import { useUser } from "../context/UserContext";
 import AuthLayout from "../components/auth/AuthLayout";
 import PasswordChecklist from "../components/auth/PasswordChecklist";
 import { FormAlert, PasswordField } from "../components/auth/FormControls";
@@ -14,6 +15,7 @@ const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
 export default function ResetPassword() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { setToken } = useUser();
   const { token, email } = readResetLink(location.search);
 
   const [lang, setLang] = useState(() => initialAuthLang(location));
@@ -62,6 +64,11 @@ export default function ResetPassword() {
         password: form.password,
         password_confirmation: form.confirm,
       });
+      // The server revoked every token; drop a stale one so a later 401 cannot hide the success alert.
+      localStorage.removeItem("token");
+      localStorage.removeItem("pendingReportId");
+      window.dispatchEvent(new Event("pendingReportChanged"));
+      setToken(null);
       // replace keeps the token out of the back button
       navigate("/login", { state: { lang, email, passwordReset: true }, replace: true });
     } catch (err) {
