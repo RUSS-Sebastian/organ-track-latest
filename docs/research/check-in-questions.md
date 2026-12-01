@@ -675,3 +675,219 @@ Alcohol status (never / used to / now, with days per week) is already in the hea
 | 4 | Wine: 1 glass (about 140 ml) | ဝိုင် — တစ်ခွက် (၁၄၀ မီလီလီတာခန့်) | about 1 standard drink [S063, S068] | one wine glass, partly filled |
 | 5 | Palm toddy (htan yay): 1 glass | ထန်းရည် — တစ်ခွက် | counted, not converted: strength not measured in the opened sources [S067] | glass of cloudy palm toddy next to a toddy pot |
 | 6 | Home-made liquor: 1 small glass | အိမ်ချက်အရက် (တောအရက်) — ခွက်ကလေး တစ်ခွက် | counted, not converted: strength unknown [S067] | small glass next to a plain unlabelled bottle |
+
+## Medicines and painkillers
+
+The health profile already records which groups of regular medicines a person takes. ACT-MED-01 does not ask that again: it is asked only when the profile lists at least one regular medicine, and when the medicines step is unanswered a GATE question comes first (GATE batch). The painkiller questions are asked of everyone, because the profile records only painkillers taken "most days". Results never tell anyone to start, stop or change a prescribed medicine; they suggest talking to the doctor, health worker or pharmacist.
+
+### ACT-MED-01 — Regular medicines taken as directed
+| Field | Value |
+|---|---|
+| Area | Medicines |
+| Purpose | actions, trend |
+| English | In the past 7 days, did you take your regular medicines as your doctor or health worker told you? Count tablets, injections such as insulin, and inhalers. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပုံမှန် သုံးရတဲ့ ဆေးတွေကို ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်း ပြောထားတဲ့အတိုင်း သုံးခဲ့ပါသလား။ ဆေးပြား၊ အင်ဆူလင်လို ထိုးဆေး၊ ရှူဆေး အားလုံး ထည့်တွက်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | single choice, then follow-ups |
+| Range and unit | — |
+| Options | see table below. The bands are the bank's own; no opened source gives a number of missed days that matters [S073, S074] |
+| Applies to | profile lists at least one regular medicine group other than "none", "vitamins" and "traditional or herbal" ("painkillers most days" is covered by ACT-PAIN-01 and -02). Medicines step not answered: GATE question first. **TB medicines or "TB now" (profile):** TB medicines must be taken every day for 4–6 months to work [S072]. **Blood-pressure medicines (profile):** not taking them as prescribed is a leading reason for poorly controlled blood pressure [S073]. **Age:** no different advice by age found; in a US study of people 65 and over taking blood-pressure medicines, about 1 in 4 did not have enough medicine on hand [S073]. **Pregnant (profile):** no pregnancy-specific source on prescribed medicines was opened; the result never suggests stopping or changing a medicine and asks her to talk to her health worker (needs a doctor's check). **Depression or anxiety (profile), or a MOOD score of 3 or more:** anxiety and depression make missing medicines more likely [S094]; the result stays especially gentle |
+| Follow-up | (a) If option 2, 3 or 4: "Which medicines did you miss? Tick all that apply." / "ဘယ်ဆေးတွေ လွတ်သွားခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။" The list shows only the medicine groups the profile records, plus "I don't know" (မသိပါ). Needed because the organ links differ by medicine [S072, S073]. (b) If option 4: "Did a doctor or health worker tell you to stop?" / "ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်းက ရပ်ခိုင်းခဲ့တာလား။" Options: Yes (ဟုတ်ကဲ့၊ ရပ်ခိုင်းခဲ့ပါတယ်) — picture: doctor talking with a patient; No (မရပ်ခိုင်းပါ) — picture: pill box with a closed lid; I don't remember (မမှတ်မိပါ). Needed because stopping without medical advice is the case the source calls dangerous [S072] |
+| Organ links | Depend on the medicine missed (follow-up a). Blood-pressure medicines: Heart and Blood Vessels: missing them harms (poor blood-pressure control; people who take them as prescribed have up to 38% fewer heart and blood-vessel events; moderate) [S073, S074]. TB medicines: Lungs: missing or stopping them harms (the treatment may not work; drug-resistant TB; strong) [S072]. Other medicines: no organ link in the opened sources; the result speaks of the general effect only [S074] |
+| What it can lead to | Not taking long-term medicines as directed is common in every disease: in richer countries only about half of people with long-term diseases take them as directed, and fewer in poorer countries [S074]. It is the main reason people do not get the full benefit of their medicines; it causes complications and raises the chance of drug resistance [S074]. In Sudan, 18% of people who did not take their blood-pressure medicines reached good blood-pressure control, against 96% of those who did [S074]. For TB, stopping the medicines early or without medical advice is dangerous because the TB germs can become resistant [S072] |
+| Warning rule | Option 4 with follow-up (b) "No" or "I don't remember": see a doctor soon: talk to the doctor or health worker who gave the medicine [S072, S074]. For TB medicines the source calls stopping without medical advice dangerous [S072]; for other medicines the level is the bank's own (needs a doctor's check) |
+| Replaces | — |
+| Overlaps tracker | 87 |
+| Confidence | reasonable |
+| Sources | S072, S073, S074, S094 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes, every day as I was told | ဟုတ်ကဲ့၊ ပြောထားတဲ့အတိုင်း နေ့တိုင်း သုံးခဲ့ပါတယ် | taken as directed [S074] | calendar with all 7 days ticked next to a pill box |
+| 2 | I missed 1 or 2 days | ၁ ရက် ဒါမှမဟုတ် ၂ ရက် လွတ်သွားခဲ့ပါတယ် | some doses missed [S074] | calendar with 1–2 empty days |
+| 3 | I missed 3 days or more | ၃ ရက် ဒါမှမဟုတ် အဲဒီထက် ပိုပြီး လွတ်သွားခဲ့ပါတယ် | many doses missed [S073, S074] | calendar with many empty days |
+| 4 | I have stopped one or more of them | ဆေးတစ်မျိုး ဒါမှမဟုတ် တစ်မျိုးထက် ပိုပြီး ရပ်လိုက်ပါပြီ | stopped; see follow-up (b) [S072] | pill box with its lid closed and a small stop sign |
+| 5 | I don't remember | မမှတ်မိပါ | no information | question mark over a pill box |
+
+### ACT-PAIN-01 — Ibuprofen-type painkillers (NSAIDs)
+| Field | Value |
+|---|---|
+| Area | Painkillers |
+| Purpose | actions, trend |
+| English | In the past 7 days, on how many days did you take an ibuprofen-type painkiller? For example: ibuprofen, diclofenac, naproxen, mefenamic acid, or aspirin for pain or fever. Do not count paracetamol (asked next), and do not count a low-dose aspirin your doctor gave you for your heart. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေးကို ဘယ်နှရက် သောက်ခဲ့ပါသလဲ။ ဥပမာ — အိုင်ဗျူပရိုဖင်၊ ဒိုင်ကလိုဖီနက်၊ နာပရိုဆင်၊ မက်ဖနမစ်အက်ဆစ်၊ ဒါမှမဟုတ် နာကျင်တာ၊ ဖျားတာအတွက် သောက်တဲ့ အက်စ်ပရင်။ ပါရာစီတမောကို မထည့်ပါနဲ့ (နောက်မေးခွန်းမှာ မေးပါမယ်)။ ဆရာဝန်က နှလုံးအတွက် ပေးထားတဲ့ ပမာဏနည်း အက်စ်ပရင်ကိုလည်း မထည့်ပါနဲ့။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | number with unit (+/− stepper), plus an "I don't know" button |
+| Range and unit | 0–7 days, step 1. Picture: a row of 7 day boxes beside plain blister packs (no brand names). "I don't know" (မသိပါ) stores no number |
+| Options | — (the medicine names are the NSAIDs listed by the NHS [S075 note]). No opened source gives a number of days a week at which harm starts [S076 note], so the app sets no cut-off: more days means longer use, and the risk of serious side effects is higher with long use or high doses [S075, S076] |
+| Applies to | everyone; the profile's "painkillers most days" is background, not re-asked. **Profile conditions:** stomach ulcer or gastritis, a heart condition, a liver condition, a kidney condition, a bleeding problem, a past stroke, or asthma: these painkillers may not be suitable [S075]; people with low kidney function, heart disease or high blood pressure should avoid them unless a doctor advises [S076]. For them any day above 0 gives a calm "ask your doctor or pharmacist whether this painkiller is right for you" [S075, S076]. **Pregnant (profile):** avoid ibuprofen unless a doctor or pharmacist advises it [S075]; **from 20 weeks**, avoid all NSAIDs (they can cause rare but serious kidney problems in the unborn baby), except low-dose aspirin that a health professional directs for a pregnancy condition [S078]; paracetamol is usually the best painkiller in pregnancy [S077]. **Breastfeeding (profile):** NSAIDs are not usually recommended [S075 note]; paracetamol is usually the best painkiller [S077]. **Pregnancy unknown** for a woman (no profile answer and no GATE answer): the result adds "if you are pregnant, talk to a health worker before taking these; paracetamol is usually the best painkiller in pregnancy" [S075, S077, S078]. **Age:** the risk to the kidneys can rise with age [S076]; no age number is given. **Fever:** with dengue, ibuprofen and aspirin are avoided because they raise the risk of bleeding, and paracetamol is used [S166]; a result for anyone who took them for fever mentions this. **Alcohol "now" (profile):** aspirin with alcohol raises the risk of stomach or bowel bleeding [S069] |
+| Follow-up | — |
+| Organ links | Stomach: harms (stomach ulcers and bleeding; moderate, more likely at high doses or with long use) [S075]. Kidney: harms (kidney damage at high doses or with long use, even with healthy kidneys; moderate) [S075, S076]. Uterus, in pregnancy from 20 weeks: harms (rare but serious kidney problems in the unborn baby; strong) [S078] |
+| What it can lead to | Serious side effects are more likely at a high dose or when the medicine is taken for a long time; they include bleeding in the stomach and kidney problems [S075]. Use pain medicines only as directed, at the lowest dose for the shortest time, and drink enough while taking them [S076]. The warning signs of these side effects (vomiting blood, black sticky poo, blood in the pee, swollen ankles, feet or hands) [S075] are asked in the signs set |
+| Warning rule | — (warning signs belong to the signs set) |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S069, S075, S076, S077, S078, S166 |
+
+### ACT-PAIN-02 — Paracetamol on the heaviest day
+| Field | Value |
+|---|---|
+| Area | Painkillers |
+| Purpose | actions |
+| English | Think of the day in the past 7 days when you took the most paracetamol. How many 500 mg paracetamol tablets did you take that day? |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပါရာစီတမော အများဆုံး သောက်ခဲ့တဲ့ နေ့ကို စဉ်းစားပါ။ အဲဒီနေ့က ပါရာစီတမော ၅၀၀ မီလီဂရမ် ဆေးပြား စုစုပေါင်း ဘယ်နှပြား သောက်ခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | the day with the most paracetamol in the past 7 days |
+| Suggested cadence | weekly |
+| Answer type | single choice, then a follow-up single choice |
+| Range and unit | — (bands in 500 mg tablets) |
+| Options | see table below. The limit is the NHS adult dose: 1 or 2 tablets of 500 mg at a time, at least 4 hours apart, no more than 8 tablets in 24 hours [S077]. The source's figures are for 500 mg tablets; whether other strengths are common in Myanmar is not known, hence option 4 [S077 note] |
+| Applies to | everyone. **Weight under 50 kg (profile):** a lower dose may be needed; the result for option 2 adds "ask a pharmacist about the right dose for your weight" [S077]. **Liver or kidney condition (profile):** paracetamol may not be suitable [S077]; for occasional use in kidney disease it is a common and safer choice than NSAIDs when taken as directed [S076]; the result says "ask your doctor which painkiller is right for you". **Alcohol (profile "now", or 6 or more drinks on a day in ACT-ALC-02):** paracetamol may not be suitable for people who depend on alcohol or binge drink [S077], and painkillers containing paracetamol can damage the liver in people who drink regularly [S069]. **Pregnant or breastfeeding (profile):** paracetamol is usually the best painkiller to use [S077]; the opened source gives no separate dose for pregnancy. **Age:** no age difference given for adults [S077] |
+| Follow-up | If option 2, 3 or 4: "That day, did you also take a cold or flu medicine, or another medicine with paracetamol in it?" / "အဲဒီနေ့က အအေးမိ၊ တုပ်ကွေး ဆေး ဒါမှမဟုတ် ပါရာစီတမော ပါတဲ့ တခြားဆေး ထပ်သောက်ခဲ့ပါသလား။" Options: No (မသောက်ခဲ့ပါ) — picture: one paracetamol packet alone; Yes (သောက်ခဲ့ပါတယ်) — picture: paracetamol packet next to a cold-medicine sachet; I don't know (မသိပါ). Meaning of "Yes": the day's total may be higher than counted; avoid taking paracetamol with other medicines that contain it [S077] |
+| Organ links | Liver: harms above the daily limit (liver damage; strong) [S077]; also with regular drinking (moderate) [S069] |
+| What it can lead to | Taking one extra dose by mistake is unlikely to cause problems, but taking too much can damage the liver, so medical advice is needed [S077]. Do not take paracetamol together with other medicines that contain it, such as cold and flu remedies [S077]. Paracetamol is usually the best painkiller in pregnancy and when breastfeeding [S077] |
+| Warning rule | Option 3: get medical advice, because too much paracetamol can damage the liver [S077]; shown as "see a doctor soon". The opened source gives no urgency, so the level needs a doctor's check |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S069, S076, S077 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | None in the past 7 days | ဒီ ၇ ရက်အတွင်း မသောက်ခဲ့ပါ | no paracetamol | paracetamol packet with a cross |
+| 2 | 1 to 8 tablets | ၁ ပြားကနေ ၈ ပြားအထိ | within the adult limit of 8 tablets in 24 hours, if doses were at least 4 hours apart [S077] | a row of up to 8 white tablets |
+| 3 | More than 8 tablets | ၈ ပြားထက် ပိုပါတယ် | above the limit; too much can damage the liver [S077] | a row of more than 8 tablets |
+| 4 | I took another strength, or I don't know the strength | တခြား ပမာဏရှိတဲ့ ဆေးပြား သောက်ခဲ့တာ ဒါမှမဟုတ် ပမာဏ မသိပါ | cannot be compared with the limit; tip to check the packet or ask a pharmacist [S077] | packet with a question mark on the label |
+| 5 | I don't remember | မမှတ်မိပါ | no information | question mark |
+
+## Hygiene and oral care
+
+The old questions on showers, clean clothes, how clean the bed, room and toilet were, face washing, rinsing the mouth, and women's intimate hygiene (195, 196, 198, 201–203, 206, 208, 214–216) have no source in the sources file and are not carried over; Task 4 records them in the mapping.
+
+### ACT-HYG-01 — Handwashing with soap
+| Field | Value |
+|---|---|
+| Area | Hygiene |
+| Purpose | actions |
+| English | Today, did you wash your hands with soap and water before eating and after using the toilet? |
+| Burmese | ဒီနေ့ ထမင်းမစားခင်နဲ့ အိမ်သာသုံးပြီးတိုင်း ဆပ်ပြာနဲ့ ရေနဲ့ လက်ဆေးခဲ့ပါသလား။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily or weekly |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. Key times and steps from the CDC [S079] |
+| Applies to | everyone. No age or pregnancy difference found [S079, S080] |
+| Follow-up | — |
+| Organ links | Intestine: helps (diarrhoeal infections; moderate: handwashing teaching cut diarrhoea by 23–40% in community studies) [S079, S080]. Lungs: helps (respiratory infections such as colds; moderate: cut by 16–21%; colds placed under Lungs by the bank) [S079, S080] |
+| What it can lead to | Washing hands helps prevent the spread of diarrhoeal and respiratory infections [S079]. Teaching handwashing cut the number of people who got diarrhoea by 23–40% and colds and other respiratory illness by 16–21% [S080]. Other key times: before, during and after preparing food, after cleaning up a child who used the toilet, and after blowing the nose, coughing or sneezing [S079]. Steps for the tip pictures: wet the hands with clean running water, soap, scrub for at least 20 seconds, rinse, dry with a clean towel [S079] |
+| Warning rule | — |
+| Replaces | 200 |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S079, S080 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes, with soap every time | ဟုတ်ကဲ့၊ အကြိမ်တိုင်း ဆပ်ပြာနဲ့ ဆေးခဲ့ပါတယ် | the advised habit [S079] | soapy hands under running water, with a rice plate and a toilet icon, both ticked |
+| 2 | I used hand gel because there was no soap and water | ဆပ်ပြာနဲ့ ရေ မရှိလို့ လက်သန့်စင်ဆေး (အရက်ပျံပါတဲ့ ဂျယ်) သုံးခဲ့ပါတယ် | acceptable when soap and water are not available; the gel needs at least 60% alcohol [S079] | small bottle of hand gel |
+| 3 | With soap some of the times | တချို့ အကြိမ်တွေမှာပဲ ဆပ်ပြာနဲ့ ဆေးခဲ့ပါတယ် | some key times missed [S079] | soapy hands, one icon ticked and one not |
+| 4 | With water only, no soap | ဆပ်ပြာ မပါဘဲ ရေနဲ့ပဲ ဆေးခဲ့ပါတယ် | the advised steps include soap [S079] | hands under water, no soap |
+| 5 | I did not wash my hands at those times | အဲဒီအချိန်တွေမှာ လက် မဆေးခဲ့ပါ | key times missed [S079] | rice plate and toilet icon with no water tap |
+| 6 | I don't remember | မမှတ်မိပါ | no information | question mark |
+
+### ACT-HYG-02 — Toothbrushing
+| Field | Value |
+|---|---|
+| Area | Oral care |
+| Purpose | actions |
+| English | Yesterday, how many times did you brush your teeth with toothpaste? |
+| Burmese | မနေ့က သွားတိုက်ဆေးနဲ့ သွား ဘယ်နှကြိမ် တိုက်ခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | yesterday (a whole day, so the evening brushing is included) |
+| Suggested cadence | weekly |
+| Answer type | single choice, then a follow-up single choice |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. **Diabetes or prediabetes (profile):** diabetes and gum disease affect each other [S081]; the result gives gum care more weight. **Smoking or betel quid "now" (profile):** tobacco is a main risk factor for gum disease [S081], and tobacco and areca nut (betel quid) are among the leading causes of mouth cancer [S081, S048]. No age or pregnancy difference found in S081 |
+| Follow-up | If option 1 or 2: "Does your toothpaste have fluoride? Look for the word 'fluoride' on the tube." / "သင့် သွားတိုက်ဆေးမှာ ဖလိုရိုက် ပါပါသလား။ သွားတိုက်ဆေးဘူးပေါ်မှာ 'fluoride' ဆိုတဲ့ စာလုံးကို ရှာကြည့်ပါ။" Options: Yes (ပါပါတယ်); No (မပါပါ); I don't know (မသိပါ). Picture: a toothpaste tube with the word "fluoride" circled. WHO advises toothpaste with 1000–1500 ppm fluoride [S081]. The answer rarely changes, so the later design may ask it once |
+| Organ links | Pancreas: brushing helps, through less gum disease, which is linked both ways with diabetes (weak) [S081]. Heart and Blood Vessels: severe gum disease is linked with heart and blood-vessel disease (weak; an association, not a proven cause) [S082]. Teeth and gums are not among the 16 organs (see Open questions) |
+| What it can lead to | Gum disease shows as bleeding or swollen gums, pain and sometimes bad breath; when severe, teeth can become loose and fall out [S081]. Poor oral hygiene and tobacco use are its main risk factors [S081]. Severe gum disease affects about 11% of the world's people and is linked with heart and blood-vessel disease [S082]. Bleeding or swollen gums are asked in the signs set |
+| Warning rule | — |
+| Replaces | 197 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S048, S081, S082 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | 2 times or more | ၂ ကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | twice a day, as WHO advises [S081] | toothbrush with a sun and a moon |
+| 2 | 1 time | ၁ ကြိမ် | less than advised [S081] | toothbrush with a sun only |
+| 3 | Not at all | လုံးဝ မတိုက်ခဲ့ပါ | poor oral hygiene is a main risk factor for gum disease [S081] | toothbrush with a cross |
+| 4 | I have no natural teeth (full dentures or no teeth) | ကိုယ်ပိုင်သွား မရှိတော့ပါ (သွားတုအပြည့် တပ်ထားတာ ဒါမှမဟုတ် သွားမရှိတာ) | not scored; no source on denture care was opened | denture in a glass of water |
+| 5 | I don't remember | မမှတ်မိပါ | no information | question mark |
+
+## Sun and heat
+
+### ACT-HEAT-01 — Time in the heat today
+| Field | Value |
+|---|---|
+| Area | Sun and heat |
+| Purpose | actions, background |
+| English | Today, about how long were you out in the hot sun, or working or exercising in a hot place? |
+| Burmese | ဒီနေ့ ပူပြင်းတဲ့ နေပူထဲမှာ ဒါမှမဟုတ် ပူတဲ့နေရာမှာ အလုပ်လုပ်တာ၊ လေ့ကျင့်ခန်းလုပ်တာ စုစုပေါင်း ဘယ်လောက်ကြာ ရှိခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily on hot days (when, and in which season, is decided later) |
+| Answer type | single choice, then two follow-up single choices |
+| Range and unit | — (bands in hours) |
+| Options | see table below. No opened source gives a number of hours in the heat; the bands are the bank's own |
+| Applies to | everyone. **Higher-risk groups**, for whom options 3–4 give a calm "drink water, rest in the shade, ask someone to check on you": 65 and over [S083, S085]; pregnant (profile) [S085]; heart, lung or kidney conditions, asthma, diabetes or a mental-health condition (profile) [S083, S085]; people who work or exercise outside in the heat [S085]. **Pregnant (profile):** WHO advises avoiding physical activity in great heat, especially when humid [S038]. **Regular medicines (profile):** many medicines can cause dehydration or overheating on hot days [S085]; the opened source does not say which, so the result says "ask your pharmacist whether your medicines matter in the heat". **Heart failure or chronic kidney disease (profile):** never suggest drinking more; the result says "follow your doctor's advice on how much to drink" [S011] |
+| Follow-up | If option 2, 3 or 4: (a) "Did you carry water and drink it through the day?" / "ရေဗူး ယူသွားပြီး တစ်နေကုန် သောက်ခဲ့ပါသလား။" Options: Yes (ဟုတ်ကဲ့၊ သောက်ခဲ့ပါတယ်) — picture: person drinking from a water bottle in the shade; No (မသောက်ခဲ့ပါ) — picture: empty water bottle; I don't remember (မမှတ်မိပါ). Meaning: carrying a bottle and drinking from it through the day is the advised hot-day habit [S085]. (b) "What colour was your pee today? Look at the pictures." / "ဒီနေ့ ဆီးအရောင် ဘယ်လို ရှိခဲ့ပါသလဲ။ ပုံတွေကို ကြည့်ပါ။" Options: Clear or light yellow (ကြည်ကြည် ဒါမှမဟုတ် အဝါဖျော့ဖျော့) — usually means enough water [S085]; Dark yellow (အဝါရင့်) — a sign of not drinking enough [S010]; I didn't notice (သတိမထားမိပါ). Picture: three small cups, clear, light yellow and dark yellow |
+| Organ links | Heart: harms (cooling the body strains the heart; heat worsens heart conditions; moderate) [S083]. Kidney: harms (strain on the kidneys; acute kidney injury; moderate) [S083] |
+| What it can lead to | When the body cannot get rid of heat, the risk of heat exhaustion and heatstroke rises; heatstroke is a medical emergency [S083]. Heat can worsen heart, lung, mental-health and diabetes conditions and cause acute kidney injury [S083]. Habits that help on hot days: drink plenty of fluids whether active or not, carry and refill a water bottle, stay in the shade as much as possible, and limit drinks high in sugar, caffeine and alcohol [S085]; wear loose, light, light-coloured clothes [S085 note]. Dark yellow, strong-smelling pee is a sign of dehydration [S010] |
+| Warning rule | — (the signs of heat exhaustion and heatstroke [S084] belong to the signs set) |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S010, S011, S038, S083, S084, S085 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | လုံးဝ မရှိခဲ့ပါ | no time in the heat | person indoors under a fan |
+| 2 | Less than 1 hour | ၁ နာရီ မပြည့်ပါ | short time in the heat | sun next to a clock with a small slice filled |
+| 3 | 1 hour to under 3 hours | ၁ နာရီကနေ ၃ နာရီအောက် | longer time in the heat; working outside in the heat raises the risk [S085] | person working in a field under the sun, clock half filled |
+| 4 | 3 hours or more | ၃ နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | long time in the heat [S085] | person carrying a load under a strong sun, clock full |
+| 5 | I don't know | မသိပါ | no information | question mark |
+
+### ACT-HEAT-02 — Sun protection
+| Field | Value |
+|---|---|
+| Area | Sun and heat |
+| Purpose | actions |
+| English | Today, when you were out in the sun, what did you do to protect yourself from it? Tick all that apply. |
+| Burmese | ဒီနေ့ နေပူထဲ ထွက်ခဲ့တဲ့အခါ နေရောင်က ကာကွယ်ဖို့ ဘာတွေ လုပ်ခဲ့ပါသလဲ။ လုပ်ခဲ့တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | weekly, on a day with ACT-HEAT-01 option 2, 3 or 4 |
+| Answer type | multiple choice (tick several); options 7 and 8 each clear the others |
+| Range and unit | — |
+| Options | see table below. Protection steps from WHO [S086] |
+| Applies to | asked only after ACT-HEAT-01 option 2, 3 or 4. Everyone, including people with darker skin, who also get skin cancer [S086]. No age or pregnancy difference found [S086] |
+| Follow-up | — |
+| Organ links | Skin: protection helps (skin cancer; moderate) [S086] |
+| What it can lead to | Too much sunlight (ultraviolet light) caused about 1.2 million new skin cancers (non-melanoma) in 2020 and adds to cataracts; eyes are not among the 16 organs [S086]. Darker-skinned people also get skin cancer [S086]. WHO advises protection when the UV index is 3 or more [S086]; no Myanmar UV-index data was opened, and how much of the risk applies to Myanmar skin types needs a doctor's check [S086 note] |
+| Warning rule | — (new spots on sun-exposed skin are in the symptom tracker) |
+| Replaces | 205 |
+| Overlaps tracker | 126 |
+| Confidence | reasonable |
+| Sources | S086 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Stayed in the shade as much as I could | တတ်နိုင်သမျှ အရိပ်ထဲမှာ နေခဲ့ပါတယ် | protection [S086] | person resting under a tree |
+| 2 | Kept out of the midday sun | နေ့လယ် နေပူချိန်မှာ နေပူထဲ မထွက်ခဲ့ပါ | protection [S086] | sun high overhead, person inside a house |
+| 3 | Wore a wide-brimmed hat or used an umbrella | အနားကျယ် ဦးထုပ် ဆောင်းခဲ့တာ ဒါမှမဟုတ် ထီး ဆောင်းခဲ့ပါတယ် | protection: WHO names the hat [S086]; the umbrella is counted by the bank as shade you carry | person with a wide hat; person with an umbrella |
+| 4 | Wore clothes that covered my arms and legs | လက်နဲ့ ခြေထောက်ကို ဖုံးတဲ့ အဝတ် ဝတ်ခဲ့ပါတယ် | protection [S086] | person in long sleeves and a longyi |
+| 5 | Put sunscreen on skin not covered by clothes | အဝတ်နဲ့ မဖုံးထားတဲ့ အသားအရေမှာ နေလောင်ကာ ခရင်မ် လိမ်းခဲ့ပါတယ် | protection [S086] | sunscreen tube |
+| 6 | Put on thanaka | သနပ်ခါး လိမ်းခဲ့ပါတယ် | not scored: no opened source says how well thanaka protects from the sun (open question); can be ticked with others | face with thanaka on the cheeks |
+| 7 | None of these | ဒါတွေ တစ်ခုမှ မလုပ်ခဲ့ပါ | no protection [S086] | person in the open sun with no hat |
+| 8 | I don't remember | မမှတ်မိပါ | no information | question mark |
