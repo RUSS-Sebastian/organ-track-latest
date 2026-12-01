@@ -2375,3 +2375,98 @@ The app has 16 organs (Heart, Brain, Lungs, Liver, Kidney, Stomach, Muscles, Int
 - **OQ47 Eyes.** Cataract linked with household smoke [S159]; blurred vision as a high-sugar sign [S126].
 - **OQ48 Ovaries, and the penis, testicles and vulva.** Ovarian-cancer signs are placed under Uterus by the bank [S129, S132]; STI signs [S139, S140] and erection problems [S135] have no organ of their own (erection problems are placed under Blood Vessels and Heart by the bank).
 - **OQ49 Dengue.** WHO names no organ for its danger signs [S166], so SIGN-FEVER-01's dengue part has no organ link.
+
+## Doctor sign-off checklist
+
+No clinician has reviewed this bank (spec §4.1). Before the app goes public, a doctor who knows practice in Myanmar should tick each box below, or write the change needed next to it. A native Burmese speaker should check the Burmese at the same time. Each item names the entry to read; the reasons and sources are in that entry.
+
+### A. Rules that apply to the whole bank
+
+- [ ] **How to read an entry**: the disease-to-organ placement list (high blood pressure → Blood Vessels, stroke → Brain and Blood Vessels, type 2 diabetes → Pancreas, depression → Brain, and the rest). The placement is the bank's own.
+- [ ] **Other organ placements made by the bank**: depression and anxiety under Brain (MOOD-PHQ-01, MOOD-GAD-01); erection problems under Blood Vessels and Heart (SIGN-MEN-01); ovarian cancer signs under Uterus (SIGN-WOMEN-01, SIGN-WOMEN-02).
+- [ ] **Warning levels** (Warning signs intro): emergency now; urgent, get checked immediately (pregnancy); urgent, today; urgent, within 2 weeks; see a doctor soon; keep watching. "See a doctor within 2 weeks" as the self-report version of NICE NG12's referral clock is the bank's translation [S111].
+- [ ] **Emergency message**: "Call 192 for an ambulance now, or go to the nearest hospital now. Do not drive yourself." The number **192** comes only from a foreign-government page [S114] and must be verified locally (OQ04); "or go to the nearest hospital now" is the bank's own.
+- [ ] **Mapping to Myanmar**: the NHS "see a pharmacist" and "go to a sexual health clinic" are shown as "see a doctor or health worker" (SIGN-URINE-01, SIGN-WOMEN-01, SIGN-GENITAL-01).
+- [ ] **Age only raises a level**: a sign below an NG12 age threshold is never called harmless.
+- [ ] **Silent conditions**: "No, all fine" is never "you are healthy"; the conditions named and the tests suggested.
+- [ ] **Mood support link**: "If you are in danger now, go to the nearest hospital or call 192" is the bank's own sentence; the helpline shown is the owner's decision (OQ02).
+- [ ] **Burmese wording overall**: every entry's Burmese question and option labels, the emergency message, and the PHQ-2 and GAD-2 Burmese (the bank's own translation; no validated Burmese version exists [S092]; OQ26). Needs a native speaker and, for the mood items and warning signs, a doctor.
+
+### B. Entries whose confidence is "needs a doctor's check"
+
+- [ ] **MOOD-PHQ-01**: unvalidated Burmese PHQ-2; same cut-off of 3 at every age and in pregnancy; the wording for people whose profile already records depression.
+- [ ] **MOOD-GAD-01**: unvalidated Burmese GAD-2 (poor reliability in S092); same cut-off at every age and in pregnancy; the wording for people whose profile already records anxiety.
+- [ ] **SIGN-SCREEN-01**: the 32 grouped options, which ones lead straight to emergency now, and the 192 caveat.
+- [ ] **SIGN-BOWEL-01**: vomiting blood and black tar-like poo as emergency now for every adult (the NHS gives that level only in cirrhosis); red blood in poo under 50 on its own as "see a doctor soon".
+- [ ] **SIGN-WEIGHT-01**: loss of appetite with no known reason as urgent, within 2 weeks at any age (NICE 1.13.3 as summarised, not copied).
+- [ ] **SIGN-SUGAR-01**: high-sugar signs treated as "you think you have high blood sugar" in people without a diagnosis; NHS's "from age 25" for South Asian and Chinese backgrounds applied to Myanmar (an inference).
+- [ ] **SIGN-FEVER-01**: WHO's "get care right away" for severe dengue signs mapped to emergency now, including tiredness, weakness and thirst; fever for 7 days or more as "see a doctor soon"; the pregnancy wording.
+- [ ] **TREND-BP-01**: 180 or 120 alone counted as "180/120 or higher"; the levels in parts (a)–(g), including 140/90 in pregnancy as urgent, today.
+- [ ] **TREND-SUGAR-01**: a reading above target treated as high blood sugar in the NHS emergency rule; "2 check-ins in a row"; below 54 mg/dL as see a doctor soon; no target band in pregnancy.
+
+### C. Every warning rule and its level
+
+- [ ] **ACT-SLEEP-02**: see a doctor soon when trouble sleeping lasts months, habits have not helped, or daily life is hard [S006].
+- [ ] **ACT-SLEEP-03**: options 3, 4, 5 see a doctor soon; option 2 (loud snoring alone) keep watching [S005].
+- [ ] **ACT-MED-01**: medicine stopped without advice → see a doctor soon (TB medicines [S072]; other medicines the bank's own level).
+- [ ] **ACT-PAIN-02**: more than 8 paracetamol 500 mg tablets → see a doctor soon (no urgency in the source [S077]; OQ24).
+- [ ] **MOOD-PHQ-01**: score 3 or more → see a doctor soon, calm wording, never a diagnosis; no emergency level [S087, S090].
+- [ ] **MOOD-GAD-01**: score 3 or more → see a doctor soon, calm wording, never a diagnosis; no emergency level [S087, S091].
+- [ ] **SIGN-SCREEN-01**: options 1, 2, 3, 5, 11 emergency now (11 is the bank's mapping); options 13, 15, 18 urgent, today; option 25 urgent, get checked immediately; the rest set in the follow-up entries; option 32 no warning.
+- [ ] **SIGN-STROKE-01**: options 1, 2 emergency now; option 5 ("not sure" when it started) emergency now (bank's own safe choice); option 3 urgent, today; option 4 keep watching [S099, S100, S101].
+- [ ] **SIGN-CHEST-01**: A1 with B1–B5 emergency now; A1 with B6 or B7 urgent, today; A1 with only B8 or B9 urgent, today plus "call 192 if it gets worse or you are not sure" (bank's mapping); A2 (pain earlier in the week, now gone) urgent, today (bank's own) [S103, S104, S105].
+- [ ] **SIGN-BREATH-01**: options 1, 2 emergency now; options 3–6 urgent, today; options 7, 8 see a doctor soon [S103, S106].
+- [ ] **SIGN-COUGH-01**: cough 2 weeks or more see a doctor soon for a TB check [S107, S108]; coughing blood see a doctor soon, at 40+ urgent, within 2 weeks; NICE's 40+ chest X-ray rule as urgent, within 2 weeks, with the bank's reading of "unexplained" for smokers; other combinations see a doctor soon or keep watching [S110].
+- [ ] **SIGN-MOUTH-01**: ulcer 3 weeks or more, red or red-and-white patch, mouth lump → urgent, within 2 weeks; options 3, 5 see a doctor soon; options 6, 7 (oral submucous fibrosis signs) see a doctor soon (bank's own level); option 8 (bleeding gums) keep watching, or SIGN-FEVER-01 after a fever [S110, S112, S113, S166].
+- [ ] **SIGN-THROAT-01**: trouble swallowing and a neck lump urgent, within 2 weeks at any age; hoarseness urgent, within 2 weeks at 45+, see a doctor soon under 45; weight loss with heartburn, indigestion or upper-belly pain urgent, within 2 weeks at 55+, under 55 opens SIGN-WEIGHT-01 [S110, S112].
+- [ ] **SIGN-BOWEL-01**: options 1, 2 emergency now (bank's mapping); red blood in poo urgent, within 2 weeks at 50+ or with pain or weight loss under 50, see a doctor soon alone under 50 (bank's own); lasting change in poo see a doctor soon, urgent, within 2 weeks at 40+ with pain and weight loss [S075, S110, S116, S166].
+- [ ] **SIGN-URINE-01**: option 9 emergency now; blood in pee urgent, today at any age; options 3, 4 urgent, today; burning pee urgent, today for the NHS risk groups, otherwise see a doctor or health worker soon (bank's mapping of "see a pharmacist"); options 5, 6, 7 see a doctor soon; back pain alone keep watching [S110, S121–S125].
+- [ ] **SIGN-LIVER-01**: yellow eyes or skin urgent, today; sudden confusion emergency now; dark pee, pale poo or itching alone keep watching (no source level) [S115, S116].
+- [ ] **SIGN-SWELL-01**: swelling in pregnancy urgent, get checked immediately; quick weight gain in heart failure, swelling with breathlessness, and swollen tummy with cirrhosis urgent, today; other swelling see a doctor soon (option 4 without cirrhosis is the bank's own) [S106, S116, S119, S121, S150].
+- [ ] **SIGN-WEIGHT-01**: weight loss over 5% in 6 months at 60+ and unexplained loss of appetite urgent, within 2 weeks; other weight loss see a doctor soon [S107, S110, S126].
+- [ ] **SIGN-SUGAR-01**: high-sugar signs with vomiting, belly pain, fast breathing, drowsiness, fruity breath or confusion emergency now; signs alone see a doctor soon and get a blood-sugar test [S126, S128].
+- [ ] **SIGN-SUGAR-02**: family tip card: not responding or unconscious emergency now; hypos more than once, at night, severe, or not always noticed see a doctor soon (a severe hypo that is over is kept at the source's level); one self-treated hypo keep watching [S127].
+- [ ] **SIGN-FEVER-01**: any severe dengue sign (B1–B8) emergency now (bank's mapping of "right away"); fever 7 days or more see a doctor soon (bank's own); otherwise keep watching [S107, S124, S166].
+- [ ] **SIGN-HEAT-01**: heatstroke signs now emergency now; heat-exhaustion signs urgent, today (bank's mapping); heatstroke signs that have passed urgent, today (bank's own); otherwise keep watching [S083, S084, S085, S122].
+- [ ] **SIGN-PREG-01**: any pre-eclampsia sign urgent, get checked immediately; a fit emergency now (bank's mapping); vomiting urgent at any week, following the NHS rather than WHO [S150, S151].
+- [ ] **SIGN-WOMEN-01**: possible ectopic pregnancy urgent, today; bleeding in pregnancy urgent, today (bank's own, high priority); bleeding after the menopause urgent, within 2 weeks at every age (under 55 by the bank's reading of "consider"), see a doctor soon on HRT; bleeding after sex or between periods and heavy periods see a doctor soon [S129–S133].
+- [ ] **SIGN-WOMEN-02**: symptoms more than 12 times a month see a doctor soon at any age; less often see a doctor soon at 50+ (bank's reading), keep watching under 50 [S110, S129].
+- [ ] **SIGN-BREAST-01**: lump at 30+, armpit lump at 30+, skin changes at any age (bank's reading), one-nipple changes at 50+ → urgent, within 2 weeks; under those ages see a doctor soon; breast pain keep watching, or see a doctor soon with any family cancer (bank's own) [S129, S134].
+- [ ] **SIGN-MEN-01**: erection problems that keep happening see a doctor soon for a heart and blood-vessel check, the same at every age; occasional problems keep watching [S135–S138].
+- [ ] **SIGN-GENITAL-01**: sores, discharge, itching and the other listed signs see a doctor or health worker soon (bank's mapping of "sexual health clinic") [S126, S139, S140].
+- [ ] **TREND-WEIGHT-01**: no emergency; weight down over 5% opens SIGN-WEIGHT-01 (used at every age by the bank); heart failure with quick gain urgent, today; Asian overweight or obese band with a risk factor see a doctor soon; BMI under 17 see a doctor soon (bank's own); gain of 2.5 kg keep watching [S106, S110, S142, S144, S146].
+- [ ] **TREND-WAIST-01**: waist over half the height with an Asian overweight or obese BMI see a doctor soon; otherwise keep watching [S144, S145].
+- [ ] **TREND-BP-01**: 180/120 or higher with any listed sign emergency now; the same reading without signs, still high after rest, urgent, today (bank's mapping); high on 2 different days see a doctor soon; treated people above their goal on 2 days see a doctor soon; pregnancy 140/90 or more urgent, today (bank's mapping) and 135/85–139/89 see a doctor soon (bank's own); standing dizziness see a doctor soon; no reading in 12 months keep watching (bank's own) [S147–S152].
+- [ ] **TREND-SUGAR-01**: above target with high-sugar danger signs emergency now; above target 2 check-ins in a row see a doctor soon; below 70 mg/dL opens SIGN-SUGAR-02; below 54 mg/dL see a doctor soon (bank's mapping) [S127, S128, S157, S158].
+- [ ] **TREND-SUGAR-02**: no HbA1c test (or not knowing the test) keep watching with "ask for an HbA1c test at least twice a year"; a higher result than last time keep watching with "show this result to your doctor" (bank's own; no target found) [S158].
+
+### D. Choices the bank made without a direct source
+
+- [ ] **ACT-SLEEP-01**: the adult sleep range used in pregnancy (OQ08).
+- [ ] **ACT-SLEEP-03**: the "past month" time window.
+- [ ] **ACT-DRINK-01**: "follow your doctor's advice" for chronic kidney disease (OQ10).
+- [ ] **ACT-DRINK-02**: 3-in-1 coffee counted as 100 mg caffeine; tea-shop tea and coffee mix counted as sweet drinks (OQ09).
+- [ ] **ACT-FOOD-03, ACT-FOOD-04, ACT-FOOD-05, ACT-FOOD-06, ACT-FOOD-07**: the frequency bands; ACT-FOOD-05 never suggesting potassium salt substitutes (OQ12).
+- [ ] **ACT-MOVE-01**: the activity bands; the pregnancy wording "if your health worker has not told you to avoid exercise" (OQ15).
+- [ ] **ACT-MOVE-02**: no exercise list for people who need help walking (OQ16).
+- [ ] **ACT-TOB-02**: the vaping day bands.
+- [ ] **ACT-BETEL-01**: the pregnancy part, where the evidence conflicts (OQ18).
+- [ ] **ACT-ALC-01, ACT-ALC-02**: the bank's own wording instead of AUDIT-C (OQ01); conditions that make any drinking unsafe (OQ20).
+- [ ] **ACT-MED-01**: the missed-dose bands; the pregnancy wording; the level for stopping non-TB medicines.
+- [ ] **ACT-PAIN-01**: NSAID days counted with no cut-off (OQ23).
+- [ ] **ACT-HEAT-01**: the hours-in-the-heat bands.
+- [ ] **ACT-HEAT-02**: how much of WHO's UV advice applies to Myanmar skin types (OQ25).
+- [ ] **SIGN-MOUTH-01**: "I don't know" how long an ulcer has lasted treated as see a doctor or dentist soon.
+- [ ] **SIGN-BREAST-01**: "not sure" whether one or both nipples treated as one nipple.
+- [ ] **SIGN-SUGAR-02**: everyone on diabetes tablets asked; no glucagon assumed in Myanmar homes (OQ35).
+- [ ] **SIGN-FEVER-01**: being asked each day while the fever lasts and a few days after; "do not stop a medicine your doctor gave you" for people on blood thinners.
+- [ ] **SIGN-PREG-01**: the weekly cadence from 20 weeks until a few weeks after birth.
+- [ ] **TREND-WEIGHT-01**: the same BMI bands at every adult age; the pregnancy wording; weekly weighing for heart failure (OQ37).
+- [ ] **TREND-WAIST-01**: **90 cm for Myanmar men**, an inference from Diabetes UK's South Asian figure [S145]; not asked in pregnancy; every 3 months (OQ37).
+- [ ] **TREND-BP-01**: the general home band used at 80 and over; WHO's very-high-blood-pressure sign list kept whole (it includes anxiety and buzzing in the ears); weekly or monthly cadence (OQ38).
+- [ ] **TREND-SUGAR-01**: the same targets at every age, with "follow your doctor's target" (OQ39).
+- [ ] **GATE-PREG-01**: asked of every woman whose profile does not know, including after the menopause; the "not sure" and unknown-weeks wording (OQ07).
+- [ ] **GATE-TOB-01**: "prefer not to answer" uses NICE's "ever smoked" lung rule, so a level is never lowered.
+- [ ] **GATE-BETEL-01, GATE-MED-01**: the general wording used for "prefer not to answer", "I don't know" and "No".
+- [ ] **GATE-BPDEV-01**: the monthly cadence for people without a machine at home.
+- [ ] **SIGN-CHEST-01**: whether to show the NHS's 300 mg aspirin advice (OQ05).
