@@ -891,3 +891,81 @@ The old questions on showers, clean clothes, how clean the bed, room and toilet 
 | 6 | Put on thanaka | သနပ်ခါး လိမ်းခဲ့ပါတယ် | not scored: no opened source says how well thanaka protects from the sun (open question); can be ticked with others | face with thanaka on the cheeks |
 | 7 | None of these | ဒါတွေ တစ်ခုမှ မလုပ်ခဲ့ပါ | no protection [S086] | person in the open sun with no hat |
 | 8 | I don't remember | မမှတ်မိပါ | no information | question mark |
+
+## Mood
+
+Mood is asked with two short validated screens: the **PHQ-2** (low mood) and the **GAD-2** (anxiety). Both are in the public domain: "No permission is required to reproduce, translate, display or distribute" them [S087, S088, S089]. Their English wording, answer options, points and the "over the last 2 weeks" window are quoted exactly and must not be changed. The two opening lines differ slightly and are kept as printed: the PHQ-2 says "any of the following problems", the GAD-2 says "the following problems" [S088, S089].
+
+- **A score of 3 or more is a reason to follow up, never a diagnosis.** The manual says it "should prompt administration of the full PHQ-9 and/or GAD-7, as well as a clinical interview" [S087]. The app has no clinician, so it only suggests talking to a doctor or health worker. It never steps up to the full PHQ-9 on its own, because PHQ-9 item 9 asks about self-harm; the bank asks no question about self-harm or suicide (spec §4.3).
+- **Burmese:** no validated Burmese PHQ-2 or GAD-2 exists. A Burmese translation was piloted, not validated, in a 2021 nationwide Myanmar survey; its reliability was acceptable for the PHQ-2 (alpha 0.71) but poor for the GAD-2 (alpha 0.36) [S092]. The Burmese below is the bank's own translation (that survey's appendix was not opened). Both entries are therefore marked "needs a doctor's check" as well as needing a native speaker's check; Burmese scores should not be read with the same trust as English ones until a validation study exists.
+- **Support link:** the app shows a support/helpline link next to every mood result, whatever the score, so nobody has to say they are at risk to see it. Which helpline it shows is **the owner's decision** (see Open questions): no Myanmar government mental-health helpline could be verified; the best-documented current option is the 24/7 helpline of Jue Jue's Safe Space, an NGO, reached through Facebook Messenger, after which a volunteer calls back on Telegram [S096, S097]; "We are all ears" (09 777 206 035) is for women and children only and has no verification date [S096]; a Telegram hotline run under the opposition National Unity Government's health ministry exists, but showing it in an app used in Myanmar may carry legal or safety risk [S098]. The link also says "If you are in danger now, go to the nearest hospital or call 192" (192 is the medical emergency number given by a foreign-government source [S114]; the sentence is the bank's own and needs a doctor's check).
+
+### MOOD-PHQ-01 — Low mood (PHQ-2)
+| Field | Value |
+|---|---|
+| Area | Mood |
+| Purpose | signs, trend |
+| English | Over the last 2 weeks, how often have you been bothered by any of the following problems? 1. Little interest or pleasure in doing things. 2. Feeling down, depressed, or hopeless. |
+| Burmese | လွန်ခဲ့တဲ့ ၂ ပတ်အတွင်း အောက်ပါ ပြဿနာတွေထဲက တစ်ခုခုကြောင့် ဘယ်လောက် မကြာခဏ စိတ်အနှောင့်အယှက် ဖြစ်ခဲ့ပါသလဲ။ ၁။ ဘာလုပ်လုပ် စိတ်မဝင်စားတာ ဒါမှမဟုတ် မပျော်တာ။ ၂။ စိတ်ဓာတ်ကျတာ၊ စိတ်ညစ်တာ ဒါမှမဟုတ် မျှော်လင့်ချက် မရှိသလို ခံစားရတာ။ (needs a native speaker's check) |
+| Time window | over the last 2 weeks (the validated window; never changed) [S088] |
+| Suggested cadence | every 2 weeks (works only at a cadence of 2 weeks or longer, because of its window) |
+| Answer type | single choice for each of the 2 items, with the same 4 options; one "Prefer not to answer" button skips the whole question |
+| Range and unit | score 0–6: item 1 + item 2, each 0–3 [S087, S088] |
+| Options | items and options in the tables below. English quoted exactly from the PHQ-9 form, items 1 and 2 [S088]; points from the manual [S087]. The English wording itself is a strong source; the Burmese is not validated [S092]. "Prefer not to answer" is not part of the validated screen: it stores no score and shows no message, and the support link still appears |
+| Applies to | everyone. No different items or cut-off by age or for pregnancy were found in the opened sources; the same items and cut-off are used for all adults (needs a doctor's check). **Depression in the profile:** still asked, to follow how the person is doing; a score of 3 or more gives "tell the doctor or health worker who looks after you" instead of a first suggestion to get checked (the bank's own wording) |
+| Follow-up | — (no step-up to the PHQ-9; see the notes above this entry) |
+| Organ links | Brain: a score of 3 or more is a sign worth following up (depression, placed under Brain by the bank) [S087, S090]. Heart: long-lasting depression harms (raised heart rate and blood pressure, less blood flow to the heart; over time heart disease; weak, mostly observational) [S094]. Blood Vessels: harms (raised blood pressure, calcium build-up in the arteries; weak, mostly observational) [S094] |
+| What it can lead to | Over time, long-lasting depression, anxiety or stress can raise heart rate, blood pressure and stress hormones and lower blood flow to the heart, which can lead to calcium build-up in the arteries and heart disease [S094]. It also makes smoking, inactivity and missed medicines more likely [S094]. Depression and physical health affect each other: things that raise the risk of depression, such as inactivity and harmful drinking, also raise the risk of heart disease, cancer, diabetes and lung disease [S093]. Depression is common and effective treatment exists [S093]. Things that help: keep doing things you enjoy, stay in touch with people, move every day even if it is a short walk, keep regular meal and sleep times, avoid or cut down alcohol, talk to someone you trust, and see a health worker [S093]. In a 2021 nationwide Myanmar survey, 14.3% of adults scored 3 or more [S092] |
+| Warning rule | Score 3 or more: see a doctor soon (non-urgent): a calm "it may help to talk about how you have been feeling with a doctor or health worker" [S087, S090]. Never "you have depression": a score of 3 or more found 92% of people without major depression correctly, so about 8% of them still score 3 or more [S090]. The support link is shown with every result. This screen asks nothing about danger, so it has no emergency level |
+| Replaces | 217, 219, 220, 225 |
+| Overlaps tracker | 169 |
+| Confidence | needs a doctor's check |
+| Sources | S087, S088, S090, S092, S093, S094, S096, S097, S098, S114 |
+
+| Item | English (exact) | Burmese | Picture |
+|---|---|---|---|
+| 1 | Little interest or pleasure in doing things | ဘာလုပ်လုပ် စိတ်မဝင်စားတာ ဒါမှမဟုတ် မပျော်တာ | person sitting next to a favourite pastime (radio, garden) without looking at it |
+| 2 | Feeling down, depressed, or hopeless | စိတ်ဓာတ်ကျတာ၊ စိတ်ညစ်တာ ဒါမှမဟုတ် မျှော်လင့်ချက် မရှိသလို ခံစားရတာ | person sitting with head lowered under a small grey cloud |
+
+| # | English (exact) | Burmese | Points | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | လုံးဝ မဖြစ်ပါ | 0 [S087] | 14-day calendar with no day shaded |
+| 2 | Several days | ရက်အနည်းငယ် | 1 [S087] | 14-day calendar with 3 days shaded |
+| 3 | More than half the days | ရက်ဝက်ကျော် | 2 [S087] | 14-day calendar with 9 days shaded |
+| 4 | Nearly every day | နေ့တိုင်းလိုလို | 3 [S087] | 14-day calendar with almost every day shaded |
+| — | Prefer not to answer (one button for the whole question) | မဖြေလိုပါ | no score | closed lock |
+
+### MOOD-GAD-01 — Anxiety (GAD-2)
+| Field | Value |
+|---|---|
+| Area | Mood |
+| Purpose | signs, trend |
+| English | Over the last 2 weeks, how often have you been bothered by the following problems? 1. Feeling nervous, anxious or on edge. 2. Not being able to stop or control worrying. |
+| Burmese | လွန်ခဲ့တဲ့ ၂ ပတ်အတွင်း အောက်ပါ ပြဿနာတွေကြောင့် ဘယ်လောက် မကြာခဏ စိတ်အနှောင့်အယှက် ဖြစ်ခဲ့ပါသလဲ။ ၁။ စိတ်လှုပ်ရှားတာ၊ စိုးရိမ်ပူပန်တာ ဒါမှမဟုတ် စိတ်မတည်မငြိမ် ဖြစ်တာ။ ၂။ စိုးရိမ်ပူပန်တာကို ရပ်လို့ မရတာ ဒါမှမဟုတ် ထိန်းလို့ မရတာ။ (needs a native speaker's check) |
+| Time window | over the last 2 weeks (the validated window; never changed) [S089] |
+| Suggested cadence | every 2 weeks, together with MOOD-PHQ-01 (works only at a cadence of 2 weeks or longer, because of its window) |
+| Answer type | single choice for each of the 2 items, with the same 4 options; one "Prefer not to answer" button skips the whole question |
+| Range and unit | score 0–6: item 1 + item 2, each 0–3 [S087, S089] |
+| Options | items and options in the tables below. English quoted exactly from the GAD-7 form, items 1 and 2 [S089]; points and the cut-point of 3 from the manual [S087]; the GAD-2 worked well as a screen in US primary care [S091]. The English wording itself is a strong source; the Burmese is not validated, and in Myanmar the piloted Burmese GAD-2 was not reliable in the full survey (alpha 0.36) [S092]. "Prefer not to answer" is not part of the validated screen: it stores no score and shows no message, and the support link still appears |
+| Applies to | everyone. No different items or cut-off by age or for pregnancy were found in the opened sources; the same items and cut-off are used for all adults (needs a doctor's check). **Anxiety in the profile:** still asked; a score of 3 or more gives "tell the doctor or health worker who looks after you" (the bank's own wording) |
+| Follow-up | — (no step-up to the GAD-7 or PHQ-9 in the app; see the notes above MOOD-PHQ-01) |
+| Organ links | Brain: a score of 3 or more is a sign worth following up (anxiety, placed under Brain by the bank) [S087, S091]. Heart: long-lasting anxiety harms (raised heart rate and blood pressure, less blood flow to the heart; over time heart disease; weak, mostly observational) [S094]. Blood Vessels: harms (raised blood pressure, calcium build-up in the arteries; weak, mostly observational) [S094] |
+| What it can lead to | Over time, long-lasting anxiety, depression or stress can raise heart rate, blood pressure and stress hormones and lower blood flow to the heart, which can lead to calcium build-up in the arteries and heart disease [S094]. Anxiety makes smoking, inactivity and missed medicines more likely [S094]. Long-lasting stress can make existing health problems worse and can increase the use of alcohol and tobacco; it can also bring headaches, an upset stomach and trouble sleeping [S095]. Things that help: a daily routine, enough sleep, staying in touch with people, regular healthy meals, daily activity such as walking, and asking a trusted health worker or another trusted person for help when coping is hard [S095]. In a 2021 nationwide Myanmar survey, 22.2% of adults scored 3 or more [S092] |
+| Warning rule | Score 3 or more: see a doctor soon (non-urgent): a calm "it may help to talk about how you have been feeling with a doctor or health worker" [S087]. Never "you have an anxiety disorder": the screen only shows who may benefit from a closer look [S087, S091]. The support link is shown with every result. This screen asks nothing about danger, so it has no emergency level |
+| Replaces | 218, 222 |
+| Overlaps tracker | — |
+| Confidence | needs a doctor's check |
+| Sources | S087, S089, S091, S092, S094, S095, S096, S097, S098, S114 |
+
+| Item | English (exact) | Burmese | Picture |
+|---|---|---|---|
+| 1 | Feeling nervous, anxious or on edge | စိတ်လှုပ်ရှားတာ၊ စိုးရိမ်ပူပန်တာ ဒါမှမဟုတ် စိတ်မတည်မငြိမ် ဖြစ်တာ | person sitting stiffly with tense shoulders, small zigzag lines around them |
+| 2 | Not being able to stop or control worrying | စိုးရိမ်ပူပန်တာကို ရပ်လို့ မရတာ ဒါမှမဟုတ် ထိန်းလို့ မရတာ | person with a thought bubble full of circling arrows |
+
+| # | English (exact) | Burmese | Points | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | လုံးဝ မဖြစ်ပါ | 0 [S087] | 14-day calendar with no day shaded |
+| 2 | Several days | ရက်အနည်းငယ် | 1 [S087] | 14-day calendar with 3 days shaded |
+| 3 | More than half the days | ရက်ဝက်ကျော် | 2 [S087] | 14-day calendar with 9 days shaded |
+| 4 | Nearly every day | နေ့တိုင်းလိုလို | 3 [S087] | 14-day calendar with almost every day shaded |
+| — | Prefer not to answer (one button for the whole question) | မဖြေလိုပါ | no score | closed lock |
