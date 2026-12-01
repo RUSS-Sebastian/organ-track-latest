@@ -1986,3 +1986,128 @@ Part C: signs with a high reading (NHS list [S128])
 | 1 | Yes | ဟုတ်ကဲ့၊ စစ်ခဲ့ပါတယ် | the result is asked; offered as a profile update | blood tube next to a 6-month calendar |
 | 2 | No | မစစ်ခဲ့ပါ | reminder: at least twice a year [S158] | calendar with an empty box |
 | 3 | I don't know what this test is | ဒီစစ်ဆေးချက်ကို မသိပါ | a one-line explanation and the reminder [S158] | question mark over a blood tube |
+
+## Gating questions
+
+A gating question is asked only when the health profile does not know a fact that other entries need (spec §4.6). Rules for every GATE entry:
+
+- It is asked only when the named profile field is not answered or "not sure". A fact the profile knows is never asked again.
+- Its choices mirror the profile field, plus "Prefer not to answer". The answer is offered as a profile update, which the person confirms, so it is never asked twice.
+- `Applies to` lists who is asked and which entries each answer unlocks. Organ links, results and warning rules stay in those entries; a gate has none of its own.
+- Safety facts are never assumed. When the answer is "not sure" or "prefer not to answer", the unlocked entries use wording that is safe for everyone, as each gate states.
+
+### GATE-PREG-01 — Pregnant now?
+| Field | Value |
+|---|---|
+| Area | Gate: pregnancy |
+| Purpose | background |
+| English | Are you pregnant now? |
+| Burmese | အခု ကိုယ်ဝန် ရှိနေပါသလား။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, only while the profile does not know (see "Asking again" below) |
+| Answer type | single choice, then a number after option 1 |
+| Range and unit | follow-up: 1–42 weeks, step 1 (the profile's limits), plus "I don't know" |
+| Options | see table below. The order follows the profile field (yes / no / not sure); no answer is better than another |
+| Applies to | women 18+ (sex from the account or profile) whose profile "Are you pregnant now?" is not answered or "not sure". Asked at every age, and also when the profile says periods have stopped, because no opened source was used to skip it and the profile's "womb and/or ovaries" removal does not say whether the womb was removed (bank's own; open question). **"Yes" unlocks the pregnancy versions of:** ACT-SLEEP-04 (from 28 weeks) [S007]; ACT-DRINK-02 (caffeine 200 mg a day) [S018]; ACT-MOVE-01, ACT-MOVE-02, ACT-SIT-01 [S038]; ACT-TOB-01, ACT-TOB-03 [S058]; ACT-BETEL-01; ACT-ALC-01, ACT-ALC-02 [S070]; ACT-MED-01; ACT-PAIN-01 (from 20 weeks) [S075, S078]; ACT-PAIN-02 [S077]; ACT-HEAT-01 [S085]; SIGN-SCREEN-01 option 25 and SIGN-PREG-01, whose part A is then skipped [S150]; SIGN-SWELL-01, SIGN-FEVER-01, SIGN-WOMEN-01, SIGN-BREAST-01, SIGN-GENITAL-01, SIGN-URINE-01, SIGN-WEIGHT-01; TREND-WEIGHT-01, TREND-WAIST-01, TREND-BP-01, TREND-SUGAR-01. **"No":** the usual versions. **"Not sure" or "Prefer not to answer":** never treated as "not pregnant" (spec §4.6). Every entry above uses its "pregnancy unknown" wording, which is safe for everyone, for example: alcohol "if you are pregnant or trying to become pregnant, there is no known safe amount" [S070]; caffeine "if you are pregnant, keep it to 200 mg a day or less" [S018]; ibuprofen-type painkillers "if you are pregnant, talk to a health worker first" [S075, S078]; the pre-eclampsia signs stay on the sign screen [S150]; blood-pressure results add the 140/90 midwife message (TREND-BP-01). ACT-SLEEP-04 is not asked. "Not sure" also adds "if you might be pregnant, a health worker can check" (bank's own). **Asking again:** a "No" can go out of date; how often to confirm it again is left to the later design (open question) |
+| Follow-up | After option 1: "How many weeks pregnant are you?" / "ကိုယ်ဝန် ဘယ်နှပတ် ရှိပြီလဲ။" (1–42, as in the profile, which then works out the due date). "I don't know" (မသိပါ): the versions that are safe at any week are used: the from-20-weeks painkiller rule [S078], the pre-eclampsia signs [S150], and the side-sleeping tip of ACT-SLEEP-04 shown without asking [S007] (bank's own) |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — (the unlocked entries hold the warning rules) |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S007, S018, S038, S058, S070, S075, S077, S078, S085, S150 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes | ဟုတ်ကဲ့၊ ကိုယ်ဝန် ရှိပါတယ် | pregnancy versions; weeks asked; offered as a profile update | pregnant woman |
+| 2 | No | မရှိပါ | usual versions; offered as a profile update | woman standing, hands at her sides |
+| 3 | Not sure | မသေချာပါ | safe-for-everyone wording | question mark |
+| 4 | Prefer not to answer | မဖြေလိုပါ | safe-for-everyone wording; stores nothing | closed lock |
+
+### GATE-TOB-01 — Smoking now?
+| Field | Value |
+|---|---|
+| Area | Gate: tobacco |
+| Purpose | background |
+| English | Do you smoke now? Count cigarettes, cheroots, a pipe or cigars. |
+| Burmese | အခု ဆေးလိပ် သောက်ပါသလား။ စီးကရက်၊ ဆေးပေါ့လိပ်၊ ဆေးပြင်းလိပ် ဒါမှမဟုတ် ဆေးတံ အားလုံး ထည့်တွက်ပါ။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, only while the profile does not know |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below; the choices mirror the profile's never / used to / now. Cheroots are named because most daily smokers in Myanmar smoke something other than factory cigarettes [S154] |
+| Applies to | everyone 18+ whose profile "Smoking" is not answered or "not sure" (vaping is asked of everyone in ACT-TOB-02). **"Now"** unlocks ACT-TOB-01 [S046]. **"Now" or "Used to"** turns on the "ever smoked" rules: NICE's lung rule at 40+ in SIGN-COUGH-01 [S110], the TB-risk note in SIGN-COUGH-01 [S054], and the "look in a mirror" prompt in SIGN-SCREEN-01 option 8 and SIGN-MOUTH-01 [S112]. **"Never":** none of these. **"Prefer not to answer":** ACT-TOB-01 is not asked and no smoking message is shown; for NICE's lung rule the app uses the "ever smoked" version, so a missing answer never lowers a warning level (bank's own, needs a doctor's check) [S110], and the mirror prompt is shown. A profile "used to" is not asked again, so a restart is missed until the person edits the profile (open question) |
+| Follow-up | — |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S046, S054, S110, S112, S154 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Never | ဘယ်တုန်းကမှ မသောက်ဖူးပါ | no tobacco entries; offered as a profile update | cigarette with a cross |
+| 2 | I used to, but I have stopped | အရင်က သောက်ဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ | "ever smoked" rules [S110, S112]; offered as a profile update | broken cigarette |
+| 3 | Now | အခု သောက်နေပါတယ် | ACT-TOB-01 and the "ever smoked" rules; offered as a profile update | cigarette and cheroot |
+| 4 | Prefer not to answer | မဖြေလိုပါ | see Applies to; stores nothing | closed lock |
+
+### GATE-BETEL-01 — Chewing betel quid now?
+| Field | Value |
+|---|---|
+| Area | Gate: betel quid |
+| Purpose | background |
+| English | Do you chew betel quid now, with or without tobacco? |
+| Burmese | အခု ကွမ်း စားပါသလား။ ဆေးရွက်ကြီး ပါတာ မပါတာ နှစ်မျိုးလုံး ထည့်တွက်ပါ။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, only while the profile does not know |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below; the choices mirror the profile's never / used to / now. "With or without tobacco" is said because betel quid without tobacco also causes mouth cancer [S048], and most chewers in one Yangon township added tobacco [S047] |
+| Applies to | everyone 18+ whose profile "Betel quid" is not answered or "not sure". **"Now"** unlocks ACT-BETEL-01 [S046]. **"Now" or "Used to"** shows the "look in a mirror" prompt in SIGN-SCREEN-01 option 8 and gives SIGN-MOUTH-01 more prominence [S047, S048, S112]. **"Never":** none of these. **"Prefer not to answer":** ACT-BETEL-01 is not asked; the mouth signs stay on the sign screen for everyone and the mirror prompt is shown (bank's own) [S112]. Smokeless tobacco, mostly in betel quid, is used by 43.2% of adults aged 25–64 in Myanmar, 24.1% of women [S154] |
+| Follow-up | — |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S046, S047, S048, S112, S154 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Never | ဘယ်တုန်းကမှ မစားဖူးပါ | no betel entries; offered as a profile update | betel leaf with a cross |
+| 2 | I used to, but I have stopped | အရင်က စားဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ | mirror prompt [S112]; offered as a profile update | folded betel quid with a stop sign |
+| 3 | Now | အခု စားနေပါတယ် | ACT-BETEL-01 and the mirror prompt; offered as a profile update | folded betel quid on a leaf |
+| 4 | Prefer not to answer | မဖြေလိုပါ | see Applies to; stores nothing | closed lock |
+
+### GATE-ALC-01 — Drinking alcohol now?
+| Field | Value |
+|---|---|
+| Area | Gate: alcohol |
+| Purpose | background |
+| English | Do you drink alcohol now? Count beer, wine, spirits, palm toddy and home-made liquor. |
+| Burmese | အခု အရက် သောက်ပါသလား။ ဘီယာ၊ ဝိုင်၊ အရက်ပြင်း၊ ထန်းရည်နဲ့ အိမ်ချက်အရက် (တောအရက်) အားလုံး ထည့်တွက်ပါ။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, only while the profile does not know |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below; the choices mirror the profile's never / used to / now. Toddy and home-made liquor are named because much of the alcohol drunk in Myanmar is unrecorded, such as home-made drinks [S066] |
+| Applies to | everyone 18+ whose profile "Alcohol" is not answered or "not sure". **"Now"** unlocks ACT-ALC-01 and, through it, ACT-ALC-02 [S061], and the alcohol notes in SIGN-SUGAR-02 [S127], TREND-SUGAR-01 [S157], ACT-PAIN-02 [S077] and SIGN-COUGH-01 (harmful drinking and TB [S107]). **"Never" or "Used to":** none of these. **"Prefer not to answer":** ACT-ALC-01 is not asked and alcohol is never assumed to be "never": the entries above keep their general wording, which suits everyone (for example the family emergency tip card of SIGN-SUGAR-02 is always shown [S127]) |
+| Follow-up | — |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S061, S066, S077, S107, S127, S157 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Never | ဘယ်တုန်းကမှ မသောက်ဖူးပါ | no alcohol entries; offered as a profile update | glass with a cross |
+| 2 | I used to, but I have stopped | အရင်က သောက်ဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ | no alcohol entries; offered as a profile update | upside-down glass |
+| 3 | Now | အခု သောက်နေပါတယ် | ACT-ALC-01; offered as a profile update | beer glass and a small glass |
+| 4 | Prefer not to answer | မဖြေလိုပါ | see Applies to; stores nothing | closed lock |
