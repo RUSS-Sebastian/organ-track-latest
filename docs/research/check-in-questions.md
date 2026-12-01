@@ -214,3 +214,87 @@ How to read an entry:
 | 1 | No | မသောက်ခဲ့ပါ | follows the sleep habit [S006] | cup with a cross, moon in the background |
 | 2 | Yes | သောက်ခဲ့ပါတယ် | against the sleep habit [S006]; gentle tip if sleep problems are reported | cup of tea next to a clock showing evening, moon |
 | 3 | I don't remember | မမှတ်မိပါ | no information | question mark |
+
+## Food
+
+### ACT-FOOD-01 — Fruit and vegetables
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | Today, how many portions of fruit and how many portions of vegetables did you eat? One portion is, for example, 1 banana or orange, 1 slice of papaya, 3 big spoons of cooked vegetables, or 1 tomato. |
+| Burmese | ဒီနေ့ သစ်သီး ဘယ်နှပုံ၊ ဟင်းသီးဟင်းရွက် ဘယ်နှပုံ စားခဲ့ပါသလဲ။ တစ်ပုံဆိုတာ ဥပမာ — ငှက်ပျောသီး ဒါမှမဟုတ် လိမ္မော်သီး တစ်လုံး၊ သင်္ဘောသီး တစ်ချပ်၊ ချက်ထားတဲ့ ဟင်းသီးဟင်းရွက် ဇွန်းကြီးနဲ့ ၃ ဇွန်း၊ ခရမ်းချဉ်သီး တစ်လုံး။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily |
+| Answer type | number with unit: two +/− steppers (fruit, vegetables), plus an "I don't know" button |
+| Range and unit | fruit 0–10 portions, vegetables 0–10 portions, step 1. One portion = 80 g [S025] |
+| Options | portion pictures, from the NHS household examples [S026]: **fruit:** 1 medium fruit such as a banana or orange; 2 or more small fruits; 1 slice of papaya or melon (5 cm); **vegetables:** 3 heaped big spoons of cooked vegetables; 2 heaped big spoons of cooked leafy greens such as spinach; 1 medium tomato; a 5 cm piece of cucumber. Potatoes do not count [S025]. Fruit juice is asked in ACT-DRINK-02 and counts at most once a day [S025] |
+| Applies to | everyone. No age or pregnancy difference found (WHO's 400 g applies to everyone older than 10) [S013] |
+| Follow-up | — |
+| Organ links | Heart: helps (cardiovascular disease; moderate) [S024]. Blood Vessels: helps (cardiovascular disease; moderate) [S024]. Intestine: helps, through fibre (bowel cancer, constipation; moderate) [S035]. Pancreas: helps (type 2 diabetes; weak: fibre [S035], and more than 3 vegetable servings a day went with lower odds of diabetes in one Yangon case-control study [S034]) |
+| What it can lead to | WHO advises at least 400 g of fruit and vegetables a day [S013, S024]; at 80 g a portion [S025] that is 5 portions. Eating little fruit and vegetables raises the risk of noncommunicable diseases; eating more may lower the risk of cardiovascular disease and some cancers [S024]. Plenty of fibre goes with a lower risk of heart disease, stroke, type 2 diabetes and bowel cancer, and helps prevent constipation [S035]. In Myanmar, adults ate on average 0.7 portions of fruit and 2.1 of vegetables a day, and 86.6% ate fewer than 5 portions [S154]; low intake was even more common in rural Yangon Region [S172] |
+| Warning rule | — |
+| Replaces | 207 |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S013, S024, S025, S026, S034, S035, S154, S172 |
+
+### ACT-FOOD-02 — Rice
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | Today, how much cooked rice did you eat in total, counting all meals? One cup is shown in the picture. |
+| Burmese | ဒီနေ့ ထမင်းနပ် အားလုံးပေါင်း ချက်ပြီးသား ထမင်း ဘယ်လောက် စားခဲ့ပါသလဲ။ တစ်ခွက်ဆိုတာ ပုံမှာ ပြထားပါတယ်။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily or weekly |
+| Answer type | single choice, then a follow-up single choice |
+| Range and unit | — (bands in cups of cooked rice; 1 cup = 150 g [S028]) |
+| Options | see table below. Bands are the PURE study's [S028] |
+| Applies to | everyone. The study covered ages 35–70 [S028]; no age or pregnancy difference found |
+| Follow-up | If any rice: "Was most of it white rice or brown (unpolished) rice?" / "အများစုက ဆန်ဖြူ ထမင်းလား၊ ဆန်လုံးညို (မချွတ်ထားတဲ့ ဆန်) ထမင်းလား။" Options: White rice (ဆန်ဖြူ) — picture: bowl of white rice; Brown or unpolished rice (ဆန်လုံးညို) — picture: bowl of brown rice; About half and half (တစ်ဝက်စီလောက်); I don't know (မသိပါ). Needed because the diabetes link is for white rice [S027, S028] and brown rice is a wholegrain source of fibre [S035, S013] |
+| Organ links | Pancreas: harms at 3 cups or more of white rice a day (type 2 diabetes; weak to moderate, observational) [S027, S028]. Brown rice: Intestine and Pancreas: help, through fibre (bowel cancer, constipation, type 2 diabetes; weak) [S035] |
+| What it can lead to | In a 21-country study, eating 3 cups (about 450 g) or more of cooked white rice a day, compared with less than 1 cup, went with a higher risk of type 2 diabetes; the link was strongest in South Asia and also seen in the group of regions that included South-East Asia [S028]. In Asian studies, each extra daily serving of white rice went with about 11% higher risk [S027]. WHO advises getting carbohydrates mainly from whole grains, vegetables, fruits and pulses [S013] |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S013, S027, S028, S035 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Less than 1 cup | တစ်ခွက် မပြည့်ပါ | under 150 g; the study's lowest band [S028] | one cup, half full of rice |
+| 2 | 1 to less than 2 cups | တစ်ခွက်ကနေ နှစ်ခွက်အောက် | 150 to under 300 g [S028] | one full cup of rice |
+| 3 | 2 to less than 3 cups | နှစ်ခွက်ကနေ သုံးခွက်အောက် | 300 to under 450 g [S028] | two full cups of rice |
+| 4 | 3 cups or more | သုံးခွက် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | 450 g or more: higher type 2 diabetes risk for white rice [S028] | three full cups of rice |
+| 5 | I don't know | မသိပါ | no information | question mark over a rice plate |
+
+### ACT-FOOD-03 — Fried food
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | Today, how many times did you eat fried food? For example: fritters, samosas, fried snacks, fried rice, fried noodles, or fried meat or fish. |
+| Burmese | ဒီနေ့ ဆီနဲ့ကြော်ထားတဲ့ အစားအစာ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — အကြော်၊ စမူဆာ၊ ကြော်ထားတဲ့ မုန့်၊ ထမင်းကြော်၊ ခေါက်ဆွဲကြော်၊ ကြော်ထားတဲ့ အသား ဒါမှမဟုတ် ငါး။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. The source gives no number of times a day (it compares the highest with the lowest intake [S029]); the bands are the bank's own |
+| Applies to | everyone. Gallstones are more likely over 40 and in women [S030]. No pregnancy difference found |
+| Follow-up | — |
+| Organ links | Heart: harms (coronary heart disease, heart failure; weak: observational studies that varied a lot) [S029]. Gall Bladder: harms (a diet high in fat and low in fibre is a gallstone risk factor; weak, fried food counted as high-fat by the bank) [S030] |
+| What it can lead to | Eating more fried food went with more heart disease and heart failure, rising with the amount; the studies varied a lot [S029]. A diet high in fat and low in fibre raises the risk of gallstones [S030]. WHO advises no more than 10% of energy from saturated fat and avoiding industrial trans fat [S013]. Palm oil is found throughout Myanmar's food supply, and Burmese fried snacks are common [S037] |
+| Warning rule | — |
+| Replaces | 175 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S013, S029, S030, S037 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | None today | ဒီနေ့ မစားခဲ့ပါ | lowest intake | empty plate |
+| 2 | 1 time | တစ်ကြိမ် | some fried food | one fritter on a plate |
+| 3 | 2 times | နှစ်ကြိမ် | more fried food [S029] | two plates of fried snacks |
+| 4 | 3 times or more | သုံးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | most fried food [S029] | three plates of fried snacks |
+| 5 | I don't know | မသိပါ | no information | question mark |
