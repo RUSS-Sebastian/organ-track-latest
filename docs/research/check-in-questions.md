@@ -1488,3 +1488,138 @@ Part B: other signs
 | 4 | Yes, at night | ညဘက်မှာ ဖြစ်ခဲ့ပါတယ် | see a doctor soon [S127] | bed with a moon |
 | 5 | Yes, and someone had to help me, or I passed out or had a fit | ဖြစ်ခဲ့ပြီး တခြားသူ ကူညီပေးရတယ်၊ ဒါမှမဟုတ် သတိလစ်သွားတာ ဒါမှမဟုတ် တက်တာ ဖြစ်ခဲ့ပါတယ် | severe hypo; see a doctor soon [S127] | person lying down, another person helping |
 | 6 | I'm not sure, or I don't always notice them | မသေချာပါ၊ ဒါမှမဟုတ် ဖြစ်တာကို အမြဲ သတိမထားမိပါ | see a doctor soon [S127] | question mark |
+
+### SIGN-FEVER-01 — Fever, and the danger signs of dengue
+| Field | Value |
+|---|---|
+| Area | Warning signs: whole body (fever, dengue) |
+| Purpose | signs |
+| English | Do you still have the fever, and for how long? Then: do you have any of these now, or since the fever went down? Tick all that apply. |
+| Burmese | အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | right now and the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 22, or after SIGN-MOUTH-01 option 8 or SIGN-BOWEL-01 option 3 when there was a fever in the past week; asked again each day while the fever lasts and for a few days after it goes down (bank's own suggestion: WHO says the severe signs often come after the fever has gone [S166]) |
+| Answer type | single choice (part A), then multiple choice (part B); option B11 clears the others |
+| Range and unit | — |
+| Options | see tables below |
+| Applies to | everyone; no age threshold in S166. **Had dengue before:** a second infection carries a higher risk of severe dengue [S166]; the app cannot know this, so the result says it. **Pregnant (profile, or not known):** no opened source covers fever or dengue in pregnancy; the result adds "tell the health worker who looks after your pregnancy today" (bank's own, needs a doctor's check). **Profile heart failure or a doctor-set fluid limit:** no "drink more" advice; follow the doctor's fluid advice [S011]. **Profile blood thinner or aspirin:** the "avoid ibuprofen and aspirin" tip below adds "do not stop a medicine your doctor gave you without asking them" (bank's own) |
+| Follow-up | — |
+| Organ links | Dengue: S166 names no organ, so the dengue signs have no organ link (open question). Lungs: fever with a cough can be a TB sign (strong) [S107], through SIGN-COUGH-01. Kidney: fever with burning pee or pain in the back under the ribs can be a kidney infection (strong) [S124], through SIGN-URINE-01 |
+| What it can lead to | Most dengue infections are mild, but severe dengue can follow; its signs often come after the fever has gone away, and people with them should get care right away [S166]. A second dengue infection carries a higher risk of severe dengue [S166]. Tip card for every answer: for fever and pain use paracetamol, not ibuprofen or aspirin, because if it is dengue they can raise the risk of bleeding [S166]; no more than 8 tablets of 500 mg in 24 hours, at least 4 hours apart [S077]. The mosquitoes that spread dengue bite during the day [S166] |
+| Warning rule | Any of B1–B8, with any part-A answer: **emergency now**: go to the nearest hospital now, or call 192 (192: verify locally, needs a doctor's check [S114]). WHO says people with these signs "should get care right away" [S166]; mapping "right away" to the bank's emergency level is the bank's own (needs a doctor's check). WHO lists tiredness, weakness and thirst among the severe signs [S166]; they are also common after any fever, and the bank keeps them at the WHO level (doctor to decide whether to narrow them). B9: opens SIGN-COUGH-01 [S107]. B10: opens SIGN-URINE-01, where fever with burning pee or back pain under the ribs is **urgent, today** [S124]. A2 (fever for 7 days or more) with nothing in part B: **see a doctor soon** (bank's own safe choice: WHO says dengue symptoms usually last 2–7 days [S166], and fever is also a TB sign [S107]; no opened source gives a level for a long fever; needs a doctor's check). A1 or A3 with nothing in part B: keep watching, asked again tomorrow; the result lists the part-B signs to watch for. A4: as A1. Malaria and other causes of fever have no source in the bank (open question) |
+| Replaces | 192 (in part: severe belly pain, now B1) |
+| Overlaps tracker | 68, 73, 74, 98, 99, 104, 117 |
+| Confidence | needs a doctor's check |
+| Sources | S011, S077, S107, S114, S124, S166 |
+
+Part A: the fever
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | I have a fever now; it started less than 7 days ago | အခု ဖျားနေတယ်၊ စဖျားတာ ၇ ရက် မပြည့်သေးဘူး | keep watching unless part B says otherwise [S166] | thermometer; calendar with under 7 days shaded |
+| A2 | I have a fever now, for 7 days or more | အခု ဖျားနေတယ်၊ ၇ ရက် ဒါမှမဟုတ် အဲဒီထက် ပိုကြာပြီ | see a doctor soon (bank's own) [S166, S107] | thermometer; calendar with 7 days shaded |
+| A3 | I had a fever in the past 7 days, and it has gone now | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ဖျားခဲ့တယ်၊ အခု အဖျား ကျသွားပြီ | watch for the part-B signs: they often come after the fever goes [S166] | thermometer with a down arrow |
+| A4 | I'm not sure | မသေချာပါ | as A1 | question mark |
+
+Part B: other signs (now, or since the fever went down)
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | Severe pain in the belly | ဗိုက် အရမ်း ပြင်းပြင်းထန်ထန် နာတယ် | emergency now [S166] | person bent over, holding the belly |
+| B2 | Vomiting again and again | ခဏခဏ အန်နေတယ်၊ မရပ်ဘူး | emergency now [S166] | person vomiting, a repeat arrow |
+| B3 | Breathing fast | အသက်ရှူ မြန်နေတယ် | emergency now [S166] | person breathing fast |
+| B4 | Bleeding from the gums or the nose | သွားဖုံးက ဒါမှမဟုတ် နှာခေါင်းက သွေးထွက်တယ် | emergency now [S166] | nose with a red drop; gums with a red drop |
+| B5 | Blood in vomit or in poo | အန်ဖတ်ထဲမှာ ဒါမှမဟုတ် ဝမ်းထဲမှာ သွေးပါတယ် | emergency now [S166] | bowl with red vomit; toilet with a red drop |
+| B6 | Very tired, weak, or restless | အရမ်း ပင်ပန်းတယ်၊ အားမရှိဘူး ဒါမှမဟုတ် ဂနာမငြိမ် ဖြစ်တယ် | emergency now [S166] | person slumped, with restless lines |
+| B7 | Very thirsty | အရမ်း ရေငတ်တယ် | emergency now [S166] | person drinking from a big glass |
+| B8 | Skin pale and cold | အသားအရေ ဖြူဖျော့ပြီး အေးစက်နေတယ် | emergency now [S166] | pale hand with a snowflake |
+| B9 | A cough | ချောင်းဆိုးတယ် | opens SIGN-COUGH-01 [S107] | person coughing |
+| B10 | Pain or burning when peeing, or pain in the back just under the ribs | ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ၊ ဒါမှမဟုတ် နံရိုးအောက် ကျောဘက်မှာ နာတာ | opens SIGN-URINE-01 [S124] | toilet with a small flame; hand on the lower back |
+| B11 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | see the warning rule | — |
+
+### SIGN-HEAT-01 — Signs after being in the heat
+| Field | Value |
+|---|---|
+| Area | Warning signs: whole body (heat illness) |
+| Purpose | signs |
+| English | Is this happening now or today? Then tick everything that is true. |
+| Burmese | ဒီလက္ခဏာတွေ အခု ဒါမှမဟုတ် ဒီနေ့ ဖြစ်နေတာလား။ ပြီးရင် ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | now or today (part A option 1); earlier in the past 7 days (part A option 2) |
+| Suggested cadence | only after SIGN-SCREEN-01 option 23; the later design may also offer it from ACT-HEAT-01 on hot days |
+| Answer type | single choice (part A), then multiple choice (part B); option B9 clears the others |
+| Range and unit | — |
+| Options | see tables below. No opened source gives a body-temperature number for heat stroke ("very high body temperature" [S084]), so B4 describes touch, not a thermometer reading |
+| Applies to | everyone; no age threshold for the levels. **Higher risk (same levels; the result names the risk):** people over 65, and people with heart, lung or kidney conditions or diabetes [S083]; pregnant women, people with heart disease, and people working or exercising outside in the heat [S085]; many medicines can make people dehydrated or overheated on hot days [S085] (which ones is not listed: open question). **Over 65 or living alone:** the result suggests that someone checks on them on hot days [S083]. **Profile heart failure or a doctor-set fluid limit:** "sip cool water" becomes "follow your doctor's advice on how much to drink" [S011] |
+| Follow-up | — |
+| Organ links | Brain: confusion, slurred speech, fits and loss of consciousness are heat-stroke signs (strong) [S084]. Heart and Kidney: cooling the body strains the heart and kidneys, and extreme heat can cause acute kidney injury (strong) [S083]; peeing less is a heat-exhaustion sign (strong) [S084] |
+| What it can lead to | Heatstroke is a medical emergency with a high death rate [S083]; it can be fatal if treatment is delayed [S084]. Extreme heat can make heart, lung and kidney disease and diabetes worse, and can cause acute kidney injury [S083]. What to do now (tip card): for heat-stroke signs, while waiting for help, move the person to a shaded, cool place and take off outer clothing [S084]; for heat-exhaustion signs, leave the hot place, drink, and take frequent sips of cool water [S084]. Hot-day habits for next time are in ACT-HEAT-01 [S085]. Whether to give drinks to someone who is confused or unconscious is not in the opened sources, so the heat-stroke card does not mention drinks (open question) |
+| Warning rule | A1 with any of B1–B4: **emergency now** (192: verify locally, needs a doctor's check [S114]): heatstroke is a medical emergency [S083]; NIOSH says to call for emergency care [S084]. A1 with only B5–B8: move out of the heat and drink now, then **urgent, today**: get checked (NIOSH asks for a medical check for heat exhaustion [S084]; "today" is the bank's mapping, needs a doctor's check); if any of B1–B4 appear, it becomes an emergency. B8 also opens SIGN-URINE-01 (peeing much less than usual is urgent, today [S122]). A2 with any of B1–B4: **urgent, today** (bank's own safe choice: heatstroke can be fatal and heat can cause acute kidney injury [S083, S084], and no opened source gives a level once the person has recovered; needs a doctor's check). A2 with only B5–B8, or B9: keep watching, with the hot-day habits [S085] |
+| Replaces | — |
+| Overlaps tracker | 6, 15, 20, 28, 101 |
+| Confidence | reasonable |
+| Sources | S011, S083, S084, S085, S114, S122 |
+
+Part A: when
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Now, or earlier today | အခု ဒါမှမဟုတ် ဒီနေ့ စောစောက | part B decides the level | sun with a clock showing "today" |
+| A2 | Earlier in the past 7 days, and I feel better now | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ဖြစ်ခဲ့ပြီး အခု သက်သာသွားပါပြီ | see the warning rule | calendar with a past day circled; person resting |
+
+Part B: signs
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | Confused, slurred speech, or acting strangely | စိတ်ရှုပ်ထွေးတာ၊ စကား ဝါးတာ ဒါမှမဟုတ် ထူးထူးဆန်းဆန်း ပြုမူတာ | heat-stroke sign; emergency now [S084] | person looking dazed under a hot sun |
+| B2 | Fainted or passed out | မေ့လဲသွားတာ ဒါမှမဟုတ် သတိလစ်သွားတာ | heat-stroke sign; emergency now [S084] | person lying on the ground under a sun |
+| B3 | A fit (seizure) | တက်တာ (အကြောဆွဲတာ) | heat-stroke sign; emergency now [S084] | person lying down with jerking lines |
+| B4 | Body burning hot to the touch, with dry skin or heavy sweating | ကိုယ်ကို ထိကြည့်ရင် မီးလို ပူနေတာ (အသားအရေ ခြောက်နေတာ ဒါမှမဟုတ် ချွေး ရွှဲနေတာ) | heat-stroke sign (very high body temperature); emergency now [S084] | hand on a forehead with heat lines |
+| B5 | Headache, dizziness, or feeling sick | ခေါင်းကိုက်တာ၊ မူးတာ ဒါမှမဟုတ် ပျို့တာ | heat-exhaustion sign [S084] | person holding the head, spinning lines |
+| B6 | Very weak, very thirsty, or easily annoyed | အရမ်း အားမရှိတာ၊ အရမ်း ရေငတ်တာ ဒါမှမဟုတ် စိတ်တိုလွယ်တာ | heat-exhaustion sign [S084] | person slumped next to an empty glass |
+| B7 | Sweating heavily | ချွေး အရမ်းများများ ထွက်တာ | heat-exhaustion sign [S084] | person dripping with sweat |
+| B8 | Peeing much less than usual | ပုံမှန်ထက် ဆီး အများကြီး နည်းသွားတာ | heat-exhaustion sign [S084]; opens SIGN-URINE-01 [S122] | an almost empty cup |
+| B9 | None of these now | အခု ဒါတွေ တစ်ခုမှ မရှိတော့ပါ | keep watching | — |
+
+### SIGN-PREG-01 — Danger signs in pregnancy and after birth (pre-eclampsia)
+| Field | Value |
+|---|---|
+| Area | Warning signs: pregnancy and after birth (pre-eclampsia) |
+| Purpose | signs |
+| English | Are you pregnant now, or did you give birth in the last few weeks? Then: which of these do you have now, or had in the past 7 days? Tick all that apply. |
+| Burmese | အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါသလား။ ပြီးရင် — အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | right now and the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 25, option 3 when pregnant, or SIGN-SWELL-01 option 5; the later design may show it weekly from 20 weeks of pregnancy until a few weeks after birth (bank's own suggestion, following "from 20 weeks" and "days or weeks after your baby is born" [S150]) |
+| Answer type | single choice (part A, asked only when the profile does not record a pregnancy now), then multiple choice (part B); option B9 clears the others |
+| Range and unit | — |
+| Options | see tables below. B1 names paracetamol as the simple painkiller because it is usually the best painkiller in pregnancy and breastfeeding [S077] |
+| Applies to | women 18+ who are pregnant now (profile; any week: pre-eclampsia is most likely from 20 weeks but can happen at any point in pregnancy [S150]), who gave birth in the last few weeks (part A, because the profile does not record a recent birth; open question), or whose pregnancy is not known (spec §4.6: never silently assumed not pregnant). "Prefer not to answer" in part A still shows part B, worded "if you are pregnant or gave birth in the last few weeks". **Higher risk (profile):** diabetes, high blood pressure, or pre-eclampsia in a past pregnancy [S150] (the profile records high blood pressure in a past pregnancy); the same levels, and the result names the risk |
+| Follow-up | — |
+| Organ links | Uterus and Blood Vessels: pre-eclampsia is a high blood pressure disorder of pregnancy (strong) [S150, S151]. Brain: it can lead to fits (eclampsia) and stroke (strong) [S150, S151]. Liver: it can lead to HELLP syndrome, a rare liver and blood disorder (strong) [S150] |
+| What it can lead to | Pre-eclampsia can lead to serious, possibly life-threatening problems: fits (eclampsia), HELLP syndrome, stroke and stillbirth [S150]. It affects 3–8% of women who give birth, and high blood pressure disorders cause about 16% of maternal deaths worldwide [S151]. **Early signs are silent:** high blood pressure and protein in the pee are rarely noticed and are found at pregnancy check-ups [S150], so "none of these" is never reassurance: the result always says to keep going to pregnancy check-ups for blood pressure and pee tests [S150, S151] |
+| Warning rule | Any of B1–B7: **urgent, get checked immediately**: "go to your clinic, hospital or midwife now; if you have the number of your maternity unit or midwife, call them" (NHS: "Get urgent medical help" and "Any of these symptoms can be serious and need to be checked immediately" [S150]; WHO: "seek medical attention" during pregnancy or after childbirth [S151]). B8 (a fit): **emergency now** (192: verify locally, needs a doctor's check [S114]): fits (eclampsia) can be life-threatening [S150, S151]; the level is the bank's mapping (needs a doctor's check). B7 (vomiting): the NHS lists it with no week limit [S150], while WHO lists "nausea and vomiting (after the first trimester)" [S151]; the bank follows the NHS, so vomiting early in pregnancy also gets the urgent level (needs a doctor's check). B9 after SIGN-SCREEN-01 option 25: the screen's level stays (urgent, get checked immediately) [S150]. Part A option 3 (neither): part B is not asked; a ticked headache stays with SIGN-STROKE-01 and swelling with SIGN-SWELL-01. Bleeding in pregnancy is asked in SIGN-WOMEN-01 |
+| Replaces | — |
+| Overlaps tracker | 15, 53, 65, 66, 123, 137 |
+| Confidence | strong source |
+| Sources | S077, S114, S150, S151 |
+
+Part A: pregnancy or recent birth (only when the profile does not record a pregnancy now)
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | I am pregnant now | အခု ကိုယ်ဝန် ရှိနေပါတယ် | part B is asked; offered as a profile update | pregnant woman |
+| A2 | I gave birth in the last few weeks | ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါတယ် | part B is asked [S150] | mother holding a baby |
+| A3 | Neither | နှစ်ခုလုံး မဟုတ်ပါ | part B is not asked | — |
+| A4 | Prefer not to answer | မဖြေလိုပါ | part B is still asked (safe wording) | closed lock |
+
+Part B: signs
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | A severe headache that does not go away with a painkiller such as paracetamol | ပါရာစီတမောလို အကိုက်အခဲပျောက်ဆေး သောက်တာတောင် မပျောက်တဲ့ ပြင်းထန်တဲ့ ခေါင်းကိုက်တာ | urgent, get checked immediately [S150, S151] | woman holding her head; a tablet with a cross |
+| B2 | Blurred vision, flashing lights, or seeing spots | အမြင် ဝါးတာ၊ မီးလက်သလို မြင်တာ ဒါမှမဟုတ် အစက်အပြောက်တွေ မြင်တာ | urgent, get checked immediately [S150, S151] | eye with flashes and spots |
+| B3 | Pain below the ribs (upper belly) | နံရိုးအောက် (ဗိုက်အပေါ်ပိုင်း) မှာ နာတာ | urgent, get checked immediately [S150, S151] | hand pressed just under the ribs |
+| B4 | Sudden swelling of the face, hands or feet | မျက်နှာ၊ လက် ဒါမှမဟုတ် ခြေထောက် ရုတ်တရက် ရောင်လာတာ | urgent, get checked immediately [S150, S151] | puffy face and hands |
+| B5 | Feeling very unwell | အရမ်း နေမကောင်း ဖြစ်တာ | urgent, get checked immediately [S150] | woman lying down, looking ill |
+| B6 | Heartburn that does not go away with heartburn medicine | ရင်ပူဆေး သောက်တာတောင် မပျောက်တဲ့ ရင်ပူတာ | urgent, get checked immediately [S150] | chest with a small flame; medicine bottle with a cross |
+| B7 | Vomiting | အန်တာ | urgent, get checked immediately [S150]; see the warning rule [S151] | woman vomiting |
+| B8 | A fit (seizure) | တက်တာ (အကြောဆွဲတာ) | emergency now (bank's mapping) [S150, S151] | person lying down with jerking lines; red phone with 192 |
+| B9 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | see the warning rule | question mark |
