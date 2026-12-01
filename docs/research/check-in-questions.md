@@ -2296,3 +2296,82 @@ These are facts that rarely change, so they belong in the health profile (`organ
 | F3 | Smoking, "Cigarettes per day" | Ask cigarettes per day and cheroots per day as two numbers | Only 28.1% of daily smokers in Myanmar smoke factory-made cigarettes [S154]; the Myanmar DHS asks cigarettes and cheroots separately [S046], and ACT-TOB-01 does too | S046, S154 |
 | F4 | Family cancer, with an optional free-text "Which type?" | Add tick boxes for the types the bank uses, at least breast and ovarian, and keep the free text | SIGN-BREAST-01 raises the level of breast pain when breast or ovarian cancer runs in the family [S134]; free text cannot be read reliably, so the bank uses any family cancer (needs a doctor's check) | S134 |
 | F5 | Smoking, betel and alcohol "used to" | No field change; a later check-in design should ask now and then whether the habit has started again | A profile "used to" is not asked again, so a restart is missed until the person edits the profile (GATE-TOB-01; open question) | — (bank's own) |
+
+## Open questions
+
+Things the research could not settle. Nothing here is used as a fact in the bank: where an entry needed one of these, it left the item out, used a safe general wording, or marked its own choice "needs a doctor's check" (those choices are also in the Doctor sign-off checklist). Numbered `OQ01…` so later work can refer to them.
+
+### A. Owner decisions (needed before the app goes public)
+
+- **OQ01 AUDIT-C licence.** WHO's AUDIT manual may be reproduced and translated "but not for sale or for use in conjunction with commercial purposes", and WHO asks to be consulted before translating [S063]. If OrganTRACK is or becomes commercial, the owner must ask WHO before using the validated AUDIT-C wording. Until then ACT-ALC-01 and ACT-ALC-02 use the bank's own wording, which is not a validated screen, so its results cannot use the AUDIT-C cut-offs [S064]. No validated Burmese AUDIT-C was found.
+- **OQ02 Which helpline the mood support link shows.** No Myanmar government mental-health helpline could be verified [S096, S097, S098]. Options: Jue Jue's Safe Space 24/7 helpline (NGO; Facebook Messenger, then a volunteer calls back on Telegram; best documented, last verified 2026-08-10) [S096, S097], whose current route the owner should confirm with JJSS; "We are all ears" 09 777 206 035 (women and children only; no verification date) [S096]; the TeleKyanmar Zero Suicide hotline, run under the opposition NUG's health ministry, which may carry legal or safety risk in an app used in Myanmar [S098].
+- **OQ03 Vape wording and privacy.** Possessing and using vapes has been illegal in Myanmar since 18 February 2026 (law-firm report; the Ministry order itself was not opened) [S051]. ACT-TOB-02 is optional with "prefer not to answer". The owner must make sure vape answers are stored and shown privately before any wording says they "stay private", and decide whether to ask about vaping at all.
+- **OQ04 The emergency number 192.** It comes only from a Government of Canada travel page (medical 192, police 199, fire 191) [S114]. Verify it locally (for example with the Ministry of Health or a Myanmar hospital) before it appears in the app.
+- **OQ05 Aspirin while waiting for help.** The NHS says to take a 300 mg aspirin while waiting for an ambulance during a heart attack, if not allergic [S103]. SIGN-CHEST-01 does not show it (bleeding and allergy risk); a doctor must decide.
+- **OQ06 Habits the profile marks "used to".** They are not asked again, so starting smoking, betel or alcohol again is missed until the person edits the profile (GATE-TOB-01, GATE-BETEL-01, GATE-ALC-01). A later design should decide whether and how often to ask.
+- **OQ07 Re-confirming "not pregnant".** A profile or GATE-PREG-01 "No" can go out of date; how often to confirm it again is left to the later design. No opened source was used to stop asking after the menopause, and the profile's "Womb and/or ovaries" option cannot show whether the womb was removed (Suggested profile additions, F2).
+
+### B. Evidence gaps
+
+Sleep, drinks and food
+- **OQ08** No source gives a nightly sleep-hours target in pregnancy; ACT-SLEEP-01 uses the adult range [S001, S007].
+- **OQ09** No source gives the sugar or caffeine in Myanmar tea-shop tea or 3-in-1 coffee mix, the caffeine in non-cola soft drinks, or whether sugarcane juice counts as a sweet drink; ACT-DRINK-02 uses upper estimates [S014, S018].
+- **OQ10** No fluid-limit source for chronic kidney disease; ACT-DRINK-01 says "follow your doctor's advice" [S011].
+- **OQ11** No source on oil in curries (only fried food [S029]) or on salt cooked into food; ACT-FOOD-05 counts only salty things added at the table [S034].
+- **OQ12** No source on potassium salt substitutes for people with kidney disease or on regular medicines [S020].
+- **OQ13** No measured salt content of ngapi or of local instant-noodle brands [S022, S033]; no urine-measured salt study and no sugar-intake figure for Myanmar (WHO's 11 g/day salt is a 2010 model [S171]).
+- **OQ14** No Myanmar national survey after 2014 with risk-factor data was found; STEPS 2014 covers ages 25–64 only [S154], so there are no national figures for ages 18–24 or 65 and over.
+
+Activity
+- **OQ15** No opened source lists the medical reasons not to exercise in pregnancy or the danger signs to stop; WHO only says women should be told them [S038].
+- **OQ16** No source says which activities are safe for people with exercise limits or who need help walking, beyond "as able" [S038] and light activity [S041]; no "stop and get help" list for adults who are not pregnant.
+
+Tobacco, betel and alcohol
+- **OQ17** No source on how often people in Myanmar breathe other people's smoke, and no measured nicotine or carbon-monoxide data for cheroots.
+- **OQ18** Betel quid in pregnancy: the evidence conflicts (a meta-analysis found low birth weight [S059]; a Thai-Myanmar border cohort found no areca effect [S060]).
+- **OQ19** No source on the alcohol strength of Myanmar palm toddy or home-made liquor, or on local glass and large beer-bottle sizes, so ACT-ALC-02 rows 2, 5 and 6 cannot be turned into standard drinks [S067, S068].
+- **OQ20** No source on alcohol and breastfeeding; no number for a drinking limit at 65 and over (only reasons for caution) [S069]; which long-term conditions (for example liver disease, hepatitis B or C) make any drinking unsafe is not listed [S063].
+- **OQ21** Old questions 186–187 also asked about cannabis and other drugs; no source was collected, so that part was dropped.
+
+Medicines, hygiene, sun and heat
+- **OQ22** No source on prescribed medicines in pregnancy (ACT-MED-01 says "talk to your health worker"), on diabetes-specific adherence, or on medicine adherence, painkiller self-medication or heat illness in Myanmar.
+- **OQ23** No number of NSAID days per week that marks a risk [S075, S076]; which medicines raise heat risk is not listed [S085].
+- **OQ24** The urgency after more than 8 paracetamol 500 mg tablets in 24 hours is not given [S077]; the paracetamol tablet strengths sold in Myanmar are unknown.
+- **OQ25** No source on denture care (ACT-HYG-02 option 4 not scored), on whether thanaka protects from the sun (ACT-HEAT-02 option 6 not scored), or on UV index and skin cancer in Myanmar [S086].
+
+Mood
+- **OQ26** No validated Burmese PHQ-2 or GAD-2. A piloted Burmese version was used in a 2021 national survey; its GAD-2 reliability was poor (alpha 0.36) [S092]; its appendix was not opened. A validation study, or at least a doctor and a native speaker comparing the bank's Burmese with S092's wording, is needed before Burmese scores are trusted.
+- **OQ27** No source gives PHQ-2 or GAD-2 cut-offs for older adults, in pregnancy or after birth; the same cut-off of 3 is used [S087].
+- **OQ28** No validated item or source for concentration, relaxing, or coping as check-in questions (old 221, 223, 224); no validated stress scale [S095].
+
+Warning signs
+- **OQ29** Fever: no source on fever or dengue in pregnancy, on a fever lasting more than 7 days, or on malaria warning signs (relevant in forest and border areas); whether to narrow WHO's severe-dengue list (tiredness, weakness, thirst) is for a doctor [S166].
+- **OQ30** Heat: no heat-stroke temperature figure, no advice on giving drinks to a confused or unconscious person, and no level once heat-stroke signs have passed [S083, S084, S085].
+- **OQ31** Pregnancy: no level for vaginal bleeding in pregnancy (SIGN-WOMEN-01 option 6 uses "urgent, today"); vomiting is urgent at any week in the NHS [S150] but only after the first trimester in WHO [S151]; no source on diabetes signs in pregnancy.
+- **OQ32** Women: a Myanmar object of about 2.5 cm is needed for the clot picture (the NHS uses a British coin [S133]); no source on cervical screening (HPV or smear tests) in Myanmar.
+- **OQ33** Men and private signs: no age band for the heart-risk value of erection problems (the study followed men 55+ [S137]); no source on erection medicines bought without a prescription; no source on testicle lumps or pain, or on breast signs in men.
+- **OQ34** Left out of the sign screen for lack of a source: stiff neck or rash with fever (meningitis), malaria, snakebite, testicle pain or lumps, greasy or floating poo (old 183), and back pain alone (SIGN-URINE-01 option 8).
+- **OQ35** No source says how people without diabetes who get low-sugar signs should be asked (SIGN-SUGAR-02 asks only people on insulin or diabetes tablets [S127]); the bank assumes most Myanmar homes have no glucagon (not sourced).
+- **OQ36** No source gives a heart-failure "sudden weight gain" in kilograms [S106].
+
+Trend measures
+- **OQ37** No opened source gives weight-gain amounts in pregnancy, BMI or waist bands for ages 18–24 or for older adults, or a Myanmar-specific BMI or waist cut-off (the 90 cm for Myanmar men is an inference from Diabetes UK's South Asian figure [S145]).
+- **OQ38** Blood pressure: no "normal" or low-blood-pressure number, no home goal for ages 80 and over, no home level for high blood pressure in pregnancy, and no source on wrist versus upper-arm machines (the CDC steps assume an upper-arm cuff [S149]) [S147, S148, S152].
+- **OQ39** Blood sugar: no home targets for older adults or in pregnancy, no HbA1c target for people with diabetes, and no number for "high" in the NHS emergency rule [S128, S158]; no source on home checks for people without diabetes or with prediabetes.
+
+Environment and testing
+- **OQ40** No source on whether straining water through a cloth makes it safe (55.5% of Myanmar households do it [S173]).
+- **OQ41** No source on occupational dust (silica, mining, rice-mill dust) or on protective advice when spraying pesticides [S169, S170].
+- **OQ42** Whether everyone should be tested for hepatitis B or C is not in the opened sources [S117, S118, S174].
+
+### C. Organs the evidence points to that the app does not have
+
+The app has 16 organs (Heart, Brain, Lungs, Liver, Kidney, Stomach, Muscles, Intestine, Gall Bladder, Pancreas, Skin, Bladder, Blood Vessels, Bone, Prostate, Uterus). The sources name harms in these other places, which therefore have no organ link in the bank:
+
+- **OQ43 Mouth, teeth and gums.** Betel quid's main harms, mouth cancer and oral submucous fibrosis [S047, S048]; tooth decay from sugary drinks and sweet food [S014, S016]; gum disease and tooth loss [S081, S082]; mouth signs in SIGN-MOUTH-01 [S110, S112, S113].
+- **OQ44 Throat, voice box, oesophagus and neck.** Swallowing trouble, hoarseness and neck lumps in SIGN-THROAT-01 [S110]; areca nut's link with throat and oesophagus cancer [S047].
+- **OQ45 Breast.** Alcohol's breast-cancer link [S061, S071] and the signs in SIGN-BREAST-01 [S129, S134].
+- **OQ46 Joints.** Gout linked with sugary drinks [S014]; the profile records gout and arthritis but no organ holds them.
+- **OQ47 Eyes.** Cataract linked with household smoke [S159]; blurred vision as a high-sugar sign [S126].
+- **OQ48 Ovaries, and the penis, testicles and vulva.** Ovarian-cancer signs are placed under Uterus by the bank [S129, S132]; STI signs [S139, S140] and erection problems [S135] have no organ of their own (erection problems are placed under Blood Vessels and Heart by the bank).
+- **OQ49 Dengue.** WHO names no organ for its danger signs [S166], so SIGN-FEVER-01's dengue part has no organ link.
