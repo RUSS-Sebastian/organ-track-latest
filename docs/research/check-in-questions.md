@@ -618,3 +618,60 @@ Smoking and betel-quid status (never / used to / now) is already in the health p
 | 2 | Some had tobacco | တချို့ ကွမ်းယာမှာ ဆေး ထည့်ခဲ့ပါတယ် | tobacco use [S049] plus betel risks [S048] | two quids, one with tobacco leaf showing |
 | 3 | All had tobacco | ကွမ်းယာ အားလုံးမှာ ဆေး ထည့်ခဲ့ပါတယ် | tobacco use [S049] plus betel risks [S048] | quid with tobacco leaf showing |
 | 4 | I don't know | မသိပါ | no information | question mark over a betel quid |
+
+## Alcohol
+
+Alcohol status (never / used to / now, with days per week) is already in the health profile. These questions ask about the past 7 days only, and only when the profile says "now". When the profile does not know, GATE-ALC is asked first (GATE batch). The wording is the bank's own: the validated AUDIT-C items are not copied, because WHO's AUDIT manual may not be used "in conjunction with commercial purposes" without permission [S063] (open question for the owner). Results never blame; WHO's message is that less is safer [S062].
+
+### ACT-ALC-01 — Drinking days in the past 7 days
+| Field | Value |
+|---|---|
+| Area | Alcohol |
+| Purpose | actions, trend |
+| English | In the past 7 days, on how many days did you drink any alcohol? Count beer, wine, whisky or other spirits, palm toddy and home-made liquor. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အရက်ပါတဲ့ သောက်စရာကို ဘယ်နှရက် သောက်ခဲ့ပါသလဲ။ ဘီယာ၊ ဝိုင်၊ ဝီစကီ ဒါမှမဟုတ် တခြား အရက်ပြင်း၊ ထန်းရည်နဲ့ အိမ်ချက်အရက် (တောအရက်) အားလုံး ထည့်တွက်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | number with unit (+/− stepper), plus "I don't know" and "Prefer not to answer" buttons |
+| Range and unit | 0–7 days, step 1. Picture: a row of 7 day boxes. "I don't know" (မသိပါ) and "Prefer not to answer" (မဖြေလိုပါ) store no number |
+| Options | — (own wording; see the note above this entry). Palm toddy and home-made liquor are named because two thirds of the alcohol drunk in Myanmar is unrecorded, such as home-made drinks [S066], and toddy, beer and home-made liquor were the most common drinks in one Kayin State township [S067]. WHO asks that local drinks be used as examples [S063] |
+| Applies to | profile alcohol = "now". Profile alcohol not answered or "not sure": ask GATE-ALC first. "Never" or "used to": not asked. **Pregnant (profile):** there is no known safe amount, safe time or safe type of alcohol in pregnancy or when trying to become pregnant [S070]; WHO advises not drinking when pregnant or planning a pregnancy [S063]. Any drinking day gives a calm "talk to your health worker; it is never too late to stop" [S070]. A woman whose pregnancy status is unknown (no profile answer and no GATE answer) is never assumed not pregnant: her result adds "if you are pregnant or trying to become pregnant, there is no known safe amount of alcohol" [S070]. Breastfeeding: no source opened (see Open questions). **65 and over:** the same amount gives a higher blood alcohol level than in younger people, and older adults are more sensitive to its effects on balance and attention, so they can have problems at lower amounts and are at higher risk of falls and injuries [S069]; no separate number of drinks for older adults was found [S069]. **18–24 years:** no separate advice found; WHO says the risk depends on amount, frequency, health, age and sex [S061]. **Medicines (profile):** aspirin or blood thinners with alcohol raise the risk of stomach or bowel bleeding; painkillers containing paracetamol can damage the liver in people who drink regularly; alcohol changes how some blood-pressure medicines work; sleep and mental-health medicines add to its sleepiness [S069]. **Long-term conditions (profile):** WHO advises not drinking when a medical condition makes it unsafe [S063]; which conditions is not listed in the opened sources (needs a doctor's check) |
+| Follow-up | If 1 or more: ACT-ALC-02 |
+| Organ links | Liver: harms (liver disease, fatty liver, cirrhosis, liver cancer; strong) [S061, S071, S066]. Heart: harms (heart disease; long-term heavy drinking weakens the heart muscle and can cause an irregular heartbeat; strong) [S061, S071]. Blood Vessels: harms (high blood pressure; moderate) [S071]. Brain: harms (stroke, depression, anxiety; strong) [S061, S071]; in older adults, faster decline in memory and thinking (moderate) [S069]. Pancreas: harms (pancreatitis, which raises the risk of diabetes and pancreatic cancer; moderate) [S071]. Stomach: harms (bleeding from the gut lining, acid reflux; moderate) [S071]. Intestine: harms (bowel cancer; strong) [S061, S062]. Lungs: harms (TB, pneumonia; moderate) [S061, S071]. Uterus, in pregnancy: harms (miscarriage, stillbirth, early birth, lifelong disabilities in the child; strong) [S061, S070] |
+| What it can lead to | No kind of drinking is free of risk; even small amounts carry some risk, and the less a person drinks, the safer it is [S061, S062]. The type of drink does not matter: any drink with alcohol, whatever its price or quality, raises the risk of cancer [S062]. Drinking raises the risk of liver disease, heart disease, several cancers (breast, liver, head and neck, food pipe, bowel), depression and anxiety, and affects TB [S061]. In Myanmar, alcohol caused an estimated 57.7% of deaths from liver cirrhosis in men and 31.2% in women [S066]. Among adults aged 25–64, 38.1% of men and 1.5% of women had drunk in the past 30 days [S154] |
+| Warning rule | — |
+| Replaces | 186, 187 (alcohol part, with ACT-ALC-02) |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S061, S062, S063, S066, S067, S069, S070, S071, S154 |
+
+### ACT-ALC-02 — Amount on the heaviest drinking day
+| Field | Value |
+|---|---|
+| Area | Alcohol |
+| Purpose | actions, trend |
+| English | Think of the day in the past 7 days when you drank the most. How many of each did you drink that day? Leave a row at 0 if you had none. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အများဆုံး သောက်ခဲ့တဲ့ နေ့ကို စဉ်းစားပါ။ အဲဒီနေ့က အောက်ပါ တစ်မျိုးချင်းစီကို ဘယ်လောက် သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။ (needs a native speaker's check) |
+| Time window | the heaviest drinking day in the past 7 days |
+| Suggested cadence | weekly, only after ACT-ALC-01 = 1 or more |
+| Answer type | number with unit: one +/− stepper per row in the table below, plus "I don't know" and "Prefer not to answer" buttons for the whole question |
+| Range and unit | each row 0–30, step 1 |
+| Options | rows in the table below, each with a household picture. The app adds rows 1, 3 and 4 as standard drinks: WHO says a 330 ml bottle of 5% beer, a 140 ml glass of 12% wine and a 40 ml shot of 40% spirits each hold about 13 g of alcohol, one standard drink [S063]; the CDC gives the same three drinks as equal [S068]. Row 2 counts as at least one standard drink (a lower bound). Rows 5 and 6 are counted but not converted: no opened source gives the alcohol strength of Myanmar palm toddy or home-made liquor, or the size of local glasses and large beer bottles [S067, S068 note] (see Open questions). **Heavy drinking on one occasion:** 6 or more standard drinks in one day, the Myanmar STEPS survey's measure [S154]; WHO's measure is 60 g of pure alcohol or more on one occasion [S066], which is 6 drinks of 10 g [S063]. No amount is shown as "safe" [S062] |
+| Applies to | asked only after ACT-ALC-01 is 1 or more. **Pregnant (profile):** any amount: no known safe amount [S070]; the result is the calm pregnancy message of ACT-ALC-01. **65 and over:** problems can start at lower amounts than in younger adults [S069]; no separate number found, so the same heavy-drinking measure is used and the result adds the falls and medicine advice of ACT-ALC-01 [S069]. **18–64:** no age difference found [S061]. Same pregnancy-unknown wording as ACT-ALC-01 [S070] |
+| Follow-up | — |
+| Organ links | the same as ACT-ALC-01, rising with the amount [S062]. Most harm from alcohol comes from heavy drinking on one occasion or heavy drinking over time [S061] |
+| What it can lead to | The more a person drinks, the more harmful it is [S062]; most harm comes from heavy episodic or heavy continuous drinking [S061]. In Myanmar, 20.3% of men aged 25–64 had 6 or more drinks on one occasion in the past 30 days (women 0.3%) [S154]. In one Kayin State township, over 30% of recent drinkers had more than 30 standard drinks in two weeks [S067] |
+| Warning rule | — |
+| Replaces | 187 (alcohol amount, with ACT-ALC-01) |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S061, S062, S063, S066, S067, S068, S069, S070, S154 |
+
+| # | English | Burmese | Counts as | Picture |
+|---|---|---|---|---|
+| 1 | Beer: can or small bottle (about 330 ml) | ဘီယာ — တစ်ဘူး ဒါမှမဟုတ် ပုလင်းသေး တစ်ပုလင်း (၃၃၀ မီလီလီတာခန့်) | about 1 standard drink [S063, S068] | one beer can and one small beer bottle |
+| 2 | Beer: large bottle | ဘီယာ — ပုလင်းကြီး တစ်ပုလင်း | at least 1 standard drink; exact amount needs the bottle size (open question) | one large beer bottle |
+| 3 | Whisky, rum or other factory spirits: 1 small shot glass (about 40 ml) | ဝီစကီ၊ ရမ် ဒါမှမဟုတ် တခြား စက်ရုံထွက် အရက်ပြင်း — ခွက်ကလေး တစ်ခွက် (၄၀ မီလီလီတာခန့်) | about 1 standard drink [S063, S068] | small shot glass next to a spirits bottle |
+| 4 | Wine: 1 glass (about 140 ml) | ဝိုင် — တစ်ခွက် (၁၄၀ မီလီလီတာခန့်) | about 1 standard drink [S063, S068] | one wine glass, partly filled |
+| 5 | Palm toddy (htan yay): 1 glass | ထန်းရည် — တစ်ခွက် | counted, not converted: strength not measured in the opened sources [S067] | glass of cloudy palm toddy next to a toddy pot |
+| 6 | Home-made liquor: 1 small glass | အိမ်ချက်အရက် (တောအရက်) — ခွက်ကလေး တစ်ခွက် | counted, not converted: strength unknown [S067] | small glass next to a plain unlabelled bottle |
