@@ -455,3 +455,25 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Comparing Myanmar's WHO STEPS surveys of 2009 (n = 6,414) and 2014 (n = 8,757) in people aged 25–64, current tobacco use rose by a relative 25% and alcohol use by 49%, while low fruit/vegetable intake, overweight, obesity and high blood pressure fell. Myanmar context for why tobacco items matter; the abstract gives relative changes only, not prevalence figures (collect those in batch 12).
 - Quote: "Tobacco and alcohol consumption has increased significantly (25 and 49% RC, respectively) over the years." "control of tobacco use and alcohol consumption requires more stringent policies in order to prevent NCDs in the future."
 - Used for:
+
+### S058 — CDC: Health Effects of Cigarettes: Reproductive Health (2025)
+- Organisation: US Centers for Disease Control and Prevention · Year: 2025 (last updated 31 January 2025) · Accessed: 2026-12-01
+- URL: https://www.cdc.gov/tobacco/about/cigarettes-and-reproductive-health.html
+- Claim: Smoking in pregnancy raises the risk of bleeding and placenta problems, ectopic pregnancy, stillbirth, slow growth and low birth weight, preterm birth, cleft lip/palate and sudden infant death. Second-hand smoke in pregnancy causes lower birth weight and may cause preterm birth. Smoking can cause fertility problems in women and men, damages sperm and can lead to erection problems. Supports the pregnancy version of the smoking and second-hand-smoke items, and the smoking link to erection problems (Blood Vessels; batch 9 sign).
+- Quote: "Smoking doubles the risk of abnormal bleeding during pregnancy and delivery." "Other complications include the premature rupture of membranes, placenta previa, placental abruption, and ectopic pregnancy." "Pregnant women who smoke are at greater risk of stillbirth." "Smoking slows a baby's growth before birth." "Pregnant women who smoke may deliver a baby early, before 37 weeks of pregnancy." "Smoking increases the risk for SIDS" "Secondhand smoke exposure during pregnancy causes lower birth weight. It may also cause preterm delivery." "Smoking can cause fertility problems." "It can also lead to impotence (erectile dysfunction, or ED)." (WebFetch returned some sentences as shorter verbatim pieces; quoted pieces are verbatim)
+- Used for:
+
+### S059 — De Silva M et al.: Systematic review of areca (betel nut) use and adverse pregnancy outcomes (2019)
+- Organisation: De Silva M, Panisi L, Brownfoot FC, et al.; *International Journal of Gynaecology and Obstetrics* 2019 (PMID 31520411) · Year: 2019 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31520411%20AND%20SRC:MED&resultType=core&format=json
+- Claim: Eight Asia-Pacific studies (15,270 women): betel nut use in pregnancy was linked with low birth weight (pooled OR 1.75); the authors say more prospective studies are needed. Read together with S060, which found no effect in women on the Thai-Myanmar border: evidence for betel harm in pregnancy is mixed, so the confidence for a pregnancy-specific betel warning is "needs a doctor's check". The cancer risk (S048) applies regardless.
+- Quote: "Meta-analysis revealed a significant association between betel nut use and low birthweight, with a pooled OR of 1.75 (95% CI, 1.35-2.27)." "The review identified only eight eligible studies, all based in the Asia-Pacific region." "Further prospective studies are needed to confirm this association."
+- Used for:
+
+### S060 — Chue AL et al.: Is areca innocent? Areca (betel) nut chewing in pregnant women on the Thai-Myanmar border (2012)
+- Organisation: Chue AL, Carrara VI, Paw MK, et al. (Shoklo Malaria Research Unit); *International Health* 2012 (PMID 24029401) · Year: 2012 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:24029401%20AND%20SRC:MED&resultType=core&format=json
+- Claim: In 7,685 migrant and refugee pregnant women from Myanmar on the Thai-Myanmar border (1997–2006), 32.3% used areca only, 5.7% smoked cheroots only and 32.3% did both. Areca nut (without tobacco) showed no adverse pregnancy effects, but cheroot smoking was clearly harmful, with a dose-related effect on miscarriage. Myanmar-population evidence that cheroot smoking in pregnancy is harmful; it conflicts with S059 on areca alone.
+- Quote: "Of 7685 women, 2284 (29.7%) never used areca or smoked (cheroots), 2484 (32.3%) only used areca, 438 (5.7%) only smoked cheroots and 2479 (32.3%) used both areca and cheroots." "Smoking, but not areca nut use, had a dose-related effect on miscarriage." "Areca (betel) nut-related adverse pregnancy outcomes were not observed in this population, whereas smoking was clearly harmful."
+- Note: retrospective cohort, routinely recorded exposure; the authors say differences from other studies may come from the amount or type of areca nut or quid content.
+- Used for:
