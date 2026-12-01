@@ -418,3 +418,90 @@ How to read an entry:
 | 3 | 2–3 times | နှစ်ကြိမ်ကနေ သုံးကြိမ် | more exposure [S036] | sausage and a slice of ham |
 | 4 | 4 times or more | လေးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | frequent exposure [S036] | sausages, ham and a can of luncheon meat |
 | 5 | I don't know | မသိပါ | no information | question mark |
+
+## Physical activity and sitting
+
+### ACT-MOVE-01 — Active time today
+| Field | Value |
+|---|---|
+| Area | Physical activity |
+| Purpose | actions, trend |
+| English | Today, for how long in total were you active enough to breathe faster than usual? Count everything: work, farm work, housework, walking or cycling to get somewhere, and sport. A sign: you can still talk, but you cannot sing. (People who need help walking, per the profile: "Today, for how long in total were you moving rather than sitting or lying down? Any movement counts, such as walking around your home, standing up, or light housework.") |
+| Burmese | ဒီနေ့ ပုံမှန်ထက် အသက်ရှူ မြန်လာလောက်အောင် လှုပ်ရှားခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အလုပ်၊ လယ်ယာအလုပ်၊ အိမ်အလုပ်၊ တစ်နေရာရာကို လမ်းလျှောက်သွားတာ ဒါမှမဟုတ် စက်ဘီးစီးသွားတာ၊ အားကစား — အားလုံး ထည့်တွက်ပါ။ မှတ်ရန် — စကားပြောလို့ ရသေးပေမယ့် သီချင်းဆိုလို့ မရတော့တဲ့ အခြေအနေပါ။ (လမ်းလျှောက်ရာမှာ အကူအညီ လိုသူများအတွက်: ဒီနေ့ ထိုင်နေတာ၊ လှဲနေတာ မဟုတ်ဘဲ လှုပ်ရှားနေခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အိမ်ထဲမှာ လမ်းလျှောက်တာ၊ မတ်တပ်ရပ်တာ၊ အိမ်အလုပ် အပေါ့စား လုပ်တာ — ဘယ်လို လှုပ်ရှားမှုမဆို ထည့်တွက်ပါ။) (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily (the weekly total is built from 7 daily answers; a later weekly version would need its own wording) |
+| Answer type | single choice, then a follow-up single choice |
+| Range and unit | — (bands in minutes) |
+| Options | see table below. Intensity sign from the NHS talk test [S040]; the wording is adapted from the GPAQ intensity definition and its work, travel and leisure domains, and is not the validated GPAQ, which must be asked in full by an interviewer [S044]. No minimum bout length: WHO 2020 counts activity of any length [S038, S044 note]. Bands are the bank's own; the weekly total from the daily answers is compared with WHO's weekly range [S038] |
+| Applies to | everyone, with these versions. **18–64 years:** 150–300 minutes of moderate activity, or 75–150 minutes of vigorous activity, or a mix, every week [S038]; spread over 4 to 5 days or every day [S040]. **65 and over:** the same weekly amount [S038], plus balance and strength (ACT-MOVE-02); be active every day, and light activity counts [S041]. **Pregnant (profile):** without a medical reason not to, at least 150 minutes of moderate activity a week; avoid activity in great heat, especially when humid; drink water before, during and after; avoid contact sports and activities with a high risk of falling; after the first 3 months avoid activities done lying on the back [S038]. What counts as a medical reason not to exercise is not listed in the opened source, so the pregnancy result says "if your health worker has not told you to avoid exercise" (needs a doctor's check). After giving birth the same WHO advice applies [S038], but the profile does not record a recent birth (see Open questions). **Exercise limits "some" or "needs help walking" (profile):** WHO says people with long-term conditions or disability should aim for the same amounts where possible and as able, and that any amount of activity brings benefits at every age and ability [S038]; the result never pushes the 150-minute target on them and counts light activity, which is moving rather than sitting or lying down [S041] |
+| Follow-up | If 10 minutes or more: "Was some of it hard, so that you could only say a few words before you had to stop for breath?" / "အဲဒီထဲမှာ စကား နည်းနည်းပြောပြီးတာနဲ့ အသက်ရှူဖို့ ရပ်ရလောက်အောင် ပင်ပန်းတဲ့ လှုပ်ရှားမှု ပါခဲ့ပါသလား။" Options: Yes (ပါခဲ့ပါတယ်) — picture: person running up stairs; No (မပါခဲ့ပါ) — picture: person walking briskly; I don't know (မသိပါ). Meaning of "Yes": vigorous activity, where 75 minutes count like 150 minutes of moderate activity [S038, S040]; GPAQ gives vigorous time double weight [S044]. Not asked in the "needs help walking" version |
+| Organ links | Heart: helps (death from heart and blood-vessel disease; strong) [S038]. Blood Vessels: helps (high blood pressure; strong) [S038]. Pancreas: helps (type 2 diabetes; strong) [S038]. Brain: helps (fewer anxiety and depression symptoms, thinking, sleep; strong) [S038]. Bone: helps in adults 65 and over (falls and loss of bone health; strong) [S038] |
+| What it can lead to | Being active lowers the risk of early death, death from heart and blood-vessel disease, high blood pressure, type 2 diabetes and some cancers, and reduces anxiety and depression symptoms [S038]. People who are not active enough have a 20–30% higher risk of death than people who are [S039]. Exercising even once or twice a week can lower the risk of heart disease and stroke [S040]. Any amount of activity helps, at every age [S038]. In Myanmar, 15.7% of adults aged 25–64 were not active enough (women 18.8%, men 12.5%), and 74.5% did no vigorous activity [S154] |
+| Warning rule | — (no opened source gives a "stop and get help" list for adults who are not pregnant; chest pain belongs to the signs set) |
+| Replaces | 194 |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S038, S039, S040, S041, S044, S154 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | 1 hour or more | တစ်နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | about 60–75 minutes a day of moderate activity seemed to remove the extra risk linked with long sitting [S042]; well on the way to the weekly range [S038] | person walking briskly next to a clock with the whole face filled |
+| 2 | 30 minutes to under 1 hour | မိနစ် ၃၀ ကနေ တစ်နာရီအောက် | 30 minutes on 5 days reaches 150 minutes a week [S038, S040] | person cycling next to a clock half filled |
+| 3 | 10 minutes to under 30 minutes | မိနစ် ၁၀ ကနေ မိနစ် ၃၀ အောက် | counts towards the weekly total; any amount helps [S038] | person sweeping the yard next to a clock with a small slice filled |
+| 4 | Less than 10 minutes | မိနစ် ၁၀ မပြည့်ပါ | still counts; activity of any length helps [S038] | person climbing a few steps next to a clock with a thin slice filled |
+| 5 | None | လုံးဝ မလှုပ်ရှားခဲ့ပါ | no activity today; gentle tip that any amount helps [S038] | person sitting on a chair next to an empty clock |
+| 6 | I don't know | မသိပါ | no information | question mark |
+
+The "needs help walking" version uses the same bands with pictures of a person moving around the home with a walking stick.
+
+### ACT-MOVE-02 — Strength and balance days
+| Field | Value |
+|---|---|
+| Area | Physical activity |
+| Purpose | actions, trend |
+| English | In the past 7 days, on how many days did you do something that made your muscles work hard? For example: carrying heavy bags or loads, digging or shovelling, or lifting and carrying children. (Age 65 and over: "In the past 7 days, on how many days did you do activities that made your muscles work hard or trained your balance?") |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ကြွက်သားတွေ အားစိုက်ရတဲ့ အလုပ်ကို ဘယ်နှရက် လုပ်ခဲ့ပါသလဲ။ ဥပမာ — လေးတဲ့ အိတ် ဒါမှမဟုတ် ဝန်ထုပ် သယ်တာ၊ မြေတူးတာ ဒါမှမဟုတ် ဂေါ်ပြားနဲ့ ကော်တာ၊ ကလေးကို ချီပြီး သယ်တာ။ (အသက် ၆၅ နှစ်နဲ့ အထက်: လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ကြွက်သား အားစိုက်ရတဲ့ ဒါမှမဟုတ် ဟန်ချက်ညီအောင် လေ့ကျင့်တဲ့ လှုပ်ရှားမှုကို ဘယ်နှရက် လုပ်ခဲ့ပါသလဲ။) (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | number with unit (+/− stepper), plus an "I don't know" button |
+| Range and unit | 0–7 days, step 1. Picture: a row of 7 day boxes. "I don't know" (မသိပါ) stores no number |
+| Options | — (examples from the NHS list of strengthening activities [S040]) |
+| Applies to | everyone, with these versions. **18–64 years:** muscle-strengthening activity on 2 or more days a week [S038, S040]. **65 and over:** varied activity that works balance and strength on 3 or more days a week, to keep the body able and prevent falls [S038]; the NHS says at least 2 days [S041]; the bank uses WHO's 3 days. **Pregnant (profile):** a mix of aerobic and muscle-strengthening activities [S038], with no number of days given; the pregnancy safety points of ACT-MOVE-01 apply (no lying on the back after the first 3 months, no high fall-risk activities) [S038]. **Exercise limits "some" or "needs help walking" (profile):** as able [S038]; for people who have fallen or fear falling, strength and balance exercises help them feel stronger and steadier [S041]; which exercises are safe for them is not in the opened sources (needs a doctor's check) |
+| Follow-up | — |
+| Organ links | Muscles: helps (strength and the ability to do daily tasks; moderate) [S038, S040]. Bone: helps in adults 65 and over (falls and loss of bone health; strong) [S038] |
+| What it can lead to | Muscle-strengthening on 2 or more days a week brings extra health benefits on top of aerobic activity [S038]. In adults 65 and over, balance and strength activity on 3 or more days a week improves the ability to do daily tasks and prevents falls [S038], and helps people who have fallen or worry about falling feel stronger and more confident on their feet [S041] |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S038, S040, S041 |
+
+### ACT-SIT-01 — Sitting time today
+| Field | Value |
+|---|---|
+| Area | Sitting |
+| Purpose | actions, trend |
+| English | Today, about how many hours in total did you spend sitting or lying down while awake? Count sitting at work, at home, in a car, bus or train, reading, and watching TV or a phone. Do not count sleep. |
+| Burmese | ဒီနေ့ နိုးနေချိန်မှာ ထိုင်နေတာ ဒါမှမဟုတ် လှဲနေတာ စုစုပေါင်း ဘယ်နှနာရီလောက် ရှိခဲ့ပါသလဲ။ အလုပ်မှာ၊ အိမ်မှာ၊ ကား၊ ဘတ်စ်ကား ဒါမှမဟုတ် ရထားပေါ်မှာ ထိုင်တာ၊ စာဖတ်တာ၊ တီဗီ ဒါမှမဟုတ် ဖုန်းကြည့်တာ အားလုံး ထည့်တွက်ပါ။ အိပ်ချိန်ကို မထည့်ပါနဲ့။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily or weekly |
+| Answer type | single choice |
+| Range and unit | — (bands in hours) |
+| Options | see table below. Wording adapted from the GPAQ sitting question, which asks about "a typical day" [S044]; this version asks about today. WHO set no sitting-time limit because the evidence could not give a number [S038]; the bands follow observational meta-analyses [S042, S043] |
+| Applies to | everyone. WHO advises every age group, including adults 65 and over and pregnant and postpartum women, to limit sitting time and to replace it with activity of any intensity [S038, S039]; no different number of hours was found for any age or for pregnancy [S038]. **Needs help walking (profile):** sitting time will often be high; the result only suggests breaking up long periods of sitting with some movement when able [S038, S041] and gives no risk message. The profile's kind of work ("mostly sitting") is used only as background, not re-asked |
+| Follow-up | — |
+| Organ links | Heart: harms (heart and blood-vessel disease; moderate, observational) [S038, S043]. Blood Vessels: harms (heart and blood-vessel disease; moderate, observational) [S038]. Pancreas: harms (type 2 diabetes; moderate, observational) [S038, S043] |
+| What it can lead to | More sitting goes with a higher risk of early death, of heart and blood-vessel disease, type 2 diabetes and cancer [S038], independent of how active a person is [S043]. The risk of death from all causes and from heart and blood-vessel disease rises above about 6–8 hours of total sitting a day [S043]. People who sat more than 8 hours a day and were the least active had the highest risk; about 60–75 minutes a day of moderate activity seemed to remove the extra risk (ACT-MOVE-01) [S042]. Breaking up long periods of not moving with some activity helps [S040, S041] |
+| Warning rule | — |
+| Replaces | 184 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S038, S039, S040, S041, S042, S043, S044 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Less than 4 hours | ၄ နာရီ မပြည့်ပါ | the lowest band in the meta-analysis [S042] | person standing and walking, small clock beside an empty chair |
+| 2 | 4 hours to under 6 hours | ၄ နာရီကနေ ၆ နာရီအောက် | below the level where risk was seen to rise [S043] | person on a chair, clock showing a short span |
+| 3 | 6 hours to under 8 hours | ၆ နာရီကနေ ၈ နာရီအောက် | around the level where risk starts to rise [S043]; tip to break up sitting [S040] | person at a desk, clock showing a long span |
+| 4 | 8 hours or more | ၈ နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | above the 6–8 hour level [S043]; highest risk when also little activity [S042] | person on a sofa watching TV, clock showing a very long span |
+| 5 | I don't know | မသိပါ | no information | question mark |
