@@ -129,3 +129,88 @@ How to read an entry:
 | 1 | On my side (left or right) | ဘေးတစ်စောင်း (ဘယ်ဘက် ဒါမှမဟုတ် ညာဘက်) | safest position [S007] | pregnant woman lying on her side |
 | 2 | On my back | ပက်လက် | raises stillbirth risk after 28 weeks [S007]; gentle tip to fall asleep on the side | pregnant woman lying on her back |
 | 3 | I don't remember | မမှတ်မိပါ | no information; show the side-sleeping tip | question mark over a bed |
+
+## Water and drinks, caffeine
+
+### ACT-DRINK-01 — Plain water
+| Field | Value |
+|---|---|
+| Area | Water and drinks |
+| Purpose | actions, trend |
+| English | Today, how many glasses of plain water did you drink? Count drinking water and boiled water. Other drinks are asked next. |
+| Burmese | ဒီနေ့ ရေ ဘယ်နှခွက် သောက်ခဲ့ပါသလဲ။ သောက်ရေနဲ့ ကျိုချက်ထားတဲ့ရေကိုသာ ရေတွက်ပါ။ တခြား သောက်စရာတွေကို နောက်မေးခွန်းမှာ မေးပါမယ်။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily |
+| Answer type | number with unit (+/− stepper), plus an "I don't know" button |
+| Range and unit | 0–20 glasses, step 1. Picture: one ordinary drinking glass. "I don't know" (မသိပါ) stores no number |
+| Options | — |
+| Applies to | everyone, with these versions. **Heart failure** in the profile: never suggest drinking more; the result says "follow your doctor's advice on how much to drink", because some people with heart failure have a doctor-set daily amount [S011]. **Chronic kidney disease** in the profile: same "follow your doctor's advice" wording; no kidney-specific fluid source was opened, so this needs a doctor's check [S011 note]. **Kidney stones** in the profile: the NHS advises 2.5–3 litres of water a day to prevent new stones [S012]. Everyone may need more in hot weather, during long physical activity, in pregnancy or breastfeeding, and when ill [S009]. Age: same guide for all adults; older adults are more at risk of dehydration [S010]. Pregnancy: may need more [S009]; no separate amount given |
+| Follow-up | — |
+| Organ links | Kidney: helps, for people who have had kidney stones (fewer new stones; moderate) [S012]. For other people no source links the daily amount to an organ; the result speaks of dehydration only [S010] |
+| What it can lead to | Guide for total drinks: 6–8 cups or glasses a day, counting water, lower-fat milk and drinks low in sugar, including tea and coffee [S009]; total = this question plus ACT-DRINK-02. EFSA gives 2.0 litres a day for women and 2.5 litres for men as adequate [S019] (the press release does not say whether water from food is included). Drinking too little can lead to dehydration: thirst, dark yellow strong-smelling pee, peeing less often, dizziness, tiredness, dry mouth [S010]. Pee that is light yellow or clear usually means enough water [S085] |
+| Warning rule | — (dehydration warning signs belong to the signs set) |
+| Replaces | 189 |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S009, S010, S011, S012, S019, S085 |
+
+### ACT-DRINK-02 — Other drinks by type (sweet drinks, tea, coffee)
+| Field | Value |
+|---|---|
+| Area | Water and drinks |
+| Purpose | actions, trend |
+| English | Today, how many cups, glasses or cans of each of these did you drink? Leave a row at 0 if you had none. |
+| Burmese | ဒီနေ့ အောက်ပါ သောက်စရာ တစ်မျိုးချင်းစီကို ဘယ်နှခွက် (ဒါမှမဟုတ် ဘယ်နှဘူး) သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily |
+| Answer type | number with unit: one +/− stepper per row in the table below, plus an "I don't know" button for the whole question |
+| Range and unit | each row 0–10 cups, glasses or cans, step 1 |
+| Options | rows in the table below. The app derives three values: **sweet drinks** = rows 1, 2, 5, 6, 7, 8; **total drinks** for the 6–8 guide = this question + ACT-DRINK-01 [S009]; **caffeine estimate** in mg from the per-cup amounts in the table [S018] |
+| Applies to | everyone. **Caffeine and pregnancy:** pregnant (profile): limit 200 mg a day [S018, S009]; trying to become pregnant or breastfeeding: no figure found, the result says to ask a health worker [S017]. Pregnancy unknown for a woman (no profile answer and no GATE answer): the result does not assume she is not pregnant; it adds "if you are pregnant, keep caffeine to 200 mg a day or less" [S018]. **Caffeine and age:** no age difference found for adults [S017, S018]; sensitivity varies between people, and some conditions and medicines make people more sensitive [S017]. **Sugar:** no age or pregnancy difference found in S013, S014. Heart failure or kidney disease in the profile: the fluid caution of ACT-DRINK-01 applies to the total [S011] |
+| Follow-up | — |
+| Organ links | Sweet drinks: Pancreas: harms (type 2 diabetes; moderate) [S014, S015]. Heart: harms (heart disease; moderate) [S014]. Liver: harms indirectly, through weight gain and type 2 diabetes, both risk factors for fatty liver (weak) [S014, S031]. Caffeine above 400 mg a day: Heart: harms (fast heartbeat; weak) [S017]. Stomach: harms (upset stomach, nausea; weak) [S017]. Brain: harms (sleep problems, anxiety, jitters, headache; weak) [S017]. Caffeine above 200 mg a day in pregnancy: Uterus: harms (miscarriage, stillbirth, low birth weight; moderate) [S018, S009] |
+| What it can lead to | Adults who often have sugary drinks are more likely to have weight gain, obesity, type 2 diabetes, heart disease, tooth decay and gout [S014]; WHO links regular sugary drinks with tooth decay, type 2 diabetes, weight gain and obesity [S015]. One 12-ounce (about 355 ml) can of regular soda has more than 10 teaspoons of added sugar [S014], close to WHO's limit for all free sugars in a whole day, about 12 level teaspoons [S013]. Sweet tea and coffee, including sugar or creamer added at home, count as sugary drinks [S014]; no source measured the sugar in Myanmar tea-shop tea or 3-in-1 coffee mix, so no gram figure is shown for them. Fruit juice: at most one small glass (150 ml) a day [S009, S025]. For most adults up to 400 mg of caffeine a day is not generally linked to harm; more can cause sleep problems, anxiety, jitters, upset stomach, nausea, headache and a faster heartbeat [S017]. In pregnancy, more than 200 mg a day has been linked to a higher chance of miscarriage and stillbirth [S018] and low birth weight [S009] |
+| Warning rule | — |
+| Replaces | 180 (with ACT-CAF-01) |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S009, S013, S014, S015, S017, S018, S025, S031, S011 |
+
+| # | English | Burmese | Counts as | Picture |
+|---|---|---|---|---|
+| 1 | Milk tea with sugar or condensed milk (tea shop or home) | နို့ဆီ ဒါမှမဟုတ် သကြား ပါတဲ့ လက်ဖက်ရည် (လက်ဖက်ရည်ဆိုင် ဒါမှမဟုတ် အိမ်) | sweet drink [S014]; caffeine about 75 mg a cup (tea) [S018] | tea-shop cup of milky tea on a saucer |
+| 2 | 3-in-1 coffee mix, or coffee with sugar or condensed milk | ကော်ဖီမစ် (သရီးအင်ဝမ်း) ဒါမှမဟုတ် သကြား၊ နို့ဆီ ပါတဲ့ ကော်ဖီ | sweet drink [S014]; caffeine counted as a cup of instant coffee, 100 mg [S018], an upper estimate: no source gives the caffeine in 3-in-1 mix (needs a doctor's check) | coffee-mix sachet next to a cup |
+| 3 | Plain tea or green tea with no sugar (tea-shop green tea) | သကြား မပါတဲ့ ရေနွေးကြမ်း ဒါမှမဟုတ် လက်ဖက်ရည်ကြမ်း | not sweet; caffeine about 75 mg a cup (black or green tea) [S018] | small teapot and a plain cup |
+| 4 | Coffee with no sugar | သကြား မပါတဲ့ ကော်ဖီ | not sweet; caffeine about 100 mg a cup (instant), shop coffee can have more [S018] | cup of black coffee |
+| 5 | Cola or other fizzy soft drink with sugar (1 can or bottle) | သကြား ပါတဲ့ ကိုလာ ဒါမှမဟုတ် တခြား ဆိုဒါ အချိုရည် (တစ်ဘူး ဒါမှမဟုတ် တစ်ပုလင်း) | sweet drink [S014]; caffeine 40 mg a can of cola [S018], counted for every can as an upper estimate | one can and one small bottle of fizzy drink |
+| 6 | Energy drink (1 can or bottle) | အားဖြည့် အချိုရည် (တစ်ဘူး ဒါမှမဟုတ် တစ်ပုလင်း) | sweet drink [S014]; caffeine about 80 mg a 250 ml can [S018] (US products 54–328 mg per 16 ounces [S017]) | small energy-drink can or bottle with a lightning mark |
+| 7 | Fruit juice or smoothie (1 glass) | သစ်သီးဖျော်ရည် (တစ်ခွက်) | free sugars [S013]; best kept to one small glass (150 ml) a day [S009, S025] | glass of orange juice next to fruit |
+| 8 | Other sweet drinks: sugarcane juice, sweet milk, falooda, sweet iced drinks | တခြား အချိုရည်များ — ကြံရည်၊ နို့ချို၊ ဖာလူဒါ၊ ရေခဲနဲ့ အချိုရည် | sweet drink [S014, S015]; sugarcane juice is placed here by the bank (no source names it) | tall glass with ice and a straw, sugarcane stick beside it |
+
+### ACT-CAF-01 — Tea or coffee close to bedtime
+| Field | Value |
+|---|---|
+| Area | Water and drinks (caffeine) |
+| Purpose | actions |
+| English | Yesterday, did you drink tea, coffee, cola or an energy drink in the 6 hours before you went to bed? |
+| Burmese | မနေ့က အိပ်ရာ မဝင်ခင် ၆ နာရီအတွင်းမှာ လက်ဖက်ရည်၊ ရေနွေးကြမ်း၊ ကော်ဖီ၊ ကိုလာ ဒါမှမဟုတ် အားဖြည့်အချိုရည် သောက်ခဲ့ပါသလား။ (needs a native speaker's check) |
+| Time window | yesterday, the 6 hours before bed |
+| Suggested cadence | daily while ACT-SLEEP-02 shows sleep problems, otherwise weekly |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. Age: no age difference found [S006, S017]. Pregnancy: no different timing advice found; the daily caffeine limit in pregnancy (200 mg) is handled in ACT-DRINK-02 [S018] |
+| Follow-up | — |
+| Organ links | — (no source links caffeine timing to an organ; it acts through sleep, whose links are in ACT-SLEEP-01) |
+| What it can lead to | The NHS lists "no tea or coffee in the 6 hours before bed" among the habits that help sleep [S006]; too much caffeine can cause sleep problems [S017]. Cola and energy drinks are included because they contain caffeine [S018] |
+| Warning rule | — |
+| Replaces | 180 (with ACT-DRINK-02) |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S006, S017, S018 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | No | မသောက်ခဲ့ပါ | follows the sleep habit [S006] | cup with a cross, moon in the background |
+| 2 | Yes | သောက်ခဲ့ပါတယ် | against the sleep habit [S006]; gentle tip if sleep problems are reported | cup of tea next to a clock showing evening, moon |
+| 3 | I don't remember | မမှတ်မိပါ | no information | question mark |

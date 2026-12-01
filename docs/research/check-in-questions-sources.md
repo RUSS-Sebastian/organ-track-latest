@@ -49,7 +49,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - URL: https://www.nhs.uk/conditions/insomnia/
 - Claim: Insomnia signs include finding it hard to fall asleep, waking several times, waking early and not getting back to sleep, and still feeling tired after waking. Under 3 months is short-term, 3 months or longer is long-term. See a GP if changing habits has not helped, trouble sleeping has lasted months, or it makes daily life hard to cope with. Sleep habits: regular wake time; no smoking, alcohol, tea or coffee within 6 hours of bed; no big late meal; no devices right before bed.
 - Quote: "find it hard to go to sleep" "wake up several times during the night" "lie awake at night" "wake up early and cannot go back to sleep" "still feel tired after waking up". "If you have insomnia for a short time (less than 3 months) it's called short-term insomnia." "Insomnia that lasts 3 months or longer is called long-term insomnia." "Non-urgent advice: See a GP if: changing your sleeping habits has not helped your insomnia; you've had trouble sleeping for months; your insomnia is affecting your daily life in a way that makes it hard for you to cope". "wake up and get out of bed at the same time every day" "do not smoke or drink alcohol, tea or coffee at least 6 hours before going to bed" "do not eat a big meal late at night" "do not watch television or use devices, like smartphones, right before going to bed, because the blue light makes you more awake" "do not drive when you feel sleepy".
-- Used for: ACT-SLEEP-02
+- Used for: ACT-SLEEP-02, ACT-CAF-01
 
 ### S007 — NHS: Preventing stillbirth (2024)
 - Organisation: NHS (UK) · Year: 2024 (last reviewed 24 April 2024) · Accessed: 2026-12-01
@@ -78,14 +78,14 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - URL: https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/
 - Claim: Aim for 6 to 8 cups or glasses of fluid a day; water, lower-fat milk and lower-sugar drinks including tea and coffee count. More may be needed in heat, during long activity, in pregnancy or breastfeeding, and when ill. Limit fruit juice and smoothies to one small glass (150 ml) a day; sugary drinks harm teeth and add calories. Drink caffeine in moderation; no more than 200 mg a day in pregnancy.
 - Quote: "the government recommends that people should aim to drink 6 to 8 cups or glasses of fluid a day" "Water, lower-fat milk and lower-sugar drinks, including tea and coffee, all count as part of your daily intake." "This is just a guide and you may need to drink more fluids if you're: in a hot environment; physically active for long periods; pregnant or breastfeeding; ill or recovering from illness". "limit fruit juice and smoothies to a maximum of one small glass (150ml) a day" "as they're high in sugar". "do not have drinks that are high in sugar too often" "they're higher in calories and the sugar can damage your teeth". "drink caffeine in moderation" "do not have more than 200mg of caffeine a day if you're pregnant" "this could increase the risk of miscarriage or low birth weight".
-- Used for:
+- Used for: ACT-DRINK-01, ACT-DRINK-02
 
 ### S010 — NHS: Dehydration (2026)
 - Organisation: NHS (UK) · Year: 2026 (last reviewed 01 May 2026) · Accessed: 2026-12-01
 - URL: https://www.nhs.uk/conditions/dehydration/
 - Claim: Signs of dehydration in adults include thirst, dark yellow strong-smelling urine, passing urine less often, dizziness, tiredness and dry mouth. Older adults are more at risk, as are people with diabetes, diarrhoea or vomiting, heat exposure, heavy drinking, heavy sweating, fever, diuretic medicines, or who rely on others for drinks. Urgent and emergency signs are listed.
 - Quote: Symptoms: "feeling thirsty" "headache and feeling light-headed" "dark yellow, strong-smelling pee" "peeing less often than usual" "feeling dizzy or lightheaded" "feeling tired" "a dry mouth, lips and tongue" "sunken eyes". "Urgent advice: Ask for an urgent GP appointment or get help from NHS 111 if:" "you're feeling unusually tired (or your child seems drowsy)" "you feel dizzy when you stand up and it does not go away" "you have dark yellow pee or you're peeing less than normal (or your baby has fewer wet nappies)" "you or your child are breathing quickly or have a fast heart rate". "Immediate action required: Call 999 or go to A&E if:" "blue, grey, pale or blotchy skin, lips or tongue" "skin that feels cold" "difficulty breathing, or is taking lots of quick breaths" "are confused" "are sleepier than normal or difficult to wake". "Babies, children and older adults are more at risk of dehydration." Risk factors: "have diabetes" "have been sick or have diarrhoea" "have been in the sun, or a hot environment, too long" "have drunk too much alcohol" "sweat a lot after exercising" "have a high temperature" "take medicines that make you pee more (diuretics)" "rely on other people to get you drinks".
-- Used for:
+- Used for: ACT-DRINK-01
 
 ### S011 — Heart Failure Matters: Fluids (Heart Failure Association of the European Society of Cardiology)
 - Organisation: Heart Failure Association of the European Society of Cardiology (heartfailurematters.org) · Year: not shown on page · Accessed: 2026-12-01
@@ -93,7 +93,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: Some people with heart failure need to control how much they drink, and their doctor or nurse may set a daily amount. So a "drink more water" message must not be given to people whose doctor has limited their fluids.
 - Quote: "Controlling the intake of fluid may be important for some patients with heart failure." "You may be prescribed tablets such as diuretics to help you get rid of any extra fluid." "However, you should take care not to replace this water through drinking extra fluids." "Your doctor or nurse may recommend an amount that you should be drinking every day." "if it is very hot or you have a fever or diarrhoea, you should drink an extra 100-300 ml."
 - Note: the search also showed that newer reviews question routine fluid restriction; the safe reading for the app is "follow your own doctor's fluid advice" (needs a doctor's check for kidney disease too, where no source was opened in this run).
-- Used for:
+- Used for: ACT-DRINK-01, ACT-DRINK-02
 
 ### S012 — NHS: Kidney stones — Prevention (2026)
 - Organisation: NHS (UK) · Year: 2026 (last reviewed 17 September 2026) · Accessed: 2026-12-01
@@ -101,7 +101,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: To prevent kidney stones, adults should drink 2.5 to 3 litres of water a day; dark urine means drink more; avoid lots of fizzy, caffeinated or alcoholic drinks; keep salt under 6 g a day.
 - Quote: "drink 2.5 to 3 litres of water each day if you're an adult – children should drink 1 to 2 litres of water each day" "check the colour of your pee – if your pee is dark, it means you're dehydrated and need to drink more" "avoid drinking lots of fizzy, caffeinated or alcoholic drinks" "do not have too much salt in your diet – adults should have less than 6g a day"
 - Note: this advice is for preventing kidney stones (people who have had them); for the general adult target use S009/S019.
-- Used for:
+- Used for: ACT-DRINK-01
 
 ### S013 — WHO fact sheet: Healthy diet (2026)
 - Organisation: World Health Organization · Year: 2026 (page dated 26 January 2026) · Accessed: 2026-12-01
@@ -109,7 +109,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: Free sugars should be under 10% of energy (about 50 g, 12 level teaspoons a day), ideally 5% or less; free sugars include those in honey, syrups and fruit juices. Adults: salt under 5 g a day (iodized). At least 400 g of fruit and vegetables a day. Saturated fat no more than 10% and trans fat no more than 1% of energy; industrial trans fats should be avoided. Carbohydrates should come mainly from whole grains, vegetables, fruits and pulses. High sodium raises blood pressure, which can lead to cardiovascular disease.
 - Quote: "The consumption of free sugars should be limited to less than 10% of total daily energy intake" "limited to less than 10% of total daily energy intake, which is equivalent to 50 g (or about 12 level teaspoons)" "Limiting further to 5% or less of total daily energy intake may provide additional health benefits." Free sugars include sugars "naturally present in honey, syrups, fruit juices and fruit juice concentrates". "In adults, salt intake should be limited to less than 5 grams per day" "or iodized salt to avoid iodine deficiency." "Everyone older than 10 years of age should aim for at least 400 grams of fruits and vegetables per day." "No more than 10% of total energy intake should come from saturated fat." "No more than 1% of total energy from trans fat of any type." "Industrially-produced trans fats are not part of a healthy diet and should be avoided." Carbohydrates from "whole grains, vegetables, fruits and pulses." "unhealthy diets are a major risk factor for disease and disability." High sodium causes "increased blood pressure which can lead to cardiovascular disease."
 - Note: also used for batch 3 (food). The page does not say "5 portions"; it gives 400 g.
-- Used for:
+- Used for: ACT-DRINK-02
 
 ### S014 — CDC: Rethink Your Drink (2026)
 - Organisation: US Centers for Disease Control and Prevention · Year: 2026 (page dated Mar. 5, 2026) · Accessed: 2026-12-01
@@ -117,7 +117,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: Sugary drinks include sodas, fruit drinks, sports and energy drinks, sweetened waters and sweet coffee and tea drinks, including sugar and creamer added at home. Adults who often drink them are more likely to have weight gain, obesity, type 2 diabetes, heart disease, cavities and gout. A 12-ounce (about 355 ml) regular soda has more than 10 teaspoons (about 42 g) of added sugar; a 12-ounce brewed sweet tea about 7 teaspoons.
 - Quote: "Sugary drinks include regular sodas, fruit drinks, sports drinks, energy drinks, and sweetened waters." "The flavored coffees we grab on the way to work and sweet drinks we order when eating out are also sugary drinks." "Adding sugar and flavored creamer to coffee and tea at home counts too." "Adults who often drink sugary drinks are more likely to experience health problems." "These problems include weight gain, obesity, type 2 diabetes, heart disease, cavities, and gout, a type of arthritis." "a 12-ounce regular soda has more than 10 teaspoons (about 42 grams) of added sugar." Table (12-ounce serving): Brewed sweet tea 7 tsp, 115 calories; Energy drink 9 tsp, 162 calories; Plain water 0 tsp; Unsweetened tea 0 tsp.
 - Note: no Myanmar-specific measurement of sugar in tea-shop tea (laphet yay, made with condensed milk) or 3-in-1 coffee mix was found in this run; the bank should count them as sweet drinks under this source and not state gram amounts for them.
-- Used for:
+- Used for: ACT-DRINK-02
 
 ### S015 — WHO news release: WHO calls on countries to tax sugar-sweetened beverages to save lives (2022)
 - Organisation: World Health Organization · Year: 2022 (13 December 2022) · Accessed: 2026-12-01
@@ -125,7 +125,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: Regular consumption of sugar-sweetened drinks (soft drinks, flavoured milks, energy drinks, vitamin waters, fruit juices, sweetened iced teas) is associated with a higher risk of dental cavities, type 2 diabetes, weight gain and obesity, and the release also names heart disease, stroke and cancer.
 - Quote: "Regular consumption of SSBs, including soft drinks, flavoured milks, energy drinks, vitamin waters, fruit juices and sweetened iced teas, is associated with an increased risk of dental cavities, type 2 diabetes, weight gain and obesity" … "in both children and adults, heart disease, stroke and cancer."
 - Note: the sentence was read in pieces; the bank should rely on the first part (cavities, type 2 diabetes, weight gain, obesity), which is clear.
-- Used for:
+- Used for: ACT-DRINK-02
 
 ### S016 — WHO fact sheet: Sugars and dental caries (2025)
 - Organisation: World Health Organization · Year: 2025 (14 August 2025) · Accessed: 2026-12-01
@@ -140,14 +140,14 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - URL: https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much
 - Claim: For most adults, 400 mg of caffeine a day (about two to three 12-ounce cups of coffee) is not generally associated with negative effects, but sensitivity varies. Too much caffeine can cause sleep problems, anxiety, jitters, upset stomach, nausea, headache and a fast heart rate. People who are pregnant, trying to become pregnant or breastfeeding, and some people with conditions or medicines, should ask a health worker. Energy drinks have 54–328 mg per 16 ounces.
 - Quote: "For most adults, the FDA has cited 400 milligrams* a day — that's about two to three 12-fluid-ounce cups of coffee —" "as an amount not generally associated with negative effects." "However, there is wide variation in both how sensitive people are to the effects of caffeine" "and how fast they eliminate it from the body." "Certain conditions tend to make people more sensitive to caffeine's effects, as can some medications." "if you're pregnant, trying to become pregnant, or breastfeeding" "Too much caffeine can cause a variety of symptoms," "insomnia or sleep disruptions," "anxiety," "jitters," "upset stomach," "nausea," "headache," "increased heart rate." "Generally, 'energy drinks' have 54 to 328 milligrams of caffeine per 16 fluid ounces."
-- Used for:
+- Used for: ACT-DRINK-02, ACT-CAF-01
 
 ### S018 — NHS: Foods to avoid in pregnancy — caffeine (2026)
 - Organisation: NHS (UK) · Year: 2026 (last reviewed 15 June 2026) · Accessed: 2026-12-01
 - URL: https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/
 - Claim: In pregnancy, no more than 200 mg of caffeine a day; too much is linked to miscarriage and stillbirth. Rough amounts: 100 mg in a cup of instant coffee, 75 mg in a cup of tea, 40 mg in a can of cola, 80 mg in a 250 ml can of energy drink.
 - Quote: "you should not have more than 200mg of caffeine a day." "Having too much caffeine has been linked to a higher chance of miscarriage and stillbirth." "100mg in a cup of instant coffee – filter coffee and coffee bought from coffee shops can contain more" "75mg in a cup of tea – for example, black or green tea" "40mg in a can of cola" "80mg in a 250ml can of energy drink"
-- Used for:
+- Used for: ACT-DRINK-02, ACT-CAF-01
 
 ### S019 — EFSA press release: EFSA sets European dietary reference values for nutrient intakes (2010)
 - Organisation: European Food Safety Authority · Year: 2010 (26 March 2010) · Accessed: 2026-12-01
@@ -155,7 +155,7 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Claim: A daily water intake of 2.0 litres is adequate for women and 2.5 litres for men.
 - Quote: "For water a daily intake of 2.0 litres is considered adequate for women and 2.5 litres for men."
 - Note: the press release does not say whether this includes water from food; the full EFSA opinion (which, per search results, says it is total water from drinks and food) could not be opened (HTTP 403), so the bank must not claim the split between drinks and food from this source.
-- Used for:
+- Used for: ACT-DRINK-01
 
 ## Batch 3: Food (fruit and vegetables, rice and staples, fried and oily food, sugar, salt incl. fish paste, MSG, instant noodles)
 
@@ -204,7 +204,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - URL: https://www.nhs.uk/live-well/eat-well/5-a-day/5-a-day-what-counts/
 - Claim: 80 g of fruit or vegetables is one portion of 5 a day; potatoes don't count; fruit juice and smoothies max 150 ml a day in total; beans and pulses count only once a day.
 - Quote: "80g of fresh, canned or frozen fruit and vegetables counts as 1 portion of your 5 A Day." "Because of this, they don't count towards your 5 A Day." (about potatoes) "Limit the amount you drink to a combined total of 150ml a day." "only count once towards your 5 A Day, no matter how many you eat."
-- Used for:
+- Used for: ACT-DRINK-02
 
 ### S026 — NHS: 5 A Day portion sizes (2022)
 - Organisation: NHS (UK) · Year: 2022 (last reviewed 19 July 2022) · Accessed: 2026-12-01
@@ -248,7 +248,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Fatty liver not caused by alcohol is more likely with overweight (especially belly fat), an unhealthy diet or low activity, type 2 diabetes, high blood pressure or cholesterol, and age over 50. Advice: healthy diet, at least 150 minutes of exercise a week, weight loss if overweight, no smoking. A small number progress to serious liver damage; cirrhosis can lead to liver cancer.
 - Quote: "are overweight, particularly if you have a lot of fat around your stomach and waist" "do not have a healthy diet or are not very physically active" "have type 2 diabetes" "have high blood pressure or high cholesterol" "are over 50". "eat a healthy, balanced diet" "exercise regularly – aim to do at least 150 minutes of exercise a week" "lose weight if you're overweight" "do not smoke". "A small number of people will progress to the later stages with more serious liver damage" "There is severe damage to your liver that will affect how well it works" (cirrhosis); complications include "liver cancer".
 - Note: the page gives no specific sugar or fried-food advice; link sugar/fried food to the Liver only through weight and diabetes, or mark "needs a doctor's check".
-- Used for:
+- Used for: ACT-DRINK-02
 
 ### S032 — Instant noodle intake and dietary patterns are associated with distinct cardiometabolic risk factors in Korea (2014)
 - Organisation: Shin HJ, Cho E, … Hu FB; *Journal of Nutrition* 2014 (PMID 24966409, DOI 10.3945/jn.113.188441) · Year: 2014 · Accessed: 2026-12-01 (abstract via Europe PMC)
@@ -678,7 +678,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Drink plenty of fluids on hot days whatever your activity level; carry and refill a water bottle; consider limiting drinks high in sugar, salt, caffeine and alcohol; light-yellow or clear urine usually means enough water. Groups at higher risk include people with heart disease, pregnant women, people 65 or older, people with asthma, and people working or exercising outside in the heat. Many medicines can make people dehydrated or overheated on hot days. Stay in the shade. Supports a "hot-day habits" item (water, shade, outdoor work at the hottest time), the pregnancy and 65+ versions, the urine-colour picture option, and a medicine-gated heat note.
 - Quote: "Drink plenty of fluids" "Carry a water bottle. Drink and refill it throughout the day." "Consider limiting beverages high in sugars and sodium, caffeine, and alcohol." "Check your urine color. When it's light yellow or clear, it usually means you are drinking enough water." "Drinking water on hot days can help keep you hydrated, regardless of how active you are." "Many medicines can make you dehydrated or overheated on hot days." "People with heart disease" "Pregnant women" "People 65 years of age or older" "People who are working or exercising outside in the heat" "Stay in the shade as much as possible" (read via WebFetch; CDC blocks curl)
 - Note: no advice for people whose doctor limits fluids was found on this page; keep the heart-failure caution from S011 (a doctor-set fluid limit overrides "drink more"). The CDC page "Protect Yourself From the Dangers of Extreme Heat" (https://www.cdc.gov/climate-health/php/resources/protect-yourself-from-the-dangers-of-extreme-heat.html, 25 June 2024, opened) adds: "Older adults, young children, and people with chronic medical conditions are at high risk for heat-related illness and death." and "Wear loose, lightweight, light-colored clothing and sunscreen."
-- Used for:
+- Used for: ACT-DRINK-01
 
 ### S086 — WHO fact sheet: Ultraviolet radiation (2022)
 - Organisation: World Health Organization · Year: 2022 (21 June 2022) · Accessed: 2026-12-01
