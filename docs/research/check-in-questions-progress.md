@@ -34,7 +34,7 @@ Last run: 2026-12-01 (system clock)
 - [x] Task 4 complete: `## Old questions mapping` (62 rows: keep 0, change 31, drop 31), `## Suggested profile additions` (P1–P8 new facts, F1–F5 fixes to existing fields), `## Open questions` (OQ01–OQ49: A owner decisions OQ01–OQ07, B evidence gaps OQ08–OQ42, C organs the app lacks OQ43–OQ49), `## Doctor sign-off checklist` (79 boxes: A whole-bank rules 9, B "needs a doctor's check" entries 9, C warning rules with levels 33, D bank-own choices 28). Checks: Task 4 Step 2 = 62; Task 3 Step 2 no duplicates, Step 3 no missing sources, Step 4 = 66 66 66.
 - [x] Task 5 part A complete: 17 entries checked (ACT-SLEEP-01 to -04, ACT-DRINK-01, -02, ACT-CAF-01, ACT-FOOD-01 to -07, ACT-MOVE-01, -02, ACT-SIT-01), 47 sources; findings F-A01 to F-A12 (3 serious, 9 minor) in the check report; S008 and S154 are scanned PDFs and could not be fully verified
 - [x] Task 5 part B complete: 15 entries checked (ACT-TOB-01 to -03, ACT-BETEL-01, ACT-ALC-01, -02, ACT-MED-01, ACT-PAIN-01, -02, ACT-HYG-01, -02, ACT-HEAT-01, -02, MOOD-PHQ-01, MOOD-GAD-01), 52 sources; findings F-B01 to F-B14 (3 serious: F-B06, F-B07, F-B09; 11 minor) in the check report; S154 verified from its page images (also settles the S154 part of F-A10); S084 left to part C
-- [ ] Task 5 part C1 in progress: SIGN-STROKE-01, -CHEST-01, -BREATH-01 checked (F-C01 to F-C03, minor)
+- [ ] Task 5 part C1 in progress: SIGN-STROKE-01, -CHEST-01, -BREATH-01, -COUGH-01, -MOUTH-01, -THROAT-01 checked (F-C01 to F-C06; F-C04 serious)
 ## Next
 - Task 5 part C: check SIGN entries
 ## Notes for the next run
