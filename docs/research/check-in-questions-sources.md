@@ -156,3 +156,141 @@ Format of each entry: title, organisation and year, URL, the claim, an exact quo
 - Quote: "For water a daily intake of 2.0 litres is considered adequate for women and 2.5 litres for men."
 - Note: the press release does not say whether this includes water from food; the full EFSA opinion (which, per search results, says it is total water from drinks and food) could not be opened (HTTP 403), so the bank must not claim the split between drinks and food from this source.
 - Used for:
+
+## Batch 3: Food (fruit and vegetables, rice and staples, fried and oily food, sugar, salt incl. fish paste, MSG, instant noodles)
+
+Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of energy, about 50 g or 12 level teaspoons; ideally 5% or less), recorded in batch 2. Scientific abstracts marked "Europe PMC" were read through the Europe PMC REST API (the URL given returns the abstract as JSON), because the PMC and PubMed pages showed a browser check to the fetch tool.
+
+### S020 — WHO fact sheet: Sodium reduction / salt reduction (2026)
+- Organisation: World Health Organization · Year: 2026 (11 May 2026) · Accessed: 2026-12-01
+- URL: https://www.who.int/news-room/fact-sheets/detail/salt-reduction
+- Claim: Adults should eat less than 2000 mg sodium a day (less than 5 g salt, just under a teaspoon). Sodium is high in processed foods (breads, processed meat, snack foods) and condiments such as soy and fish sauce, and is also in sodium glutamate (MSG). High-sodium diets raise blood pressure, which increases the risk of cardiovascular disease, gastric cancer, obesity, osteoporosis, Ménière's disease and kidney disease. Global average adult intake was about 11 g salt a day in 2021.
+- Quote: "For adults, WHO recommends less than 2000 mg/day of sodium (equivalent to less than 5 g/day salt), or just under a teaspoon." "It is often found in high amounts in processed foods such as breads, processed meat, and snack foods," "as well as in condiments (e.g., soy and fish sauce)." "Sodium is also contained in sodium glutamate, which is used as a food ingredient and additive in many parts of the world." "The primary health effect associated with diets high in sodium is raised blood pressure which" "increases the risk of cardiovascular diseases, gastric cancer, obesity, osteoporosis, Meniere's disease, and kidney disease." "The global mean intake of adults was 4278 mg/day sodium (equivalent to 11 g/day salt) in 2021" "An estimated 1.7 million deaths each year were associated with consuming too much sodium in 2023" "replace regular table salt with lower-sodium salt substitutes that contain potassium"
+- Note: the page gives no warning about potassium salt substitutes for people with kidney disease or on some medicines; the bank must not recommend salt substitutes to those groups without a doctor's check.
+- Used for:
+
+### S021 — Prevalence and Risk Factors of Hypertension in Myanmar: A Systematic Review and Meta-Analysis (2014)
+- Organisation: Naing C, Aung K; *Medicine (Baltimore)* 2014;93(21):e100 · Year: 2014 · Accessed: 2026-12-01
+- URL: https://pmc.ncbi.nlm.nih.gov/articles/PMC4616280/
+- Claim: Pooled hypertension prevalence in Myanmar was 22%. Salted fish paste (ngapi) and salted dried fish are locally preferred salty foods studied as possible risk factors; people see ngapi as essential and cheap. The salt–hypertension link is well documented elsewhere but could not be measured in Myanmar data.
+- Quote: "The summary prevalence of HPT was 22% (95% CI: 14%–31%, I2: 99.6%)." "locally preferred drink/salty food (eg, toddy palm juice, salted dried fish, and salted fish paste)" "the relationship between salt intake and HPT that is well documented in meta-analyses with randomized controlled studies" "salted fish paste (ngapi in local term) is essential for us." "Though it may increase BP, it is cheap and hence, we, as poor people, have to eat it." "Because of paucity of data, the current review is unable to document this potential factor."
+- Used for:
+
+### S022 — Prevalence and determinants of hypertension in Myanmar: a nationwide cross-sectional study (2016)
+- Organisation: Bjertness MB, Htet AS, Meyer HE, et al.; *BMC Public Health* 2016;16:590 (WHO STEPS method, 2009 data, ages 15–64) · Year: 2016 · Accessed: 2026-12-01
+- URL: https://pmc.ncbi.nlm.nih.gov/articles/PMC4950687/
+- Claim: About 30% of Myanmar adults had high blood pressure. Ngapi (fermented fish or shrimp with added salt) is a main ingredient in most Burmese cooking and has a high salt content. Salt intake in South-East Asia is high and rising MSG use may contribute to high blood pressure (general evidence, not measured in Myanmar). Cooking with sesame oil rather than peanut oil was associated with lower odds of high blood pressure; fruit and vegetable servings were not associated with it in this study.
+- Quote: "The prevalence of hypertension was 30.1 % (95 % CI: 28.4–31.8) in males and 29.8 % (28.5–31.1) in females." "ngapi, which is made by fermenting fish or shrimp and added salt, is a main ingredient in the majority of Burmese cooking." "It is a sort of nutritional paste with high salt content and used as a condiment or additive in most dishes." "Studies have reported that the salt intake in South-East Asian countries is high" "and the increase in use of mono-sodium glutamate (MSG) could be a major contributor to the burden of hypertension." "MSG and salt intake are highly associated with high blood pressure" "Using sesame oil in cooking as compared with peanut oil was associated with lower odds for hypertension." "while there was no association between servings of fruit and vegetables and hypertension." "missing information about salt intake, a determinant for hypertension"
+- Note: the MSG statements are the authors' discussion citing other studies (not Myanmar measurements); treat MSG→blood pressure as "reasonable", through its sodium (S020), not as strong evidence. No measured salt percentage for Myanmar ngapi was found in this run.
+- Used for:
+
+### S023 — US FDA: Questions and Answers on Monosodium glutamate (MSG)
+- Organisation: US Food and Drug Administration · Year: published 2012, content current as of 07/17/2026 · Accessed: 2026-12-01
+- URL: https://www.fda.gov/food/food-additives-petitions/questions-and-answers-monosodium-glutamate-msg
+- Claim: FDA considers MSG generally recognised as safe. Some sensitive people may get short-term, mild symptoms after 3 g or more of MSG without food; a typical serving of food with added MSG has under 0.5 g. MSG is the sodium salt of glutamic acid.
+- Quote: "FDA considers the addition of MSG to foods to be "generally recognized as safe" (GRAS)." "The FASEB report identified some short-term, transient, and generally mild symptoms, such as headache, numbness, flushing," "tingling, palpitations, and drowsiness that may occur in some sensitive individuals who consume 3 grams or more" "of MSG without food." "However, a typical serving of a food with added MSG contains less than 0.5 grams of MSG." "Monosodium glutamate (MSG) is the sodium salt of the common amino acid glutamic acid."
+- Note: so the bank should treat MSG as a sodium source (S020), not as a poison; no organ-damage claim for MSG itself is supported here.
+- Used for:
+
+### S024 — WHO e-Library of Evidence for Nutrition Actions (eLENA): Increasing fruit and vegetable consumption to reduce the risk of noncommunicable diseases (2023)
+- Organisation: World Health Organization · Year: 2023 (last updated 9 August 2023) · Accessed: 2026-12-01
+- URL: https://www.who.int/tools/elena/interventions/fruit-vegetables-ncds
+- Claim: WHO suggests more than 400 g of fruit and vegetables a day. Low intake is linked to higher risk of noncommunicable diseases; more intake may lower the risk of cardiovascular disease and some cancers. About 3.9 million deaths worldwide in 2017 were attributed to too little fruit and vegetables.
+- Quote: "WHO suggests consuming more than 400 grams of fruits and vegetables per day to improve overall health" "Reduced fruit and vegetable consumption is linked to poor health and increased risk of noncommunicable diseases (NCDs)." "may reduce the risk of some NCDs including cardiovascular diseases and certain types of cancer." "An estimated 3.9 million deaths worldwide were attributable to inadequate fruit and vegetable consumption in 2017."
+- Used for:
+
+### S025 — NHS: 5 A Day — what counts? (2026)
+- Organisation: NHS (UK) · Year: 2026 (last reviewed 9 June 2026) · Accessed: 2026-12-01
+- URL: https://www.nhs.uk/live-well/eat-well/5-a-day/5-a-day-what-counts/
+- Claim: 80 g of fruit or vegetables is one portion of 5 a day; potatoes don't count; fruit juice and smoothies max 150 ml a day in total; beans and pulses count only once a day.
+- Quote: "80g of fresh, canned or frozen fruit and vegetables counts as 1 portion of your 5 A Day." "Because of this, they don't count towards your 5 A Day." (about potatoes) "Limit the amount you drink to a combined total of 150ml a day." "only count once towards your 5 A Day, no matter how many you eat."
+- Used for:
+
+### S026 — NHS: 5 A Day portion sizes (2022)
+- Organisation: NHS (UK) · Year: 2022 (last reviewed 19 July 2022) · Accessed: 2026-12-01
+- URL: https://www.nhs.uk/live-well/eat-well/5-a-day/portion-sizes/
+- Claim: Household-measure examples of one adult portion: one medium fruit; 2 or more small fruit; 1 slice of papaya or melon; 3 heaped tablespoons of cooked vegetables; 2 heaped tablespoons of cooked spinach; 1 medium tomato or a 5 cm piece of cucumber.
+- Quote: "A portion is 1 piece of fruit, such as 1 apple, banana, pear, orange or nectarine." "A portion is 2 or more small fruit – for example, 2 plums, 2 satsumas, 2 kiwi fruit, 3 apricots" "A portion is half a grapefruit, 1 slice of papaya, 1 slice of melon (5cm slice)" "A portion is 2 broccoli spears, 2 heaped tablespoons of cooked spinach or 4 heaped tablespoons of cooked kale" "a portion is 3 heaped tablespoons of cooked vegetables, such as carrots, peas or sweetcorn" "A portion is 3 celery sticks, a 5cm piece of cucumber, 1 medium tomato or 7 cherry tomatoes."
+- Used for:
+
+### S027 — White rice consumption and risk of type 2 diabetes: meta-analysis and systematic review (2012)
+- Organisation: Hu EA, Pan A, Malik V, Sun Q; *BMJ* 2012;344:e1454 (PMID 22422870) · Year: 2012 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22422870%20AND%20SRC:MED&resultType=core&format=json
+- Claim: In prospective cohorts, higher white rice intake was associated with higher type 2 diabetes risk, especially in Asian (Chinese and Japanese) populations: highest vs lowest intake RR 1.55; each extra serving a day RR 1.11. Observational evidence.
+- Quote: "Asian (Chinese and Japanese) populations had much higher white rice consumption levels than did Western populations (average intake levels were three to four servings/day versus one to two servings/week)." "The pooled relative risk was 1.55 (95% confidence interval 1.20 to 2.01) comparing the highest with the lowest category of white rice intake in Asian populations" "for each serving per day increment of white rice intake, the relative risk of type 2 diabetes was 1.11 (1.08 to 1.14)" "Higher consumption of white rice is associated with a significantly increased risk of type 2 diabetes, especially in Asian (Chinese and Japanese) populations."
+- Used for:
+
+### S028 — White Rice Intake and Incident Diabetes: A Study of 132,373 Participants in 21 Countries (PURE, 2020)
+- Organisation: Bhavadharini B, Mohan V, … Yusuf S; *Diabetes Care* 2020 (PMID 32873587, PMCID PMC7576435, DOI 10.2337/dc19-2335) · Year: 2020 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22White%20Rice%20Intake%20and%20Incident%20Diabetes%22&resultType=core&format=json
+- Claim: In adults aged 35–70 in 21 countries, eating 450 g or more of cooked white rice a day (3 or more cups, with 1 cup cooked rice = 150 g) vs under 150 g was associated with higher diabetes risk (HR 1.20); strongest in South Asia (HR 1.61); "other regions" including South-East Asia HR 1.41; no significant association in China. Observational evidence.
+- Quote: "White rice consumption (cooked) was categorized as <150, ≥150 to <300, ≥300 to <450, and ≥450 g/day, based on one cup of cooked rice = 150 g." "higher intake of white rice (≥450 g/day compared with <150 g/day) was associated with increased risk of diabetes (HR 1.20; 95% CI 1.02-1.40; P for trend = 0.003)." "followed by other regions of the world (which included South East Asia, Middle East, South America, North America, Europe, and Africa) (HR 1.41; 95% CI 1.08-1.86; P for trend = 0.01)" "Higher consumption of white rice is associated with an increased risk of incident diabetes with the strongest association being observed in South Asia, while in other regions, a modest, nonsignificant association was seen."
+- Note: the abstract's conclusion calls the "other regions" association "modest, nonsignificant" although the results line gives HR 1.41 (1.08–1.86); this inconsistency is in the abstract itself. Use "reasonable", not "strong source", for rice-portion thresholds.
+- Used for:
+
+### S029 — Fried-food consumption and risk of cardiovascular disease and all-cause mortality: a meta-analysis of observational studies (2021)
+- Organisation: Qin P, Zhang M, … Hu F; *Heart* 2021 (PMID 33468573, DOI 10.1136/heartjnl-2020-317883) · Year: 2021 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Fried-food%20consumption%20and%20risk%20of%20cardiovascular%20disease%22&resultType=core&format=json
+- Claim: Highest vs lowest fried-food intake was associated with more major cardiovascular events (RR 1.28), coronary heart disease (RR 1.22) and heart failure (RR 1.37); stroke and death were not clearly associated. The authors say fried food may increase cardiovascular risk, with high heterogeneity.
+- Quote: "summary RRs (95% CIs) were 1.28 (1.15 to 1.43; n=17, I2=82.0%) for major cardiovascular events" "1.22 (1.07 to 1.40; n=11, I2=77.9%) for coronary heart disease" "1.37 (1.07 to 1.75; n=4, I2=80.0%) for heart failure" "1.02 (0.93 to 1.14; n=3, I2=27.3%) for cardiovascular mortality; and 1.03 (95% CI 0.96 to 1.12; n=6, I2=38.0%) for all-cause mortality." "Fried-food consumption may increase the risk of cardiovascular disease and presents a linear dose-response relation. However, the high heterogeneity and potential recall and misclassification biases for fried-food consumption from the original studies should be considered."
+- Used for:
+
+### S030 — NHS: Gallstones (2025)
+- Organisation: NHS (UK) · Year: 2025 (last reviewed 11 August 2025) · Accessed: 2026-12-01
+- URL: https://www.nhs.uk/conditions/gallstones/
+- Claim: Gallstones are more likely over 40, in women, with obesity, with a diet high in fat and low in fibre, after quick weight loss, and with diabetes or Crohn's disease. Emergency signs: sudden severe belly pain; pain spreading to the back with vomiting; very high temperature or shivering; yellow skin or eyes.
+- Quote: "you're over 40 years old" "you're a woman" "you're living with obesity" "you have a diet that's high in fat and low in fibre" "you've lost weight quickly – for example, through weight loss surgery" "you have a condition such as diabetes or Crohn's disease". Call 999 or go to A&E if: "you have sudden, severe pain in your tummy" "you have pain that spreads from your tummy to your back, and are being sick" "your temperature is very high, or you feel hot, cold or shivery" "your skin or the white part of your eyes looks yellow"
+- Used for:
+
+### S031 — NHS: Non-alcoholic fatty liver disease (NAFLD) (2025)
+- Organisation: NHS (UK) · Year: 2025 (last reviewed 31 July 2025) · Accessed: 2026-12-01
+- URL: https://www.nhs.uk/conditions/non-alcoholic-fatty-liver-disease/
+- Claim: Fatty liver not caused by alcohol is more likely with overweight (especially belly fat), an unhealthy diet or low activity, type 2 diabetes, high blood pressure or cholesterol, and age over 50. Advice: healthy diet, at least 150 minutes of exercise a week, weight loss if overweight, no smoking. A small number progress to serious liver damage; cirrhosis can lead to liver cancer.
+- Quote: "are overweight, particularly if you have a lot of fat around your stomach and waist" "do not have a healthy diet or are not very physically active" "have type 2 diabetes" "have high blood pressure or high cholesterol" "are over 50". "eat a healthy, balanced diet" "exercise regularly – aim to do at least 150 minutes of exercise a week" "lose weight if you're overweight" "do not smoke". "A small number of people will progress to the later stages with more serious liver damage" "There is severe damage to your liver that will affect how well it works" (cirrhosis); complications include "liver cancer".
+- Note: the page gives no specific sugar or fried-food advice; link sugar/fried food to the Liver only through weight and diabetes, or mark "needs a doctor's check".
+- Used for:
+
+### S032 — Instant noodle intake and dietary patterns are associated with distinct cardiometabolic risk factors in Korea (2014)
+- Organisation: Shin HJ, Cho E, … Hu FB; *Journal of Nutrition* 2014 (PMID 24966409, DOI 10.3945/jn.113.188441) · Year: 2014 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Instant%20noodle%20intake%20and%20dietary%20patterns%22&resultType=core&format=json
+- Claim: In Korean adults 19–64, eating instant noodles 2 or more times a week was associated with more metabolic syndrome in women (OR 1.68), not in men. Cross-sectional, so weak evidence.
+- Quote: "The consumption of instant noodles ≥2 times/wk was associated with a higher prevalence of metabolic syndrome (OR: 1.68; 95% CI: 1.10, 2.55) in women but not in men (OR: 0.93; 95% CI: 0.58, 1.49; P-interaction = 0.04)."
+- Used for:
+
+### S033 — Salt content of instant noodles in Malaysia: a cross-sectional study (2019)
+- Organisation: Tan CH, Chow ZY, Ching SM, Devaraj NK, He FJ, MacGregor GA, Chia YC; *BMJ Open* 2019 (PMID 31048428, PMCID PMC6501963) · Year: 2019 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31048428%20AND%20SRC:MED&resultType=core&format=json
+- Claim: Instant noodles sold in Malaysia (a neighbouring South-East Asian market) averaged 4.3 g salt per 100 g; one pack held 0.7 to 8.5 g salt, so one pack can contain more than the WHO daily limit of under 5 g (S020).
+- Quote: "The mean (±SD) salt per 100 g of instant noodles was 4.3±1.5 g" "The salt content for instant noodle per packaging ranged from 0.7 to 8.5 g." "Salt content in instant noodles is very high"
+- Note: the abstract gives two different shares exceeding the WHO limit (11.8% in results, 90% in conclusion); do not quote either share. Myanmar brands were not measured.
+- Used for:
+
+### S034 — Association between Dietary Habits and Type 2 Diabetes Mellitus in Yangon, Myanmar: A Case-Control Study (2021)
+- Organisation: Ueno S, Aung MN, Yuasa M, et al.; *International Journal of Environmental Research and Public Health* 2021;18(21):11056 (PMID 34769575, PMCID PMC8582904) · Year: 2021 · Accessed: 2026-12-01 (abstract via Europe PMC)
+- URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID:PMC8582904&resultType=core&format=json
+- Claim: In Yangon adults (25–74), topping meals with salty seasonings and sauces was strongly associated with type 2 diabetes (aOR 11.23), and eating more than three servings of vegetables a day with lower odds (aOR 0.18). Case-control, 300 people: association, not proof of cause.
+- Quote: "The final model showed that topping seasonings (adjusted odds ratio (aOR) 11.23, 95% confidence interval (CI) 3.08-40.90), more than three servings/day of vegetable intake (aOR 0.18, 95% CI 0.05-0.67), and having meals with family (aOR 2.23, 95% CI 1.05-4.71) were associated with diabetes." "The study suggests that Myanmar's characteristic dietary culture of topping their meals with salty seasonings and sauces and eating multiple dishes together as a family are risk factors associated with T2DM."
+- Used for:
+
+### S035 — NHS: How to get more fibre into your diet (2026)
+- Organisation: NHS (UK) · Year: 2026 (last reviewed 2 March 2026) · Accessed: 2026-12-01
+- URL: https://www.nhs.uk/live-well/eat-well/digestive-health/how-to-get-more-fibre-into-your-diet/
+- Claim: Plenty of fibre is associated with lower risk of heart disease, stroke, type 2 diabetes and bowel cancer, and helps prevent constipation; adults should aim for 30 g a day; brown rice, beans and pulses, fruit and vegetables are sources.
+- Quote: "Eating plenty of fibre is associated with a lower risk of heart disease, stroke, type 2 diabetes and bowel cancer." "Choosing foods with fibre can also help with your digestion and prevent constipation." "Government guidelines say our dietary fibre intake should increase to 30g a day, as part of a healthy balanced diet." "choose wholegrains like wholewheat pasta, bulgur wheat or brown rice." "Add pulses like beans, lentils or chickpeas to stews, curries and salads."
+- Used for:
+
+### S036 — WHO Q&A: Cancer: Carcinogenicity of the consumption of red meat and processed meat
+- Organisation: World Health Organization / IARC · Year: page dated 23 September 2026 (as shown to the fetch tool) · Accessed: 2026-12-01
+- URL: https://www.who.int/news-room/questions-and-answers/item/cancer-carcinogenicity-of-the-consumption-of-red-meat-and-processed-meat
+- Claim: Processed meat (salted, cured, fermented or smoked meat such as ham and sausages) is Group 1, carcinogenic to humans, and causes colorectal (bowel) cancer; red meat is Group 2A, probably carcinogenic.
+- Quote: "Processed meat has been classified as Group 1, carcinogenic to humans." "Red meat has been classified as Group 2A, probably carcinogenic to humans." "Processed meat refers to meat that has been transformed through salting, curing, fermentation, smoking or other processes" "Examples of processed meat include hot dogs (frankfurters), ham, sausages, corned beef and biltong or beef jerky" "The evidence shows that eating processed meat causes colorectal cancer."
+- Note: the page as fetched did not contain a per-50 g risk figure; do not state one.
+- Used for:
+
+### S037 — The interface between consumers and their food environment in Myanmar: an exploratory mixed-methods study (2019)
+- Organisation: Downs SM, Glass S, Linn KK, Fanzo J; *Public Health Nutrition* 2019;22(6):1075–1088 · Year: 2019 (online 18 December 2018) · Accessed: 2026-12-01
+- URL: https://www.cambridge.org/core/product/9FD4C8C48AE5F57AD6CA362D50428D08/core-reader
+- Claim: Myanmar context: palm oil is everywhere in the food supply; people mentioned trying to cut MSG and oil; Burmese fried and processed snacks are common; focus groups saw instant noodles as having little nutritional value.
+- Quote: "This was mainly attributed to palm oil being ubiquitous in the food supply." "some participants mentioned reducing monosodium glutamate and oil consumption" "these were not solely imported snack foods but also Burmese fried and processed snacks" "Nearly all focus group participants indicated that instant noodles provided little nutritional value."
+- Note: qualitative context only; not evidence of health effects.
+- Used for:
