@@ -410,3 +410,25 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Quote: "On February 18, 2026, Myanmar's Ministry of Health issued Order No." [8/2026] "The ban covers e‑cigarettes, heated tobacco products, electronic shisha, and all related components and accessories, including devices, parts, batteries, chargers, and flavored liquids (regardless of nicotine content)." "Prohibited activities include importing, exporting, selling, distributing, possessing, storing, transporting, and using these products, with immediate effect."
 - Note: the first quote breaks at "No." in the page text; "8/2026" is given by WebFetch's reading of the same page ("Order No. 8/2026") and by news reports seen only in search results (not opened).
 - Used for:
+
+### S052 — CDC: Benefits of Quitting Smoking (2024)
+- Organisation: US Centers for Disease Control and Prevention · Year: 2024 (last updated 15 May 2024) · Accessed: 2026-12-01
+- URL: https://www.cdc.gov/tobacco/about/benefits-of-quitting.html
+- Claim: Quitting helps at any age and after any amount of smoking. Timeline: heart-attack risk drops sharply 1–2 years after quitting; added coronary heart disease risk halves by 3–6 years and nears a non-smoker's by 15 years; stroke risk falls by 5–10 years; added lung-cancer risk halves after 10–15 years. Quitting lowers the risk of 12 cancers (incl. lung, mouth and throat, oesophagus, stomach, liver, pancreas, kidney, bladder, colon and rectum, cervix) and can add up to 10 years of life. In pregnancy, quitting at any time helps mother and baby (lower risk of low birth weight; before or early in pregnancy lowers risk of small-for-age baby and may lower preterm birth). Supports encouraging, non-blaming "what quitting does" text and the pregnancy version of the smoking item.
+- Quote: "Quitting smoking has health benefits at any age, no matter how long or how much you have smoked." "Risk of heart attack drops sharply." (1 to 2 years) "Added risk of coronary heart disease drops by half." (3 to 6 years) "Risk of stroke decreases." (5 to 10 years) "Added risk of lung cancer drops by half after 10 to 15 years." "Risk of coronary heart disease drops to close to that of someone who does not smoke." (15 years) "Quitting smoking reduces the risk of 12 different cancers, including:" "Reduces the risk of premature death and can add as much as 10 years to life expectancy." "But quitting at any time during pregnancy can benefit the health of both mother and baby." "During pregnancy reduces the risk of delivering a low birth weight baby." "Before pregnancy or early in pregnancy may reduce the risk of preterm delivery."
+- Note: the time labels in brackets are the page's timeline headings; the quoted lines sit under them.
+- Used for:
+
+### S053 — CDC: Diabetes and smoking (Tips From Former Smokers) (2023)
+- Organisation: US Centers for Disease Control and Prevention · Year: 2023 (last reviewed 13 October 2023) · Accessed: 2026-12-01
+- URL: https://www.cdc.gov/tobacco/campaign/tips/diseases/diabetes.html
+- Claim: People who smoke cigarettes are 30–40% more likely to develop type 2 diabetes; smoking makes any diabetes harder to manage and raises the risk of diabetes complications (heart and kidney disease, poor blood flow in legs and feet, eye disease, nerve damage). Supports a smoking organ link to Pancreas (diabetes risk) and Kidney/Blood Vessels for people whose profile lists diabetes.
+- Quote: "In fact, people who smoke cigarettes are 30%–40% more likely to develop type 2 diabetes than people who don't smoke." "No matter what type of diabetes you have, smoking makes your diabetes harder to manage." "If you have diabetes and you smoke, you are more likely to have serious health problems from diabetes, including:" (list on the page: heart and kidney disease, poor blood flow in legs and feet, retinopathy, peripheral neuropathy; list items paraphrased by WebFetch, not quoted)
+- Used for:
+
+### S054 — WHO South-East Asia: Co-morbidities (TB)
+- Organisation: World Health Organization, Regional Office for South-East Asia (Myanmar's WHO region) · Year: not shown on the page (copyright 2026; refers to the 2017–2021 regional TB-tobacco plan) · Accessed: 2026-12-01
+- URL: https://www.who.int/southeastasia/activities/co-morbidities-tb
+- Claim: Smokers are almost twice as likely to be infected with TB and progress to active disease, and twice as likely to die from TB; smoking harms TB at every stage including treatment results. Diabetes triples the risk of TB. Supports a smoking link to Lungs (TB) for Myanmar, and a note for people whose profile lists TB now.
+- Quote: "Smokers are almost twice as likely to be infected with TB and progress to active disease." "Smoking interferes with TB at every stage of the disease." "Smokers are also twice as likely to die from TB." "Diabetes triples the risk of TB."
+- Used for:
