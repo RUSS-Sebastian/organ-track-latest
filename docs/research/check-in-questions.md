@@ -2198,3 +2198,74 @@ A gating question is asked only when the health profile does not know a fact tha
 | 2 | I can get it measured nearby (health worker, clinic or pharmacy) | အနီးနားမှာ (ကျန်းမာရေးဝန်ထမ်း၊ ဆေးခန်း ဒါမှမဟုတ် ဆေးဆိုင်မှာ) တိုင်းလို့ ရပါတယ် | TREND-BP-01 monthly [S147] | small clinic or pharmacy front |
 | 3 | No | မရပါ | TREND-BP-01 monthly with the check suggestion [S148] | machine with a cross |
 | 4 | I don't know | မသိပါ | as option 3 | question mark |
+
+## Old questions mapping
+
+All 62 old daily questions (IDs 174–235, `category_type: Daily` in `organ-track-be/database/seeders/data/questions.json`), with their English text as stored there, typing errors included. "Change" means the topic carries over into the new entry named, with sourced wording, time window and options; it is taken from that entry's `Replaces` field. "Drop" means the topic does not carry over; the reason comes from the research notes. No old question is kept unchanged, because every topic that stayed was reworded to fit a source.
+
+Counts: keep 0, change 31, drop 31.
+
+| Old ID | Old question (English) | Decision (keep / change / drop) | New ID | Reason |
+|---|---|---|---|---|
+| 174 | What time did you sleep last night? | change | ACT-SLEEP-01 | Bedtime replaced by hours slept, the measure the sources use [S001, S003] |
+| 175 | Did you have any oily fried snacks today? | change | ACT-FOOD-03 | Fried food asked with frequency bands; linked with heart disease [S029] |
+| 176 | Did you eat any sugary foods today? | change | ACT-FOOD-04 | Sweet food asked as a count; WHO free-sugar limit [S013] |
+| 177 | Did you eat processed food today? | change | ACT-FOOD-07 | "Processed food" narrowed to processed meat, the kind a source links to bowel cancer [S036] |
+| 178 | Did you eat packaged food today? | change | ACT-FOOD-06 | "Packaged food" narrowed to instant noodles, the packaged food with salt and health data [S032, S033] |
+| 179 | Did you eat any high-salt food today? | change | ACT-FOOD-05 | Asks salty things added at meals (ngapi, fish sauce, salt, MSG), the habit studied in Yangon [S020, S034] |
+| 180 | Did you have any caffeine today? | change | ACT-DRINK-02, ACT-CAF-01 | Caffeine worked out from drinks by type [S017, S018]; tea or coffee close to bedtime asked separately [S006] |
+| 181 | Did you have a bowel movement today? | drop | — | No source for a daily bowel-movement count; a lasting change in poo is asked in SIGN-BOWEL-01 option 4 [S110] |
+| 182 | Have yoou ever noticed your stool turning a pale, clay-like color instead of the usual brown? | change | SIGN-LIVER-01 | Pale, clay-coloured poo is now a companion sign of jaundice [S115]; also SIGN-BOWEL-01 option 5 |
+| 183 | Is your stool greasy-looking, shiny, or does it float in the toilet bowl? | drop | — | No source collected for greasy or floating poo as a sign (see Open questions) |
+| 184 | Do you spend more than 5 hours a daysitting without much physical activity? | change | ACT-SIT-01 | Asks sitting hours; bands from meta-analyses, not a fixed 5 hours [S042, S043] |
+| 185 | Are you exposed to strong-smelling cleaning chemicals or pesticides at your workplace or home? | drop | — | Not a daily habit: pesticide spraying moved to Suggested profile additions [S169, S170]; no source collected for cleaning chemicals |
+| 186 | Have you taken any recreational drugs today? If yes, what substance did you use? | change | ACT-TOB-01, ACT-TOB-02, ACT-ALC-01 | Split into tobacco, vaping and alcohol questions; the cannabis and other-drug part is dropped (no source collected) |
+| 187 | How much did you use that recreational substances today? | change | ACT-TOB-01, ACT-TOB-02, ACT-ALC-01, ACT-ALC-02 | Amounts asked per substance in a fixed window [S046, S063]; the other-drug part is dropped (no source collected) |
+| 188 | Did you eat any expired or moldy food today? | drop | — | No source collected |
+| 189 | How much water did you drink today? | change | ACT-DRINK-01 | Glasses of plain water against the NHS and EFSA amounts [S009, S019] |
+| 190 | When you feel the urge to urinate, do you hold it in instead of going immediately today? | drop | — | No source collected on holding in urine |
+| 191 | What time did you wake up this morning? | change | ACT-SLEEP-01 | Wake-up time replaced by hours slept [S001, S003] |
+| 192 | Do you have abdominal pain so intense that it causes cold sweats or becomes unbearable? | change | SIGN-SCREEN-01, SIGN-FEVER-01, SIGN-SUGAR-01 | Severe belly pain asked only where a source gives a level: after a fever (dengue) [S166] and with high-sugar signs [S128] |
+| 193 | Did you eat breakfast this morning? | drop | — | No source collected |
+| 194 | Did you get less than 30  minutes of physical activity today? | change | ACT-MOVE-01 | Asks active minutes, added up over the week against WHO's 150–300 minutes [S038] |
+| 195 | Did you take a shower today? | drop | — | No source collected |
+| 196 | Are the clothes you are wearing today clean? | drop | — | No source collected |
+| 197 | How many times did you brush your teeth today? | change | ACT-HYG-02 | Brushing twice a day, with a fluoride follow-up [S081] |
+| 198 | Did you rinse your mouth after eating today? | drop | — | No source collected |
+| 199 | How much screen time did you have today? | drop | — | No source collected on screen time; "no phone or TV right before bed" is used only as sleep advice in ACT-SLEEP-02 [S006] |
+| 200 | How did you wash your hands today? | change | ACT-HYG-01 | Handwashing with soap before eating and after the toilet [S079, S080] |
+| 201 | How would you rate the cleanliness of your bed today? | drop | — | No source collected |
+| 202 | How would you rate the cleanliness of your room today? | drop | — | No source collected |
+| 203 | How would you rate the cleanliness of your toilet today? | drop | — | No source collected |
+| 204 | Is the water you are drinking today clean and safe? | drop | — | Not a daily habit: drinking-water source and treatment moved to Suggested profile additions [S162, S164, S173] |
+| 205 | Did you apply sunscreen when you went out in the sun today? | change | ACT-HEAT-02 | Widened to every WHO sun-protection step: shade, hat, covering clothes, sunscreen [S086] |
+| 206 | Did you cleanse your face before going to bed last night? | drop | — | No source collected |
+| 207 | Did you eat any vegetables today? | change | ACT-FOOD-01 | Fruit and vegetable portions against WHO's 400 g a day [S013, S024, S025] |
+| 208 | Did you practice wiping from front to back after urinating today? | drop | — | No source collected (women's intimate hygiene) |
+| 209 | Did you consume any dairy products today? | drop | — | No source collected |
+| 210 | Did you get any morning sun today? | drop | — | No source collected |
+| 211 | Did you sit with the right position today? | drop | — | No source collected on sitting posture; sitting time is asked in ACT-SIT-01 |
+| 212 | Did your meals include protein today? | drop | — | No source collected |
+| 213 | Did you bend your knees and keep your back straight when lifting heavy objects today? | drop | — | The HSE lists risky lifting tasks only [S045]; no source on lifting technique (NHS page not found) |
+| 214 | Did you use scented soaps, sprays or douches in the vaginal area today? | drop | — | No source collected (women's intimate hygiene) |
+| 215 | Did you wear non-breathable underwear or very tight pants all day? | drop | — | No source collected |
+| 216 | If on your period, did you change your pad/tampon regularly (every 4-8 hours) today? | drop | — | No source collected (women's intimate hygiene) |
+| 217 | How would you rate your mental well-being today? | change | MOOD-PHQ-01 | Replaced by the validated PHQ-2 [S087, S088] |
+| 218 | How stress did you feel today? | change | MOOD-GAD-01 | Replaced by the validated GAD-2; no validated stress scale was found [S089, S095] |
+| 219 | Which emotions did you feel most today? | change | MOOD-PHQ-01 | Replaced by the validated PHQ-2 [S087, S088] |
+| 220 | Did you feel emotionally balanced today? | change | MOOD-PHQ-01 | Replaced by the validated PHQ-2 [S087, S088] |
+| 221 | Did you have trouble focusing or thinking clearly today? | drop | — | No validated item or source for it as a question |
+| 222 | Did stress affect your daily activities today? | change | MOOD-GAD-01 | Replaced by the validated GAD-2 [S087, S089] |
+| 223 | Did you take time to relax or calm your mind today? | drop | — | No validated item; WHO stress advice [S095] is used only as suggestions in results |
+| 224 | What helped you cope with stress today? | drop | — | No validated item; WHO stress advice [S095] is used only as suggestions in results |
+| 225 | Did you feel hopeful or positive at any point today? | change | MOOD-PHQ-01 | PHQ-2 item 2 asks about feeling hopeless [S088] |
+| 226 | Which physical symptoms did you notice today? | change | SIGN-SCREEN-01, SIGN-CHEST-01 | Only chest tightness has an alarm-sign source [S103]; headache, muscle tension, stomach discomfort and tiredness have none as single symptoms |
+| 227 | How would you rate your sleep quality? | change | ACT-SLEEP-02 | Own wording from the NHS insomnia signs; the PSQI licence forbids commercial use [S006, S008] |
+| 228 | Did you wake up during the night? | change | ACT-SLEEP-02 | Now option 3, waking several times [S006] |
+| 229 | Did you wake up feeling refreshed or exhausted in the morning? | change | ACT-SLEEP-02 | Now option 5, still tired after waking [S006] |
+| 230 | How was your energy level today? | drop | — | No source collected |
+| 231 | How long did you take a nap today? | drop | — | No source collected |
+| 232 | Overall, how well-rested do you feel today? | change | ACT-SLEEP-02 | Covered by option 5, still tired after waking [S006] |
+| 233 | Was your sleeping environment comfortable? | drop | — | No source collected |
+| 234 | What is your blood pressure reading today? | change | TREND-BP-01 | Dated reading with home and clinic bands [S147, S148] |
+| 235 | Did you spend a long time in a hot tub, sauna, or with a laptop on your lap today? | drop | — | No source collected |
