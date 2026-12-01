@@ -1623,3 +1623,111 @@ Part B: signs
 | B7 | Vomiting | အန်တာ | urgent, get checked immediately [S150]; see the warning rule [S151] | woman vomiting |
 | B8 | A fit (seizure) | တက်တာ (အကြောဆွဲတာ) | emergency now (bank's mapping) [S150, S151] | person lying down with jerking lines; red phone with 192 |
 | B9 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | see the warning rule | question mark |
+
+### SIGN-WOMEN-01 — Unusual bleeding from the vagina (optional)
+| Field | Value |
+|---|---|
+| Area | Warning signs: private signs, women (unusual vaginal bleeding) |
+| Purpose | signs |
+| English | About the bleeding: tick everything that is true. You can skip this question. |
+| Burmese | သွေးဆင်းတာနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ (needs a native speaker's check) |
+| Time window | past 7 days, including now; option 4 asks about the periods in general |
+| Suggested cadence | only after SIGN-SCREEN-01 option 26 |
+| Answer type | multiple choice (tick several), optional; options 7 and 8 clear the others |
+| Range and unit | — |
+| Options | see table below. Each option asks about bleeding as a body sign; nothing is asked about sexual activity or partners (spec §4.3). For clots, the NHS compares about 2.5 cm to a British coin [S133]; the picture shows a 2.5 cm circle next to a ruler until a native speaker picks a Myanmar object of that size (open question) |
+| Applies to | women 18+ (profile), optional, with "prefer not to answer". Option 1 for women whose profile says periods stopped, or whose period status is not known (the wording "after your periods stopped for good" keeps it safe for everyone). Option 5 for women whose profile does not say periods stopped. Option 6 for women who are pregnant (profile) or whose pregnancy is not known. **Age for option 1:** 55 and over, NICE says refer; under 55, NICE says consider a referral [S129]. **Profile hormones or birth-control medicine:** hormonal contraception is a common cause of bleeding between periods [S131], and NICE's menopause rule leaves out bleeding caused by HRT [S129]; the advice is still to get it checked [S131, S132] |
+| Follow-up | — |
+| Organ links | Uterus: bleeding after sex, between periods or after the menopause can be a sign of cervical or womb cancer (strong) [S129, S130, S132]; a missed period with bleeding and tummy pain can be an ectopic pregnancy (strong) [S131]; bleeding after the menopause can also come from ovarian cancer (moderate; the ovaries are not among the 16 organs, so placing it under Uterus is the bank's own) [S132] |
+| What it can lead to | These signs are very common and have many causes, such as hormonal contraception, small growths (polyps or fibroids), infections such as chlamydia, and dryness [S130, S131]. Bleeding after the menopause is not usually serious, but it can be a sign of cancer, which may be easier to treat when found early [S132]; bleeding between periods or after sex can sometimes be a sign of cancer too [S131]. Untreated chlamydia and gonorrhoea can cause pelvic inflammatory disease, infertility and ectopic pregnancy [S139]. Heavy periods can leave a person tired or short of breath a lot [S133]. The result adds: "Try not to be embarrassed: doctors and nurses are used to talking about these signs" (from S130) |
+| Warning rule | Option 5: **urgent, today** (possible ectopic pregnancy, which "needs to be checked as soon as possible") [S131]. Option 6: **urgent, today** (bank's own safe choice: no opened source gives a level for bleeding in pregnancy; needs a doctor's check, high priority). Option 1, even a small amount or only once [S132]: age 55+ **urgent, within 2 weeks** (NICE suspected cancer pathway referral) [S129]; under 55 also **urgent, within 2 weeks**, because NICE says to consider the same referral and the bank treats "consider a pathway referral" this way elsewhere (SIGN-MOUTH-01, SIGN-THROAT-01) [S129]; on HRT (profile hormones) **see a doctor soon** [S132], because NICE's rule does not cover bleeding caused by HRT [S129] (the doctor decides). Options 2 and 3: **see a doctor soon** (NHS: "see a GP or go to a sexual health clinic"; the bank says "a doctor or health worker") [S130, S131]. Option 4: **see a doctor soon** (heavy periods that affect daily life or have gone on for some time) [S133]. Option 7: stores nothing. Option 8: asked again next week |
+| Replaces | — |
+| Overlaps tracker | 157, 160, 161, 162 |
+| Confidence | strong source |
+| Sources | S129, S130, S131, S132, S133, S139 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Bleeding after my periods stopped for good (after the menopause), even a little or only once | ရာသီ လုံးဝ ဆုံးသွားပြီးနောက် (သွေးဆုံးပြီးနောက်) သွေးဆင်းတာ — နည်းနည်းလေး ဒါမှမဟုတ် တစ်ခါပဲ ဖြစ်ရင်တောင် | 55+ urgent within 2 weeks; under 55 also; on HRT see a doctor soon [S129, S132] | calendar with crossed-out months and one red drop |
+| 2 | Bleeding between periods | ရာသီ နှစ်ခါကြား ရက်တွေမှာ သွေးဆင်းတာ | see a doctor soon [S130, S131] | calendar with a red drop between two period marks |
+| 3 | Bleeding during or after sex | လိင်ဆက်ဆံနေစဉ် ဒါမှမဟုတ် ပြီးနောက် သွေးဆင်းတာ | see a doctor soon [S130, S131] | calendar with a small red drop (no body picture) |
+| 4 | Very heavy periods: changing a pad every 1 to 2 hours, periods lasting more than 7 days, clots bigger than about 2.5 cm, or blood coming through to clothes or bedding | ရာသီသွေး အရမ်းများတာ — ၁ နာရီ ဒါမှမဟုတ် ၂ နာရီတိုင်း အမျိုးသမီးသုံး ပက်ဒ် လဲရတာ၊ ရာသီ ၇ ရက်ထက် ပိုကြာတာ၊ ၂.၅ စင်တီမီတာလောက်ထက် ကြီးတဲ့ သွေးခဲတွေ ပါတာ၊ ဒါမှမဟုတ် အဝတ်အစား ဒါမှမဟုတ် အိပ်ရာကို သွေး ပေါက်ထွက်တာ | see a doctor soon [S133] | pad next to a clock showing 1–2 hours; a 2.5 cm circle next to a ruler |
+| 5 | My period is late or missed, and I have bleeding and pain in my belly | ရာသီ နောက်ကျနေတာ ဒါမှမဟုတ် မလာတာ၊ ပြီးတော့ သွေးဆင်းပြီး ဗိုက်ထဲ နာတယ် | urgent, today (possible ectopic pregnancy) [S131] | calendar with a missing period mark; hand on the lower belly |
+| 6 | I am pregnant and bleeding | ကိုယ်ဝန် ရှိနေပြီး သွေးဆင်းနေတယ် | urgent, today (bank's own) | pregnant woman with a red drop |
+| 7 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
+| 8 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-WOMEN-02 — Bloating, feeling full, lower belly pain (optional)
+| Field | Value |
+|---|---|
+| Area | Warning signs: private signs, women (belly and pelvis signs) |
+| Purpose | signs |
+| English | In the past month, which of these did you have? Then: how often? You can skip this question. |
+| Burmese | လွန်ခဲ့တဲ့ ၁ လအတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ပြီးရင် — ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ (needs a native speaker's check) |
+| Time window | past month (NICE counts "more than 12 times per month" [S129]) |
+| Suggested cadence | only after SIGN-SCREEN-01 option 28; asked again next month while the signs go on |
+| Answer type | multiple choice (part A), optional, A6 and A7 clear the others; then single choice (part B) |
+| Range and unit | — |
+| Options | see tables below |
+| Applies to | women 18+ (profile), optional, with "prefer not to answer". NICE: "especially if they are aged 50 or over" [S129]; the bank uses this only to raise the level of part B option 2 at 50+ (needs a doctor's check). No source was opened for women whose ovaries were removed (profile operations); they get the same questions |
+| Follow-up | — |
+| Organ links | Uterus: these can be signs of ovarian cancer (moderate; the ovaries are not among the 16 organs, so placing it under Uterus is the bank's own) [S129] |
+| What it can lead to | Bloating, feeling full quickly, losing appetite, pain in the lower belly or pelvis, and needing to pee more often or more urgently, when they keep happening, are reasons for a doctor to do tests for ovarian cancer [S129]. These signs have many other causes; the tests help find out why |
+| Warning rule | Part B option 1 (more than 12 times in the past month, or nearly all the time), any age: **see a doctor soon** and ask about tests (NICE: carry out tests in primary care; no time limit is given) [S129]. Part B option 2: age 50+ **see a doctor soon** (the bank's reading of "especially if they are aged 50 or over" [S129], needs a doctor's check); under 50 keep watching, asked again next month. Part B option 3: as option 2, with a tip to mark the days on a calendar. A3 also opens SIGN-WEIGHT-01 (unexplained loss of appetite at any adult age is **urgent, within 2 weeks** in NICE [S110]). A6: stores nothing. A7: asked again next month |
+| Replaces | — |
+| Overlaps tracker | 58, 59, 60, 90, 119, 131, 161 |
+| Confidence | reasonable |
+| Sources | S110, S129 |
+
+Part A: signs
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | A bloated, swollen-feeling belly that does not go down | ဗိုက်ပွပြီး ဖောင်းနေသလို ခံစားရတာ၊ ပြန်မကျသွားဘူး | ovarian-cancer sign when it keeps happening [S129] | belly outline with a round swelling |
+| A2 | Feeling full quickly when eating | နည်းနည်း စားရုံနဲ့ ဗိုက် မြန်မြန် ပြည့်တာ | as A1 [S129] | small plate next to a full belly |
+| A3 | Losing my appetite | စားချင်စိတ် ပျောက်တာ | as A1 [S129]; opens SIGN-WEIGHT-01 [S110] | plate of rice left untouched |
+| A4 | Pain in the lower belly or the pelvis | ဗိုက်အောက်ပိုင်း ဒါမှမဟုတ် ဆီးစပ်ပိုင်းမှာ နာတာ | as A1 [S129] | hand on the lower belly |
+| A5 | Needing to pee more often or more urgently | ဆီး ပိုခဏခဏ သွားချင်တာ ဒါမှမဟုတ် ဆီး မအောင့်နိုင်တာ | as A1 [S129] | toilet with an up arrow |
+| A6 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
+| A7 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | asked again next month | — |
+
+Part B: how often
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | More than 12 times in the past month, or nearly all the time | လွန်ခဲ့တဲ့ ၁ လအတွင်း ၁၂ ကြိမ်ထက် ပိုဖြစ်တယ်၊ ဒါမှမဟုတ် အမြဲလိုလို ဖြစ်နေတယ် | see a doctor soon, ask about tests [S129] | calendar with more than 12 days marked |
+| B2 | 12 times or fewer | ၁၂ ကြိမ် ဒါမှမဟုတ် အဲဒီထက် နည်းတယ် | 50+ see a doctor soon; under 50 keep watching [S129] | calendar with a few days marked |
+| B3 | I'm not sure | မသေချာပါ | as B2 | question mark |
+
+### SIGN-BREAST-01 — Breast or armpit changes (optional)
+| Field | Value |
+|---|---|
+| Area | Warning signs: private signs, women (breast) |
+| Purpose | signs |
+| English | What did you notice in your breast or armpit? Tick all that apply. You can skip this question. |
+| Burmese | ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ (needs a native speaker's check) |
+| Time window | past 7 days, for changes that are new or not normal for you |
+| Suggested cadence | only after SIGN-SCREEN-01 option 27 |
+| Answer type | multiple choice (tick several), optional, with a follow-up single choice for option 5; options 7 and 8 clear the others |
+| Range and unit | — |
+| Options | see table below. Skin colour change is described as "darker than usual" (brown skin) as well as "red", following the NHS [S134] |
+| Applies to | women 18+ (profile), optional, with ages from the profile: **30 and over** for a breast or armpit lump; **50 and over** for changes in one nipple only [S129]. Under 30 a lump is still checked ("see a doctor soon"; NICE: non-urgent referral) [S129, S134]: age only raises a level. **Pregnant or breastfeeding (profile):** liquid from the nipple counts as a sign only when not pregnant or breastfeeding [S134], so option 5 leaves out the liquid part for them. **Men:** this entry follows a page for women [S134]; no source on breast signs in men was opened (open question) |
+| Follow-up | If option 5: "Is it one nipple, or both?" / "နို့သီးခေါင်း တစ်ဖက်တည်းလား၊ နှစ်ဖက်လုံးလား။" Options: One nipple only (တစ်ဖက်တည်း); Both (နှစ်ဖက်လုံး); I'm not sure (မသေချာပါ), treated as one nipple only (bank's own safe choice). Picture: two nipples, one highlighted |
+| Organ links | The breast is not among the 16 organs, so breast cancer has no organ link (open question) |
+| What it can lead to | A lump or another change in the breast or armpit can be a sign of breast cancer and should be checked by a doctor [S134]. Breast pain by itself is not usually a sign of breast cancer [S134] |
+| Warning rule | Option 1: age 30+ **urgent, within 2 weeks** (NICE suspected cancer pathway referral for a lump "with or without pain") [S129]; under 30 **see a doctor soon** (NICE non-urgent referral; NHS "see a GP") [S129, S134]. Option 2: age 30+ **urgent, within 2 weeks** (NICE: consider a pathway referral for an unexplained armpit lump; the bank treats "consider" this way elsewhere) [S129]; under 30 **see a doctor soon** [S134]. Option 3: **urgent, within 2 weeks** at any age (NICE: consider a pathway referral for skin changes that suggest breast cancer [S129]; whether a change suggests cancer is a doctor's judgement, so this is the bank's reading, needs a doctor's check) [S134]. Option 4: **see a doctor soon** [S134]. Option 5: age 50+ in one nipple only (or not sure): **urgent, within 2 weeks** [S129]; otherwise **see a doctor soon** [S134]. Option 6: keep watching (breast pain by itself is not usually a sign [S134]); with a family history of cancer in the profile, **see a doctor soon** (NHS: breast or armpit pain with breast or ovarian cancer in the family [S134]; the profile records "cancer" without its type, so the bank uses any family cancer, needs a doctor's check). Option 7: stores nothing. Option 8: asked again next week |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S129, S134 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | A lump or swelling in the breast or chest | ရင်သား ဒါမှမဟုတ် ရင်ဘတ်မှာ အဖု ဒါမှမဟုတ် ရောင်တာ | 30+ urgent within 2 weeks; under 30 see a doctor soon [S129, S134] | simple outline of a breast with a small dot |
+| 2 | A lump or swelling in the armpit | ချိုင်းမှာ အဖု ဒါမှမဟုတ် ရောင်တာ | 30+ urgent within 2 weeks; under 30 see a doctor soon [S129, S134] | armpit outline with a small dot |
+| 3 | The skin of the breast has changed: dimpled like orange peel, or darker or redder than usual | ရင်သားက အသားအရေ ပြောင်းလဲတာ — လိမ္မော်သီးအခွံလို အပေါက်သေးသေးလေးတွေ ချိုင့်နေတာ၊ ဒါမှမဟုတ် ပုံမှန်ထက် ညိုလာတာ နီလာတာ | urgent, within 2 weeks [S129, S134] | orange-peel texture next to a breast outline |
+| 4 | One or both breasts changed in size or shape | ရင်သား တစ်ဖက် ဒါမှမဟုတ် နှစ်ဖက်လုံး အရွယ်အစား ဒါမှမဟုတ် ပုံသဏ္ဌာန် ပြောင်းလဲတာ | see a doctor soon [S134] | two breast outlines of different shapes |
+| 5 | A change in a nipple: liquid coming out when not pregnant or breastfeeding (it may have blood in it), the nipple turning inwards, or a rash on it | နို့သီးခေါင်း ပြောင်းလဲတာ — ကိုယ်ဝန်မရှိ၊ နို့မတိုက်ဘဲ အရည် ထွက်တာ (သွေး ပါနိုင်တယ်)၊ နို့သီးခေါင်း အထဲကို ချိုင့်ဝင်သွားတာ ဒါမှမဟုတ် အနီကွက် အဖုအပိမ့် ထွက်တာ | see the follow-up [S129, S134] | nipple outline with a drop; a nipple turned in |
+| 6 | Pain in the breast or armpit, and nothing else | တခြား ဘာမှ မရှိဘဲ ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ နာတာ | keep watching; see the warning rule [S134] | breast outline with small pain lines |
+| 7 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
+| 8 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
