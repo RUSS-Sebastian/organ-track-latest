@@ -1152,3 +1152,178 @@ Part B: what is true about it
 | 6 | Coughing up frothy pink phlegm | အမြှုပ်ထနေတဲ့ ပန်းရောင် သလိပ် ချောင်းဆိုးထွက်တယ် | urgent, today [S106] | cloth with pink froth |
 | 7 | Coughing at night | ညဘက် ချောင်းဆိုးတယ် | see a doctor soon [S106] | person coughing in bed, moon |
 | 8 | None of these | ဒါတွေ တစ်ခုမှ မဟုတ်ပါ | see the warning rule | — |
+
+### SIGN-COUGH-01 — Long cough or coughing up blood (TB and lung signs)
+| Field | Value |
+|---|---|
+| Area | Warning signs: chest and breathing (TB, lung) |
+| Purpose | signs |
+| English | How long have you had this cough? Then: do you also have any of these? Tick all that apply. |
+| Burmese | ဒီချောင်းဆိုးတာ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိသေးလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | since the cough started (part A); the past 7 days (part B) |
+| Suggested cadence | only after SIGN-SCREEN-01 option 7; asked again the next week while a cough under 2 weeks goes on |
+| Answer type | single choice (part A), then multiple choice (part B); option B9 clears the others |
+| Range and unit | — |
+| Options | see tables below |
+| Applies to | everyone 18+ (the Myanmar TB programme screens people over 15 [S108]). **Higher TB risk in the profile** (diabetes, HIV, tobacco use, harmful drinking) [S107]; smoking about doubles the chance of TB [S054]: the same levels, but the result names the risk. **Age 40 and over:** the NICE lung rules below apply; "ever smoked" comes from the profile (smoking now or in the past) [S110] |
+| Follow-up | — |
+| Organ links | Lungs: a long cough, coughing blood, fever, night sweats and weight loss are signs of TB (strong) [S107]; coughing blood and the other chest signs at 40+ are lung-cancer referral signs (strong) [S110] |
+| What it can lead to | TB symptoms can be mild for many months, so it is easy to pass TB to others without knowing [S107]. Early treatment helps recovery and stops the spread [S107]. Myanmar has one of the highest TB burdens: 558 new cases per 100,000 people in 2023 [S109] |
+| Warning rule | A2 (2 weeks or more): **see a doctor soon** and ask for a TB check: the Myanmar TB programme uses "cough more than two weeks" to pick people for chest X-ray and sputum tests [S108] (a programme study, reasonable); WHO says to seek medical attention for a prolonged cough, fever and unexplained weight loss, without giving a number of weeks [S107]. B1 (coughing blood): **see a doctor soon** at any age [S107]; age 40+: **urgent, within 2 weeks** [S110]. Age 40+: NICE offers an urgent chest X-ray for 2 or more unexplained symptoms from cough, tiredness, shortness of breath, chest pain, weight loss and loss of appetite, or 1 or more if the person has ever smoked [S110]. The cough itself counts as one, so: cough with 1 or more of B4, B5, B6, B7 or loss of appetite (SIGN-WEIGHT-01) → **urgent, within 2 weeks**; ever smoked (profile) with A2 or A3 → **urgent, within 2 weeks** even with nothing in part B [S110]. Applying the smoker rule only to a cough of 2 weeks or more when the cough is the only symptom is the bank's own reading of "unexplained" (a short cough with a cold has an explanation) and needs a doctor's check. B2 with B4, or B3, with any cough: **see a doctor soon** [S107]. B8 with any cough: **see a doctor soon**: people living with someone who has TB are checked first [S108]. A1 with nothing in part B: keep watching; asked again next week. A3: as A1, but any part-B sign gives "see a doctor soon". Frothy pink phlegm belongs to SIGN-BREATH-01 (urgent) [S106] |
+| Replaces | — |
+| Overlaps tracker | 29, 30, 36 |
+| Confidence | reasonable |
+| Sources | S054, S106, S107, S108, S109, S110 |
+
+Part A: how long
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Less than 2 weeks | ၂ ပတ် မပြည့်သေးပါ | keep watching unless part B says otherwise | calendar with under 2 weeks shaded |
+| A2 | 2 weeks or more | ၂ ပတ် ဒါမှမဟုတ် အဲဒီထက် ပိုကြာပါပြီ | see a doctor soon, ask for a TB check [S107, S108] | calendar with 2 full weeks shaded |
+| A3 | I'm not sure | မသေချာပါ | see the warning rule | question mark |
+
+Part B: other signs
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | Coughing up blood | ချောင်းဆိုးရင် သွေးပါလာတယ် | see a doctor soon; 40+ urgent within 2 weeks [S107, S110] | cloth with a drop of blood |
+| B2 | Fever | ဖျားတယ် | TB sign [S107] | thermometer |
+| B3 | Sweating a lot at night | ညဘက် ချွေး အများကြီး ထွက်တယ် | TB sign [S107] | wet pillow, moon |
+| B4 | Losing weight without trying | ကြိုးစားတာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျတယ် | TB sign [S107]; lung sign at 40+ [S110] | loose belt |
+| B5 | Chest pain | ရင်ဘတ် နာတယ် | TB sign [S107]; lung sign at 40+ [S110]; if tight or squeezing, SIGN-CHEST-01 | hand on the chest |
+| B6 | Very tired or weak | အရမ်း ပင်ပန်းတယ်၊ အားမရှိဘူး | TB sign [S107]; lung sign at 40+ [S110] | person slumped in a chair |
+| B7 | Short of breath | အသက်ရှူ မဝဘူး | lung sign at 40+ [S110]; also opens SIGN-BREATH-01 | person breathing hard |
+| B8 | Someone I live with has TB | အတူနေတဲ့သူ တစ်ယောက်ယောက်မှာ တီဘီ ရှိပါတယ် | TB contacts are checked first [S108] | house with two people, one coughing |
+| B9 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | see the warning rule | — |
+
+### SIGN-MOUTH-01 — Mouth and gum signs
+| Field | Value |
+|---|---|
+| Area | Warning signs: mouth (mouth cancer, oral submucous fibrosis, gum disease) |
+| Purpose | signs |
+| English | What did you notice in your mouth? Tick all that apply. If you can, look inside your mouth with a mirror in good light. |
+| Burmese | ပါးစပ်ထဲမှာ ဘာတွေ သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဖြစ်နိုင်ရင် အလင်းကောင်းကောင်းမှာ မှန်နဲ့ ပါးစပ်ထဲကို ကြည့်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days, and how long each sign has been there |
+| Suggested cadence | only after SIGN-SCREEN-01 option 8 or 9; the later design may prompt betel chewers and smokers to look in a mirror monthly |
+| Answer type | multiple choice (tick several), with a follow-up single choice for option 1; option 9 clears the others |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. **Betel quid or smoking, now or in the past (profile):** shown with more prominence: smoking, chewing tobacco, betel nut and paan raise the risk of mouth cancer [S112]; betel quid without tobacco also causes mouth cancer [S048]; in one Yangon township, pre-cancer changes in the mouth were found in 8.5% of chewers against 0.4% of non-chewers [S047]. Options 6 and 7 (signs of oral submucous fibrosis) are shown only to people who chew or chewed betel quid [S113]. No age threshold in S110 or S112 for mouth signs |
+| Follow-up | If option 1: "How long has the sore been there?" / "ဒီအနာ ဘယ်လောက် ကြာပြီလဲ။" Options: Less than 3 weeks (၃ ပတ် မပြည့်သေးပါ) — keep watching, asked again next week; 3 weeks or more (၃ ပတ် ဒါမှမဟုတ် အဲဒီထက် ပိုကြာပါပြီ) — urgent, within 2 weeks [S110, S112]; I don't know (မသိပါ) — see a doctor or dentist soon (bank's own safe choice). Picture: calendar with 3 weeks marked |
+| Organ links | Mouth, gums and teeth are not among the 16 organs, so mouth cancer and oral submucous fibrosis have no organ link (open question). Pancreas: gum disease and diabetes affect each other (weak) [S081] |
+| What it can lead to | Mouth cancer can affect the gums, tongue, inside of the cheeks and lips [S112]; white patches may be early symptoms [S112]. Oral submucous fibrosis is a scarring of the inside of the mouth, mainly caused by chewing betel nut in Asia, and it can turn into cancer [S113]. Gum disease shows as bleeding or swollen gums; when severe, teeth can become loose and fall out; poor oral hygiene and tobacco are its main risk factors [S081] |
+| Warning rule | Option 1 for 3 weeks or more: **urgent, within 2 weeks** (any age) [S110, S112]. Options 2 and 4: **urgent, within 2 weeks**: NICE advises an urgent check by a dentist for a red or red-and-white patch or a lump in the mouth or on the lip [S110]; the result says "see a dentist or doctor". Options 3 and 5: **see a doctor soon** (a dentist can also help) [S112]. Options 6 and 7: **see a doctor soon** (the review gives no level; the bank's own, needs a doctor's check) [S113]. Option 8: keep watching; brush twice a day with fluoride toothpaste [S081], and see a dentist if it goes on (the source gives no level; bank's own). After a fever in the past week, option 8 opens SIGN-FEVER-01, because bleeding gums after dengue fever need care right away [S166] |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S047, S048, S081, S110, S112, S113, S166 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | A sore (ulcer) in the mouth | ပါးစပ်ထဲမှာ အနာ (ပါးစပ်ပေါက်) | see the follow-up; 3 weeks or more → urgent, within 2 weeks [S110, S112] | open mouth with a small round sore |
+| 2 | A red patch, or a patch that is red and white | အနီကွက်၊ ဒါမှမဟုတ် အနီနဲ့ အဖြူ ရောနေတဲ့ အကွက် | urgent, within 2 weeks [S110] | inside of the cheek with a red-and-white patch |
+| 3 | A white patch | အဖြူကွက် | see a doctor soon [S112] | tongue with a white patch |
+| 4 | A lump inside the mouth or on the lip | ပါးစပ်ထဲ ဒါမှမဟုတ် နှုတ်ခမ်းပေါ်မှာ အဖု | urgent, within 2 weeks [S110] | lip with a small lump |
+| 5 | Pain in the mouth that is not going away | မပျောက်တဲ့ ပါးစပ်ထဲ နာကျင်မှု | see a doctor soon [S112] | face with a hand on the cheek |
+| 6 | Strong burning in the mouth when eating spicy food | အစပ်စားရင် ပါးစပ်ထဲ အရမ်း ပူစပ်ပူလောင် ဖြစ်တယ် | see a doctor soon (bank's level) [S113] | chilli next to a mouth with small flames |
+| 7 | I cannot open my mouth as wide as before | ပါးစပ်ကို အရင်လောက် ကျယ်ကျယ် မဟနိုင်တော့ဘူး | see a doctor soon (bank's level) [S113] | mouth opening only a little, a finger-width marker |
+| 8 | Bleeding or swollen gums | သွားဖုံး သွေးထွက်တာ ဒါမှမဟုတ် ရောင်တာ | gum-disease sign; keep watching [S081] | gums with a red drop |
+| 9 | I'm not sure | မသေချာပါ | asked again next week | question mark |
+
+### SIGN-THROAT-01 — Swallowing, hoarse voice, lump in the neck
+| Field | Value |
+|---|---|
+| Area | Warning signs: throat and neck |
+| Purpose | signs |
+| English | Which of these did you notice? Tick all that apply. |
+| Burmese | အောက်ပါအရာတွေထဲက ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days, for signs that have not gone away |
+| Suggested cadence | only after SIGN-SCREEN-01 option 10 |
+| Answer type | multiple choice (tick several); option 5 clears the others |
+| Range and unit | — |
+| Options | see table below. NICE uses "persistent" without a fixed number of days ("beyond a period that would normally be associated with self-limiting problems") [S111]; the wording "does not go away" follows the NHS [S112] |
+| Applies to | everyone; age thresholds from the profile: 45+ for a hoarse voice [S110], 55+ for weight loss with heartburn, indigestion or upper belly pain [S110]. Trouble swallowing and a lump in the neck have no age threshold [S110] |
+| Follow-up | — |
+| Organ links | Stomach: weight loss with upper belly pain, reflux or indigestion at 55+ is a referral sign for cancer of the oesophagus and stomach (moderate; the oesophagus is not among the 16 organs) [S110]. The throat, voice box and neck are not among the 16 organs (open question) |
+| What it can lead to | Trouble swallowing, a hoarse voice that does not go away and a lump in the neck can be signs of cancers of the mouth, throat, voice box or food pipe [S110, S112]. These signs have many other causes; a doctor can check them |
+| Warning rule | Option 1: **urgent, within 2 weeks** at any age (NICE suspected cancer pathway referral for trouble swallowing) [S110]. Option 3: **urgent, within 2 weeks** at any age (a lump in the neck that does not go away) [S110]. Option 2: age 45+ **urgent, within 2 weeks** [S110]; under 45 **see a doctor soon** [S112]. Option 4: age 55+ **urgent, within 2 weeks** [S110]; under 55 opens SIGN-WEIGHT-01 |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S110, S111, S112 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Food gets stuck, or it is hard to swallow | အစာ တစ်နေတာ၊ ဒါမှမဟုတ် မျိုချရ ခက်တာ | urgent, within 2 weeks [S110] | throat outline with food stuck halfway |
+| 2 | A hoarse or croaky voice that does not go away | မပျောက်တဲ့ အသံဝင်တာ ဒါမှမဟုတ် အသံ အက်ကွဲတာ | 45+ urgent within 2 weeks; under 45 see a doctor soon [S110, S112] | person speaking with a broken sound line |
+| 3 | A lump in the neck that does not go away | မပျောက်တဲ့ လည်ပင်းက အဖု | urgent, within 2 weeks [S110] | hand on a lump at the side of the neck |
+| 4 | Losing weight, with heartburn, indigestion or pain in the upper belly | ရင်ပူတာ၊ အစာမကြေတာ ဒါမှမဟုတ် ဗိုက်အပေါ်ပိုင်း နာတာနဲ့အတူ ကိုယ်အလေးချိန် ကျတာ | 55+ urgent within 2 weeks [S110] | loose belt and a hand on the upper belly |
+| 5 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-BOWEL-01 — Blood in vomit or poo, change in poo
+| Field | Value |
+|---|---|
+| Area | Warning signs: stomach and bowel |
+| Purpose | signs |
+| English | What did you notice? Tick all that apply. |
+| Burmese | ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days; option 4 asks about a change that has not gone back to normal |
+| Suggested cadence | only after SIGN-SCREEN-01 option 11 or 12 |
+| Answer type | multiple choice (tick several); option 7 clears the others |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone; age thresholds from the profile: 40+, under 50 and 50+ for the NICE bowel rules [S110]. **Profile cirrhosis:** vomiting blood and black poo are emergencies in the NHS's own words [S116]. **Profile painkillers most days, stomach ulcer, or blood thinner:** NSAIDs can cause bleeding in the stomach [S075]; the same level |
+| Follow-up | — |
+| Organ links | Stomach: vomiting blood and black, tar-like poo are signs of bleeding in the stomach, for example from NSAID painkillers (strong) [S075]. Liver: in cirrhosis, the same signs are emergencies (strong) [S116]. Intestine: blood in the poo and a change in bowel habit are bowel-cancer referral signs (strong) [S110] |
+| What it can lead to | Bleeding in the stomach is a serious side effect of NSAID painkillers, more likely at high doses or with long use [S075]. Blood in the poo, or a change in bowel habit, can be a sign of bowel cancer; it has many other causes, and a doctor can arrange a simple stool test [S110] |
+| Warning rule | Options 1 and 2: **emergency now** (192: verify locally, needs a doctor's check [S114]). This level is the bank's mapping: the NHS gives "call 999" for vomiting blood or very dark or black poo only in people already diagnosed with cirrhosis [S116], lists these signs as stomach bleeding from NSAIDs [S075], and WHO says blood in vomit or poo after dengue fever needs care right away [S166]; no opened source gives the level for other adults (needs a doctor's check). Option 3: age 50+ **urgent, within 2 weeks**; under 50 with belly pain (option 6) or weight loss (SIGN-WEIGHT-01) **urgent, within 2 weeks** [S110]; under 50 on its own **see a doctor soon** (the bank's own: NICE gives no rule for it, needs a doctor's check); after a fever in the past week, it opens SIGN-FEVER-01 [S166]. Option 4: **see a doctor soon** and ask for a stool test (NICE: a change in bowel habit at any adult age, no duration given) [S110]; age 40+ with belly pain and weight loss **urgent, within 2 weeks** [S110]. Option 5: opens SIGN-LIVER-01 [S115] |
+| Replaces | — |
+| Overlaps tracker | 73, 74, 94, 98, 99 |
+| Confidence | needs a doctor's check |
+| Sources | S075, S110, S114, S115, S116, S166 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Vomiting blood | သွေးအန်တာ | emergency now (bank's mapping) [S075, S116, S166] | bowl with red vomit |
+| 2 | Poo that is black, sticky and like tar | မည်းပြီး ကတ္တရာလို စေးကပ်နေတဲ့ ဝမ်း | emergency now (bank's mapping) [S075, S116] | black, shiny stool shape |
+| 3 | Red blood in or on the poo | ဝမ်းထဲမှာ ဒါမှမဟုတ် ဝမ်းပေါ်မှာ သွေးနီ ပါတာ | by age, see the warning rule [S110] | toilet with a red drop |
+| 4 | My poo has changed and has not gone back to normal (looser, harder, more often or less often) | ဝမ်းသွားပုံ ပြောင်းလဲသွားပြီး ပုံမှန် ပြန်မဖြစ်တော့ပါ (ပိုပျော့တာ၊ ပိုမာတာ၊ ပိုခဏခဏ သွားရတာ ဒါမှမဟုတ် ပိုနည်းတာ) | see a doctor soon, stool test [S110] | calendar with arrows up and down next to a toilet |
+| 5 | Pale, clay-coloured poo | ဖျော့ဖျော့ မြေစေးရောင် ဝမ်း | opens SIGN-LIVER-01 [S115] | pale grey stool shape |
+| 6 | Belly pain together with any of the above | အပေါ်က တစ်ခုခုနဲ့အတူ ဗိုက်နာတာ | raises the level of option 3 under 50 and of option 4 at 40+ [S110] | hand on the belly |
+| 7 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-URINE-01 — Pee signs
+| Field | Value |
+|---|---|
+| Area | Warning signs: pee (bladder, kidney, prostate) |
+| Purpose | signs |
+| English | About your pee: tick everything that is true. |
+| Burmese | သင့်ရဲ့ ဆီးနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days, including now |
+| Suggested cadence | only after SIGN-SCREEN-01 option 13, 14, 15, 16 or 17 |
+| Answer type | multiple choice (tick several); option 10 clears the others |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone, with these versions. Option 1 for women carries "not during a period" (it may not be blood when it happens during a period, after eating beetroot, with some new medicines, or when the bleeding is from the bottom or the vagina [S123]). Option 5 men only (enlarged prostate, common over 50 [S125]). Option 6: men, and everyone as a kidney [S119] and diabetes [S126] sign; the profile's night-urination answer (0/1/2+) is the baseline, so the app compares, never re-asks. **Pain or burning (option 2):** the level depends on age, sex, pregnancy, diabetes and repeated infections, all known from the profile [S124]. **65 and over:** acute kidney injury (option 3) is more common [S122] |
+| Follow-up | — |
+| Organ links | Bladder: blood in the pee and repeated urine infections at 60+ are bladder-cancer referral signs; burning is a urine-infection sign (strong) [S110, S123, S124]. Kidney: blood in the pee can come from the kidney (cancer, stones); back pain under the ribs with fever can be a kidney infection; peeing much less can be acute kidney injury; foamy pee can be an early sign of protein leaking from the kidneys (strong for the NHS signs; moderate for foamy pee) [S110, S121, S122, S123, S124]. Prostate: weak flow, straining and getting up at night are signs of an enlarged prostate (strong) [S125] |
+| What it can lead to | Blood in the pee must be checked because it can be a sign of cancer, which may be easier to treat when found early; common causes are urine infections, kidney stones and an enlarged prostate [S123]. A urine infection can spread to the kidneys and lead to sepsis if not treated [S124]. Acute kidney injury is serious and can be life-threatening if not treated [S122]. An enlarged prostate is very common, is not caused by prostate cancer and does not raise its risk [S125] |
+| Warning rule | Option 9: **emergency now** (192: verify locally, needs a doctor's check [S124, S114]). Option 1: **urgent, today**, at any age, "even if there's only a small amount or you're not sure it's blood" [S123] (NICE adds a cancer referral at 45+ [S110]; the level is already urgent). Options 3 and 4: **urgent, today** [S122, S125]. Option 2: **urgent, today** if 65+, a man, diabetes or pregnant (profile), or with option 1 or 8, or not better within 2 days, or repeated urine infections (2 within 6 months or 3 within 12 months, from the profile or repeated check-ins) [S124]; women 18–64 who are not pregnant and have none of these: **see a doctor or health worker soon** (the NHS says "see a pharmacist"; the bank maps this to a doctor or health worker in Myanmar, needs a doctor's check) [S124]; 60+ with urine infections that keep coming back: also **see a doctor soon** for a bladder check (NICE non-urgent referral) [S110]. Options 5 and 6: **see a doctor soon** [S125]. Option 7: **see a doctor soon** and ask for a urine test (a patient organisation, not a guideline: reasonable) [S121]. Option 8 without option 2: a fever opens SIGN-FEVER-01; back pain alone has no level in the opened sources (keep watching; open question) |
+| Replaces | — |
+| Overlaps tracker | 49, 50, 51, 54, 127, 128, 130, 150 |
+| Confidence | strong source |
+| Sources | S110, S114, S119, S121, S122, S123, S124, S125, S126 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Blood in my pee: pink, red or dark brown | ဆီးထဲ သွေးပါတာ — ပန်းရောင်၊ အနီ ဒါမှမဟုတ် အညိုရင့် | urgent, today [S123] | three small cups: pink, red, dark brown |
+| 2 | Pain or burning when I pee | ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ | possible urine infection; level by group [S124] | toilet with a small flame |
+| 3 | Peeing much less than usual | ပုံမှန်ထက် ဆီး အများကြီး နည်းသွားတာ | urgent, today [S122] | almost empty cup |
+| 4 | I cannot pee at all | ဆီး လုံးဝ မသွားနိုင်တာ | urgent, today [S125] | empty cup with a cross |
+| 5 | (men) Weak flow, straining, or stopping and starting | (အမျိုးသားများ) ဆီးထွက်အား ပျော့တာ၊ ညှစ်ပြီး သွားရတာ ဒါမှမဟုတ် ရပ်လိုက် ပြန်ထွက်လိုက် ဖြစ်တာ | see a doctor soon [S125] | thin, broken stream |
+| 6 | Getting up at night to pee more often than before | ညဘက် ဆီးသွားဖို့ အရင်ကထက် ပိုခဏခဏ ထရတာ | see a doctor soon [S125, S119, S126] | bed with a moon and a toilet |
+| 7 | Foamy pee (lots of bubbles), again and again | ဆီးမှာ အမြှုပ်တွေ အများကြီး ထတာ၊ ခဏခဏ ဖြစ်တာ | see a doctor soon, urine test [S121] | cup with foam on top |
+| 8 | Fever or shivering, or pain in the back just under the ribs | ဖျားတာ ဒါမှမဟုတ် ချမ်းတုန်တာ၊ ဒါမှမဟုတ် နံရိုးအောက် ကျောဘက်မှာ နာတာ | with option 2: urgent, today (possible kidney infection) [S124] | thermometer; hand on the lower back |
+| 9 | Confused, very drowsy, or finding it hard to speak | စိတ်ရှုပ်ထွေးတာ၊ အရမ်း အိပ်ငိုက်တာ ဒါမှမဟုတ် စကားပြောရ ခက်တာ | emergency now [S124] | person looking dazed, red phone with 192 |
+| 10 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
