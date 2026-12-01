@@ -969,3 +969,186 @@ Mood is asked with two short validated screens: the **PHQ-2** (low mood) and the
 | 3 | More than half the days | ရက်ဝက်ကျော် | 2 [S087] | 14-day calendar with 9 days shaded |
 | 4 | Nearly every day | နေ့တိုင်းလိုလို | 3 [S087] | 14-day calendar with almost every day shaded |
 | — | Prefer not to answer (one button for the whole question) | မဖြေလိုပါ | no score | closed lock |
+
+## Warning signs
+
+This is a **short alarm screen**, not a per-organ list of symptoms (spec §4.7). One entry question, SIGN-SCREEN-01, shows the signs grouped by body area with a picture for each. Each ticked sign opens its follow-up entry (SIGN-STROKE-01, SIGN-CHEST-01, …), which asks only what the source needs to set the level: how long, how old the person is, whether it keeps coming back. The symptom-tracker questions (IDs 1–173) stay as they are; each entry lists the tracker questions it overlaps.
+
+**Levels.** Every `Warning rule` uses one of these levels, and the level is the one the cited source gives:
+
+- **Emergency now.** Shown at once, before the rest of the check-in, and before any follow-up question: "Call 192 for an ambulance now, or go to the nearest hospital now. Do not drive yourself." Burmese (the bank's own, to be checked like all Burmese here): "၁၉၂ ကို အခုချက်ချင်း ဖုန်းဆက်ပြီး လူနာတင်ယာဉ် ခေါ်ပါ၊ ဒါမှမဟုတ် အနီးဆုံး ဆေးရုံကို အခုပဲ သွားပါ။ ကိုယ်တိုင် ကား မမောင်းပါနဲ့။" **The number 192** comes only from a Government of Canada travel page (medical assistance 192, police 199, fire 191) [S114], not from a Myanmar source: **verify it locally; needs a doctor's check.** Medical services are limited outside Yangon [S114], so the message always adds "or go to the nearest hospital now" (the bank's own wording). The NHS's "do not drive yourself" is from S099 and S103.
+- **Urgent, today.** The NHS "ask for an urgent GP appointment or get help from NHS 111" level → "See a doctor, or go to a clinic or hospital, today."
+- **Urgent, within 2 weeks.** The NICE NG12 suspected-cancer signs → "See a doctor within 2 weeks, so they can arrange tests." In NG12, "urgent" means "before 2 weeks", and a suspected cancer pathway referral means a diagnosis or ruling out within 28 days [S111]. NG12 is written for doctors and its clock starts after a doctor's referral, so "see a doctor within 2 weeks" is the bank's translation for a self-report (needs a doctor's check). NG12 signs are never an emergency [S110, S111].
+- **See a doctor soon.** The NHS "see a GP" (non-urgent) level → "Book a visit with a doctor or health worker soon." The sources give no number of days.
+- **Keep watching.** No visit yet; the sign is asked again at the next check-in, and the person is told which change would raise the level.
+
+**Mapping to Myanmar.** Where the NHS says "see a pharmacist" or "go to a sexual health clinic", the bank says "a doctor or health worker", because Myanmar has no exact equivalent (bank's own, needs a doctor's check) [S124 note]. Ages come from the profile's birth year. **Age only raises a level, it never lowers it:** a sign below an NG12 age threshold is never called harmless, because the NHS pages give "see a GP" at any age (for example mouth signs [S112], blood in pee [S123], breast changes [S134]).
+
+**Wording.** Results say what a sign *can* mean and what to do: "this can be a sign of …; see a doctor …". Never "you have X", and never "this is nothing". The "What it can lead to" lines below are for the result screen and must keep that calm wording.
+
+**Silent conditions.** "No, all fine" is never shown as "you are healthy". Several serious conditions give no signs early, so this screen cannot find them: early chronic kidney disease [S119, S120], hepatitis B [S117] and early cirrhosis [S116], most sexually transmitted infections [S139, S140], the early signs of pre-eclampsia (high blood pressure and protein in the pee) [S150], and silent heart attacks, which are more common in older adults and people with diabetes [S105]. They are found by tests and by the trend measures (TREND entries: blood pressure, blood sugar, weight), and the results should suggest the tests the sources name.
+
+**Private signs.** Bleeding after sex, erection problems, and sores or discharge on the private parts are optional body signs, calmly worded, each with "Prefer not to answer" (spec §4.3, owner's decision). They ask about a sign in the body, never about sexual activity or partners. **Correction to the spec:** the spec cites NICE NG12 for bleeding after sex, but the current NG12 (2026) has no recommendation for bleeding after sex or between periods [S129]; these signs cite the NHS [S130, S131].
+
+### SIGN-SCREEN-01 — Warning signs: did you notice any of these?
+| Field | Value |
+|---|---|
+| Area | Warning signs (all body areas) |
+| Purpose | signs |
+| English | In the past 7 days, or right now, did you notice any of these? Tick all that apply. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ဒါမှမဟုတ် အခုလောလောဆယ်မှာ အောက်ပါ လက္ခဏာတွေထဲက တစ်ခုခုကို သတိထားမိပါသလား။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days, including right now |
+| Suggested cadence | weekly; the later design may also open it any time from an "I feel unwell" button |
+| Answer type | multiple choice (tick several), grouped by body area, one picture per option; option 32 clears the others. Options 26–31 sit in a separate, optional "private signs" panel that is closed until opened; option 31 skips that panel |
+| Range and unit | — |
+| Options | see table below. Each row names its follow-up entry and the level that follows from the tick alone; the follow-up may raise it |
+| Applies to | everyone 18+, with these limits from the profile: option 16 men only [S125]; option 24 only people whose profile lists insulin or diabetes tablets [S127]; option 25 women who are pregnant now (any week: most likely from 20 weeks, but it can happen at any point [S150]), and women whose pregnancy is not known (wording "if you are pregnant or gave birth in the last few weeks"; never silently assumed not pregnant, spec §4.6); the profile does not record a recent birth (open question); options 26–28 women; option 29 men; option 30 everyone. Option 8 (mouth) gets a "look in a mirror" prompt for people whose profile says they chew betel quid or smoke, now or in the past [S112, S047, S048] |
+| Follow-up | each ticked option opens the entry named in its row. Emergency rows (1, 2, 3, 5, 11) show the emergency message first; the follow-up comes after and may be skipped |
+| Organ links | given in each follow-up entry |
+| What it can lead to | Many of these signs are easier to treat when found early: a mini-stroke can be followed by a full stroke soon after [S100]; blood in the pee or bleeding after the menopause can be a sign of cancer, which may be easier to treat when found early [S123, S132]; early TB treatment helps recovery and stops it spreading to others [S107] |
+| Warning rule | Options 1, 2, 3, 5, 11: **emergency now** at once (192: verify locally, needs a doctor's check [S114]) [S099, S101, S103, S106; 11 is the bank's mapping, see SIGN-BOWEL-01]. Options 13, 15, 18: **urgent, today** [S123, S122, S125, S115]. Option 25: **urgent, get checked immediately** [S150]. All others: the level is set in the follow-up entry. Option 32: no warning; the result never says "you are healthy" and reminds the person that some conditions give no signs (see "Silent conditions" above) |
+| Replaces | 226 (chest-tightness part, now option 4; its headache, muscle tension, stomach discomfort and fatigue options have no alarm-sign source as single symptoms, and sleep problems are in ACT-SLEEP-02), 192 (in part: severe belly pain is asked where a source gives a level, SIGN-FEVER-01 and SIGN-SUGAR-01) |
+| Overlaps tracker | 1, 2, 4, 29, 44, 50, 73, 74, 98, 114, 115, 116, 127, 135, 136, 137, 138, 139, 151, 157, 160, 163, 166 |
+| Confidence | needs a doctor's check |
+| Sources | S047, S048, S081, S099, S100, S101, S102, S103, S104, S106, S107, S108, S110, S111, S112, S113, S114, S115, S116, S117, S119, S120, S121, S122, S123, S124, S125, S126, S127, S128, S129, S130, S131, S132, S133, S134, S135, S136, S139, S140, S150, S151, S166 |
+
+| # | Area | English | Burmese | Meaning, level, follow-up | Picture |
+|---|---|---|---|---|---|
+| 1 | Head and brain | Suddenly: one side of the face drooping, an arm or leg weak or numb, or speech slurred or confused | ရုတ်တရက် — မျက်နှာ တစ်ခြမ်း ရွဲ့ကျသွားတာ၊ လက် ဒါမှမဟုတ် ခြေထောက် တစ်ဖက် အားမရှိတာ ထုံတာ၊ ဒါမှမဟုတ် စကား ဝါးတာ ရှုပ်ထွေးတာ | stroke signs (FAST); emergency now, then SIGN-STROKE-01 [S099, S100, S101] | face with one side drooping; one arm dropping; speech bubble with jumbled letters |
+| 2 | Head and brain | Suddenly: lost balance or very dizzy, or trouble seeing with one or both eyes | ရုတ်တရက် — ဟန်ချက် ပျက်တာ ဒါမှမဟုတ် အရမ်း မူးတာ၊ ဒါမှမဟုတ် မျက်စိ တစ်ဖက် ဒါမှမဟုတ် နှစ်ဖက်လုံး မမြင်ရတာ ဝါးတာ | stroke signs (the B and E of BE-FAST); emergency now, then SIGN-STROKE-01 [S099, S101, S102] | person swaying, about to fall; an eye with half of it dark |
+| 3 | Head and brain | A sudden, very bad headache with no known cause | အကြောင်းရင်း မသိဘဲ ရုတ်တရက် ပြင်းပြင်းထန်ထန် ခေါင်းကိုက်တာ | stroke sign; emergency now, then SIGN-STROKE-01 [S099, S101]; if pregnant, also SIGN-PREG-01 [S150] | person holding the head, lightning mark |
+| 4 | Chest and breathing | Pain, pressure, tightness or discomfort in the chest | ရင်ဘတ် နာတာ၊ ဖိထားသလို ဖြစ်တာ၊ တင်းကျပ်တာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ | possible heart-attack sign; SIGN-CHEST-01 opens at once and its answers decide whether it is an emergency [S103, S104] | person with a hand pressed on the middle of the chest |
+| 5 | Chest and breathing | Very hard to breathe now (gasping, choking, cannot get words out), or lips blue or grey | အခု အသက်ရှူရ အရမ်းခက်တာ (အသက်ရှူမဝ၊ လည်ချောင်းဆို့သလို၊ စကား မပြောနိုင်)၊ ဒါမှမဟုတ် နှုတ်ခမ်း ပြာတာ မီးခိုးရောင် ဖြစ်တာ | emergency now, then SIGN-BREATH-01 [S103, S106] | person gasping, blue lips |
+| 6 | Chest and breathing | Out of breath when lying down or with everyday activities, or more out of breath than usual | လှဲလိုက်ရင် ဒါမှမဟုတ် နေ့စဉ် လုပ်ရိုးလုပ်စဉ်တွေ လုပ်ရင် မောတာ၊ ဒါမှမဟုတ် ပုံမှန်ထက် ပိုမောတာ | SIGN-BREATH-01 (urgent, today) [S103, S106] | person propped up on pillows, breathing hard |
+| 7 | Chest and breathing | A cough for 2 weeks or more, or coughing up blood | ၂ ပတ် ဒါမှမဟုတ် အဲဒီထက် ပိုကြာတဲ့ ချောင်းဆိုး၊ ဒါမှမဟုတ် ချောင်းဆိုးရင် သွေးပါတာ | SIGN-COUGH-01 [S107, S108, S110] | person coughing, a calendar with 2 weeks marked, a drop of blood on a cloth |
+| 8 | Mouth, throat and neck | A mouth sore (ulcer), a red or white patch, or a lump in the mouth or on the lip; or the mouth is harder to open | ပါးစပ်ထဲ အနာ၊ အနီကွက် ဒါမှမဟုတ် အဖြူကွက်၊ ပါးစပ်ထဲ ဒါမှမဟုတ် နှုတ်ခမ်းပေါ်မှာ အဖု၊ ဒါမှမဟုတ် ပါးစပ် ဟရ ခက်လာတာ | SIGN-MOUTH-01 [S110, S112, S113] | open mouth with a small red-and-white patch inside the cheek |
+| 9 | Mouth, throat and neck | Bleeding or swollen gums | သွားဖုံး သွေးထွက်တာ ဒါမှမဟုတ် ရောင်တာ | SIGN-MOUTH-01 [S081] | gums with a red drop |
+| 10 | Mouth, throat and neck | Trouble swallowing, a hoarse voice that does not go away, or a lump in the neck | မျိုချရ ခက်တာ၊ မပျောက်တဲ့ အသံဝင်တာ၊ ဒါမှမဟုတ် လည်ပင်းမှာ အဖု | SIGN-THROAT-01 [S110, S112] | throat outline with food stuck; hand on a lump in the neck |
+| 11 | Stomach and poo | Vomiting blood, or poo that is black, sticky and like tar | သွေးအန်တာ၊ ဒါမှမဟုတ် မည်းပြီး ကတ္တရာလို စေးကပ်တဲ့ ဝမ်း | emergency now (bank's mapping), then SIGN-BOWEL-01 [S075, S116, S166] | bowl with red vomit; black stool shape |
+| 12 | Stomach and poo | Blood in the poo, or poo habits changed and not back to normal | ဝမ်းထဲ သွေးပါတာ၊ ဒါမှမဟုတ် ဝမ်းသွားပုံ ပြောင်းပြီး ပုံမှန် ပြန်မဖြစ်တာ | SIGN-BOWEL-01 [S110] | toilet with a red drop; calendar with arrows |
+| 13 | Pee | Blood in the pee (pink, red or dark brown) | ဆီးထဲ သွေးပါတာ (ပန်းရောင်၊ အနီ ဒါမှမဟုတ် အညိုရင့်) | urgent, today, then SIGN-URINE-01 [S123] | three small cups: pink, red, dark brown |
+| 14 | Pee | Pain or burning when peeing | ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ | SIGN-URINE-01 [S124] | toilet with a small flame |
+| 15 | Pee | Peeing much less than usual, or cannot pee at all | ပုံမှန်ထက် ဆီး အများကြီး နည်းတာ၊ ဒါမှမဟုတ် ဆီး လုံးဝ မသွားနိုင်တာ | urgent, today, then SIGN-URINE-01 [S122, S125] | an almost empty cup |
+| 16 | Pee | (men) Weak flow, straining, or getting up at night to pee more than before | (အမျိုးသားများ) ဆီးထွက်အား ပျော့တာ၊ ညှစ်ပြီး သွားရတာ၊ ဒါမှမဟုတ် ညဘက် ဆီးသွားဖို့ အရင်ကထက် ပိုထရတာ | SIGN-URINE-01 [S125] | thin, weak stream; bed with a moon and a toilet |
+| 17 | Pee | Foamy pee, again and again | ဆီးမှာ အမြှုပ်တွေ ခဏခဏ ထတာ | SIGN-URINE-01 [S121] | cup of pee with foam on top, like a freshly poured soft drink |
+| 18 | Eyes, skin and swelling | The whites of the eyes, or the skin, look yellow | မျက်လုံးအဖြူသား ဒါမှမဟုတ် အသားအရေ ဝါနေတာ | urgent, today, then SIGN-LIVER-01 [S115] | eye with a yellow white part |
+| 19 | Eyes, skin and swelling | Swelling of the feet, ankles, legs, hands, belly or face | ခြေထောက်၊ ခြေချင်းဝတ်၊ ခြေသလုံး၊ လက်၊ ဗိုက် ဒါမှမဟုတ် မျက်နှာ ရောင်တာ | SIGN-SWELL-01 [S106, S119, S121] | swollen ankle with a finger dent |
+| 20 | Whole body | Lost weight without trying, or lost appetite | ကြိုးစားတာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျတာ၊ ဒါမှမဟုတ် အစားအသောက် ပျက်တာ | SIGN-WEIGHT-01 [S107, S110] | loose belt; an untouched plate |
+| 21 | Whole body | Very thirsty all the time, peeing a lot, very tired | အမြဲ အရမ်း ရေငတ်တာ၊ ဆီး ခဏခဏ သွားတာ၊ အရမ်း ပင်ပန်းတာ | SIGN-SUGAR-01 [S126, S128] | person drinking a big glass; toilet; tired face |
+| 22 | Whole body | A fever (feeling hot and shivery, or a high temperature) | ဖျားတာ (ကိုယ် ပူပြီး ချမ်းတုန်တာ ဒါမှမဟုတ် ကိုယ်အပူချိန် မြင့်တာ) | SIGN-FEVER-01 [S166] | thermometer; person under a blanket |
+| 23 | Whole body | After being in the heat: headache, dizziness, feeling sick, very weak, confused or fainting | အပူထဲမှာ နေပြီးနောက် — ခေါင်းကိုက်တာ၊ မူးတာ၊ ပျို့တာ၊ အရမ်း အားမရှိတာ၊ စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် သတိလစ်တာ | SIGN-HEAT-01; if confused or fainted, emergency now at once [S084] | person sitting down under a hot sun, sweating |
+| 24 | Whole body | (people on insulin or diabetes tablets) Low blood sugar: shaking, sweating, very hungry or confused | (အင်ဆူလင် ဒါမှမဟုတ် ဆီးချိုဆေးပြား သုံးသူများ) သွေးချို ကျတာ — တုန်တာ၊ ချွေးထွက်တာ၊ အရမ်း ဗိုက်ဆာတာ ဒါမှမဟုတ် စိတ်ရှုပ်ထွေးတာ | SIGN-SUGAR-02 [S127] | shaking hand next to a sugar meter and a sweet |
+| 25 | Pregnancy | (pregnant, or gave birth in the last few weeks) A severe headache, trouble seeing, pain below the ribs, or sudden swelling of the face, hands or feet | (ကိုယ်ဝန်ရှိနေသူ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း မွေးဖွားထားသူ) ပြင်းထန်တဲ့ ခေါင်းကိုက်တာ၊ အမြင် ပြဿနာ၊ နံရိုးအောက်မှာ နာတာ ဒါမှမဟုတ် မျက်နှာ၊ လက်၊ ခြေထောက် ရုတ်တရက် ရောင်တာ | urgent, get checked immediately, then SIGN-PREG-01 [S150, S151] | pregnant woman holding her head; a swollen hand |
+| 26 | Private signs (optional) | (women) Unusual bleeding from the vagina: after the menopause, between periods, after sex, or very heavy periods | (အမျိုးသမီးများ) မိန်းမကိုယ်က ပုံမှန်မဟုတ်တဲ့ သွေးဆင်းတာ — သွေးဆုံးပြီးနောက်၊ ရာသီကြားရက်မှာ၊ လိင်ဆက်ဆံပြီးနောက် ဒါမှမဟုတ် ရာသီသွေး အရမ်းများတာ | SIGN-WOMEN-01 [S130, S131, S132, S133] | calendar with a red drop on an unusual day |
+| 27 | Private signs (optional) | (women) A lump or other change in a breast or armpit | (အမျိုးသမီးများ) ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ အဖု ဒါမှမဟုတ် တခြား ပြောင်းလဲမှု | SIGN-BREAST-01 [S129, S134] | simple outline of a breast with a small dot |
+| 28 | Private signs (optional) | (women) Bloating, feeling full quickly, or lower belly pain on most days | (အမျိုးသမီးများ) ရက်တော်တော်များများမှာ ဗိုက်ပွတာ၊ မြန်မြန် ဗိုက်ပြည့်တာ ဒါမှမဟုတ် ဗိုက်အောက်ပိုင်း နာတာ | SIGN-WOMEN-02 [S129] | belly outline with a round swelling |
+| 29 | Private signs (optional) | (men) Trouble getting or keeping an erection, again and again | (အမျိုးသားများ) လိင်တံ မတောင်တာ ဒါမှမဟုတ် ကြာကြာ မတောင်နိုင်တာ ခဏခဏ ဖြစ်တာ | SIGN-MEN-01 [S135, S136] | heart symbol with a blood-vessel line (no body picture) |
+| 30 | Private signs (optional) | Sores, blisters, warts or lumps on or around the private parts, or unusual discharge | လိင်အင်္ဂါ တစ်ဝိုက်မှာ အနာ၊ အရည်ကြည်ဖု၊ ကြွက်နို့ ဒါမှမဟုတ် အဖု၊ ဒါမှမဟုတ် ပုံမှန်မဟုတ်တဲ့ အရည်ထွက်တာ | SIGN-GENITAL-01 [S139, S140] | simple shield icon (no body picture) |
+| 31 | Private signs (optional) | Prefer not to answer the private questions | ကိုယ်ရေးကိုယ်တာ မေးခွန်းတွေကို မဖြေလိုပါ | skips options 26–30; stores nothing | closed lock |
+| 32 | — | No, all fine | မရှိပါ၊ အားလုံး အဆင်ပြေပါတယ် | no sign noticed; never read as "healthy" (see "Silent conditions") | green tick |
+
+### SIGN-STROKE-01 — Stroke signs: when did they start
+| Field | Value |
+|---|---|
+| Area | Warning signs: head and brain (stroke) |
+| Purpose | signs |
+| English | When did this start? Please answer even if it has already gone away. |
+| Burmese | ဒီလက္ခဏာ ဘယ်တုန်းက စဖြစ်ခဲ့ပါသလဲ။ အခု ပျောက်သွားပြီ ဆိုရင်တောင် ဖြေပေးပါ။ (needs a native speaker's check) |
+| Time window | from right now back to the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 1, 2 or 3 |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. No age threshold: a stroke "is more likely to happen if you're older, but it can happen at any age" [S099]. Profile "stroke or mini-stroke": the same rule, never a lower level |
+| Follow-up | — |
+| Organ links | Brain: these are signs of a stroke or mini-stroke (TIA) (strong) [S099, S100, S101]. Blood Vessels: a TIA is caused by a short break in the blood supply to part of the brain (strong) [S100] |
+| What it can lead to | A mini-stroke (TIA) gets better by itself within 24 hours, but it is a warning sign that a full stroke may follow soon [S100]. Stroke signs can stop after a short time, so people may think they are fine; they still need medical help straight away [S099]. In one US hospital study, adding the balance and eye signs to FAST cut the share of strokes missed from 14.1% to 4.4% [S102] |
+| Warning rule | Options 1, 2 and 5: **emergency now**: call 192 or go to the nearest hospital now, do not drive yourself, and note the time the signs started (192: verify locally, needs a doctor's check [S114]) [S099, S100, S101]. Option 3: **urgent, today** ("make an urgent appointment with a GP") [S100]. Option 4: keep watching; any new sign is an emergency again [S099]. Option 5 is the bank's own safe choice: the sources give no level for an unknown time, but a TIA cannot be told apart from a stroke in the early stages [S100] (needs a doctor's check) |
+| Replaces | — |
+| Overlaps tracker | 20, 22, 23, 135, 136, 137, 138, 139 |
+| Confidence | strong source |
+| Sources | S099, S100, S101, S102, S114 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | It is happening now | အခု ဖြစ်နေတုန်းပါ | emergency now [S099, S101] | clock showing "now", red phone with 192 |
+| 2 | It started in the last 24 hours, even if it has gone now | လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း စဖြစ်ခဲ့ပါတယ် (အခု ပျောက်သွားပြီ ဆိုရင်တောင်) | emergency now: signs in the last 24 hours, "even if they've now stopped" [S099, S100] | 24-hour clock, red phone with 192 |
+| 3 | More than 24 hours ago; it went away and I did not see a doctor | ၂၄ နာရီထက် ပိုကြာခဲ့ပြီ၊ ပျောက်သွားပေမယ့် ဆရာဝန် မပြရသေးပါ | urgent, today [S100] | calendar, doctor with a clock |
+| 4 | More than 24 hours ago, and a doctor has checked me | ၂၄ နာရီထက် ပိုကြာခဲ့ပြီ၊ ဆရာဝန် ပြပြီးပါပြီ | keep watching; follow the doctor's advice [S099] | doctor with a tick |
+| 5 | I'm not sure | မသေချာပါ | treated as option 2 (bank's own safe choice) | question mark, red phone with 192 |
+
+### SIGN-CHEST-01 — Chest pain or discomfort
+| Field | Value |
+|---|---|
+| Area | Warning signs: chest (heart attack) |
+| Purpose | signs |
+| English | Is the chest pain or discomfort happening now, or did it happen in the last few hours? Then tick everything that is true about it. |
+| Burmese | ရင်ဘတ် နာတာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ အခု ဖြစ်နေတုန်းလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း ဖြစ်ခဲ့တာလား။ ပြီးရင် ဒီနာကျင်မှုနဲ့ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | now or the last few hours (part A); earlier in the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 4 |
+| Answer type | single choice (part A), then multiple choice (part B); option B9 clears the others |
+| Range and unit | — |
+| Options | see tables below |
+| Applies to | everyone; no age threshold in the sources. **Women, older adults and people with diabetes (profile):** heart-attack signs can be different or mild; women more often have unusual tiredness and nausea or vomiting [S104], older adults more often breathlessness at rest or with little activity [S105], and silent or very mild heart attacks are more common in older adults and in people with diabetes [S105] (no numeric age is given). For these users the result adds: "Heart-attack signs can be mild and come and go. If you feel unusually tired, short of breath or sick and something feels wrong, call 192 even if you are not sure" [S105] |
+| Follow-up | — |
+| Organ links | Heart: these are signs of a heart attack (strong) [S103, S104, S105] |
+| What it can lead to | A heart attack is an emergency [S103, S104]. Its symptoms can start slowly, be mild, and come and go over several hours [S105]. Things that raise the risk: smoking, high blood pressure, high cholesterol, a close relative who had a heart attack, diabetes and being overweight [S103] |
+| Warning rule | **Emergency now** (192: verify locally, needs a doctor's check [S114]) when part A is option A1 and part B includes B1, B2, B3, B4 or B5 [S103, S104, S105]. **Urgent, today** when A1 with B6 or B7 only [S103]. A1 with only B8 or B9: **urgent, today**, plus "call 192 if it gets worse or if you are not sure": NHLBI says to call "even if you are not sure that you're having a heart attack" [S105] (this level is the bank's own mapping, needs a doctor's check). A2 (pain earlier in the week, now gone): **urgent, today**, and emergency now if it comes back (CDC: discomfort "that goes away and comes back" [S104]); no source gives a level for chest pain that has fully gone, so this is the bank's own (needs a doctor's check). The NHS also says to take a 300 mg aspirin while waiting if not allergic [S103]; the app does not show this until a doctor approves it (bleeding and allergy risk; open question) |
+| Replaces | 226 (chest-tightness option) |
+| Overlaps tracker | 1, 3, 6, 7, 11, 132, 134, 156 |
+| Confidence | strong source |
+| Sources | S103, S104, S105, S114 |
+
+Part A: when
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Now, or in the last few hours | အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း | part B decides the level | clock showing "now" |
+| A2 | Earlier this week, and it has gone | ဒီအပတ်ထဲ စောစောက ဖြစ်ခဲ့ပြီး အခု ပျောက်သွားပါပြီ | urgent, today (bank's own) | calendar with a past day circled |
+
+Part B: what is true about it
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | It feels tight, heavy, squeezing, or like pressure | တင်းကျပ်တာ၊ လေးလံတာ၊ ညှစ်ထားသလို ဒါမှမဟုတ် ဖိထားသလို ခံစားရပါတယ် | heart-attack sign; emergency now [S103, S104] | chest with a squeezing hand |
+| B2 | The pain spreads to the arm, shoulder, neck, jaw or back | နာတာက လက်မောင်း၊ ပခုံး၊ လည်ပင်း၊ မေးရိုး ဒါမှမဟုတ် ကျောဘက်ကို ပျံ့သွားပါတယ် | emergency now [S103, S104] | body outline with arrows from the chest to the arm and jaw |
+| B3 | It lasts more than a few minutes, or goes away and comes back | မိနစ်အနည်းငယ်ထက် ပိုကြာပါတယ်၊ ဒါမှမဟုတ် ပျောက်သွားပြီး ပြန်ဖြစ်ပါတယ် | emergency now [S104] | clock with a loop arrow |
+| B4 | Very hard to breathe, gasping, or cannot get words out | အသက်ရှူရ အရမ်းခက်တယ်၊ အသက်ရှူမဝ ဖြစ်တယ်၊ ဒါမှမဟုတ် စကား မပြောနိုင်ဘူး | emergency now [S103] | person gasping |
+| B5 | Cold sweat, feeling weak, light-headed or faint | ချွေးအေးတွေ ထွက်တယ်၊ အားမရှိဘူး၊ မူးဝေတယ် ဒါမှမဟုတ် မေ့လဲမလို ဖြစ်တယ် | heart-attack sign with chest discomfort; emergency now [S104, S105] | person sweating, about to faint |
+| B6 | Feeling sick or vomiting | ပျို့တယ် ဒါမှမဟုတ် အန်တယ် | urgent, today [S103]; more common in women [S104] | person feeling sick |
+| B7 | Heart racing, very slow, skipping or fluttering | နှလုံးခုန်တာ အရမ်းမြန်တာ၊ အရမ်းနှေးတာ၊ ကျော်သွားသလို ဒါမှမဟုတ် တဖျပ်ဖျပ် ဖြစ်တာ | urgent, today [S103] | heart with jagged lines |
+| B8 | Burning, full or bloated, like indigestion | အစာမကြေသလို ရင်ပူတာ၊ ပြည့်တင်းတာ ဒါမှမဟုတ် ဗိုက်ပွတာ | can also be a heart-attack symptom [S103]; see the warning rule | chest with a small flame |
+| B9 | None of these | ဒါတွေ တစ်ခုမှ မဟုတ်ပါ | see the warning rule | — |
+
+### SIGN-BREATH-01 — Breathlessness and heart-failure signs
+| Field | Value |
+|---|---|
+| Area | Warning signs: chest and breathing (heart failure) |
+| Purpose | signs |
+| English | About your breathing: tick everything that is true. |
+| Burmese | သင့်ရဲ့ အသက်ရှူပုံနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | right now and the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 5 or 6 |
+| Answer type | multiple choice (tick several); option 8 clears the others |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone; no age threshold in S106. **Heart failure in the profile:** the same levels; the NHS also lists sudden weight gain as urgent [S106], which the TREND weight entry should flag, but no source gives a number of kilograms (open question). **Older adults:** breathlessness at rest or with little activity can also be a heart-attack sign [S105]; if any chest discomfort, sweating or sickness comes with it, SIGN-CHEST-01 opens. **Asthma or COPD in the profile:** the same levels (no source gives different ones) |
+| Follow-up | — |
+| Organ links | Heart: these are signs of heart failure (strong) [S106] |
+| What it can lead to | Heart-failure symptoms include being out of breath with everyday activities or when lying down, feeling very tired or light-headed, swelling of the feet, ankles, legs or belly, sudden weight gain, coughing at night and frothy pink phlegm [S106] |
+| Warning rule | Options 1, 2: **emergency now** (192: verify locally, needs a doctor's check [S114]) [S103, S106]. Options 3, 4, 5, 6: **urgent, today** [S103, S106]. Option 7: **see a doctor soon** (any heart-failure symptom) [S106]; a cough of 2 weeks or more also opens SIGN-COUGH-01. Option 8 after ticking SIGN-SCREEN-01 option 6: **see a doctor soon** [S106] |
+| Replaces | — |
+| Overlaps tracker | 2, 12, 32, 33, 34, 42, 133 |
+| Confidence | strong source |
+| Sources | S103, S105, S106, S114 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Very hard to breathe now: gasping, choking, or cannot get words out | အခု အသက်ရှူရ အရမ်းခက်နေတယ် — အသက်ရှူမဝ၊ လည်ချောင်းဆို့သလို ဒါမှမဟုတ် စကား မပြောနိုင်ဘူး | emergency now [S103, S106] | person gasping, hand at the throat |
+| 2 | Lips or skin look blue, grey or pale | နှုတ်ခမ်း ဒါမှမဟုတ် အသားအရေ ပြာနေတာ၊ မီးခိုးရောင် ဒါမှမဟုတ် ဖြူဖျော့ ဖြစ်နေတာ | emergency now [S103, S106] | face with blue-grey lips |
+| 3 | Out of breath when lying down | လှဲလိုက်ရင် အသက်ရှူ ကျပ်တယ် | urgent, today [S106] | person propped up on several pillows |
+| 4 | Out of breath with everyday activities, such as walking around the house or getting dressed | အိမ်ထဲ လမ်းလျှောက်တာ၊ အဝတ်လဲတာလို နေ့စဉ် လုပ်ရိုးလုပ်စဉ်တွေမှာတောင် မောတယ် | urgent, today [S106] | person stopping to breathe while getting dressed |
+| 5 | Suddenly more out of breath than usual | ပုံမှန်ထက် ရုတ်တရက် ပိုမောလာတယ် | urgent, today [S103] | person breathing hard, upward arrow |
+| 6 | Coughing up frothy pink phlegm | အမြှုပ်ထနေတဲ့ ပန်းရောင် သလိပ် ချောင်းဆိုးထွက်တယ် | urgent, today [S106] | cloth with pink froth |
+| 7 | Coughing at night | ညဘက် ချောင်းဆိုးတယ် | see a doctor soon [S106] | person coughing in bed, moon |
+| 8 | None of these | ဒါတွေ တစ်ခုမှ မဟုတ်ပါ | see the warning rule | — |
