@@ -1327,3 +1327,164 @@ Part B: other signs
 | 8 | Fever or shivering, or pain in the back just under the ribs | ဖျားတာ ဒါမှမဟုတ် ချမ်းတုန်တာ၊ ဒါမှမဟုတ် နံရိုးအောက် ကျောဘက်မှာ နာတာ | with option 2: urgent, today (possible kidney infection) [S124] | thermometer; hand on the lower back |
 | 9 | Confused, very drowsy, or finding it hard to speak | စိတ်ရှုပ်ထွေးတာ၊ အရမ်း အိပ်ငိုက်တာ ဒါမှမဟုတ် စကားပြောရ ခက်တာ | emergency now [S124] | person looking dazed, red phone with 192 |
 | 10 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-LIVER-01 — Yellow eyes or skin (jaundice)
+| Field | Value |
+|---|---|
+| Area | Warning signs: eyes and skin (liver) |
+| Purpose | signs |
+| English | Look at the white part of your eyes in daylight. Tick everything that is true. |
+| Burmese | နေ့အလင်းရောင်မှာ မျက်လုံးအဖြူသားကို ကြည့်ပါ။ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | right now and the past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 18, or SIGN-BOWEL-01 option 5 |
+| Answer type | multiple choice (tick several); option 8 clears the others |
+| Range and unit | — |
+| Options | see table below. On brown skin, yellow skin is harder to see, but the whites of the eyes look yellow [S115], hence the eye picture first |
+| Applies to | everyone; no age threshold for the urgent level [S115]. Age 40+: NICE also lists jaundice as a pancreatic-cancer referral sign [S110] (the level is already urgent). **Profile cirrhosis, fatty liver, or hepatitis B or C:** the NHS lists for people with cirrhosis: yellow eyes or skin, more breathless, swollen belly or legs → urgent; vomiting blood, very dark or black poo, sudden confusion or slurred speech → emergency [S116] |
+| Follow-up | — |
+| Organ links | Liver: yellow eyes or skin can be a sign of liver disease (strong) [S115, S116, S117]. Pancreas: at 40+, jaundice is a pancreatic-cancer referral sign (strong) [S110] |
+| What it can lead to | Yellow eyes or skin can be a sign of something serious, such as liver disease, and need urgent medical help [S115]. **Liver damage is often silent:** many people with cirrhosis have no symptoms early on [S116], and most people newly infected with hepatitis B have no symptoms [S117]; hepatitis B can become long-lasting and lead to cirrhosis and liver cancer [S117]. In Myanmar's 2015 national survey, 6.5% of the general population had hepatitis B [S118]. So a "no" here says nothing about liver health: the result suggests a hepatitis B blood test for anyone whose profile does not show one (the profile records hepatitis B status and vaccine) |
+| Warning rule | Options 1 and 2: **urgent, today** [S115]. Option 7: **emergency now** (sudden confusion or slurred speech is an emergency in cirrhosis [S116] and a stroke sign [S099]) (192: verify locally, needs a doctor's check [S114]). Options 3, 4, 5 without yellow eyes or skin: keep watching and look at the eyes again tomorrow (no opened source gives a level for these signs alone; needs a doctor's check); dark pee can also mean not drinking enough [S010]. Option 6 opens SIGN-SWELL-01 |
+| Replaces | 182 (pale, clay-coloured poo, now a companion sign of jaundice) |
+| Overlaps tracker | 43, 44, 116 |
+| Confidence | strong source |
+| Sources | S010, S099, S110, S114, S115, S116, S117, S118 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | The white part of my eyes looks yellow | မျက်လုံးအဖြူသား ဝါနေတယ် | urgent, today [S115] | eye with a yellow white part, next to a normal eye |
+| 2 | My skin looks yellow | အသားအရေ ဝါနေတယ် | urgent, today [S115] | hand with yellow-tinted skin |
+| 3 | My pee is darker than usual | ဆီး ပုံမှန်ထက် ပိုရင့်တယ် | companion sign [S115, S117] | cup of dark brown pee |
+| 4 | My poo is paler than usual | ဝမ်း ပုံမှန်ထက် ပိုဖျော့တယ် | companion sign [S115] | pale grey stool shape |
+| 5 | Itchy skin | အရေပြား ယားတယ် | companion sign [S115] | hand scratching an arm |
+| 6 | My belly is getting bigger or swollen | ဗိုက် ကြီးလာတာ ဒါမှမဟုတ် ရောင်လာတာ | opens SIGN-SWELL-01 [S116] | swollen belly outline |
+| 7 | Sudden confusion or slurred speech | ရုတ်တရက် စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် စကား ဝါးတာ | emergency now [S116, S099] | person looking dazed, red phone with 192 |
+| 8 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-SWELL-01 — Swelling
+| Field | Value |
+|---|---|
+| Area | Warning signs: swelling (kidney, heart, liver, pregnancy) |
+| Purpose | signs |
+| English | Where is the swelling? Tick all that apply. |
+| Burmese | ဘယ်နေရာတွေမှာ ရောင်နေပါသလဲ။ ရောင်နေတဲ့ နေရာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | only after SIGN-SCREEN-01 option 19, or SIGN-LIVER-01 option 6 |
+| Answer type | multiple choice (tick several), then one follow-up single choice; option 6 clears the others |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. Option 5 only for women who are pregnant (profile), whose pregnancy is unknown, or who gave birth in the last few weeks [S150]. **Profile heart failure:** sudden weight gain is urgent [S106]. **Profile cirrhosis:** a swollen belly, legs, ankles or feet is urgent [S116]. **Profile chronic kidney disease, high blood pressure or diabetes:** the result adds the kidney-test suggestion below [S119, S121] |
+| Follow-up | "Have you put on weight quickly in the last few days?" / "ပြီးခဲ့တဲ့ ရက်အနည်းငယ်အတွင်း ကိုယ်အလေးချိန် မြန်မြန် တက်လာပါသလား။" Options: Yes (တက်လာပါတယ်); No (မတက်ပါ); I don't know (မသိပါ). "Yes" → urgent, today [S106]. No source gives a number of kilograms (open question); the TREND weight entry can show the change. Picture: scale with an up arrow |
+| Organ links | Kidney: swollen ankles, feet or hands and puffy eyes on waking can be signs of kidney disease (moderate) [S119, S121]. Heart: swelling of the feet, ankles, legs or belly can be a sign of heart failure (strong) [S106]. Liver: a swollen belly, legs or ankles can be a sign of cirrhosis (moderate) [S116, S121]. Uterus and Blood Vessels: sudden swelling of the face, hands or feet in pregnancy or after birth can be a sign of pre-eclampsia (strong) [S150] |
+| What it can lead to | Swelling in the legs can be caused by heart, liver or kidney problems, so it is important to get checked [S121]. NSAID painkillers can cause kidney problems with swelling of the ankles, feet or hands [S075]. **Kidney disease is often silent:** it usually causes no symptoms early and is often found only by a routine blood or urine test [S119]; in the US as many as 9 in 10 adults with it don't know [S120]. People with high blood pressure or diabetes may be advised to have regular tests [S119]; the result suggests a blood and urine test to them, and the TREND blood-pressure and blood-sugar entries carry this risk |
+| Warning rule | Option 5: **urgent, get checked immediately**; opens SIGN-PREG-01 [S150]. Follow-up "Yes" (quick weight gain): **urgent, today** [S106]. Option 1 with SIGN-BREATH-01 option 3 or 4: **urgent, today** [S106]. Option 4 with profile cirrhosis: **urgent, today** [S116]. Options 1, 2, 3, 4 otherwise: **see a doctor soon** [S106, S119, S121]; for option 3 the result adds "ask for a urine test" [S121]. Option 4 without cirrhosis in the profile: see a doctor soon is the bank's own level (needs a doctor's check) |
+| Replaces | — |
+| Overlaps tracker | 4, 52, 53, 100, 123 |
+| Confidence | reasonable |
+| Sources | S075, S106, S116, S119, S120, S121, S150 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Feet, ankles or legs | ခြေထောက်၊ ခြေချင်းဝတ် ဒါမှမဟုတ် ခြေသလုံး | see a doctor soon; urgent with breathlessness [S106, S119, S121] | swollen ankle with a finger dent |
+| 2 | Hands | လက် | see a doctor soon [S119] | puffy hand with a tight ring |
+| 3 | Around the eyes when I wake up | မနက် နိုးလာရင် မျက်လုံးတစ်ဝိုက် ဖောင်းနေတာ | see a doctor soon, urine test [S121] | face with puffy eyes, sunrise |
+| 4 | My belly is getting bigger or swollen | ဗိုက် ကြီးလာတာ ဒါမှမဟုတ် ရောင်လာတာ | see a doctor soon; urgent with cirrhosis [S116] | swollen belly outline |
+| 5 | (pregnant or recently gave birth) Face, hands or feet swelled up suddenly | (ကိုယ်ဝန်ရှိနေသူ ဒါမှမဟုတ် မကြာသေးခင်က မွေးဖွားထားသူ) မျက်နှာ၊ လက် ဒါမှမဟုတ် ခြေထောက် ရုတ်တရက် ရောင်လာတာ | urgent, get checked immediately [S150] | pregnant woman with a swollen face and hands |
+| 6 | I'm not sure | မသေချာပါ | asked again next week | question mark |
+
+### SIGN-WEIGHT-01 — Weight loss or loss of appetite without trying
+| Field | Value |
+|---|---|
+| Area | Warning signs: whole body |
+| Purpose | signs, trend |
+| English | About your weight and appetite: tick everything that is true. |
+| Burmese | သင့်ရဲ့ ကိုယ်အလေးချိန်နဲ့ စားချင်စိတ်နဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | the past 6 months (the NICE window [S110]) |
+| Suggested cadence | only after SIGN-SCREEN-01 option 20; the TREND weight entry can also open it when it sees a fall |
+| Answer type | multiple choice (tick several), then a number follow-up; option 3 clears the others |
+| Range and unit | follow-up: weight lost 0–30 kg, step 0.5, and over how many months 1–6, step 1; each with an "I don't know" button |
+| Options | see table below |
+| Applies to | everyone, by age from the profile. **60 and over:** NICE's weight-loss rule (more than 5% in 6 months) [S110]; the committee says it does not apply to ages 18–59 [S110]. **Pregnant (profile):** no source on weight loss in pregnancy was opened; the result says "tell the health worker who looks after your pregnancy" (bank's own) |
+| Follow-up | If option 1: "About how many kilograms have you lost, and over how many months?" / "ကိုယ်အလေးချိန် ဘယ်နှကီလိုလောက် ကျသွားပြီး ဘယ်နှလအတွင်း ကျသွားတာလဲ။" The app works out the percentage from the profile weight, or uses the TREND weight entries when they exist. Picture: scale with a down arrow, calendar |
+| Organ links | Unexplained weight loss can be a sign of several cancers (colorectal, gastro-oesophageal, lung, prostate, pancreatic and urological) [S110]: Intestine, Stomach, Lungs, Prostate, Pancreas, Bladder, Kidney (weak: the sign points to no single organ). Lungs: weight loss is a TB sign (strong) [S107]. Pancreas: losing weight without trying is a diabetes sign (strong) [S126] |
+| What it can lead to | Losing weight without trying can be a sign of TB [S107], diabetes [S126], mouth cancer [S112] and, from age 60, several other cancers [S110]. It has many causes; a doctor can find out why |
+| Warning rule | Option 1, age 60+, more than 5% of body weight in 6 months or less: **urgent, within 2 weeks** [S110]. Option 2 (no known reason), any adult age: **urgent, within 2 weeks** (NICE recommendation 1.13.3 as summarised in the sources file; its exact text was not copied, so needs a doctor's check) [S110]. Option 1 in all other cases (under 60, or 60+ with 5% or less, or amount unknown): **see a doctor soon** [S107, S126]; the result also points to SIGN-COUGH-01 and SIGN-SUGAR-01 if those signs were ticked |
+| Replaces | — |
+| Overlaps tracker | 26, 60, 113, 114 |
+| Confidence | needs a doctor's check |
+| Sources | S107, S110, S112, S126 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | I lost weight without trying (clothes got looser, or the scale shows less) | ကြိုးစားလျှော့တာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျသွားတယ် (အဝတ်အစား ချောင်လာတာ ဒါမှမဟုတ် ချိန်ခွင်မှာ လျော့ပြနေတာ) | see the follow-up and the warning rule [S110, S107, S126] | loose belt; scale with a down arrow |
+| 2 | I lost my appetite, and I don't know why | ဘာကြောင့်လဲ မသိဘဲ စားချင်စိတ် ပျောက်သွားတယ် | urgent, within 2 weeks (needs a doctor's check) [S110] | plate of rice left untouched |
+| 3 | I'm not sure | မသေချာပါ | asked again next month | question mark |
+
+### SIGN-SUGAR-01 — Signs of high blood sugar
+| Field | Value |
+|---|---|
+| Area | Warning signs: whole body (blood sugar) |
+| Purpose | signs |
+| English | In the past 7 days, which of these did you have? Tick all that apply. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | past 7 days, including now |
+| Suggested cadence | only after SIGN-SCREEN-01 option 21; people with diabetes in the profile may see it weekly |
+| Answer type | multiple choice (tick several); option 13 clears the others. Option 6 has its own "prefer not to answer" |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone. **Without a diabetes diagnosis:** options 1–7 lead to a blood-sugar test [S126, S128]. **With diabetes (profile):** symptoms or readings that stay high after trying to lower them → "contact your care team" [S128]. **Risk without symptoms:** not everyone with type 2 diabetes has symptoms [S126]; the NHS names higher risk from age 25 in people of South Asian or Chinese background [S126]. Myanmar is not named, so using age 25 for Myanmar users is an inference (needs a doctor's check); that check belongs to the TREND blood-sugar entry, not this screen. Pregnancy: no source on diabetes signs in pregnancy was opened (open question) |
+| Follow-up | — |
+| Organ links | Pancreas: these are signs of diabetes or high blood sugar (strong) [S126, S128] |
+| What it can lead to | High blood sugar symptoms usually come on slowly and may only start when the level is very high [S128]. Not everyone with type 2 diabetes has symptoms, so getting checked matters [S126]. In Myanmar's 2014 national survey, 10.5% of adults aged 25–64 had raised blood sugar [S154] |
+| Warning rule | Options 8–12 together with any of options 1–4, or with a high home reading: **emergency now** (192: verify locally, needs a doctor's check [S114]) [S128]. The NHS rule starts from "you think you have high blood sugar"; for people without a diabetes diagnosis the app treats options 1–4 as that sign (bank's mapping, needs a doctor's check). Options 1–7 without options 8–12: **see a doctor soon** and ask for a blood-sugar test [S126, S128]. Option 6 also opens SIGN-GENITAL-01 if other private-part signs are present. Option 7 also opens SIGN-WEIGHT-01 |
+| Replaces | 192 (in part: stomach pain with high-sugar signs, option 8) |
+| Overlaps tracker | 115 |
+| Confidence | needs a doctor's check |
+| Sources | S114, S126, S128, S154 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Very thirsty all the time | အမြဲတမ်း အရမ်း ရေငတ်တယ် | high-sugar sign [S126, S128] | person drinking a big glass of water |
+| 2 | Peeing more than usual | ပုံမှန်ထက် ဆီး ပိုသွားတယ် | high-sugar sign [S126, S128] | toilet with an up arrow |
+| 3 | Very tired or weak | အရမ်း ပင်ပန်းတယ်၊ အားမရှိဘူး | high-sugar sign [S126, S128] | person slumped in a chair |
+| 4 | Blurred vision | အမြင် ဝါးတယ် | high-sugar sign [S126, S128] | blurred eye chart |
+| 5 | Cuts or wounds take longer to heal | ရှနာ ဒါမှမဟုတ် ဒဏ်ရာ ကျက်ဖို့ ပုံမှန်ထက် ကြာတယ် | diabetes sign [S126] | small cut with a slow clock |
+| 6 | Itching around the private parts, or thrush that keeps coming back | လိင်အင်္ဂါ တစ်ဝိုက် ယားတာ၊ ဒါမှမဟုတ် မှိုပိုး ခဏခဏ ပြန်ဖြစ်တာ | diabetes sign [S126]; optional, with "prefer not to answer" | simple shield icon (no body picture) |
+| 7 | Losing weight without trying | ကြိုးစားတာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျတယ် | diabetes sign [S126, S128]; opens SIGN-WEIGHT-01 | loose belt |
+| 8 | Feeling sick, vomiting, or stomach pain | ပျို့တာ၊ အန်တာ ဒါမှမဟုတ် ဗိုက်နာတာ | with options 1–4: emergency now [S128] | person holding the belly, feeling sick |
+| 9 | Breathing faster, or heart beating faster, than usual | ပုံမှန်ထက် အသက်ရှူ မြန်တာ ဒါမှမဟုတ် နှလုံးခုန် မြန်တာ | with options 1–4: emergency now [S128] | person breathing fast, heart with lines |
+| 10 | Very drowsy, struggling to stay awake | အရမ်း အိပ်ငိုက်ပြီး နိုးနိုးကြားကြား နေရ ခက်တာ | with options 1–4: emergency now [S128] | person nodding off |
+| 11 | Breath smells fruity, like sweets | အသက်ရှူရင် သကြားလုံးလို သစ်သီးနံ့ ချိုချို ထွက်တာ | with options 1–4: emergency now [S128] | mouth with a small fruit symbol |
+| 12 | Confused, or hard to concentrate | စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် အာရုံ မစူးစိုက်နိုင်တာ | with options 1–4: emergency now [S128] | person looking dazed |
+| 13 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-SUGAR-02 — Low blood sugar (people on insulin or diabetes tablets)
+| Field | Value |
+|---|---|
+| Area | Warning signs: whole body (blood sugar) |
+| Purpose | signs, trend |
+| English | In the past 7 days, did you have a low blood sugar (a "hypo")? The signs are shaking, sweating, feeling very hungry, dizzy or confused. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချို ကျတာ ဖြစ်ခဲ့ပါသလား။ လက္ခဏာတွေက တုန်တာ၊ ချွေးထွက်တာ၊ အရမ်း ဗိုက်ဆာတာ၊ မူးတာ ဒါမှမဟုတ် စိတ်ရှုပ်ထွေးတာ ဖြစ်ပါတယ်။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly, only while it applies; also after SIGN-SCREEN-01 option 24 |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | only people whose profile lists insulin or diabetes tablets: low blood sugar "usually affects people with diabetes who take insulin or some other diabetes medicines" and is rare without diabetes [S127]. The source does not say which tablets cause it, so the bank asks everyone on diabetes tablets (needs a doctor's check). People without diabetes who get these signs (shaking, sweating, fast heartbeat, confusion) should see a doctor soon [S127]; they are not asked this question (open question). **Profile alcohol "now":** drinking alcohol is one of the NHS's reasons to call an ambulance for a severe hypo [S127] |
+| Follow-up | — |
+| Organ links | Pancreas: hypos come from diabetes treatment (strong) [S127]. Brain: severe low blood sugar can cause confusion, fits and loss of consciousness (strong) [S127] |
+| What it can lead to | Severe low blood sugar can cause a fit or loss of consciousness [S127]. What to do (tip card for every answer except option 1): if you can, check your blood sugar; if it is below 4 mmol/L (about 72 mg/dL, a standard conversion; the NHS gives only mmol/L), have a sugary drink or sweets, check again after 10 minutes, and repeat if still below 4 [S127] |
+| Warning rule | Tip card for family members, shown with every answer: someone with very low blood sugar who is not responding normally, or is unconscious → **emergency now** (192: verify locally, needs a doctor's check [S114]) [S127]. The NHS gives this when glucagon is not available or did not work within 10 minutes, or after alcohol [S127]; the bank assumes most Myanmar homes have no glucagon (not sourced; needs a doctor's check). Options 3, 4, 5, 6: **see a doctor soon** (hypos often, severe hypos, hypos at night, or not always recognising them) [S127]. Option 2: keep watching, with the tip card. Option 5 is a severe hypo; the bank keeps the source's level (see a doctor soon) because the event is over |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S114, S127 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | No | မဖြစ်ခဲ့ပါ | no hypo reported | green tick |
+| 2 | Yes, once, and I treated it myself | တစ်ကြိမ် ဖြစ်ခဲ့ပြီး ကိုယ်တိုင် ကုသနိုင်ခဲ့ပါတယ် | keep watching, tip card [S127] | glass of sweet drink |
+| 3 | Yes, more than once | တစ်ကြိမ်ထက် ပို ဖြစ်ခဲ့ပါတယ် | see a doctor soon [S127] | calendar with several marks |
+| 4 | Yes, at night | ညဘက်မှာ ဖြစ်ခဲ့ပါတယ် | see a doctor soon [S127] | bed with a moon |
+| 5 | Yes, and someone had to help me, or I passed out or had a fit | ဖြစ်ခဲ့ပြီး တခြားသူ ကူညီပေးရတယ်၊ ဒါမှမဟုတ် သတိလစ်သွားတာ ဒါမှမဟုတ် တက်တာ ဖြစ်ခဲ့ပါတယ် | severe hypo; see a doctor soon [S127] | person lying down, another person helping |
+| 6 | I'm not sure, or I don't always notice them | မသေချာပါ၊ ဒါမှမဟုတ် ဖြစ်တာကို အမြဲ သတိမထားမိပါ | see a doctor soon [S127] | question mark |
