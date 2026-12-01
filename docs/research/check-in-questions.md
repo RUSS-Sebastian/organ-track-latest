@@ -1906,3 +1906,83 @@ Part D: dizzy or falling on standing (80 and over, or type 2 diabetes)
 | D1 | No | မဖြစ်ခဲ့ပါ | — | person standing up steadily from a chair |
 | D2 | Yes | ဖြစ်ခဲ့ပါတယ် | see a doctor soon; ask for a standing blood-pressure check [S152] | person rising from a chair, holding it, with dizzy lines |
 | D3 | I don't know | မသိပါ | asked again next month | question mark |
+
+### TREND-SUGAR-01 — Home blood-sugar reading (people with diabetes)
+| Field | Value |
+|---|---|
+| Area | Blood sugar |
+| Purpose | trend, signs |
+| English | In the past 7 days, did you check your blood sugar with a meter? If yes, write your last reading and when you took it. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချိုတိုင်းစက်နဲ့ သွေးထဲက သကြားဓာတ်ကို တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းနဲ့ ဘယ်အချိန်မှာ တိုင်းခဲ့လဲဆိုတာကို ဖြည့်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days (the latest reading, or the last two) |
+| Suggested cadence | weekly, only while it applies |
+| Answer type | single choice (part A); then, for up to 2 readings, a number with unit and a single choice "when" (part B); then multiple choice (part C, only after a reading above the target) |
+| Range and unit | 20–900 mg/dL, step 1, or 1.1–50.0 mmol/L, step 0.1, in the unit the meter shows (the profile's sugar limits; the mmol/L limits are ÷18 conversions). "I don't remember the number" (ကိန်းဂဏန်း မမှတ်မိပါ) stores no number. Picture: a finger-prick meter showing a number and its unit |
+| Options | see tables below |
+| Applies to | only people with diabetes: profile "diabetes" = yes, or profile medicines insulin or diabetes tablets. Profile diabetes not answered or "not sure" (and no diabetes medicine): GATE-DIAB-01 first. Home checks are for people with diabetes, at the times their doctor sets [S158]; no opened source covers home checks for people without diabetes, so they are not asked and are pointed to a test instead [S153]. **Targets** for most people with diabetes who are not pregnant: **before meals 80–130 mg/dL** (4.4–7.2 mmol/L) and **1–2 hours after a meal below 180 mg/dL** (10.0 mmol/L) [S158]; the mmol/L figures are ×18 conversions, not from the source. A reading at "another time" gets no target band. **Low:** below 70 mg/dL (3.9 mmol/L, conversion) is low, below 54 mg/dL (3.0 mmol/L, conversion) is severe [S157]; the NHS treats below 4 mmol/L [S127]. **Own target:** the target "may be different based on your age, health status and diabetes management plan" [S158], so every result adds "if your doctor gave you a different target, follow it". **Age:** no opened source gives different numbers for older adults (open question); the same targets with that sentence at every age. **Pregnant (profile or GATE-PREG-01):** the targets are for people who are not pregnant [S158]; in pregnancy no target band is shown, only "follow the targets from your doctor or midwife", while the low rule still applies (needs a doctor's check). Pregnancy unknown for a woman: the targets are shown with "if you are pregnant, ask your doctor or midwife for your targets" (bank's own). **Alcohol now (profile):** drinking alcohol, especially at night, raises the chance of low blood sugar [S157] |
+| Follow-up | **Part C**, only after a reading above the target: "Do you have any of these now? Tick all that apply." / "အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။" The signs are the NHS emergency list for high blood sugar, the same as SIGN-SUGAR-01 options 8–12 [S128] |
+| Organ links | Pancreas: the readings show how well diabetes is kept in range (strong) [S158]. Brain: very low blood sugar can cause fainting, fits and loss of consciousness (strong) [S127, S157] |
+| What it can lead to | Regular checks show whether blood sugar stays in the target range [S158]. Very low blood sugar can make a person faint, and they often need someone else's help to treat it [S157]; the CDC advises teaching someone else to use the meter [S158]. Symptoms of high blood sugar come on slowly and may only start when the level is very high [S128]. People with diabetes should also have an HbA1c test at least twice a year (TREND-SUGAR-02) [S158]. In Myanmar's 2014 survey, about 1 in 10 adults aged 25–64 had raised blood sugar [S154] |
+| Warning rule | (a) A reading above the target and any of C1–C5: **emergency now** (192: verify locally, needs a doctor's check [S114]) [S128]. The NHS rule starts from "you think you have high blood sugar"; treating a reading above the target as that is the bank's mapping (needs a doctor's check). (b) Above the target with C6: keep watching; above the target in 2 or more check-ins in a row: **see a doctor soon**, "contact your care team", because the level stays high [S128] (the count of 2 is the bank's own). (c) Below 70 mg/dL (3.9 mmol/L), or below 4 mmol/L: the tip card of SIGN-SUGAR-02 (sugary drink or sweets, check again after 10 minutes [S127]) and SIGN-SUGAR-02 opens; its levels apply [S127, S157]. (d) Below 54 mg/dL (3.0 mmol/L): **see a doctor soon** (a severe low [S157]; the NHS gives "see a GP" for severe hypos [S127]; the bank's mapping), plus the family tip card of SIGN-SUGAR-02: not responding normally or unconscious → emergency now [S127]. (e) Part A answer 2, 3 or 4: keep watching; the result says "ask your doctor when and how often to check" [S158] |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | needs a doctor's check |
+| Sources | S114, S127, S128, S153, S154, S157, S158 |
+
+Part A: did you check
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Yes | ဟုတ်ကဲ့၊ တိုင်းခဲ့ပါတယ် | part B is asked | meter showing a number |
+| A2 | No, my doctor has not asked me to check at home | မတိုင်ခဲ့ပါ၊ အိမ်မှာ တိုင်းဖို့ ဆရာဝန်က မပြောထားပါ | no reading; the doctor sets when to check [S158] | doctor with a calendar |
+| A3 | No, I don't have a meter | မတိုင်ခဲ့ပါ၊ သွေးချိုတိုင်းစက် မရှိပါ | no reading [S158] | meter with a cross |
+| A4 | No, not in the past 7 days | မတိုင်ခဲ့ပါ၊ ဒီ ၇ ရက်အတွင်း မတိုင်ဖြစ်ပါ | no reading | calendar |
+| A5 | I don't know | မသိပါ | no information | question mark |
+
+Part B: when was it taken (asked for each reading)
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | Before eating (in the morning before food, or before a meal) | အစာ မစားခင် (မနက် ဘာမှ မစားခင် ဒါမှမဟုတ် ထမင်း မစားခင်) | target 80–130 mg/dL [S158] | empty plate next to a clock |
+| B2 | 1 to 2 hours after a meal | ထမင်းစားပြီး ၁ နာရီကနေ ၂ နာရီအတွင်း | target below 180 mg/dL [S158] | empty plate with a spoon, clock showing 1–2 hours later |
+| B3 | At another time | တခြား အချိန်မှာ | no target band; the low rule still applies [S157] | clock |
+| B4 | I don't remember | မမှတ်မိပါ | no target band; the low rule still applies [S157] | question mark |
+
+Part C: signs with a high reading (NHS list [S128])
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| C1 | Feeling sick, vomiting, or stomach pain | ပျို့တာ၊ အန်တာ ဒါမှမဟုတ် ဗိုက်နာတာ | emergency now with a high reading [S128] | person holding the belly, feeling sick |
+| C2 | Breathing faster, or heart beating faster, than usual | ပုံမှန်ထက် အသက်ရှူ မြန်တာ ဒါမှမဟုတ် နှလုံးခုန် မြန်တာ | emergency now with a high reading [S128] | person breathing fast, heart with lines |
+| C3 | Very drowsy, struggling to stay awake | အရမ်း အိပ်ငိုက်ပြီး နိုးနိုးကြားကြား နေရ ခက်တာ | emergency now with a high reading [S128] | person nodding off |
+| C4 | Breath smells fruity, like sweets | အသက်ရှူရင် သကြားလုံးလို သစ်သီးနံ့ ချိုချို ထွက်တာ | emergency now with a high reading [S128] | mouth with a small fruit symbol |
+| C5 | Confused, or hard to concentrate | စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် အာရုံ မစူးစိုက်နိုင်တာ | emergency now with a high reading [S128] | person looking dazed |
+| C6 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | warning rule (b) | chair and a calendar |
+
+### TREND-SUGAR-02 — HbA1c test (people with diabetes)
+| Field | Value |
+|---|---|
+| Area | Blood sugar |
+| Purpose | trend |
+| English | In the past 6 months, did you have an HbA1c blood test (the "3-month average" sugar test in your profile)? If yes, what was the result? |
+| Burmese | လွန်ခဲ့တဲ့ ၆ လအတွင်း HbA1c သွေးစစ်ဆေးချက် (ပရိုဖိုင်ထဲက "၃ လ ပျမ်းမျှ သကြား" စစ်ဆေးချက်) စစ်ခဲ့ပါသလား။ စစ်ခဲ့ရင် အဖြေ ဘယ်လောက် ရခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | past 6 months |
+| Suggested cadence | every 6 months, only while it applies; skipped when the profile already holds an HbA1c result dated in the past 6 months |
+| Answer type | single choice, then a number with unit after option 1 |
+| Range and unit | 3–20 %, step 0.1 (the profile's HbA1c limits). "I don't remember the result" (အဖြေ မမှတ်မိပါ) stores no number |
+| Options | see table below |
+| Applies to | the same people as TREND-SUGAR-01 (diabetes in the profile or from GATE-DIAB-01). People with diabetes should have an A1C test at least twice a year [S158]. **Bands:** the CDC's A1C bands (below 5.7% normal, 5.7–6.4% prediabetes, 6.5% or above diabetes) are for testing whether someone has diabetes [S153], not targets for people who have it; no opened source gives an HbA1c target for people with diabetes, so the result shows only the change from the last result and "ask your doctor what your target is" (open question). **Age and pregnancy:** no different advice found; the same wording [S158] |
+| Follow-up | After option 1: "What was the result?" / "အဖြေ ဘယ်လောက် ရခဲ့ပါသလဲ။" (number, %) |
+| Organ links | Pancreas: shows how blood sugar has been kept over time in diabetes (moderate) [S153, S158] |
+| What it can lead to | Home checks and an A1C test at least twice a year together show how diabetes is going [S158] |
+| Warning rule | Option 2 or 3: keep watching, with "ask your doctor for an HbA1c test at least twice a year" [S158]. A result higher than the last one: keep watching, with "show this result to your doctor" (bank's own). No level is set from the number, because no target was found |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S153, S158 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes | ဟုတ်ကဲ့၊ စစ်ခဲ့ပါတယ် | the result is asked; offered as a profile update | blood tube next to a 6-month calendar |
+| 2 | No | မစစ်ခဲ့ပါ | reminder: at least twice a year [S158] | calendar with an empty box |
+| 3 | I don't know what this test is | ဒီစစ်ဆေးချက်ကို မသိပါ | a one-line explanation and the reminder [S158] | question mark over a blood tube |
