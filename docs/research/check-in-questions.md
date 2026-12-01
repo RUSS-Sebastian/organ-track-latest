@@ -298,3 +298,123 @@ How to read an entry:
 | 3 | 2 times | နှစ်ကြိမ် | more fried food [S029] | two plates of fried snacks |
 | 4 | 3 times or more | သုံးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | most fried food [S029] | three plates of fried snacks |
 | 5 | I don't know | မသိပါ | no information | question mark |
+
+### ACT-FOOD-04 — Sweet food
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | Today, how many times did you eat sweet food? For example: cake, sweet snacks, biscuits, sweets, jaggery (palm sugar) or sweet desserts. Sweet drinks were asked before; do not count them here. |
+| Burmese | ဒီနေ့ အချိုစာ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — ကိတ်မုန့်၊ မုန့်ချို၊ ဘီစကွတ်၊ သကြားလုံး၊ ထန်းလျက် ဒါမှမဟုတ် အချိုပွဲ။ အချိုရည်တွေကို အရင်က မေးပြီးပါပြီ၊ ဒီမှာ ထပ်မရေတွက်ပါနဲ့။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. No source gives a number of sweet foods a day; the bands are the bank's own. The limit in the sources is for all free sugars together, food and drinks: under 10% of energy, about 50 g or 12 level teaspoons a day, ideally 5% or less [S013, S016] |
+| Applies to | everyone. No age or pregnancy difference found in S013 or S016 |
+| Follow-up | — |
+| Organ links | — (no opened source links sweet food itself to one of the 16 organs; the link found is tooth decay [S016], and teeth are not among the app's organs: see Open questions. Sweet drinks, which do have organ links, are in ACT-DRINK-02) |
+| What it can lead to | Free sugars in food and drinks are turned by plaque into acids that destroy the teeth over time; keeping free sugars under 10% of energy, ideally under 5%, lowers that risk [S016]. WHO's daily limit for all free sugars is about 12 level teaspoons [S013]; this question and ACT-DRINK-02 together show how much of the day's sugar comes from sweet food and drinks |
+| Warning rule | — |
+| Replaces | 176 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S013, S016 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | None today | ဒီနေ့ မစားခဲ့ပါ | no sweet food | empty plate |
+| 2 | 1 time | တစ်ကြိမ် | some free sugar [S013] | one piece of cake |
+| 3 | 2 times | နှစ်ကြိမ် | more free sugar [S013] | a piece of cake and a piece of jaggery |
+| 4 | 3 times or more | သုံးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | most free sugar [S013] | plate with several sweets |
+| 5 | I don't know | မသိပါ | no information | question mark |
+
+### ACT-FOOD-05 — Salty things added at meals (fish paste, fish sauce, salt, MSG)
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | Today, at how many meals did you add something salty to your food while eating? For example: fish paste dip (ngapi), fish sauce, salt, soy sauce, seasoning powder or MSG. |
+| Burmese | ဒီနေ့ ထမင်းစားနေရင်း အစားအစာထဲကို ငံတဲ့အရာ ဘယ်နှနပ် ထပ်ထည့်စားခဲ့ပါသလဲ။ ဥပမာ — ငပိရည်၊ ငံပြာရည်၊ ဆား၊ ပဲငံပြာရည်၊ ဟင်းခတ်မှုန့် ဒါမှမဟုတ် အချိုမှုန့်။ (needs a native speaker's check) |
+| Time window | today |
+| Suggested cadence | daily or weekly |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. Salt cooked into the food is not asked, because the person eating often does not cook and cannot know the amount; adding salty things at the table is the habit studied in Yangon [S034]. No source gives a number of meals; the bands are the bank's own |
+| Applies to | everyone. High blood pressure or chronic kidney disease in the profile: same question, the result gives salt more weight. Salt substitutes: the result must not suggest potassium salt substitutes to people with kidney disease or on regular medicines without a doctor's advice (the WHO page gives no such warning; needs a doctor's check) [S020 note]. No age or pregnancy difference found |
+| Follow-up | — |
+| Organ links | Blood Vessels: harms (raised blood pressure; strong) [S020, S013]. Heart: harms (cardiovascular disease; strong) [S020, S013]. Kidney: harms (kidney disease; moderate) [S020]. Stomach: harms (stomach cancer; moderate) [S020]. Bone: harms (osteoporosis; moderate) [S020]. Pancreas: harms (type 2 diabetes; weak, one case-control study in Yangon) [S034]. Strengths are for salt itself; how well this question measures salt is not known (see Confidence) |
+| What it can lead to | High salt raises blood pressure, which raises the risk of heart and blood-vessel disease; high-salt diets are also linked to stomach cancer, obesity, osteoporosis and kidney disease [S020]. WHO's limit for adults is under 5 g of salt a day, just under one teaspoon [S020]; Myanmar adults were estimated to eat about 11 g a day [S171]. Fish paste (ngapi) is high in salt and is part of most Burmese cooking [S022]; fish sauce, soy sauce and MSG also contain sodium [S020]. MSG is considered safe as a food ingredient [S023]; here it counts only as a source of sodium. In Yangon, people who added salty seasonings and sauces on top of their meals were much more likely to have type 2 diabetes [S034] |
+| Warning rule | — |
+| Replaces | 179 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S013, S020, S022, S023, S034, S171 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | At no meal | ဘယ်ထမင်းနပ်မှာမှ မထည့်ခဲ့ပါ | no added salt at the table | rice plate with no sauce bowls |
+| 2 | At 1 meal | တစ်နပ် | some added salt [S020] | rice plate with one small bowl of fish-paste dip |
+| 3 | At 2 meals | နှစ်နပ် | more added salt [S020] | two rice plates, each with a small sauce bowl |
+| 4 | At 3 meals or more | သုံးနပ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | added salt at every meal [S020, S034] | three rice plates with sauce bowls, salt and seasoning packets |
+| 5 | I don't know | မသိပါ | no information | question mark |
+
+### ACT-FOOD-06 — Instant noodles
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | In the past 7 days, how many times did you eat instant noodles (from a packet or cup)? |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အထုပ် ဒါမှမဟုတ် ခွက်နဲ့ ရောင်းတဲ့ အသင့်စား ခေါက်ဆွဲ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. The "2 or more times a week" line comes from the Korean study [S032]; the other bands are the bank's own |
+| Applies to | everyone. The metabolic-syndrome link was seen in women only [S032]. No age or pregnancy difference found |
+| Follow-up | — |
+| Organ links | Blood Vessels, Heart, Kidney: harm, through salt (weak) [S033, S020] |
+| What it can lead to | Instant noodles sold in Malaysia held 0.7 to 8.5 g of salt per pack [S033], so one pack can hold more than WHO's limit for a whole day, under 5 g [S020]; Myanmar brands were not measured. In Korean women, eating instant noodles 2 or more times a week went with more metabolic syndrome; not in men; this was one survey and cannot show cause [S032] |
+| Warning rule | — |
+| Replaces | 178 |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S020, S032, S033 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | တစ်ခါမှ မစားခဲ့ပါ | none | noodle packet with a cross |
+| 2 | 1 time | တစ်ကြိမ် | one pack can exceed a day's salt limit [S033, S020] | one noodle packet |
+| 3 | 2–3 times | နှစ်ကြိမ်ကနေ သုံးကြိမ် | 2 or more a week: the level linked to metabolic syndrome in women [S032] | two or three noodle packets |
+| 4 | 4 times or more | လေးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | frequent | four or more noodle packets and cups |
+| 5 | I don't know | မသိပါ | no information | question mark |
+
+### ACT-FOOD-07 — Processed meat
+| Field | Value |
+|---|---|
+| Area | Food |
+| Purpose | actions, trend |
+| English | In the past 7 days, how many times did you eat processed meat? For example: sausages, ham, luncheon meat, or meat that is salted, dried or smoked. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပြုပြင်ထားတဲ့ အသား ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — အူချောင်း (ဆော့ဆေ့ချ်)၊ ဝက်ပေါင်ခြောက် (ဟမ်)၊ ဘူးသား၊ ဆားနယ်ထားတဲ့၊ အခြောက်လှန်းထားတဲ့ ဒါမှမဟုတ် မီးခိုးတိုက်ထားတဲ့ အသား။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below. The source gives no safe amount and the page did not show a per-amount risk figure [S036]; the bands are the bank's own, and fewer times means less exposure |
+| Applies to | everyone. No age or pregnancy difference found |
+| Follow-up | — |
+| Organ links | Intestine: harms (bowel cancer; strong) [S036] |
+| What it can lead to | WHO's cancer agency classes processed meat (meat changed by salting, curing, fermenting, smoking or other processes, such as ham and sausages) as causing cancer in humans (Group 1); eating it raises the risk of bowel cancer [S036] |
+| Warning rule | — |
+| Replaces | 177 |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S036 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | တစ်ခါမှ မစားခဲ့ပါ | no exposure | plate of fresh vegetables and rice, no meat products |
+| 2 | 1 time | တစ်ကြိမ် | some exposure [S036] | one sausage on a plate |
+| 3 | 2–3 times | နှစ်ကြိမ်ကနေ သုံးကြိမ် | more exposure [S036] | sausage and a slice of ham |
+| 4 | 4 times or more | လေးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | frequent exposure [S036] | sausages, ham and a can of luncheon meat |
+| 5 | I don't know | မသိပါ | no information | question mark |
