@@ -2111,3 +2111,90 @@ A gating question is asked only when the health profile does not know a fact tha
 | 2 | I used to, but I have stopped | အရင်က သောက်ဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ | no alcohol entries; offered as a profile update | upside-down glass |
 | 3 | Now | အခု သောက်နေပါတယ် | ACT-ALC-01; offered as a profile update | beer glass and a small glass |
 | 4 | Prefer not to answer | မဖြေလိုပါ | see Applies to; stores nothing | closed lock |
+
+### GATE-MED-01 — Regular medicines?
+| Field | Value |
+|---|---|
+| Area | Gate: medicines |
+| Purpose | background |
+| English | Do you take any medicine regularly, every day or most days, that a doctor or health worker gave you? |
+| Burmese | ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်း ပေးထားတဲ့ ဆေးကို နေ့တိုင်း ဒါမှမဟုတ် ရက်တော်တော်များများ ပုံမှန် သုံးနေပါသလား။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, only while the profile does not know |
+| Answer type | single choice; option 1 then opens the profile's medicine list |
+| Range and unit | — |
+| Options | see table below. The order follows the profile (medicines ticked, or "I take no medicines"); no answer is better than another |
+| Applies to | everyone 18+ whose profile medicines step is not answered (nothing ticked and "I take no medicines" not chosen). **"Yes"** opens the profile's medicine list (blood pressure, diabetes tablets, insulin, …) as a profile update, because the organ links and warnings depend on which medicine it is [S072, S073]; once a group is ticked, ACT-MED-01 is asked [S074], insulin or diabetes tablets unlock SIGN-SUGAR-02 [S127], and the medicine notes in ACT-PAIN-01 and ACT-ALC-01 apply [S069, S075]. If the person leaves the list empty, ACT-MED-01 is still asked, and its "which did you miss?" follow-up shows only "I don't know" (bank's own). **"No":** ACT-MED-01 is not asked; offered as the profile's "I take no medicines". **"I don't know" or "Prefer not to answer":** ACT-MED-01 is not asked, and entries that depend on medicines keep their general wording, which suits everyone ("if you take any regular medicine, ask your doctor, health worker or pharmacist before …") (bank's own) [S069, S075] |
+| Follow-up | After option 1: the profile's medicine list (not repeated here; see `profileSchema.js`, step "medicines") |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S069, S072, S073, S074, S075, S127 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes | ဟုတ်ကဲ့၊ သုံးနေပါတယ် | opens the profile's medicine list | pill box with the days of the week |
+| 2 | No | မသုံးပါ | ACT-MED-01 not asked; offered as a profile update | empty pill box |
+| 3 | I don't know | မသိပါ | general wording | question mark over a pill box |
+| 4 | Prefer not to answer | မဖြေလိုပါ | general wording; stores nothing | closed lock |
+
+### GATE-DIAB-01 — Told you have diabetes?
+| Field | Value |
+|---|---|
+| Area | Gate: diabetes |
+| Purpose | background |
+| English | Has a doctor or health worker ever told you that you have diabetes (high blood sugar)? |
+| Burmese | ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်းက သင့်ကို ဆီးချို (သွေးထဲမှာ သကြားဓာတ် များတဲ့ ရောဂါ) ရှိတယ်လို့ ပြောဖူးပါသလား။ (needs a native speaker's check) |
+| Time window | ever |
+| Suggested cadence | once, only while the profile does not know |
+| Answer type | single choice, then two follow-ups after "Yes" |
+| Range and unit | — |
+| Options | see table below; the choices mirror the profile's condition answers (yes / no / not sure), with "No" first |
+| Applies to | everyone 18+ whose profile "Diabetes" is not answered or "not sure", and whose profile medicines do not list insulin or diabetes tablets (those already show diabetes). **"Yes"** unlocks TREND-SUGAR-01 and TREND-SUGAR-02 [S158]; the with-diabetes version of SIGN-SUGAR-01 [S128]; SIGN-SUGAR-02 when insulin or tablets are used [S127]; part D of TREND-BP-01 for type 2 or "not sure which" [S152]; and the diabetes notes in SIGN-URINE-01 [S124], ACT-HYG-02 [S081], SIGN-COUGH-01 (TB risk) [S107] and ACT-HEAT-01 [S085]. **"No":** none of these. **"Not sure" or "Prefer not to answer":** the TREND sugar entries are not asked; SIGN-SUGAR-01 uses its without-diagnosis version, whose signs lead to a blood-sugar test [S126, S128], and the emergency rule is the same in both versions [S128]. "Not sure" also adds "ask a doctor about a blood-sugar test" [S153], because many people with diabetes in Myanmar do not know it [S155] |
+| Follow-up | After "Yes": (a) "Which type?" / "ဘယ်အမျိုးအစားလဲ။" Type 1 (အမျိုးအစား ၁) / Type 2 (အမျိုးအစား ၂) / Not sure which (ဘယ်အမျိုးအစားလဲ မသေချာပါ), as in the profile; needed for TREND-BP-01 part D [S152]. (b) Only when the profile medicines step does not already say: "For your diabetes, do you use any of these? Tick all that apply." / "ဆီးချိုအတွက် အောက်ပါအရာတွေထဲက ဘာတွေ သုံးနေပါသလဲ။ သုံးနေတာ အားလုံးကို ရွေးပါ။" Insulin (အင်ဆူလင် ထိုးဆေး) — picture: insulin pen; Diabetes tablets (ဆီးချို သောက်ဆေးပြား) — picture: tablets; Neither (နှစ်မျိုးလုံး မသုံးပါ); I don't know (မသိပါ). Mirrors the profile's medicine ticks; needed because low blood sugar mostly affects people on insulin or some other diabetes medicines [S127]. Both answers are offered as profile updates |
+| Organ links | — (a gate; see the entries it unlocks) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S081, S085, S107, S124, S126, S127, S128, S152, S153, S155, S158 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | No | မပြောဖူးပါ | no diabetes entries; offered as a profile update | green tick next to a sugar cube |
+| 2 | Yes | ဟုတ်ကဲ့၊ ပြောဖူးပါတယ် | diabetes versions; follow-ups (a) and (b); offered as a profile update | finger-prick meter |
+| 3 | Not sure | မသေချာပါ | without-diagnosis versions; test suggestion [S153] | question mark |
+| 4 | Prefer not to answer | မဖြေလိုပါ | without-diagnosis versions; stores nothing | closed lock |
+
+### GATE-BPDEV-01 — Can you measure your blood pressure?
+| Field | Value |
+|---|---|
+| Area | Gate: blood-pressure device |
+| Purpose | background |
+| English | Can you get your blood pressure measured? Choose the answer that fits best. |
+| Burmese | သွေးပေါင်ချိန်ကို တိုင်းလို့ ရပါသလား။ အကိုက်ညီဆုံး အဖြေ တစ်ခုကို ရွေးပါ။ (needs a native speaker's check) |
+| Time window | now |
+| Suggested cadence | once, before the first TREND-BP-01; the profile does not record this, so it is also listed as a suggested profile addition (Task 4) |
+| Answer type | single choice |
+| Range and unit | — |
+| Options | see table below |
+| Applies to | everyone 18+. It sets how often TREND-BP-01 is asked: option 1 weekly, with the CDC picture guide for measuring at home [S149]; options 2, 3 and 4 monthly (bank's own cadence). People can measure at home with a machine, but an evaluation by a health professional is still important [S147], and home readings use a lower high level than clinic readings [S148]. In Myanmar, 9 in 10 adults aged 25–64 with raised blood pressure were not taking blood-pressure medicine [S154], so options 3 and 4 lead to the "get your blood pressure checked" suggestion of TREND-BP-01 [S148] |
+| Follow-up | — |
+| Organ links | — (a gate; see TREND-BP-01) |
+| What it can lead to | — |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S147, S148, S149, S154 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Yes, I have a blood pressure machine at home | ဟုတ်ကဲ့၊ အိမ်မှာ သွေးပေါင်ချိန် တိုင်းစက် ရှိပါတယ် | TREND-BP-01 weekly; home band [S148, S149] | upper-arm machine on a table at home |
+| 2 | I can get it measured nearby (health worker, clinic or pharmacy) | အနီးနားမှာ (ကျန်းမာရေးဝန်ထမ်း၊ ဆေးခန်း ဒါမှမဟုတ် ဆေးဆိုင်မှာ) တိုင်းလို့ ရပါတယ် | TREND-BP-01 monthly [S147] | small clinic or pharmacy front |
+| 3 | No | မရပါ | TREND-BP-01 monthly with the check suggestion [S148] | machine with a cross |
+| 4 | I don't know | မသိပါ | as option 3 | question mark |
