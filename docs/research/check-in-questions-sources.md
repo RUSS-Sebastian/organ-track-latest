@@ -371,7 +371,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Time window: "currently" and "In the last 24 h".
 - Licence/terms: survey questions reported in an open-access (CC BY) paper; not a scored questionnaire.
 - Burmese version: none found (the DHS was fielded in Myanmar, but the Burmese questionnaire was not opened).
-- Used for:
+- Used for: ACT-TOB-01, ACT-BETEL-01
 
 ### S047 — Zaw KK et al.: Betel quid and oral potentially malignant disorders in a periurban township in Myanmar (2016)
 - Organisation: Zaw KK, Ohnmar M, Hlaing MM, et al.; *PLoS ONE* 2016;11(9):e0162081 (PMID 27611195, PMCID PMC5017671) · Year: 2016 · Accessed: 2026-12-01 (abstract and open-access full text via Europe PMC)
@@ -379,14 +379,14 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: In a sample of 542 adults in Dagon Myothit (East), Yangon, 52% chewed betel quid (72% of men, 39% of women) and 85% of chewers added tobacco. Oral potentially malignant disorders (pre-cancer changes in the mouth) were found in 8.5% of chewers vs 0.4% of non-chewers (cross-sectional, one township). A Myanmar betel quid is areca nut, slaked lime and catechu wrapped in betel leaf, often with tobacco; areca nut with or without tobacco causes mouth, throat and oesophagus cancer. Supports a betel-quid item and a mouth-sign item. Mouth, throat and oesophagus are not among the 16 organs; how to map them is left to Task 3.
 - Quote: "Fifty-two percent of the respondents were currently in the habit of chewing betel quids (72% of men and 39% of women). Among 284 current betel quid chewers, 240 (85%) chewed betel quids together with tobacco." "Out of 284 current betel quid chewers, 24 (8.5%) were found to have oral potentially malignant disorders; out of 258 betel quid non-chewers, only 1 (0.4%) was found to have oral potentially malignant disorders." "Betel quid basically contains areca nut, slaked lime and catechu, wrapped in betel leaf, with tobacco commonly added [ 3 ]." "Areca nut, with or without added tobacco, is an established cause of oral cancer, pharyngeal and esophageal cancers [ 1 , 5 , 6 , 7 ]."
 - Note: the paper also says "Areca nut with added tobacco is recently found to cause pancreatic tumours [ 7 ]" and "There is also limited evidence that areca nut causes liver cancer [ 1 ]" (secondary statements citing other work; not used alone for organ links).
-- Used for:
+- Used for: ACT-BETEL-01
 
 ### S048 — WHO/IARC: IARC Monographs Programme finds betel-quid and areca-nut chewing carcinogenic to humans (2003)
 - Organisation: World Health Organization / International Agency for Research on Cancer (news item) · Year: 2003 (7 August 2003) · Accessed: 2026-12-01
 - URL: https://www.who.int/news/item/07-08-2003-iarc-monographs-programme-finds-betel-quid-and-areca-nut-chewing-carcinogenic-to-humans
 - Claim: WHO's cancer agency concluded that betel quid with tobacco causes cancer of the mouth, pharynx and oesophagus; betel quid without tobacco also causes mouth cancer; areca nut itself is carcinogenic and causes oral submucous fibrosis, a pre-cancerous condition. So "betel without tobacco" must not be presented as safe.
 - Quote: "betel quid with tobacco causes oral cancer, cancer of the pharynx, and cancer of the oesophagus in humans." "The new evaluation goes further to conclude that chewing betel quid without tobacco is also carcinogenic to humans." "Betel quid without tobacco is now known to cause oral cancer in humans." "Areca nut, a common component of all betel quid preparations, has been observed to cause oral submucous fibrosis" "(a pre-cancerous condition that can progress to malignant oral cancer)." "leading to the determination that areca nut itself is carcinogenic to humans." (quotes are verbatim fragments; WebFetch would not return the full sentences)
-- Used for:
+- Used for: ACT-BETEL-01
 
 ### S049 — WHO fact sheet: Tobacco and nicotine (2026)
 - Organisation: World Health Organization · Year: 2026 (date shown under the title: 26 June 2026) · Accessed: 2026-12-01
@@ -394,14 +394,14 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: All forms of tobacco are harmful and there is no safe level. Tobacco harms nearly every organ, causing cancer, heart disease, stroke, lung disease, reduced fertility, weakened immunity and early death. Second-hand smoke causes heart and lung disease, including coronary heart disease and lung cancer. E-cigarettes and heated tobacco products are harmful and not safe. Counselling and medicine more than double the chance of quitting. Supports a smoking item (incl. cheroot) linked to Heart, Brain (stroke), Lungs, Blood Vessels, and a second-hand smoke item, "strong source".
 - Quote: "Tobacco damages nearly every organ in the body, causing cancer, heart disease, stroke, lung disease, reduced fertility, weakened immunity and premature death." "All forms of tobacco use are harmful, and there is no safe level of exposure." "Second-hand smoke causes serious cardiovascular and respiratory diseases, including coronary heart disease and lung cancer" "kills more than 1.6 million people prematurely every year." "Electronic cigarettes are harmful to health and are not safe." "Counselling and medication can more than double a tobacco user's chance of successful quitting." "Nicotine is highly addictive and harmful, particularly for children, adolescents and young adults whose brains are still developing."
 - Note: the page does not mention pregnancy with second-hand smoke, diabetes, TB or eyes; take those from other sources. The "kills up to half its users" line from older versions is not on this version.
-- Used for:
+- Used for: ACT-TOB-01, ACT-TOB-02, ACT-TOB-03, ACT-BETEL-01
 
 ### S050 — WHO Q&A: Tobacco: E-cigarettes (2024)
 - Organisation: World Health Organization · Year: 2024 (19 January 2024) · Accessed: 2026-12-01
 - URL: https://www.who.int/news-room/questions-and-answers/item/tobacco-e-cigarettes
 - Claim: E-cigarette (vape) aerosols contain nicotine and other toxic substances harmful to users and bystanders; some cause cancer and some raise the risk of heart and lung disorders; long-term effects are not fully known; nicotine in pregnancy can harm the developing baby. Supports a vape item linked to Heart and Lungs with "reasonable" confidence (long-term evidence incomplete) and a pregnancy note.
 - Quote: "E-cigarette emissions typically contain nicotine and other toxic substances that are harmful to both users and non-users who are exposed to the aerosols second-hand." "Whilst long-term health effects are not fully known, we do know that they generate toxic substances, some of which are known to cause cancer and some that increase the risk of heart and lung disorders." "Nicotine exposure in pregnant women can adversely affect the development of the fetus." "Evidence reveals that these products are harmful to health and are not safe." "There is growing evidence that ENDS could be associated with lung injuries."
-- Used for:
+- Used for: ACT-TOB-02
 
 ### S051 — Tilleke & Gibbins: Myanmar bans electronic smoking devices (2026)
 - Organisation: Tilleke & Gibbins (regional law firm; secondary report of a Myanmar Ministry of Health order, the order itself was not opened) · Year: 2026 (25 February 2026) · Accessed: 2026-12-01
@@ -409,7 +409,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Since 18 February 2026, Myanmar's Ministry of Health Order No. 8/2026 bans e-cigarettes, heated tobacco and e-shisha, including possessing and using them. Asking users whether they vape is asking about an illegal act in Myanmar; a vape item should be optional, private, framed as health information, and offer "prefer not to answer". Not a health source; used only for wording and privacy decisions.
 - Quote: "On February 18, 2026, Myanmar's Ministry of Health issued Order No." [8/2026] "The ban covers e‑cigarettes, heated tobacco products, electronic shisha, and all related components and accessories, including devices, parts, batteries, chargers, and flavored liquids (regardless of nicotine content)." "Prohibited activities include importing, exporting, selling, distributing, possessing, storing, transporting, and using these products, with immediate effect."
 - Note: the first quote breaks at "No." in the page text; "8/2026" is given by WebFetch's reading of the same page ("Order No. 8/2026") and by news reports seen only in search results (not opened).
-- Used for:
+- Used for: ACT-TOB-02 (privacy and wording only)
 
 ### S052 — CDC: Benefits of Quitting Smoking (2024)
 - Organisation: US Centers for Disease Control and Prevention · Year: 2024 (last updated 15 May 2024) · Accessed: 2026-12-01
@@ -417,21 +417,21 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Quitting helps at any age and after any amount of smoking. Timeline: heart-attack risk drops sharply 1–2 years after quitting; added coronary heart disease risk halves by 3–6 years and nears a non-smoker's by 15 years; stroke risk falls by 5–10 years; added lung-cancer risk halves after 10–15 years. Quitting lowers the risk of 12 cancers (incl. lung, mouth and throat, oesophagus, stomach, liver, pancreas, kidney, bladder, colon and rectum, cervix) and can add up to 10 years of life. In pregnancy, quitting at any time helps mother and baby (lower risk of low birth weight; before or early in pregnancy lowers risk of small-for-age baby and may lower preterm birth). Supports encouraging, non-blaming "what quitting does" text and the pregnancy version of the smoking item.
 - Quote: "Quitting smoking has health benefits at any age, no matter how long or how much you have smoked." "Risk of heart attack drops sharply." (1 to 2 years) "Added risk of coronary heart disease drops by half." (3 to 6 years) "Risk of stroke decreases." (5 to 10 years) "Added risk of lung cancer drops by half after 10 to 15 years." "Risk of coronary heart disease drops to close to that of someone who does not smoke." (15 years) "Quitting smoking reduces the risk of 12 different cancers, including:" "Reduces the risk of premature death and can add as much as 10 years to life expectancy." "But quitting at any time during pregnancy can benefit the health of both mother and baby." "During pregnancy reduces the risk of delivering a low birth weight baby." "Before pregnancy or early in pregnancy may reduce the risk of preterm delivery."
 - Note: the time labels in brackets are the page's timeline headings; the quoted lines sit under them.
-- Used for:
+- Used for: ACT-TOB-01
 
 ### S053 — CDC: Diabetes and smoking (Tips From Former Smokers) (2023)
 - Organisation: US Centers for Disease Control and Prevention · Year: 2023 (last reviewed 13 October 2023) · Accessed: 2026-12-01
 - URL: https://www.cdc.gov/tobacco/campaign/tips/diseases/diabetes.html
 - Claim: People who smoke cigarettes are 30–40% more likely to develop type 2 diabetes; smoking makes any diabetes harder to manage and raises the risk of diabetes complications (heart and kidney disease, poor blood flow in legs and feet, eye disease, nerve damage). Supports a smoking organ link to Pancreas (diabetes risk) and Kidney/Blood Vessels for people whose profile lists diabetes.
 - Quote: "In fact, people who smoke cigarettes are 30%–40% more likely to develop type 2 diabetes than people who don't smoke." "No matter what type of diabetes you have, smoking makes your diabetes harder to manage." "If you have diabetes and you smoke, you are more likely to have serious health problems from diabetes, including:" (list on the page: heart and kidney disease, poor blood flow in legs and feet, retinopathy, peripheral neuropathy; list items paraphrased by WebFetch, not quoted)
-- Used for:
+- Used for: ACT-TOB-01
 
 ### S054 — WHO South-East Asia: Co-morbidities (TB)
 - Organisation: World Health Organization, Regional Office for South-East Asia (Myanmar's WHO region) · Year: not shown on the page (copyright 2026; refers to the 2017–2021 regional TB-tobacco plan) · Accessed: 2026-12-01
 - URL: https://www.who.int/southeastasia/activities/co-morbidities-tb
 - Claim: Smokers are almost twice as likely to be infected with TB and progress to active disease, and twice as likely to die from TB; smoking harms TB at every stage including treatment results. Diabetes triples the risk of TB. Supports a smoking link to Lungs (TB) for Myanmar, and a note for people whose profile lists TB now.
 - Quote: "Smokers are almost twice as likely to be infected with TB and progress to active disease." "Smoking interferes with TB at every stage of the disease." "Smokers are also twice as likely to die from TB." "Diabetes triples the risk of TB."
-- Used for:
+- Used for: ACT-TOB-01
 
 ### S055 — Moe Moe Oo et al.: Ankle brachial pressure index in chronic cigarette smokers and chronic cheroot smokers (Myanmar, 2016)
 - Organisation: Moe Moe Oo, Nwe Nwe Yee, Ohnmar (Physiology Departments, Universities of Medicine Mandalay, Magway and Yangon 1); *Myanmar Medical Journal* June 2016, 58(2):7ff · Year: 2016 · Accessed: 2026-12-01 (PDF from the MERAL repository, text extracted locally; author names as printed, footnote marks dropped)
@@ -439,7 +439,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Many people in Myanmar believe cheroot is less harmful than cigarettes. In 90 healthy men (20–45 years) in Mandalay, cheroot smokers and cigarette smokers both had a lower ankle-brachial index (an early sign of narrowed leg arteries) than non-smokers, with no difference between the two smoking groups; more smoking went with a lower index. Small cross-sectional study: supports "cheroot counts as smoking" with "reasonable" confidence, alongside WHO's "all forms of tobacco use are harmful" (S049). Organ link: Blood Vessels.
 - Quote: "Many Myanmar people believe that cheroot smoking is not as harmful as cigarette smoking." "Both chronic smoker groups had a significantly lower ABPI than non-smokers. But there was no significant difference in ABPI between chronic cigarette smokers and chronic cheroot smokers." "It could be concluded that cheroot smoking might be as harmful as cigarette smoking on cardiovascular system." "The Myanmar sentinel tobacco use prevalence study 2001 reported that among current smokers, 73% smoked cheroots, 17% smoked hand-rolled cheroots, 7% smoked cigarettes, 3% smoked cigars and 0.2% smoked pipes" (joined across a page break)
 - Note: the 2001 cheroot share is old and from a sentinel (not national) study; the DHS 2015–16 (S046) says most tobacco users smoked cigarettes and/or cheroots. A count question should therefore ask about cigarettes and cheroots separately.
-- Used for:
+- Used for: ACT-TOB-01
 
 ### S056 — Yamada T et al.: Chewing betel quid and the risk of metabolic disease, cardiovascular disease, and all-cause mortality: a meta-analysis (2013)
 - Organisation: Yamada T, Hara K, Kadowaki T; *PLoS ONE* 2013;8(8):e70679 (PMID 23940623) · Year: 2013 · Accessed: 2026-12-01 (abstract via Europe PMC)
@@ -447,28 +447,28 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: Pooling 17 Asian studies (388,134 people), betel quid chewers had higher adjusted risks of obesity (RR 1.47), metabolic syndrome (1.51), diabetes (1.47), cardiovascular disease (1.2) and death from any cause (1.21) than non-chewers; the hypertension result (1.45) was not statistically significant (P = 0.06). Seven studies showed dose-response. Observational: supports betel links to Heart, Blood Vessels and Pancreas (diabetes) with "reasonable" confidence; do not claim a blood-pressure link from this source.
 - Quote: "the adjusted RR of betel quid chewers vs. non-chewers was 1.47 (P<0.001) for obesity (N = 30,623), 1.51 (P = 0.01) for metabolic syndrome (N = 23,291), 1.47 (P<0.001) for diabetes (N = 51,412), 1.45 (P = 0.06) for hypertension (N = 89,051), 1.2 (P = 0.02) for cardiovascular disease (N = 201,488), and 1.21 (P = 0.02) for all-cause mortality (N = 179,582)." "Seven studies (N = 121,585) showed significant dose-response relationships between betel quid consumption and the risk of events." "Betel quid chewing is associated with an increased risk of metabolic disease, cardiovascular disease, and all-cause mortality."
 - Note: a 2024 meta-analysis (Liu WY et al., *Prev Med*, PMID 38428680) found a diabetes link (OR 1.45 current or ex-chewers) but from only three Taiwanese studies and with no significant link for current chewers alone; not added as a separate source.
-- Used for:
+- Used for: ACT-BETEL-01
 
 ### S057 — Grover S et al.: The changing face of risk factors for non-communicable disease in Myanmar: 2009 and 2014 WHO STEP surveys (2019)
 - Organisation: Grover S, Sinha DN, Gupta S, Gupta PC, Mehrotra R; *Journal of Public Health (Oxford)* 2019 (PMID 30321380, doi 10.1093/pubmed/fdy176) · Year: 2019 · Accessed: 2026-12-01 (abstract via Europe PMC)
 - URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1093/pubmed/fdy176&resultType=core&format=json
 - Claim: Comparing Myanmar's WHO STEPS surveys of 2009 (n = 6,414) and 2014 (n = 8,757) in people aged 25–64, current tobacco use rose by a relative 25% and alcohol use by 49%, while low fruit/vegetable intake, overweight, obesity and high blood pressure fell. Myanmar context for why tobacco items matter; the abstract gives relative changes only, not prevalence figures (collect those in batch 12).
 - Quote: "Tobacco and alcohol consumption has increased significantly (25 and 49% RC, respectively) over the years." "control of tobacco use and alcohol consumption requires more stringent policies in order to prevent NCDs in the future."
-- Used for:
+- Used for: — (not needed; S154 gives the prevalence figures)
 
 ### S058 — CDC: Health Effects of Cigarettes: Reproductive Health (2025)
 - Organisation: US Centers for Disease Control and Prevention · Year: 2025 (last updated 31 January 2025) · Accessed: 2026-12-01
 - URL: https://www.cdc.gov/tobacco/about/cigarettes-and-reproductive-health.html
 - Claim: Smoking in pregnancy raises the risk of bleeding and placenta problems, ectopic pregnancy, stillbirth, slow growth and low birth weight, preterm birth, cleft lip/palate and sudden infant death. Second-hand smoke in pregnancy causes lower birth weight and may cause preterm birth. Smoking can cause fertility problems in women and men, damages sperm and can lead to erection problems. Supports the pregnancy version of the smoking and second-hand-smoke items, and the smoking link to erection problems (Blood Vessels; batch 9 sign).
 - Quote: "Smoking doubles the risk of abnormal bleeding during pregnancy and delivery." "Other complications include the premature rupture of membranes, placenta previa, placental abruption, and ectopic pregnancy." "Pregnant women who smoke are at greater risk of stillbirth." "Smoking slows a baby's growth before birth." "Pregnant women who smoke may deliver a baby early, before 37 weeks of pregnancy." "Smoking increases the risk for SIDS" "Secondhand smoke exposure during pregnancy causes lower birth weight. It may also cause preterm delivery." "Smoking can cause fertility problems." "It can also lead to impotence (erectile dysfunction, or ED)." (WebFetch returned some sentences as shorter verbatim pieces; quoted pieces are verbatim)
-- Used for:
+- Used for: ACT-TOB-01, ACT-TOB-03
 
 ### S059 — De Silva M et al.: Systematic review of areca (betel nut) use and adverse pregnancy outcomes (2019)
 - Organisation: De Silva M, Panisi L, Brownfoot FC, et al.; *International Journal of Gynaecology and Obstetrics* 2019 (PMID 31520411) · Year: 2019 · Accessed: 2026-12-01 (abstract via Europe PMC)
 - URL: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:31520411%20AND%20SRC:MED&resultType=core&format=json
 - Claim: Eight Asia-Pacific studies (15,270 women): betel nut use in pregnancy was linked with low birth weight (pooled OR 1.75); the authors say more prospective studies are needed. Read together with S060, which found no effect in women on the Thai-Myanmar border: evidence for betel harm in pregnancy is mixed, so the confidence for a pregnancy-specific betel warning is "needs a doctor's check". The cancer risk (S048) applies regardless.
 - Quote: "Meta-analysis revealed a significant association between betel nut use and low birthweight, with a pooled OR of 1.75 (95% CI, 1.35-2.27)." "The review identified only eight eligible studies, all based in the Asia-Pacific region." "Further prospective studies are needed to confirm this association."
-- Used for:
+- Used for: ACT-BETEL-01 (pregnancy part, needs a doctor's check)
 
 ### S060 — Chue AL et al.: Is areca innocent? Areca (betel) nut chewing in pregnant women on the Thai-Myanmar border (2012)
 - Organisation: Chue AL, Carrara VI, Paw MK, et al. (Shoklo Malaria Research Unit); *International Health* 2012 (PMID 24029401) · Year: 2012 · Accessed: 2026-12-01 (abstract via Europe PMC)
@@ -476,7 +476,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: In 7,685 migrant and refugee pregnant women from Myanmar on the Thai-Myanmar border (1997–2006), 32.3% used areca only, 5.7% smoked cheroots only and 32.3% did both. Areca nut (without tobacco) showed no adverse pregnancy effects, but cheroot smoking was clearly harmful, with a dose-related effect on miscarriage. Myanmar-population evidence that cheroot smoking in pregnancy is harmful; it conflicts with S059 on areca alone.
 - Quote: "Of 7685 women, 2284 (29.7%) never used areca or smoked (cheroots), 2484 (32.3%) only used areca, 438 (5.7%) only smoked cheroots and 2479 (32.3%) used both areca and cheroots." "Smoking, but not areca nut use, had a dose-related effect on miscarriage." "Areca (betel) nut-related adverse pregnancy outcomes were not observed in this population, whereas smoking was clearly harmful."
 - Note: retrospective cohort, routinely recorded exposure; the authors say differences from other studies may come from the amount or type of areca nut or quid content.
-- Used for:
+- Used for: ACT-TOB-01, ACT-BETEL-01
 
 ### S061 — WHO fact sheet: Alcohol (2024)
 - Organisation: World Health Organization · Year: 2024 (published 28 June 2024) · Accessed: 2026-12-01
@@ -1237,7 +1237,7 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Quote: "The national survey on Diabetes Mellitus and Risk Factors for Noncommunicable Diseases (NCDs) in Myanmar was conducted from September to December in 2014. It was a population-based survey of adults aged 25-64." "A total of8757 adults participated in the survey." "Percentage with raised BP (SBP ≥ 140 and/or DBP ≥ 90 mmHg or currently on medication for raised BP) 26.4% 24.7% 28.0%" "Percentage with raised BP (SBP ≥ 140 and/or DBP ≥ 90 mmHg) who were not currently on medication for raised BP 90.8% 93.2% 88.7%" "Percentage who are overweight (BMI ≥ 25 kg/m2) 22.4% 14.1% 30.8%" "Percentage who are obese (BMI ≥ 30 kg/m2) 5.5% 2.6% 8.4%" "Average waist circumference (cm) - 77.3 76.9" "Percentage with impaired fasting glycaemia as defined below • plasma-equivalent value of capillary whole blood ≥6.1 mmol/L (110 mg/dl) and <7.0 mmol/L (126 mg/dl) 3.6% 4.0% 3.2%" "Percentage with raised fasting blood glucose or raised 2-h blood or currently on medications for raised blood glucose • raised fasting blood glucose= plasma-equivalent glucose value of capillary whole blood ≥ 7.0 mmol/L (126 mg/dl) • raised 2-h blood glucose= plasma-equivalent glucose value of capillary whole blood ≥ 11.1 mmol/L (200 mg/dl) 10.5% 9.1% 11.8%" "Percentage aged 40-64 years with a 10-year CVD risk ≥ 30%, or with existing CVD* 12.1% 8.5% 15.7%" (transcribed from the scanned fact sheet image, columns Both sexes / Males / Females; "of8757" as printed)
 - Note: the PDF is a scanned image (pdftotext returned no text); figures were read from the page image. Ages 18–24 and 65+ were not surveyed.
 - Quote (behaviour rows, added in batch 12 from the same fact sheet, re-read 2026-12-01; columns Both sexes / Males / Females): "Percentage who currently smoke tobacco 26.1% 43.8% 8.4%" "Percentage who currently smoke tobacco daily 20.7% 34.0% 7.4%" "Average age started smoking (years) 19.8 19.3 22.3" "Percentage of daily smokers smoking manufactured cigarettes 28.1% 33.4% 3.5%" "Percentage who currently use any smokeless tobacco product 43.2% 62.2% 24.1%" "Percentage who currently drink (drank alcohol in the past 30 days) 19.8 38.1% 1.5%" "Percentage who engage in heavy episodic drinking (6 or more drinks on any occasion in the past 30 days) 10.3 20.3% 0.3%" "Mean number of days fruit consumed in a typical week 2.5 2.3 2.6" "Mean number of servings of fruit consumed on average per day 0.7 0.7 0.7" "Mean number of days vegetables consumed in a typical week 5.5 5.4 5.6" "Mean number of servings of vegetables consumed on average per day 2.1 2.2 2.0" "Percentage who ate less than 5 servings of fruit and/or vegetables on average per day 86.6% 85.2% 87.9%" "Percentage with insufficient physical activity (defined as < 150 minutes of moderate-intensity activity per week, or equivalent) 15.7% 12.5% 18.8%" "Percentage not engaging in vigorous activity 74.5% 61.1% 87.9%" "Percentage with raised total cholesterol (≥ 5.0mmol/L or ≥ 190 mg/dl or currently on medication for raised cholesterol) 36.7% 30.9% 42.5%" "Percentage with none of the above risk factors 6.2% 6.6% 5.7%" "Percentage of women aged 30-49 years who have ever had a screening test for cervical cancer - - 4.4%" (transcribed from the scanned image; "19.8" and "10.3" printed without % as on the sheet). Claim (behaviour): only about 1 in 3 days include fruit (2.5 days a week, 0.7 servings a day), so **86.6% eat fewer than 5 servings of fruit and vegetables a day** (supports a fruit question, S013/S024); **most smokers smoke something other than manufactured cigarettes** (only 28.1% of daily smokers smoke manufactured cigarettes; supports asking cheroot separately, S046/S055); smokeless tobacco (mostly in betel quid) is used by 43.2%, women 24.1%; past-30-day drinking is almost all male (38.1% vs 1.5%); inactivity is low (15.7%) but women are less active; only **6.2% have none** of the five combined risk factors (daily smoking, <5 fruit/veg servings, inactivity, overweight, raised BP). **No salt or sugar data on the fact sheet** (salt estimate in S171).
-- Used for: ACT-FOOD-01, ACT-MOVE-01
+- Used for: ACT-FOOD-01, ACT-MOVE-01, ACT-TOB-01
 
 ### S155 — Latt et al.: Measurement of diabetes, prediabetes and their associated risk factors in Myanmar 2014 (Diabetes Metab Syndr Obes, 2019)
 - Organisation: Diabetes, Metabolic Syndrome and Obesity: Targets and Therapy, DOI 10.2147/DMSO.S156270, PMID 30881072, PMC6407671 · Year: 2019 · Accessed: 2026-12-01 (abstract via Europe PMC REST API)

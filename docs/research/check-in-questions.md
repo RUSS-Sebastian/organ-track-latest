@@ -11,7 +11,7 @@ This document replaces the 62 old "daily" questions (IDs 174–235 in `organ-tra
 - No clinician has reviewed this document. A doctor should read it before the app goes public (see "Doctor sign-off checklist").
 
 How to read an entry:
-- **Organ links** name the organ, the direction (helps / harms), the strength of the evidence (strong / moderate / weak) and the sources. Sources usually name a disease, not an organ; the entry then gives the disease in brackets and places it under the organ it affects (high blood pressure → Blood Vessels; heart disease, heart failure → Heart; stroke → Brain and Blood Vessels; type 2 diabetes → Pancreas; depression → Brain; bowel cancer, constipation → Intestine; stomach cancer → Stomach; gallstones → Gall Bladder; fatty liver → Liver; kidney disease, kidney stones → Kidney; osteoporosis → Bone; pregnancy outcomes → Uterus). This placement is the bank's own and is on the doctor sign-off checklist.
+- **Organ links** name the organ, the direction (helps / harms), the strength of the evidence (strong / moderate / weak) and the sources. Sources usually name a disease, not an organ; the entry then gives the disease in brackets and places it under the organ it affects (high blood pressure → Blood Vessels; heart disease, heart failure → Heart; stroke → Brain and Blood Vessels; type 2 diabetes → Pancreas; depression → Brain; bowel cancer, constipation → Intestine; stomach cancer → Stomach; gallstones → Gall Bladder; fatty liver → Liver; kidney disease, kidney stones → Kidney; osteoporosis → Bone; pregnancy outcomes → Uterus; lung disease, TB, pneumonia → Lungs; liver disease, cirrhosis → Liver; pancreatitis → Pancreas; cervical cancer → Uterus; a cancer named after one of the 16 organs → that organ; mouth, throat, oesophagus and breast are not among the 16 organs, so cancers there get no organ link). This placement is the bank's own and is on the doctor sign-off checklist.
 - **Options** for choice questions are in a table under the entry, best answer first. Each option has English, Burmese, its meaning, and the picture it needs.
 - One answer on one day is never a risk by itself. Most sources speak of a habit kept up over time ("regularly", "often"); results should use answers from several check-ins.
 
@@ -505,3 +505,116 @@ The "needs help walking" version uses the same bands with pictures of a person m
 | 3 | 6 hours to under 8 hours | ၆ နာရီကနေ ၈ နာရီအောက် | around the level where risk starts to rise [S043]; tip to break up sitting [S040] | person at a desk, clock showing a long span |
 | 4 | 8 hours or more | ၈ နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ် | above the 6–8 hour level [S043]; highest risk when also little activity [S042] | person on a sofa watching TV, clock showing a very long span |
 | 5 | I don't know | မသိပါ | no information | question mark |
+
+## Tobacco and betel quid
+
+Smoking and betel-quid status (never / used to / now) is already in the health profile. These questions do not ask it again: they ask amounts in a time window, and only when the profile says "now". When the profile does not know (not answered or "not sure"), a GATE question is asked first (written in the GATE batch). Results about tobacco never blame; they show what quitting does at any age [S052].
+
+### ACT-TOB-01 — Cigarettes and cheroots in the last 24 hours
+| Field | Value |
+|---|---|
+| Area | Tobacco |
+| Purpose | actions, trend |
+| English | In the last 24 hours, how many of each did you smoke? Leave a row at 0 if you smoked none. |
+| Burmese | လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း အောက်ပါ တစ်မျိုးချင်းစီကို ဘယ်နှလိပ် သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။ (needs a native speaker's check) |
+| Time window | last 24 hours |
+| Suggested cadence | daily or weekly |
+| Answer type | number with unit: one +/− stepper per row in the table below, plus an "I don't know" button for the whole question |
+| Range and unit | each row 0–60 sticks, step 1 |
+| Options | rows in the table below. The count wording follows the Myanmar DHS 2015–16 questions ("In the last 24 h, how many cigarettes did you smoke?") [S046]. Cheroots have their own row because in Myanmar only 28.1% of daily smokers smoke factory-made cigarettes [S154] and most tobacco users smoke cigarettes and/or cheroots [S046] |
+| Applies to | profile smoking = "now". Profile smoking not answered or "not sure": ask GATE-TOB first. "Never" or "used to": not asked. **Age:** no age difference in the question; quitting helps at any age, however long or much a person has smoked [S052]; nicotine is especially harmful for young adults, whose brains are still developing [S049]. **Pregnant (profile):** smoking in pregnancy raises the risk of bleeding, placenta problems, stillbirth, slow growth of the baby and early birth [S058]; among pregnant women from Myanmar on the Thai-Myanmar border, cheroot smoking raised the risk of miscarriage, more with more smoking [S060]; quitting at any time in pregnancy helps mother and baby [S052]. **Diabetes (profile):** smoking makes diabetes harder to manage and raises the risk of its complications [S053]. **TB now or in the past (profile):** smoking harms TB at every stage, including treatment [S054] |
+| Follow-up | — |
+| Organ links | Lungs: harms (lung disease, lung cancer; strong) [S049]; TB: smokers are almost twice as likely to get active TB and to die from it (strong) [S054]. Heart: harms (heart disease; strong) [S049]. Brain: harms (stroke; strong) [S049]. Blood Vessels: harms (stroke; strong) [S049]; cheroot and cigarette smokers in Myanmar both showed early narrowing of the leg arteries (weak, one small study) [S055]. Pancreas: harms (type 2 diabetes, 30–40% more likely; strong) [S053]. Stomach, Liver, Kidney, Bladder, Intestine, Uterus: harms (cancers of the stomach, liver, pancreas, kidney, bladder, bowel and cervix are among the 12 cancers whose risk falls after quitting; strong) [S052]. Uterus, in pregnancy: harms (stillbirth, early birth, slow growth, miscarriage; strong) [S058, S060] |
+| What it can lead to | Tobacco damages nearly every organ in the body, raising the risk of cancer, heart disease, stroke, lung disease, lower fertility and weaker immunity; all forms of tobacco are harmful and there is no safe level [S049]. Cheroots are not a safer choice: many people in Myanmar believe they are, but in one Myanmar study cheroot smokers had the same early artery changes as cigarette smokers [S055]. Smoking can cause fertility problems and erection problems [S058]. Quitting helps: the risk of heart attack drops sharply within 1–2 years, the risk of stroke falls after 5–10 years, the extra risk of lung cancer halves after 10–15 years, and quitting can add up to 10 years of life [S052]. Counselling and medicines more than double the chance of quitting [S049]. In Myanmar, 26.1% of adults aged 25–64 smoked (men 43.8%, women 8.4%) [S154] |
+| Warning rule | — |
+| Replaces | 186, 187 (tobacco part) |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S046, S049, S052, S053, S054, S055, S058, S060, S154 |
+
+| # | English | Burmese | Counts as | Picture |
+|---|---|---|---|---|
+| 1 | Factory-made cigarettes | စက်လုပ် စီးကရက် | tobacco smoking [S049, S046] | one cigarette and a cigarette pack |
+| 2 | Cheroots, light or strong (hand-rolled too) | ဆေးပေါ့လိပ် ဒါမှမဟုတ် ဆေးပြင်းလိပ် (လက်လိပ် အပါအဝင်) | tobacco smoking; as harmful as cigarettes for the blood vessels in one Myanmar study [S055, S049] | a Burmese cheroot with its leaf wrapper |
+| 3 | Pipe or cigar | ဆေးတံ ဒါမှမဟုတ် စီးကား | tobacco smoking; other types listed in the Myanmar DHS [S046, S049] | a pipe and a cigar |
+
+### ACT-TOB-02 — Vaping (optional and private)
+| Field | Value |
+|---|---|
+| Area | Tobacco and nicotine |
+| Purpose | actions |
+| English | This question is optional, and your answer stays private. In the past 7 days, on how many days did you use an e-cigarette or vape? |
+| Burmese | ဒီမေးခွန်းကို ဖြေချင်မှ ဖြေပါ။ သင့်အဖြေကို လျှို့ဝှက်ထားပါမယ်။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အီလက်ထရောနစ် ဆေးလိပ် (ဗေ့ပ်) ကို ဘယ်နှရက် သုံးခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | monthly |
+| Answer type | single choice; can be skipped |
+| Range and unit | — |
+| Options | see table below. The bands are the bank's own; no source gives a number of days. Using, possessing or selling vapes has been banned in Myanmar since 18 February 2026 [S051]: the question is therefore optional, offers "prefer not to answer", and says nothing about the law. The owner must make sure the answer really is stored and shown privately before using the words "stays private" |
+| Applies to | everyone (the profile has no vape item), optional. **Age:** nicotine is especially harmful for young adults, whose brains are still developing [S049]. **Pregnant (profile):** nicotine can harm the baby's development [S050] |
+| Follow-up | — |
+| Organ links | Lungs: harms (lung disorders, possible lung injury; weak, long-term effects not fully known) [S050]. Heart: harms (heart disorders; weak, long-term effects not fully known) [S050]. Uterus, in pregnancy: harms (baby's development; moderate) [S050] |
+| What it can lead to | The vapour cloud breathed in from a vape contains nicotine and other toxic substances that harm users and people nearby; some of them cause cancer and some raise the risk of heart and lung disorders; the long-term effects are not fully known [S050]. WHO says e-cigarettes are harmful and not safe, and nicotine is highly addictive [S049, S050]. The result gives health information only, never mentions the law or punishment, and shows no message for "prefer not to answer" |
+| Warning rule | — |
+| Replaces | 186, 187 (nicotine part) |
+| Overlaps tracker | — |
+| Confidence | reasonable |
+| Sources | S049, S050, S051 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Not at all | လုံးဝ မသုံးခဲ့ပါ | no exposure | plain hand, no device |
+| 2 | 1–2 days | ၁ ရက်ကနေ ၂ ရက် | some nicotine exposure [S050] | small calendar with 2 days marked |
+| 3 | 3–6 days | ၃ ရက်ကနေ ၆ ရက် | frequent nicotine exposure [S050] | small calendar with 5 days marked |
+| 4 | Every day | နေ့တိုင်း | daily nicotine exposure [S050] | small calendar with all 7 days marked |
+| 5 | Prefer not to answer | မဖြေလိုပါ | no information; no message shown | closed lock |
+
+### ACT-TOB-03 — Other people's smoke
+| Field | Value |
+|---|---|
+| Area | Tobacco (second-hand smoke) |
+| Purpose | background, actions |
+| English | In the past 7 days, on how many days did you breathe in smoke from other people's cigarettes or cheroots? For example at home, at work, in a tea shop, or in a car or bus. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း တခြားလူတွေ သောက်တဲ့ စီးကရက် ဒါမှမဟုတ် ဆေးပေါ့လိပ် အငွေ့ကို ဘယ်နှရက် ရှူမိခဲ့ပါသလဲ။ ဥပမာ — အိမ်မှာ၊ အလုပ်မှာ၊ လက်ဖက်ရည်ဆိုင်မှာ၊ ကား ဒါမှမဟုတ် ဘတ်စ်ကားပေါ်မှာ။ (needs a native speaker's check) |
+| Time window | past 7 days |
+| Suggested cadence | weekly or monthly |
+| Answer type | number with unit (+/− stepper), plus an "I don't know" button |
+| Range and unit | 0–7 days, step 1. Picture: a row of 7 day boxes. "I don't know" (မသိပါ) stores no number |
+| Options | — |
+| Applies to | everyone; it matters most for people who do not smoke, because this is a risk that is not their own doing. **Pregnant (profile):** other people's smoke in pregnancy causes lower birth weight and may cause early birth [S058]. **Age:** no age difference found [S049] |
+| Follow-up | — |
+| Organ links | Heart: harms (coronary heart disease; strong) [S049]. Lungs: harms (lung cancer and other lung disease; strong) [S049]. Uterus, in pregnancy: harms (lower birth weight; strong) [S058] |
+| What it can lead to | Other people's smoke causes serious heart and lung diseases, including coronary heart disease and lung cancer, and kills more than 1.6 million people early every year; there is no safe level of exposure [S049]. No opened source measured how often people in Myanmar breathe other people's smoke |
+| Warning rule | — |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S049, S058 |
+
+### ACT-BETEL-01 — Betel quids in the last 24 hours
+| Field | Value |
+|---|---|
+| Area | Betel quid |
+| Purpose | actions, trend |
+| English | In the last 24 hours, how many betel quids did you chew? |
+| Burmese | လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း ကွမ်းယာ ဘယ်နှယာ စားခဲ့ပါသလဲ။ (needs a native speaker's check) |
+| Time window | last 24 hours |
+| Suggested cadence | daily or weekly |
+| Answer type | number with unit (+/− stepper), plus an "I don't know" button; then a follow-up single choice |
+| Range and unit | 0–60 quids, step 1. Picture: one wrapped betel quid. Count wording follows the Myanmar DHS 2015–16 question ("In the last 24 h, how many pieces did you chew?") [S046] |
+| Options | follow-up options in the table below |
+| Applies to | profile betel quid = "now". Profile betel not answered or "not sure": ask GATE-BETEL first. "Never" or "used to": not asked. **Age:** no age difference found [S046, S048]. **Pregnant (profile): needs a doctor's check.** The evidence conflicts: a review of 8 Asia-Pacific studies linked betel nut use in pregnancy with low birth weight [S059], while a large study of pregnant women from Myanmar on the Thai-Myanmar border found no harm from areca nut alone but clear harm from cheroot smoking [S060]. Until a doctor decides, the pregnancy result says only "talk to your health worker about betel chewing", with no claim about the baby; the mouth-cancer risk applies whether pregnant or not [S048], and tobacco in the quid is tobacco use, which is harmful in every form [S049] |
+| Follow-up | If 1 or more: "Did your quids have tobacco in them?" (table below) |
+| Organ links | Pancreas: harms (diabetes; weak, observational, chewers 1.47 times as likely) [S056]. Heart: harms (heart and blood-vessel disease; weak, observational) [S056]. Blood Vessels: harms (heart and blood-vessel disease; weak, observational; no blood-pressure link is claimed, because that result was not statistically clear) [S056]. With tobacco in the quid: tobacco harms nearly every organ [S049]. The main harm, mouth cancer, has no organ link because the mouth is not among the app's 16 organs (see Open questions) |
+| What it can lead to | WHO's cancer agency found that betel quid with tobacco causes cancer of the mouth, throat and food pipe, and that betel quid **without** tobacco also causes mouth cancer; areca nut itself causes cancer and causes oral submucous fibrosis, a pre-cancer condition of the mouth that can turn into cancer [S048]. In a Yangon township, early pre-cancer changes in the mouth were found in 8.5% of chewers and 0.4% of non-chewers [S047]. Chewers also had more obesity, diabetes, heart disease and early death in Asian studies [S056]. In Myanmar, 58.9% of men and 18.2% of women chewed betel quid [S046], and in one Yangon township 85% of chewers added tobacco [S047]. Mouth warning signs are asked in the signs set |
+| Warning rule | — (mouth warning signs belong to the signs set) |
+| Replaces | — |
+| Overlaps tracker | — |
+| Confidence | strong source |
+| Sources | S046, S047, S048, S049, S056, S059, S060 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | None of them had tobacco | ဘယ်ကွမ်းယာမှာမှ ဆေး မထည့်ခဲ့ပါ | no tobacco, but betel quid and areca nut still cause mouth cancer [S048] | betel leaf with areca nut and lime only |
+| 2 | Some had tobacco | တချို့ ကွမ်းယာမှာ ဆေး ထည့်ခဲ့ပါတယ် | tobacco use [S049] plus betel risks [S048] | two quids, one with tobacco leaf showing |
+| 3 | All had tobacco | ကွမ်းယာ အားလုံးမှာ ဆေး ထည့်ခဲ့ပါတယ် | tobacco use [S049] plus betel risks [S048] | quid with tobacco leaf showing |
+| 4 | I don't know | မသိပါ | no information | question mark over a betel quid |
