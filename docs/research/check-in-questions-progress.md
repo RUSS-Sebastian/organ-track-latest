@@ -33,7 +33,7 @@ Last run: 2026-12-01 (system clock)
 - [x] Task 3 complete (66 entries: 54 earlier + 5 TREND + 7 GATE)
 - [x] Task 4 complete: `## Old questions mapping` (62 rows: keep 0, change 31, drop 31), `## Suggested profile additions` (P1–P8 new facts, F1–F5 fixes to existing fields), `## Open questions` (OQ01–OQ49: A owner decisions OQ01–OQ07, B evidence gaps OQ08–OQ42, C organs the app lacks OQ43–OQ49), `## Doctor sign-off checklist` (79 boxes: A whole-bank rules 9, B "needs a doctor's check" entries 9, C warning rules with levels 33, D bank-own choices 28). Checks: Task 4 Step 2 = 62; Task 3 Step 2 no duplicates, Step 3 no missing sources, Step 4 = 66 66 66.
 - [x] Task 5 part A complete: 17 entries checked (ACT-SLEEP-01 to -04, ACT-DRINK-01, -02, ACT-CAF-01, ACT-FOOD-01 to -07, ACT-MOVE-01, -02, ACT-SIT-01), 47 sources; findings F-A01 to F-A12 (3 serious, 9 minor) in the check report; S008 and S154 are scanned PDFs and could not be fully verified
-- [ ] Task 5 part B in progress: tobacco, betel and alcohol checked (ACT-TOB-01 to -03, ACT-BETEL-01, ACT-ALC-01, -02; F-B01 to F-B08); S154 verified from its page images
+- [ ] Task 5 part B in progress: tobacco, betel, alcohol, medicines and painkillers checked (ACT-TOB-01 to -03, ACT-BETEL-01, ACT-ALC-01, -02, ACT-MED-01, ACT-PAIN-01, -02; F-B01 to F-B11); S154 verified from its page images
 ## Next
 - Task 5 part B: check ACT-TOB, ACT-BETEL, ACT-ALC, ACT-MED, ACT-PAIN, ACT-HYG, ACT-HEAT, MOOD entries
 ## Notes for the next run
