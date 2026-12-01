@@ -1,6 +1,6 @@
 # Progress — check-in questions research
 Status: IN PROGRESS
-Last run: 2026-12-01 08:19 UTC (system clock; earlier entries may have used another clock)
+Last run: 2026-12-01 08:24 UTC (system clock; earlier entries may have used another clock)
 ## Done
 - [x] Task 1
 - [x] Task 2 batch 1: sleep (S001–S008)
@@ -16,7 +16,7 @@ Last run: 2026-12-01 08:19 UTC (system clock; earlier entries may have used anot
 - [x] Task 2 batch 10: trend measures — weight/BMI/waist, blood pressure incl. pregnancy and 80+, blood sugar, Myanmar STEPS 2014 prevalence (S141–S158)
 - [x] Task 2 batch 11: environment — cooking fuel and household air pollution, drinking water (incl. hepatitis E, arsenic), dengue warning signs, pesticides (S159–S170)
 ## Next
-- Task 2 batch 12: Myanmar national data not yet covered (STEPS 2014 behaviour figures, later national surveys); next source ID S171. Then Task 3.
+- Task 2 batch 12 (in progress; STEPS 2014 behaviour quotes added to S154, S171–S172 done): any remaining Myanmar national data; next source ID S173. Then Task 3.
 ## Notes for the next run
 - Inputs summary (from Task 1, so later runs need not re-read everything):
   - **Health profile** (`organ-track-fe/src/components/healthProfile/profileSchema.js`, 9 steps, every step optional) already records: birth year, height, weight, waist; long-term conditions (high BP, high cholesterol, heart attack, heart failure, irregular heartbeat, stroke/mini-stroke, diabetes type, prediabetes, thyroid, gout, asthma, COPD, TB now/past, hepatitis B/C, fatty liver, cirrhosis, chronic kidney disease, kidney stones, repeated urine infections, gastritis/ulcer, acid reflux, gallstones, pancreatitis, IBS/IBD, epilepsy, migraine, depression, anxiety, memory problems, arthritis, osteoporosis, anaemia, thalassaemia, bleeding problem, eczema, psoriasis, cancer, HIV, other), each yes/no/not sure + treated now; medicines (BP, diabetes tablets, insulin, cholesterol, blood thinner/aspirin, other heart, painkillers most days, steroids, stomach acid, thyroid, inhalers, TB, HIV, hepatitis, sleep/mental-health, hormones/birth-control, traditional/herbal, vitamins, unknown purpose, other, none); operations (organs removed incl. gallbladder, appendix, one kidney, womb/ovaries, prostate, part of stomach/bowel; stent/bypass; transplant; other; hospital in last 12 months); women: pregnant now + weeks + derived due date, breastfeeding, periods regular/irregular/stopped (+ menopause age), diabetes or high BP in a pregnancy, PCOS, fibroids, endometriosis; men: enlarged prostate, prostate cancer, night urination 0/1/2+; allergies (penicillin, sulfa, painkillers, other medicine, foods, other); lifestyle history: smoking, betel quid, alcohol (never/former + quit year/current + cigarettes per day, quids per day, alcohol days per week), hepatitis B vaccine, night-shift work, kind of work (sitting/standing/heavy), limits on exercise (none/some/needs help walking); family (parents and siblings): heart attack or stroke before 60, high BP, diabetes, kidney disease, liver disease or hep B, cancer; readings with dates: BP systolic/diastolic, fasting blood sugar (mg/dL or mmol/L), HbA1c, total cholesterol. Not in the profile: cooking fuel, drinking-water source, sexual-health signs, cheroot or vape separately, mood scores.
