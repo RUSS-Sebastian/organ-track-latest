@@ -1010,7 +1010,7 @@ This is a **short alarm screen**, not a per-organ list of symptoms (spec §4.7).
 | Replaces | 226 (chest-tightness part, now option 4; its headache, muscle tension, stomach discomfort and fatigue options have no alarm-sign source as single symptoms, and sleep problems are in ACT-SLEEP-02), 192 (in part: severe belly pain is asked where a source gives a level, SIGN-FEVER-01 and SIGN-SUGAR-01) |
 | Overlaps tracker | 1, 2, 4, 29, 44, 50, 73, 74, 98, 114, 115, 116, 127, 135, 136, 137, 138, 139, 151, 157, 160, 163, 166 |
 | Confidence | needs a doctor's check |
-| Sources | S047, S048, S081, S099, S100, S101, S102, S103, S104, S106, S107, S108, S110, S111, S112, S113, S114, S115, S116, S117, S119, S120, S121, S122, S123, S124, S125, S126, S127, S128, S129, S130, S131, S132, S133, S134, S135, S136, S139, S140, S150, S151, S166 |
+| Sources | S047, S048, S075, S081, S084, S099, S100, S101, S102, S103, S104, S106, S107, S108, S110, S111, S112, S113, S114, S115, S116, S117, S119, S120, S121, S122, S123, S124, S125, S126, S127, S128, S129, S130, S131, S132, S133, S134, S135, S136, S139, S140, S150, S151, S166 |
 
 | # | Area | English | Burmese | Meaning, level, follow-up | Picture |
 |---|---|---|---|---|---|
@@ -1731,3 +1731,67 @@ Part B: how often
 | 6 | Pain in the breast or armpit, and nothing else | တခြား ဘာမှ မရှိဘဲ ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ နာတာ | keep watching; see the warning rule [S134] | breast outline with small pain lines |
 | 7 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
 | 8 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week | question mark |
+
+### SIGN-MEN-01 — Erection problems (optional)
+| Field | Value |
+|---|---|
+| Area | Warning signs: private signs, men (erection problems) |
+| Purpose | signs |
+| English | In the past month, how often did you have trouble getting an erection or keeping it? You can skip this question. |
+| Burmese | လွန်ခဲ့တဲ့ ၁ လအတွင်း လိင်တံ မတောင်တာ ဒါမှမဟုတ် ကြာကြာ မတောင်နိုင်တာ ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ (needs a native speaker's check) |
+| Time window | past month |
+| Suggested cadence | only after SIGN-SCREEN-01 option 29 |
+| Answer type | single choice, optional |
+| Range and unit | — |
+| Options | see table below. The question asks about a body sign only; nothing is asked about sexual activity or partners (spec §4.3). Pictures use a heart and blood-vessel symbol, never a body |
+| Applies to | men 18+ (profile), optional, with "prefer not to answer". No age threshold: the NHS gives none [S135]; the study that found erection problems coming before heart problems followed men aged 55 and over [S137], and no opened source gives an age band (open question), so the same level is used at every age. **Profile high blood pressure, high cholesterol, diabetes, smoking now, or alcohol now:** these are among the causes [S135, S058, S071]; the result names them |
+| Follow-up | — |
+| Organ links | Blood Vessels and Heart: erection problems that keep happening can be caused by high blood pressure or high cholesterol (strong) [S135], and men with erection problems have a higher risk of heart disease, about 1.5 times (strong; studies that followed men over time) [S136, S137]. Brain and Blood Vessels: a higher risk of stroke (strong; same studies) [S136]. Pancreas: diabetes can cause erection problems (strong) [S135]. Brain: depression or anxiety can cause them (moderate) [S135]. Placing erection problems under Blood Vessels and Heart is the bank's own reading of S135–S138 (needs a doctor's check) |
+| What it can lead to | Most men sometimes fail to get or keep an erection, often because of stress, tiredness or too much alcohol, and this is usually nothing to worry about [S135]. When it keeps happening, it can be a sign of a treatable condition such as high blood pressure, high cholesterol, diabetes, depression or hormone problems [S135]. In studies that followed men for years, men with erection problems had a higher risk of heart disease and stroke [S136]; in some men aged 55 and over it came before heart problems, so experts advise checking heart and blood-vessel risk (blood pressure, blood sugar, cholesterol) [S137, S138]. Smoking and alcohol can also cause erection problems [S058, S071]. The NHS advises seeing a doctor before buying medicines for this online [S135]; medicines bought without a prescription from a shop are not covered by the source (open question) |
+| Warning rule | Option 3: **see a doctor soon** for a heart and blood-vessel risk check (NHS: "See a GP or go to a sexual health clinic if erection problems keep happening" [S135]; risk check [S136, S137, S138]). Option 2: keep watching (occasional problems are common [S135]). Option 4: asked again next month. Options 1 and 5: no warning; option 5 stores nothing. No source gives an urgent or emergency level for erection problems alone; chest pain or breathlessness goes to SIGN-CHEST-01 or SIGN-BREATH-01 |
+| Replaces | — |
+| Overlaps tracker | 151 |
+| Confidence | strong source |
+| Sources | S058, S071, S135, S136, S137, S138 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Never | မဖြစ်ခဲ့ပါ | no sign | green tick |
+| 2 | Only now and then (for example when tired, stressed, or after drinking alcohol) | တစ်ခါတလေပဲ (ဥပမာ — ပင်ပန်းတဲ့အခါ၊ စိတ်ဖိစီးတဲ့အခါ ဒါမှမဟုတ် အရက် သောက်ပြီးတဲ့အခါ) | keep watching [S135] | heart symbol with a small cloud |
+| 3 | It keeps happening (most times, or again and again) | ခဏခဏ ဖြစ်နေတယ် (အကြိမ်တော်တော်များများ) | see a doctor soon for a heart and blood-vessel check [S135, S136, S138] | heart symbol with a blood-vessel line, next to a doctor |
+| 4 | I'm not sure | မသေချာပါ | asked again next month | question mark |
+| 5 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
+
+### SIGN-GENITAL-01 — Sores, discharge or itching on the private parts (optional)
+| Field | Value |
+|---|---|
+| Area | Warning signs: private signs (sores, discharge, itching on or around the private parts) |
+| Purpose | signs |
+| English | What did you notice on or around your private parts? Tick all that apply. You can skip this question. |
+| Burmese | လိင်အင်္ဂါ ဒါမှမဟုတ် အနားတစ်ဝိုက်မှာ ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ (needs a native speaker's check) |
+| Time window | past 7 days, including now |
+| Suggested cadence | only after SIGN-SCREEN-01 option 30, or SIGN-SUGAR-01 option 6 with other private-part signs |
+| Answer type | multiple choice (tick several), optional; options 8 and 9 clear the others |
+| Range and unit | — |
+| Options | see table below. The question asks about body signs only; nothing is asked about sexual activity or partners (spec §4.3), even though the NHS page mentions them [S140]. Pictures are simple icons, never body pictures |
+| Applies to | everyone 18+, optional, with "prefer not to answer"; option 4 names the vagina or the penis by the profile's sex. **Pregnant (profile):** the NHS says to get checked if pregnant with these signs [S140], and STIs can cause pregnancy problems [S139]; the same level, and the result adds "tell the health worker who looks after your pregnancy". **Profile diabetes:** itching and thrush that keeps coming back can be a diabetes sign [S126] |
+| Follow-up | — |
+| Organ links | Uterus: untreated chlamydia and gonorrhoea can cause pelvic inflammatory disease, infertility and ectopic pregnancy (strong) [S139]. Pancreas: itching around the private parts or repeated thrush can be a sign of diabetes (strong) [S126]. Bladder: pain when peeing, through SIGN-URINE-01 [S124]. The penis, testicles and vulva are not among the 16 organs (open question) |
+| What it can lead to | These signs can come from a sexually transmitted infection (STI) [S140]. STIs can lead to infertility, pregnancy problems and some cancers, and can raise the risk of HIV [S139]. **Most STIs give no signs** [S139, S140]; the only way to know for sure is a test [S140], so "none of these" is never reassurance, and the result offers the suggestion of a test to anyone, without asking why. Rapid tests exist for syphilis, hepatitis B and HIV [S139]. Itching and repeated thrush can also be a sign of diabetes [S126]. NICE asks doctors to consider a cancer referral for a lump, sore or bleeding on the vulva, or a lump or sore around the anus, that has no other explanation [S129, S110]; the doctor decides this after the first check |
+| Warning rule | Options 1–6: **see a doctor soon** (NHS: "go to a sexual health clinic"; the bank says "a doctor or health worker" [S140]; WHO: in many countries health workers treat discharge and sores on the day they see them [S139]). Option 5 also suggests a blood-sugar test and opens SIGN-SUGAR-01 [S126]. Option 7: opens SIGN-URINE-01, where pain or burning when peeing gets its level [S124, S140]. A sore or lump that does not heal after treatment: back to the doctor (NICE [S129, S110]; the bank's wording). Option 8: stores nothing. Option 9: asked again next week; the result says that most STIs give no signs [S139, S140]. Unusual bleeding from the vagina is asked in SIGN-WOMEN-01 |
+| Replaces | — |
+| Overlaps tracker | 163, 164, 166 |
+| Confidence | reasonable |
+| Sources | S110, S124, S126, S129, S139, S140 |
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| 1 | Sores or ulcers | အနာ ဒါမှမဟုတ် အနာပေါက် | see a doctor soon [S139, S140] | simple shield icon with a small dot |
+| 2 | Blisters | အရည်ကြည်ဖု | see a doctor soon [S140] | shield icon with small bubbles |
+| 3 | Warts, lumps or skin growths | ကြွက်နို့၊ အဖု ဒါမှမဟုတ် အသားပို ထွက်တာ | see a doctor soon [S140] | shield icon with small bumps |
+| 4 | Unusual discharge from the vagina, penis or bottom | မိန်းမကိုယ်၊ လိင်တံ ဒါမှမဟုတ် စအိုက ပုံမှန်မဟုတ်တဲ့ အရည် ထွက်တာ | see a doctor soon [S139, S140] | shield icon with a drop |
+| 5 | Itching, or thrush that keeps coming back | ယားတာ ဒါမှမဟုတ် မှိုပိုး ခဏခဏ ပြန်ဖြစ်တာ | see a doctor soon; blood-sugar test [S126, S140] | shield icon with scratch lines |
+| 6 | A rash | အနီကွက် အဖုအပိမ့် ထွက်တာ | see a doctor soon [S140] | shield icon with red spots |
+| 7 | Pain or burning when peeing | ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ | opens SIGN-URINE-01 [S124, S140] | toilet with a small flame |
+| 8 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
+| 9 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week; most STIs give no signs [S139, S140] | question mark |
