@@ -35,4 +35,25 @@ return [
         ],
     ],
 
+    // Used by App\Services\OpenRouterClient. Read with config(), never env(),
+    // so the values keep working after `php artisan config:cache`.
+    'openrouter' => [
+        'api_key' => env('OPENROUTER_API_KEY'),
+        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
+        'model' => env('OPENROUTER_MODEL', 'inclusionai/ling-3.0-flash:free'),
+        // Model for Burmese translation (AiTranslationService). Many models are weak at Burmese,
+        // so it can differ from the scoring model. Empty = use the model above.
+        'translation_model' => env('OPENROUTER_TRANSLATION_MODEL') ?: env('OPENROUTER_MODEL', 'inclusionai/ling-3.0-flash:free'),
+        // Seconds to wait for a reply. Keep below GenerateDailyHealthReportJob::$timeout.
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 240),
+        'connect_timeout' => (int) env('OPENROUTER_CONNECT_TIMEOUT', 30),
+    ],
+
+    // Google sign-in (Laravel Socialite). Read with config(), never env().
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', 'http://localhost:8000/auth/google/callback'),
+    ],
+
 ];

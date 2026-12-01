@@ -1,0 +1,60 @@
+// Text for the daily check-in start page (/checkin). Codes: en / mm.
+// Topics match what the daily questions actually ask about.
+
+export const cText = {
+  eyebrow: { en: "Daily check-in", mm: "နေ့စဉ် စစ်ဆေးမှု" },
+  readyTitle: { en: "Ready for today's check-in?", mm: "ယနေ့ စစ်ဆေးမှုအတွက် အသင့်ဖြစ်ပြီလား?" },
+  readyText: {
+    en: "Answer {n} quick questions about your day. Your answers update your organ scores.",
+    mm: "သင့်နေ့ရက်အကြောင်း မေးခွန်း {n} ခုကို ဖြေဆိုပါ။ သင့်အဖြေများက ကိုယ်အင်္ဂါ ရမှတ်များကို အပ်ဒိတ်လုပ်ပေးပါသည်။",
+  },
+  statQuestions: { en: "{n} questions", mm: "မေးခွန်း {n} ခု" },
+  statSaved: { en: "Saved as you go", mm: "အလိုအလျောက် သိမ်းဆည်း" },
+  statOnce: { en: "Once a day", mm: "တစ်နေ့ တစ်ကြိမ်" },
+  start: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
+  continue: { en: "Continue check-in", mm: "စစ်ဆေးမှု ဆက်လုပ်ရန်" },
+  draftProgress: { en: "{n} of {total} answered so far", mm: "{total} ခုအနက် {n} ခု ဖြေပြီးပါပြီ" },
+  doneTitle: { en: "Today's check-in is done", mm: "ယနေ့ စစ်ဆေးမှု ပြီးဆုံးပါပြီ" },
+  doneText: {
+    en: "Thank you! Your next check-in opens at midnight.",
+    mm: "ကျေးဇူးတင်ပါသည်! နောက်ထပ် စစ်ဆေးမှုကို ညသန်းခေါင်တွင် ပြန်ဖွင့်ပါမည်။",
+  },
+  nextIn: { en: "Next check-in opens in", mm: "နောက်ထပ် စစ်ဆေးမှု ဖွင့်ရန် ကျန်ချိန်" },
+  hours: { en: "Hours", mm: "နာရီ" },
+  minutes: { en: "Minutes", mm: "မိနစ်" },
+  seconds: { en: "Seconds", mm: "စက္ကန့်" },
+  dayProgress: { en: "Today so far", mm: "ယနေ့ ကုန်လွန်ချိန်" },
+  viewHealth: { en: "See your organ health", mm: "ကိုယ်အင်္ဂါ ကျန်းမာရေး ကြည့်ရန်" },
+  topicsTitle: { en: "What we ask about", mm: "မေးမြန်းသည့် အကြောင်းအရာများ" },
+  topics: {
+    sleep: { en: "Sleep", mm: "အိပ်စက်မှု" },
+    food: { en: "Food & drink", mm: "အစားအသောက်" },
+    water: { en: "Water", mm: "ရေသောက်မှု" },
+    activity: { en: "Activity", mm: "လှုပ်ရှားမှု" },
+    hygiene: { en: "Hygiene", mm: "သန့်ရှင်းရေး" },
+    mood: { en: "Mood & stress", mm: "စိတ်ခံစားမှုနှင့် စိတ်ဖိစီးမှု" },
+  },
+  tipsTitle: { en: "Good to know", mm: "သိထားသင့်သည်များ" },
+  tips: [
+    { en: "Answer about today only.", mm: "ယနေ့အတွက်သာ ဖြေဆိုပါ။" },
+    {
+      en: "You can stop at any time and continue later today.",
+      mm: "အချိန်မရွေး ရပ်ပြီး ယနေ့အတွင်း နောက်မှ ဆက်လုပ်နိုင်ပါသည်။",
+    },
+    {
+      en: "After you submit, your report is prepared and its progress shows on screen.",
+      mm: "တင်ပြပြီးနောက် သင့်အစီရင်ခံစာကို ပြင်ဆင်ပေးပြီး တိုးတက်မှုကို ဖန်သားပြင်ပေါ်တွင် ပြသပါမည်။",
+    },
+    {
+      en: "Results are a wellness guide, not a medical diagnosis.",
+      mm: "ရလဒ်များသည် ကျန်းမာရေး လမ်းညွှန်သာ ဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ ရောဂါအတည်ပြုချက် မဟုတ်ပါ။",
+    },
+  ],
+  errorTitle: { en: "We couldn't check today's status.", mm: "ယနေ့ အခြေအနေကို စစ်ဆေး၍ မရပါ။" },
+  errorText: {
+    en: "Please check your internet connection and try again.",
+    mm: "အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံ ကြိုးစားပါ။",
+  },
+  retry: { en: "Try again", mm: "ထပ်မံ ကြိုးစားရန်" },
+  loading: { en: "Checking today's status…", mm: "ယနေ့ အခြေအနေကို စစ်ဆေးနေသည်…" },
+};

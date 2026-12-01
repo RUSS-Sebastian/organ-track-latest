@@ -1,0 +1,611 @@
+# API Documentation
+
+All endpoints were verified against `organ-track-be/routes/api.php`, the controller code, and `php artisan route:list` (41 routes on 2026-11-26).
+
+---
+
+## 1. Conventions
+
+| Item | Value |
+|---|---|
+| Base URL (dev) | `http://localhost:8000/api` (`php artisan serve` listens on 127.0.0.1:8000; use `localhost` so Google sign-in keeps its session) |
+| Format | JSON request and response bodies; `multipart/form-data` for image upload |
+| Authentication | `Authorization: Bearer <token>` (Laravel Sanctum personal access token from `POST /login`) |
+| Authorization model | One role. Every authenticated user has the same access; data is scoped to the caller by `user_id` |
+| Pagination | Only `GET /tracks` (custom envelope) |
+| Versioning | None |
+| Rate limiting | None configured |
+
+### Always send `Accept: application/json`
+
+Laravel decides between JSON and HTML/redirect responses from the `Accept` header. Axios's default header (`application/json, text/plain, */*`) qualifies. Clients such as curl or Postman must set it explicitly. Without it:
+
+- An unauthenticated request to a protected route returns **500** (`Route [login] not defined`) instead of 401. *(Verified with an in-process request.)*
+- A validation failure returns a **302 redirect** instead of 422. *(Laravel framework behavior.)*
+
+### Common error responses
+
+| Status | When | Body |
+|---|---|---|
+| 401 | Missing, invalid or expired token on a protected route | `{"message":"Unauthenticated."}` |
+| 422 | `$request->validate()` failure (most endpoints) | `{"message":"…","errors":{"field":["…"]}}` |
+| 422 | Validation failure in `PUT /profile` and `POST /profile/image` | `{"error":"Validation failed","messages":{"field":["…"]}}` |
+| 404 | `findOrFail` miss (`/report-status`, `/retry-report`) | `{"message":"No query results for model [App\\Models\\HealthReport] …"}` |
+| 500 | Unhandled exception | Laravel error JSON; includes trace details when `APP_DEBUG=true` |
+
+---
+
+## 2. Endpoint index
+
+| Module | Method | Path | Auth |
+|---|---|---|---|
+| Auth | POST | [`/register`](#post-register) | Public |
+| Auth | POST | [`/login`](#post-login) | Public |
+| Auth | POST | [`/email/verification-notification`](#post-emailverification-notification) | Public |
+| Auth | POST | [`/forgot-password`](#post-forgot-password) | Public |
+| Auth | POST | [`/reset-password`](#post-reset-password) | Public |
+| Auth | POST | [`/auth/google/exchange`](#post-authgoogleexchange) | Public |
+| Auth | POST | [`/auth/google/complete`](#post-authgooglecomplete) | Public |
+| Auth | POST | [`/logout`](#post-logout) | Bearer |
+| User | GET | [`/me`](#get-me) | Bearer |
+| User | PUT | [`/user/language`](#put-userlanguage) | Bearer |
+| Profile | GET | [`/profile`](#get-profile) | Bearer |
+| Profile | PUT | [`/profile`](#put-profile) | Bearer |
+| Profile | PUT | [`/profile/password`](#put-profilepassword) | Bearer |
+| Profile | POST | [`/profile/image`](#post-profileimage) | Bearer |
+| Organs & questions | GET | [`/organs`](#get-organs) | Bearer |
+| Organs & questions | GET | [`/organs/{id}`](#get-organsid) | Bearer |
+| Organs & questions | GET | [`/daily-questions`](#get-daily-questions) | Bearer |
+| Daily check-in | GET | [`/daily-check`](#get-daily-check) | Bearer |
+| Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
+| Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
+| Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
+| Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
+| Organ results | GET | [`/organ-report/{organId}`](#get-organ-reportorganid) | Bearer |
+| Organ results | GET | [`/organ-report-specific/{organId}`](#get-organ-report-specificorganid) | Bearer |
+| Organ results | GET | [`/organ-chart/{organId}`](#get-organ-chartorganid) | Bearer |
+| Symptom tracking | POST | [`/submit-and-generate-report`](#post-submit-and-generate-report) | Bearer |
+| Symptom tracking | GET | [`/ai-report/{report}`](#get-ai-reportreport) | Bearer |
+| Symptom tracking | GET | [`/tracks`](#get-tracks) | Bearer |
+| Symptom tracking | PUT | [`/tracks/{id}`](#put-tracksid) | Bearer |
+| Symptom tracking | DELETE | [`/tracks/{id}`](#delete-tracksid) | Bearer |
+| Health profile | GET | [`/health-profile`](#10-health-profile) | Bearer |
+| Health profile | PUT | [`/health-profile/sections/{section}`](#10-health-profile) | Bearer |
+| Health profile | PUT | [`/health-profile/consent`](#10-health-profile) | Bearer |
+| Health profile | DELETE | [`/health-profile`](#10-health-profile) | Bearer |
+| Health profile | POST | [`/health-profile/reminder/dismiss`](#10-health-profile) | Bearer |
+| Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
+| Diagnostics | GET | [`/test`](#get-test) | Public |
+
+Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (health check), the email verification link `GET /auth/email/verify/{id}/{hash}` (`routes/web.php`, see [below](#email-verification-browser-route)), and the two browser redirects of Google sign-in, `GET /auth/google/redirect` and `GET /auth/google/callback` (`routes/web.php`, see [below](#google-sign-in-browser-routes)).
+
+---
+
+## 3. Authentication
+
+### POST `/register`
+
+`AuthController@register`: creates an unverified account (`email_verified_at = null`) and sends a temporary signed verification link synchronously (`VerifyEmailNotification`, valid 60 minutes). **No token is returned.**
+
+| Body field | Rules |
+|---|---|
+| `name` | required, string, max 255 |
+| `email` | required, email, trimmed & lower-cased, unique in `users` |
+| `password` | required, string, min 8, confirmed |
+| `password_confirmation` | must equal `password` |
+| `gender` | required, `male` \| `female` |
+| `language_preference` | optional, `Eng` \| `Bur` (default `Eng`) |
+
+**201**
+```json
+{ "message": "User registered successfully. Please verify your email.",
+  "requires_verification": true,
+  "verification_email_sent": true,
+  "user": { "id": 19, "name": "…", "email": "…", "gender": "female", "created_at": "…", "updated_at": "…" } }
+```
+`verification_email_sent` is `false` if the email could not be sent. The account is still created (the failure is logged), and the user can use **Resend**.
+
+**Errors:** 422 validation (for example, email already taken); **429** after 5 attempts per minute from the same IP.
+
+### POST `/login`
+
+`AuthController@login`: looks up the user case-insensitively by email, verifies the password, requires a verified email, and issues a Sanctum token named `api-token` that expires in 7 days. After issuing it, the user's expired tokens are deleted and only the 5 newest tokens are kept (`AuthTokenService`).
+
+| Body field | Rules |
+|---|---|
+| `email` | required, email |
+| `password` | required |
+
+**200**
+```json
+{ "user": { "id": 1, "name": "…", "email": "…", "email_verified_at": "…", "gender": "male", "image": "profiles/x.jpg",
+            "language_preference": "Eng", "created_at": "…", "updated_at": "…" },
+  "token": "12|plain-text-token",
+  "has_health_profile": false }
+```
+`has_health_profile` lets the login page route a newly verified user (`?verified=1`) to `/health-profile` on their first login when they have not set up a health profile yet.
+
+**Errors:** 401 `{"message":"Invalid credentials"}` (wrong password, unknown email, or Google-only account without a password); **403** `{"message":"Please verify your email address before logging in.","code":"email_not_verified"}` (only returned after the password matches); 422 validation; **429** after 10 attempts per minute from the same IP.
+
+### POST `/email/verification-notification`
+
+`Auth\EmailVerificationController@resend`: sends a fresh verification link if an unverified account exists for the email (`ResendVerificationRequest`). Public, throttled (`verification-resend`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). Always returns **200** with the same message so account existence and verification status are not leaked, including when sending the email fails (the failure is only logged).
+
+| Body field | Rules |
+|---|---|
+| `email` | required, email |
+
+**200** `{"message":"If an unverified account exists for that email, a verification link has been sent."}` · **422** validation · **429** Too Many Requests.
+
+### POST `/forgot-password`
+
+`Auth\PasswordResetController@sendLink`: emails a password reset link (`ForgotPasswordRequest`, `PasswordResetService`). Public, throttled (`password-email`: 3 per minute per IP + lower-cased email, and 15 per minute per IP). The email is matched case-insensitively and trimmed. For a password account the broker stores a hashed token in `password_reset_tokens` and the link `{FRONTEND_URL}/reset-password?token=…&email=…` (plus `&lang=my` for Burmese users) is mailed; it expires after 60 minutes, and the broker's own 60 second throttle silently skips repeat requests. A Google-only account (no password) gets an email saying it signs in with Google, and no token is stored. Always returns **200** with the same message, so the body and status code do not reveal whether an account exists or its type, including when sending fails (the failure is only logged, by exception class). Response time can still differ, because mail is sent synchronously (the same as the email verification resend): an unknown email returns at once, a real account waits for SMTP.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, string, email |
+
+**200** `{"message":"If an account exists for that email, we have sent instructions to reset the password."}` · **422** validation (including a non-string `email`) · **429** Too Many Requests.
+
+### POST `/reset-password`
+
+`Auth\PasswordResetController@reset`: sets a new password using the token from the emailed link (`ResetPasswordRequest`, `PasswordResetService::reset`). Public, throttled (`password-reset`: 10 per minute per IP). The email is matched case-insensitively and trimmed. On success the password is replaced, `remember_token` is rotated, the email is marked verified if it was not (the link proves control of the address), **all Sanctum tokens of the user are deleted** (logged out everywhere), the reset token is consumed and `Illuminate\Auth\Events\PasswordReset` fires. The user must then log in again; no token is returned. Only the newest link works. A wrong, expired (60 minutes), reused or other-account token, an unknown email and a Google-only account (no password) all give the same 422 `invalid_token`.
+
+| Body field | Rules |
+|---|---|
+| `email` | required, string, email |
+| `token` | required, string |
+| `password` | required, string, min 8, confirmed (`password_confirmation`), with an uppercase letter, a lowercase letter, a digit and a symbol from `@$!%*?&` |
+
+**200** `{"message":"Password reset successfully. Please log in with your new password."}` · **422** `{"message":"This reset link is invalid or has expired.","code":"invalid_token"}` or validation errors (`errors.password`) · **429** Too Many Requests.
+
+### Email verification browser route
+
+`GET /auth/email/verify/{id}/{hash}` (`verification.verify` in `routes/web.php`, `Auth\EmailVerificationController@verify`), throttled (`verification-verify`: 15 per minute per IP, redirecting to `{FRONTEND_URL}/verify-email?status=failed` on excess; appends `&lang=my` when `lang=my` is present).
+
+- Checks `$request->hasValidSignature()` (missing, expired > 60 min, or tampered → 302 to `{FRONTEND_URL}/verify-email?status=expired`, preserving `&lang=my` when present).
+- Checks numeric `{id}` and `hash_equals(sha1($user->getEmailForVerification()), $hash)` (mismatch or unknown user → 302 to `{FRONTEND_URL}/verify-email?status=invalid`, preserving `&lang=my` when present).
+- Marks `email_verified_at = now()` if null (idempotent if already verified) and redirects 302 to `{FRONTEND_URL}/login?verified=1` (appending `&lang=my` when the user's `language_preference` is `Bur` or `lang=my` is in the URL).
+
+### Google sign-in browser routes
+
+`Auth\GoogleAuthController`, in `routes/web.php` (session-based Socialite; not under `/api`). Each has its own named rate limiter, 10 per minute per IP (`google-redirect`, `google-callback`, defined in `AppServiceProvider`). When it is exceeded the answer is a 302 to `{FRONTEND_URL}/login?google_error=failed&lang=<en|my>`, not an HTML 429 page. `{FRONTEND_URL}` is used without a trailing `/`.
+
+| Route | Behaviour |
+|---|---|
+| `GET /auth/google/redirect?lang=en\|my&nonce=<64 hex>` | `nonce` is the SHA-256 (lower-case hex) of a random value the SPA keeps in `sessionStorage` (see [AUTHENTICATION_AND_AUTHORIZATION.md §3a](AUTHENTICATION_AND_AUTHORIZATION.md#3a-google-sign-in)). In this order: Google not configured (`GOOGLE_CLIENT_ID` or `GOOGLE_CLIENT_SECRET` empty) → warning in the log and 302 to `/login?google_error=failed`; request on another scheme/host/port than `GOOGLE_REDIRECT_URI` → 302 to the same path and query on that origin; `nonce` missing or not `^[a-f0-9]{64}$` → 302 to `/login?google_error=failed`; else stores the language and nonce in the session and redirects (302) to Google with state, PKCE and scopes `openid email profile`. Opened by a full-page navigation (`window.location.assign`), not by Axios |
+| `GET /auth/google/callback?code&state` | Always answers 302 to the SPA and writes nothing to the database: success → caches the Google identity with the nonce hash under a one-time code and redirects to `{FRONTEND_URL}/auth/google/done?code=<one-time code>&lang=<en\|my>`; failure → `{FRONTEND_URL}/login?google_error=<cancelled\|expired\|unverified\|failed>&lang=<en\|my>` (`error=access_denied` → `cancelled`, any other `error` → `failed`, no nonce in the session → `expired`) |
+
+### POST `/auth/google/exchange`
+
+Trades the one-time code (valid 120 s, single use) for a login (`ExchangeGoogleCodeRequest`). Public, throttle `10,1` (`google-exchange`). The code is used up first; then `sha256(nonce)` must equal the hash sent to `/auth/google/redirect`. Only after that is the user found, linked by email or prepared for sign-up.
+
+| Body field | Rules |
+|---|---|
+| `code` | required, string |
+| `nonce` | required, string: the value kept in `sessionStorage["googleNonce"]` by the tab that started sign-in |
+
+**200, existing or linked user**
+```json
+{ "status": "logged_in", "user": { "id": 1, "name": "…", "email": "…", "gender": "female", "language_preference": "Eng", "…": "…" },
+  "token": "12|plain-text-token", "password_removed": false }
+```
+`password_removed` is `true` when this sign-in just linked Google to an existing email/password account (its password and all earlier tokens were removed, in this request). The token is issued by `AuthTokenService::issue()`, so only the 5 newest tokens are kept.
+
+**200, new user** (nothing is stored in `users` yet)
+```json
+{ "status": "needs_signup", "signup_token": "…48 chars…", "name": "…", "email": "…" }
+```
+**Errors:** 410 `{"message":"Sign-in expired. Please try again."}` (code unknown, expired, already used, being used by a concurrent request, or a `nonce` that does not match; a wrong nonce still uses the code up); **409** `{"message":"This email is already connected to a different Google account."}` (the email's account is linked to another Google id; nothing is changed and the code is used up); 422 (no `code` or no `nonce`; the code is not used up); **429** after 10 attempts per minute.
+
+### POST `/auth/google/complete`
+
+Finish sign-up for a new Google user (`CompleteGoogleSignupRequest`). Public, throttle `10,1` (`google-complete`). The signup token lives 15 min and is single use. The user's language is `language` from this body when sent (the Finish sign-up page sends its current language), otherwise the one chosen on the login page.
+
+| Body field | Rules |
+|---|---|
+| `signup_token` | required, string |
+| `gender` | required, `male` \| `female` |
+| `agree` | accepted (the Terms checkbox) |
+| `language` | optional, `Eng` \| `Bur` |
+
+**201** `{"status":"logged_in","user":{…},"token":"13|…","password_removed":false}`. The user is created with `password = NULL` and the Google id.
+**Errors:** 410 same message as above (token unknown, expired or used; the email now belongs to another Google account; or a unique-constraint race); 422 validation; **429** after 10 attempts per minute. If the same Google account or email appeared meanwhile, that user is logged in (or linked) instead of creating a duplicate.
+
+### POST `/logout`
+
+`AuthController@logout`: deletes the token used for this request. No body.
+
+**200** `{"message":"Logged out successfully"}` · **401** unauthenticated.
+
+---
+
+## 4. User and profile
+
+### GET `/me`
+
+`MeController@me`: the profile shape used by the SPA's `UserContext`.
+
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","image":"http://…/storage/profiles/….jpg","google_connected":false,"has_password":true}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `google_id` itself is never returned.
+
+### PUT `/user/language`
+
+`MeController@updateLanguage`
+
+| Body field | Rules |
+|---|---|
+| `language_preference` | required, `Eng` \| `Bur` |
+
+**200** `{"message":"Language preference updated successfully.","language_preference":"Bur"}` · **422** validation.
+
+### ~~GET `/me/organs`~~ (removed 2026-11-20)
+
+This legacy endpoint read the non-existent `tracks` table and always failed. It was removed together with the `Track` model and `TrackFactory`. Requests now return 404.
+
+### GET `/profile`
+
+`AuthController@profile`
+
+**200** `{"id":1,"name":"…","email":"…","gender":"male","image":"http://<APP_URL>/storage/profiles/x.jpg"}`. `image` is `null` when unset.
+
+### PUT `/profile`
+
+`AuthController@updateProfile`. Only `name` and `gender` can be updated here (sent fields only).
+
+| Body field | Rules |
+|---|---|
+| `name` | sometimes, string, max 255 |
+| `gender` | sometimes, `male` \| `female` |
+| `password` | **prohibited** (`422` pointing to `PUT /api/profile/password`) |
+
+**200** `{"message":"Profile updated successfully","user":{…}}` · **422** `{"error":"Validation failed","messages":{…}}` · **500** `{"error":"Could not update profile."}`.
+
+### PUT `/profile/password`
+
+`AuthController@updatePassword` (`ChangePasswordRequest` + `PasswordService`). Rate-limited to **5 attempts per minute** per authenticated user (`throttle:change-password`).
+
+| Body field | Rules |
+|---|---|
+| `current_password` | required, string, must match the user's current password hash |
+| `password` | required, string, **min 8**, confirmed, different from `current_password`, must include uppercase, lowercase, number, and symbol (`@$!%*?&`) |
+| `password_confirmation` | required, must match `password` |
+
+A user without a password (Google-only) cannot set one: returns **422** `{"message":"…","errors":{"password":["This account signs in with Google."]}}`.
+
+When the password changes, every other token of the user is deleted in the same transaction (other devices are logged out); the token used for this request stays valid.
+
+**200** `{"message":"Password updated successfully."}` · **422** `{"message":"…","errors":{…}}` · **429** Too Many Requests.
+
+### POST `/profile/image`
+
+`AuthController@updateImage`. `multipart/form-data`.
+
+| Field | Rules |
+|---|---|
+| `image` | required, image, `jpg`/`jpeg`/`png`/`gif`, max 10 240 KB |
+
+Stores the file on the `public` disk in `profiles/` and deletes the previous file.
+
+**200** `{"message":"Image updated successfully","user":{… "image":"profiles/<hash>.jpg"}}`. Note that `user.image` is the **relative** path here, unlike `GET /profile`. **422** as for `PUT /profile` · **500** `{"error":"Could not update image."}`.
+
+---
+
+## 5. Organs and questions
+
+### GET `/organs`
+
+`OrganController@index`
+
+| Query | Description |
+|---|---|
+| `gender` | optional; `male` / `female` adds that organ to `gender_specific` |
+
+**200** `{"common":["Heart","Brain",…],"gender_specific":["Prostate"]}` (names only). The SPA uses static data in `src/data/organ.js` instead of this endpoint.
+
+### GET `/organs/{id}`
+
+`OrganController@showOrganQuestions`: active symptom questions for one organ.
+
+| Path | Description |
+|---|---|
+| `id` | organ ID (1–16) |
+
+**200**
+```json
+{ "organ_id": 1, "organ_name": "Heart",
+  "questions": [
+    { "id": 70, "organ_id": 1, "question_text_en": "…", "question_text_mm": "…", "question_type": "single",
+      "options": [ { "id": 301, "question_id": 70, "option_text_en": "…", "option_text_mm": "…" } ] } ] }
+```
+**404** `{"message":"Organ not found"}`.
+
+Rules: questions are filtered by `organ_id` and `is_active = true`. It does **not** filter on `category_type`. Options are filtered by `is_active = true` (since 2026-11-23), and option `score` is not returned. Questions are **not** filtered by the user's gender here (the symptom questions are all `common`); the app only offers the user's own gender organ.
+
+### GET `/daily-questions`
+
+`OrganController@showDailyQuestions`
+
+**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above. Questions are filtered by `category_type = 'Daily'`, `is_active = true` and the **user's gender** (`questions.gender` is `common` or equals `users.gender`, since 2026-11-23): 59 questions for a male user, 61 for a female user. Only active options are returned, so the old "I am Male" options never appear.
+
+---
+
+## 6. Daily check-in
+
+### GET `/daily-check`
+
+`AnswerController@check`: has the user completed today's questionnaire?
+
+| Query | Description |
+|---|---|
+| `today` | `YYYY-MM-DD` in the user's local date. Not validated; if omitted, the date filter receives `null` |
+
+**200** `{"answered_today":true,"total_daily_questions":59,"today_answers_count":59}` (59 for a male user, 61 for a female user)
+
+Rule: `answered_today` is true when the user has a health report for `today`, or when `today_answers_count >= total_daily_questions`. The report check (added 2026-11-23) keeps a user "done" after switching gender mid-day. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
+
+### POST `/submit-daily`
+
+`AnswerController@submitDaily`: saves the answers and starts asynchronous report generation.
+
+**Body**
+```json
+{ "answers": [ { "question_id": 1, "option_ids": 5 }, { "question_id": 2, "option_ids": [9] } ],
+  "timezone": "Asia/Yangon" }
+```
+
+| Field | Rules (enforced in code, not by a validator) |
+|---|---|
+| `answers` | non-empty array, otherwise 400. Entries are skipped silently (status stays 200) when the question or option does not exist, is switched off, or the question is meant for the other gender (since 2026-11-23). Skipped answers are neither saved nor sent to the AI |
+| `answers[].option_ids` | integer, or array (only the first element is used) |
+| `timezone` | optional IANA name; default `UTC`. An invalid name throws → 500 |
+
+**200**
+```json
+{ "message": "Report generation started", "health_report_id": 21, "status": "processing" }
+```
+**Errors:** 400 `{"message":"No answers provided"}`.
+
+**409** if a report already exists for this user and local date (nothing is saved):
+```json
+{ "message": "Daily check-in already submitted for this date", "code": "already_submitted", "health_report_id": 21, "status": "pending" }
+```
+
+Side effects: inserts `user_answers` and `health_reports` (`pending`) in one transaction, then queues `GenerateDailyHealthReportJob`. A queue worker must be running.
+
+### GET `/report-status/{id}`
+
+`AnswerController@reportStatus`
+
+| Path | Description |
+|---|---|
+| `id` | `health_reports.id`; must belong to the caller |
+
+**200 (not completed)** `{"health_report_id":21,"status":"pending"}` (also `processing`, `failed`)
+
+**200 (completed)**
+```json
+{ "health_report_id": 21, "status": "completed",
+  "organs": [ { "id": 300, "health_report_id": 21, "organ_id": 1,
+                "ai_response": { "name": "Heart", "score": 76, "summary": "…", "positive_effects": [], "negative_effects": [], "identified_conditions": [], "recommendations": [] },
+                "created_at": "…", "updated_at": "…",
+                "organ": { "id": 1, "name": "Heart", "gender": "common", "created_at": null, "updated_at": null } } ] }
+```
+**404** if not found or owned by another user.
+
+### POST `/retry-report/{id}`
+
+`AnswerController@retryReport`: re-queues a failed report using the stored `job_params`.
+
+**200** `{"message":"Retry dispatched","status":"pending"}` · **400** `{"message":"Report is not in a failed state"}` · **404** not found or not owned · **500** `{"message":"Missing job parameters for retry"}`.
+
+---
+
+## 7. Organ results
+
+### GET `/latest-organ-status`
+
+`OrganScoreController@getLatestOrganStatus`: organ statuses and scores from the user's most recent daily report **that has organ results** (by `report_date`; a report still being prepared is skipped).
+
+**200**
+```json
+{ "userId": 1, "gender": "male", "reportDate": "2026-11-20",
+  "organHealth": { "brain": {"status":"Good","score":81}, "lungs": {"status":"Moderate","score":66}, "gallBladder": {"status":"Needs Attention","score":52},
+                   "bloodVessels": {"status":"Good","score":77}, "prostate": {"status":"Good","score":76}, "maleOrgan": null, "femaleOrgan": null, "…": "…" } }
+```
+- Keys are AI organ names converted to camelCase. The gender organ appears as `prostate` / `uterus`. The template keys `maleOrgan` / `femaleOrgan` stay `null`.
+- Status: score ≥ 75 → `Good`, ≥ 60 → `Moderate`, else `Needs Attention`.
+- With no report: `gender` and `reportDate` are `null` and every organ is `null`.
+- `removedOrgans` (added 2026-11-24, additive): list of organ keys, in the same camelCase as `organHealth`, that the user says were removed by an operation (`gallBladder`, `uterus`, `prostate`; the uterus applies to women and the prostate to men only). Each listed organ is `null` in `organHealth` even if an older report has a score, and `prostate` also nulls `maleOrgan`, `uterus` also nulls `femaleOrgan`. It is `[]` without a profile and applies with or without consent (it only changes how the app shows its own data). If the profile cannot be read the list is empty and the endpoint still answers (only the exception class is logged).
+- `score` and `reportDate` were added on 2026-11-21 (additive). The endpoint no longer logs every user's scores.
+
+### GET `/organ-report/{organId}`
+
+`OrganReportController@show`: organ data from the user's **newest daily report (by `report_date`) that has results for this organ**, so a newer report that is still processing or failed does not hide the last result. Not used by the current frontend.
+
+**200**
+```json
+{ "organ": "heart", "score": 76, "summaryTitle": "Summary of Heart Today", "summary": "…",
+  "positiveHabits": [], "negativeHabits": [], "conditions": [], "recommendations": [] }
+```
+**404** `{"message":"No health report found"}` when no report has results for the organ.
+
+### GET `/organ-report-specific/{organId}`
+
+`OrganReportController@showspecific`: organ data for a date, with a fallback.
+
+| Param | Description |
+|---|---|
+| `organId` (path) | organ ID |
+| `date` (query) | optional `YYYY-MM-DD`; if omitted, the newest report (by day) that has results for this organ is used |
+
+**200 (exact)** same fields as `/organ-report`, plus `"report_date":"2026-11-19","is_fallback":false`, with `summaryTitle` = `Summary of <Organ> on <date>`.
+
+**200 (fallback)**, used when there is no report for the date or the organ is missing from it:
+```json
+{ "organ": "heart", "score": 74, "summaryTitle": "Summary of Heart (latest data)",
+  "summary": "No detailed report available for this date.", "positiveHabits": [], "negativeHabits": [],
+  "conditions": [], "recommendations": [], "report_date": "2026-11-19", "is_fallback": true }
+```
+`score` in the fallback is the latest value in `organ_score_histories`, or `0` if the organ was never scored. The organ name is `unknown` for an invalid organ ID. This endpoint never returns 404.
+
+### GET `/organ-chart/{organId}`
+
+`OrganChartController@getOrganChart` (logic in `OrganTrendService`)
+
+| Param | Description |
+|---|---|
+| `organId` (path) | organ ID; must exist and belong to the user (Prostate only for men, Uterus only for women) |
+| `range` (query) | `week` (default) \| `month` \| `year` |
+| `timezone` (query) | optional IANA zone such as `Asia/Yangon` (the app sends the browser's zone; old names such as `Asia/Rangoon`, which Chrome and Edge report for Myanmar, are accepted). "Today" is the user's own calendar day in that zone; a missing or unknown name falls back to the server zone (UTC) |
+
+Periods: Monday to Sunday week, calendar month, or calendar year, with all boundary days included. `previous` is the period before, counted back from the first day of the current one (so the 29th to 31st of a month, and a leap day, never pick the wrong period).
+
+**200**
+```json
+{ "organId": "1", "range": "week",
+  "current":  { "2026-11-16": 74, "2026-11-17": 75 },
+  "previous": { "2026-11-10": 72 } }
+```
+**400** `{"error":"Invalid range"}`. **404** `{"error":"Organ not found"}` for an unknown organ or the other gender's organ. Note that `organId` is echoed back as a string.
+
+---
+
+## 8. Symptom tracking
+
+### POST `/submit-and-generate-report`
+
+`AnswerController@submitAndGenerateReport`: saves the answers and **synchronously** generates one AI report per organ represented in the answers.
+
+**Body:** same shape as `/submit-daily` (`answers[]`, optional `timezone`).
+
+**200**
+```json
+{ "report_ids": { "Heart": 12 } }
+```
+**400** `{"message":"No answers provided"}`.
+
+Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s); each call times out after 30 s.
+
+### POST `/organ-report-specific/{organId}/translate` and POST `/ai-report/{report}/translate`
+
+`AiTranslationController` → `AiTranslationService` (added 2026-11-22). Makes the **Burmese copy** of one report's AI text on the first request and saves it inside that report's `ai_response` JSON under `mm` (no schema change). Later calls return the saved copy without calling the AI. Throttled to 20 requests per minute per user.
+
+| Endpoint | Body | Response `mm` keys |
+|---|---|---|
+| `/organ-report-specific/{organId}/translate` | `{"date": "YYYY-MM-DD"}` (required) | `summary`, `positiveHabits`, `negativeHabits`, `conditions`, `recommendations` |
+| `/ai-report/{report}/translate` | none | `indicators`, `immediateRecommendations`, `lifestyleAdjustments`, `seekMedical` |
+
+**200** `{"mm": {...}}` · **404** report not found or not the caller's · **422** missing/invalid `date` · **502** `{"message":"Translation is not available right now."}`. A 502 means the AI failed, or its reply was rejected: missing keys, different list sizes, or text that is not Burmese script. Nothing is saved, so the user can retry. The English text and scores are never changed. The model is `services.openrouter.translation_model` (`OPENROUTER_TRANSLATION_MODEL`, defaults to `OPENROUTER_MODEL`), with a 90 s timeout.
+
+Both GET endpoints below include `"translations": {"mm": {...} | null}`: the saved Burmese copy in the same shape, or `null` if none has been made yet.
+
+### GET `/ai-report/{report}`
+
+`AnswerController@getReportById`
+
+| Path | Description |
+|---|---|
+| `report` | `ai_reports.id`; must belong to the caller |
+
+**200**
+```json
+{ "title": "Track - 12", "date": "2026-11-19 08:30:00", "riskLevel": "Moderate",
+  "indicators": ["…"], "immediateRecommendations": ["…"], "lifestyleAdjustments": ["…"], "seekMedical": ["…"] }
+```
+`riskLevel` is `Good` \| `Moderate` \| `High`, or `Unknown` if the AI output is missing. **404** `{"message":"Report not found"}`.
+
+### GET `/tracks`
+
+`TrackController@index` → `SymptomHistoryService::page`: the caller's symptom reports, **newest first** (`answered_date` desc, then `id` desc).
+
+| Query | Description |
+|---|---|
+| `page` | page number (Laravel paginator; default 1) |
+| `perPage` | items per page (default 10; clamped to 1–50) |
+
+**200**
+```json
+{ "data": [ { "id": 12, "report_name": "Track - 12", "answered_date": "2026-11-19 08:30:00",
+              "risk_level": "Moderate", "organ_id": 6, "organ_name": "Stomach" } ],
+  "pagination": { "currentPage": 1, "perPage": 10, "totalPages": 1, "totalItems": 1 } }
+```
+`risk_level` is the AI's `risk_level` (`Good` | `Moderate` | `High`), or `Unknown` when the AI output is missing. `organ_id`/`organ_name` come from the report's saved answers (question → organ). They are `null` if it has none.
+
+### PUT `/tracks/{id}`
+
+`TrackController@update`: renames a symptom report.
+
+| Body field | Rules |
+|---|---|
+| `report_name` | required, string, max 255 |
+
+**200** `{"message":"Track renamed successfully"}` · **404** `{"message":"Track not found"}` · **422** validation.
+
+### DELETE `/tracks/{id}`
+
+`TrackController@destroy`. Linked answers are removed by the FK cascade.
+
+**200** `{"message":"Track deleted successfully"}` · **404** `{"message":"Track not found"}`.
+
+---
+
+## 9. Health analysis
+
+### POST `/health-report/generate` (incomplete)
+
+`HealthAnalysisController@generatePrompt`. **Not functional**; see [FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete).
+
+| Body field | Rules |
+|---|---|
+| `start_date` | required, date |
+| `end_date` | required, date, `after_or_equal:start_date` |
+
+Responses visible in the code: **422** validation; **500** `{"success":false,"message":"Failed to generate AI report."}`. On AI success the method returns nothing, so the client receives an empty **200**. Other failures are likely before that point (see the linked section).
+
+---
+
+## 10. Health profile
+
+`HealthProfileController`, all inside `auth:sanctum` and scoped to the caller (no id in any route). One shared throttle bucket, `throttle:60,1,health-profile` (60 requests per minute), because the form autosaves about once a second. Design: `docs/superpowers/specs/2026-11-23-health-profile-design.md`; rules: [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented). **The table does not exist in the live DB until the owner runs the migration** ([DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile)).
+
+Every endpoint answers **200** with the same shape (even the first save that creates the row):
+
+```json
+{ "consent": false,
+  "sections": { "body": { "birth_year": 1980, "height_cm": 165 }, "…": {} },
+  "section_dates": { "body": "2026-11-24" },
+  "completed_sections": 1,
+  "reminder": "start",
+  "removed_organs": ["Gall Bladder"] }
+```
+
+- With no profile, `sections` and `section_dates` are `{}`, `completed_sections` is 0 and `consent` is `false`.
+- `sections` holds only the sections the user has saved; each is returned exactly as stored (empty ones as `{}`).
+- `reminder` is `"start"` (nothing saved and not dismissed), `"review"` (90 days since the last save or dismissal), `"pregnancy"` (the saved due date has passed and the user did not answer `pregnant: "no"`; always shown, even after a dismissal) or `null`.
+- `removed_organs`: names (as in `organs.name`) of scored organs the user says were removed (`Gall Bladder`, `Uterus` for women, `Prostate` for men).
+- Never part of `/me`.
+
+| Method and path | Body | Notes |
+|---|---|---|
+| GET `/health-profile` | none | The caller's profile, or the empty one |
+| PUT `/health-profile/sections/{section}` | `{"data": {…}}` | `{section}` is one of `body`, `conditions`, `medicines`, `operations`, `sex_health`, `allergies`, `lifestyle`, `family`, `readings`; any other value is **404**. Replaces that section and stamps today's date in `section_dates` |
+| PUT `/health-profile/consent` | `{"consent": true\|false}` | `consent` required, boolean (**422** otherwise). Turning it **off** also sets `profile_snapshot` to `null` on all of the user's reports |
+| DELETE `/health-profile` | none | Deletes the row and wipes all `profile_snapshot` values; answers with the empty profile |
+| POST `/health-profile/reminder/dismiss` | none | Stores the dismissal time (creates the row if needed) |
+
+**Section validation (422)**
+
+- `data` is required and an array (`{}` is allowed: it records "step done, nothing entered").
+- **JSON numbers only** (strict): `"170"` for `height_cm` is rejected, `170` is accepted.
+- **Unknown keys are rejected at every level**, so a typo or an extra field never reaches the database. `due_date` is never accepted: the server works it out from `pregnancy_weeks` (weeks given, today plus the weeks left to 40) and keeps the stored date when the same weeks are sent again.
+- Ranges: `birth_year` 1900 to this year; `height_cm` 50 to 250; `weight_kg` 10 to 300; `waist_cm` 40 to 200; `pregnancy_weeks` 1 to 42; `menopause_age` 20 to 70; alcohol `days_per_week` 0 to 7; blood pressure systolic 60 to 260, diastolic 30 to 160 and lower than the systolic value; `readings.sugar.fasting_mg_dl` 20 to 900; `hba1c` 3 to 20; `readings.cholesterol.total_mg_dl` 50 to 1000 (readings are stored in mg/dL and %; the app converts mmol/L).
+- Yes/no items accept `yes`, `no`, `not_sure`; free text is limited to 120 characters; reading dates must be `Y-m-d` and not in the future.
+- The error message names the field, never the value that was sent.
+
+## 11. Diagnostics (public)
+
+### GET `/test`
+
+**200** `{"message":"API is working!"}`
+
+> The former public debug endpoint `POST /test-register`, which echoed request data back, was removed on 2026-11-20.

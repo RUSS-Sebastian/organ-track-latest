@@ -1,1 +1,120 @@
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;700&display=swap");
+
+/* Design tokens for the redesigned pages (landing page first).
+   brand-700 is the button/text green: white text on it passes WCAG AA (5.4:1).
+   brand-500 is the bright logo green for icons and accents only. */
+@theme {
+  --color-brand-50: #f2faf5;
+  --color-brand-100: #ddf2e6;
+  --color-brand-200: #bfe6cf;
+  --color-brand-300: #8fd3ad;
+  --color-brand-500: #14ae5c;
+  --color-brand-600: #0e8a48;
+  --color-brand-700: #0b7a3e;
+  --color-brand-800: #0a6e38;
+  --color-brand-900: #07502a;
+  --color-ink: #0f2d22;
+  --color-body: #3d5249;
+  --color-muted: #55675f;
+  --color-line: #e3ece7;
+  --color-sky-brand: #1d6fb8;
+
+  --font-display: "Plus Jakarta Sans", "Noto Sans Myanmar", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---- Public pages (landing, terms): add class "public-page" to the page root ---- */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.public-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+.public-page {
+  font-size: 1.0625rem; /* 17px base: easier to read for older visitors */
+}
+
+@media (min-width: 1024px) {
+  .public-page {
+    font-size: 1.125rem;
+  }
+}
+
+/* Burmese script needs more line height than Latin text to stay readable. */
+.public-page[data-lang="mm"] :is(p, li) {
+  line-height: 1.85;
+}
+
+.public-page[data-lang="mm"] :is(h1, h2, h3) {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+/* Text fields and the hidden gender radios show their own focus ring instead. */
+:is(.public-page, .app-shell, .app-dialog) :focus-visible:not(input:not([type="checkbox"]), select, textarea) {
+  outline: 3px solid #0b7a3e;
+  outline-offset: 3px;
+}
+
+/* ---- Logged-in app shell (Layout.jsx) ---- */
+/* Owner's request: no visible scrollbars in the logged-in app. Scrolling
+   still works (wheel, touchpad, keyboard, touch); only the bar is hidden. */
+html:has(.app-shell),
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+html:has(.app-shell)::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Floating report-progress bubble (ReportBubble.jsx): above the phone tab
+   bar, top-right on laptops where there is no tab bar. */
+.report-bubble {
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .report-bubble {
+    top: 24px;
+    right: 24px;
+    bottom: auto;
+  }
+}
+
+/* Loading screen (UserContext.jsx) */
+@keyframes splash-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(200%);
+  }
+}
+/* Particle floating animation */
+@keyframes floatParticle {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(30px, -25px);
+  }
+  50% {
+    transform: translate(-20px, 15px);
+  }
+  75% {
+    transform: translate(-25px, -10px);
+  }
+}

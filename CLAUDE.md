@@ -1,0 +1,56 @@
+# OrganTRACK
+
+Bilingual (English/Burmese) organ-health tracking web app. Users complete a daily habit questionnaire or a per-organ symptom questionnaire; the backend sends the answers to an AI model (OpenRouter) and stores per-organ scores and reports. AI output is explicitly "not a medical diagnosis".
+
+## Repository layout
+
+```
+organ-track-fe/   React 19 + Vite 7 SPA (React Router 7, Tailwind 4, Axios)  → http://localhost:5173
+organ-track-be/   Laravel 12 REST API (PHP 8.2, Sanctum bearer tokens)        → http://127.0.0.1:8000/api
+docs/             Project documentation (see index below)
+```
+
+Key entry points: `organ-track-be/routes/api.php`, `organ-track-be/app/Http/Controllers/Api/`, `organ-track-be/app/Jobs/GenerateDailyHealthReportJob.php`, `organ-track-fe/src/App.jsx`, `organ-track-fe/src/api/axios.js`.
+
+## Running locally
+
+```bash
+cd organ-track-be && php artisan serve        # API
+cd organ-track-be && php artisan queue:work   # required for daily reports
+cd organ-track-fe && npm run dev              # SPA
+```
+
+Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The lint currently fails with existing errors; do not treat pre-existing failures as caused by your change.
+
+## Essential rules
+
+- **Read the relevant doc in `docs/` before any substantial change.** Do not load every doc; pick the one that matches the task.
+- **The live database is the schema source of truth; only its tables are valid.** The dev DB `organ_track` was built by hand in XAMPP (MariaDB, port 3307). Since 2026-11-20 the migrations mirror it exactly (live constraint names, collations), and `create` migrations skip existing tables. Every schema change needs a migration that keeps that match. Never add tables the DB lacks (e.g. `tracks`) without asking. Check `docs/DATABASE_SCHEMA.md` before touching models or queries.
+- **Reference data** (organs, questions, options) is seeded from `organ-track-be/database/seeders/data/*.json`. Never commit full DB dumps: they contain real users' personal and health data.
+- **Organ IDs:** the backend reads them from the `organs` table (the daily job matches organs by name). The frontend still hard-codes IDs 1–16 in `organ-track-fe/src/data/organ.js`; keep that file in sync with the seeded organs.
+- Google sign-in uses session-based Socialite: its two browser routes (`/auth/google/redirect`, `/auth/google/callback`) are in `routes/web.php`, the JSON routes (`/api/auth/google/exchange`, `/complete`) in `routes/api.php`. The SPA finishes on `/auth/google/done`. Needs `SESSION_DRIVER=file` and the `GOOGLE_*` env vars (`docs/SETUP_AND_DEVELOPMENT.md`). Issue API tokens only through `AuthTokenService`.
+- Protected endpoints go inside the `auth:sanctum` group and must scope data with `Auth::id()`. There are no roles.
+- Frontend calls go through `src/api/axios.js` only. Its interceptor attaches the bearer token from `localStorage["token"]` and sends the user to `/login` on any 401 (except `/login` and `/register`). Do not add `Authorization` headers by hand. The base URL comes from `VITE_API_URL`.
+- UI text is bilingual through inline `translations` objects and `user.language_preference` (`Eng`/`Bur`). New UI strings need both languages.
+- AI calls are server-side only and go through `App\Services\OpenRouterClient`, which reads key, URL, model and timeouts from `config('services.openrouter')` (never `env()` in app code). Prompts live in `app/Prompts/`. Never expose secrets or `.env` values in code, docs or logs.
+- Keep controllers thin. Business logic lives in `app/Services/` (`DailyCheckInService`, `SymptomReportService`, `SymptomHistoryService`, `AiTranslationService`, `OrganScoreService`, `OrganTrendService`, `AiReportService`, `OpenRouterClient`, `GoogleAuthService`, `AuthTokenService`), input checks in `app/Http/Requests/`, response shaping in `app/Http/Resources/`. Do not call one controller from another. Only `AnswerController` has been slimmed down so far; the other controllers still hold their own queries.
+- Distinguish verified behavior from assumptions; several known defects are listed in `docs/FEATURES_AND_USER_FLOWS.md`.
+
+## Documentation index
+
+| Document | Read it when you need… |
+|---|---|
+| `README.md` | A quick human-oriented introduction and quick start |
+| `docs/PROJECT_OVERVIEW.md` | Purpose, users, modules, business concepts (scores, statuses, tracks) |
+| `docs/FEATURES_AND_USER_FLOWS.md` | End-to-end behavior of a feature, its rules, edge cases and known defects |
+| `docs/ARCHITECTURE.md` | Layers, routes, state management, request lifecycle, data flows, directory map |
+| `docs/DATABASE_SCHEMA.md` | Tables, columns, keys, ER diagram, migration vs. live-DB drift |
+| `docs/API_DOCUMENTATION.md` | Exact endpoint contracts (params, bodies, responses, errors) |
+| `docs/AUTHENTICATION_AND_AUTHORIZATION.md` | Sanctum token flow, Google sign-in, CSP, guards, ownership checks, security notes |
+| `docs/SETUP_AND_DEVELOPMENT.md` | Environment variables, DB provisioning, commands, troubleshooting |
+| `docs/TESTING_GUIDE.md` | Test tooling, current results, gaps, scenarios to cover |
+| `docs/TECHNICAL_DECISIONS.md` | Why things are built the way they are, and open questions |
+| `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |
+| `docs/PROJECT_ANALYSIS_AND_ROADMAP.md` | Whole-project analysis (2026-11-30): status, prioritised suggestions, roadmap, useful skills |
+
+`docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.

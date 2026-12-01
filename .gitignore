@@ -13,13 +13,13 @@
 # Laravel storage
 /organ-track-be/storage/*.key
 /organ-track-be/storage/app/*
-/organ-track-be/storage/framework/*
 /organ-track-be/storage/logs/*
 
 # Laravel build / cache
 /organ-track-be/public/build
 /organ-track-be/public/hot
 /.phpunit.result.cache
+/organ-track-be/.phpunit.result.cache
 /.phpunit.cache
 /.phpactor.json
 
