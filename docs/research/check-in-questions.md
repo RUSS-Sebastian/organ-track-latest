@@ -1795,3 +1795,114 @@ Part B: how often
 | 7 | Pain or burning when peeing | ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ | opens SIGN-URINE-01 [S124, S140] | toilet with a small flame |
 | 8 | Prefer not to answer | မဖြေလိုပါ | stores nothing | closed lock |
 | 9 | None of these, or I'm not sure | ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ | asked again next week; most STIs give no signs [S139, S140] | question mark |
+
+## Trend measures
+
+Body measures and readings change slowly. These entries build a trend over months: weight, waist, blood pressure, and blood sugar for people with diabetes. Rules for every TREND entry:
+
+- The health profile already records height, weight and waist, and a dated blood-pressure, fasting-sugar and HbA1c reading. A TREND answer is a **new dated measurement**, never a request to fill those profile fields again; the newest value is offered as a profile update.
+- **BMI is never asked.** The app works it out from the profile's height and the newest weight: weight (kg) ÷ height (m)² [S141]. If the profile has no height, the result invites the person to add it in the profile.
+- Every reading has "I don't have a …" (scale, tape measure, machine or meter) and "I don't know" answers, and never stores a guess as a number.
+- One reading is never a diagnosis. WHO diagnoses high blood pressure only when readings are high on two different days [S147]; results say a reading is "above the high level" and suggest the next step.
+- **Blood sugar at home is for people with diabetes only** [S158]. Other people are not asked to check at home: the profile's fasting-sugar or HbA1c result is read with the bands in S153 and S154, and people with risk factors are told to ask a doctor about a test [S153]. There is no cholesterol check-in: no opened source covers home checks, so only the profile reading is used.
+
+### TREND-WEIGHT-01 — Weight
+| Field | Value |
+|---|---|
+| Area | Weight |
+| Purpose | trend, signs |
+| English | How much do you weigh? Use a reading from a scale in the past 7 days. |
+| Burmese | သင့် ကိုယ်အလေးချိန် ဘယ်လောက် ရှိပါသလဲ။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ချိန်ခွင်နဲ့ ချိန်ထားတဲ့ အလေးချိန်ကို ဖြည့်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days (the latest reading) |
+| Suggested cadence | monthly; people with heart failure in the profile may choose weekly (bank's own; no opened source says how often) |
+| Answer type | number with unit (+/− stepper, kg or lb as in the profile), plus "I don't have a scale" (ချိန်ခွင် မရှိပါ), "I didn't weigh myself this week" (ဒီအပတ် မချိန်ဖြစ်ပါ) and "I don't know" (မသိပါ) buttons |
+| Range and unit | 10–300 kg, step 0.1, or 22–660 lb, step 0.5 (the profile's weight limits). The three buttons store no number. Picture: a bathroom scale |
+| Options | — |
+| Applies to | everyone 18+. **BMI bands** (on the result, worked out from the profile's height; not shown in the question): below 17 thinness and below 18.5 underweight [S142]; 18.5 to 22.9 healthy range (implied by S142 and S144); 23 to 27.4 overweight and 27.5 or more obese for people of Asian background, who have health risks at a lower BMI [S144]; WHO's further action points at 32.5 and 37.5 [S143]. WHO's international cut-offs (25 overweight, 30 obese) [S141, S142] are shown only beside the Asian ones, to compare with Myanmar's survey figures [S154]. Myanmar is not named in S143; the NHS uses the lower bands for "other Asian" backgrounds [S144]. BMI cannot tell muscle from fat [S144]. **Pregnant (profile or GATE-PREG-01):** no BMI band and no weight-change message. WHO speaks of "appropriate weight gain during pregnancy" [S141], but no opened source gives the amounts, so the result says "your health worker will check how much weight you are gaining" (bank's own, needs a doctor's check). **Pregnancy unknown** for a woman: the bands are shown with "if you are pregnant, these bands do not apply" (bank's own). **Age:** no opened source gives different bands for ages 18–24, 65 and over, or 80 and over [S141, S143, S144]; the same bands are used at every adult age (needs a doctor's check). **Heart failure (profile):** sudden weight gain is an urgent sign [S106]; see the follow-up |
+| Follow-up | Only when the profile lists heart failure and the weight is higher than the last reading: "Did this weight come on suddenly, over a few days?" / "ဒီကိုယ်အလေးချိန်က ရက်အနည်းငယ်အတွင်း ရုတ်တရက် တက်လာတာလား။" Options: Yes (ဟုတ်ကဲ့) — picture: scale with an up arrow and a small calendar; No (မဟုတ်ပါ); I don't know (မသိပါ). Needed because sudden weight gain is an urgent heart-failure sign [S106] |
+| Organ links | Pancreas: harms when BMI is high (type 2 diabetes; strong) [S141, S143]. Heart: harms (heart and blood-vessel disease; strong) [S141, S143]. Blood Vessels: harms (high blood pressure; moderate: Myanmar adults with a high BMI had higher odds of high blood pressure [S156]; weight gain in adulthood was linked with high blood pressure [S146]). A low BMI: no organ link in the opened sources; it is linked with more illness in general [S142] |
+| What it can lead to | A high BMI raises the risk of type 2 diabetes, heart and blood-vessel disease and some cancers [S141]. In Asian populations many people have a high risk of type 2 diabetes and heart disease at a BMI below 25 [S143]. Putting on weight slowly over the adult years (2.5 to 10 kg) was linked with more type 2 diabetes, high blood pressure and heart disease in two large US studies [S146]. A BMI below 17 is linked with more illness [S142]. In Myanmar's 2014 survey of adults aged 25–64, 22.4% had a BMI of 25 or more and 5.5% of 30 or more [S154] |
+| Warning rule | No emergency. (a) Weight **down** by more than 5% within 6 months or less (from TREND readings, or from the profile weight and its date): opens SIGN-WEIGHT-01, which asks whether it happened without trying and sets the level (urgent, within 2 weeks at 60 and over [S110]). The 5% figure is NICE's rule for ages 60 and over [S110]; using it to open the question at younger ages is the bank's own. (b) Heart failure (profile) and follow-up "Yes": **urgent, today** [S106]. No source gives a number of kilograms, so the app never decides "sudden" by itself (open question). (c) BMI in the Asian overweight or obese band together with a waist more than half the height (TREND-WAIST-01), or with prediabetes, diabetes, high blood pressure, high cholesterol, arthritis, sleep-apnoea signs (ACT-SLEEP-03) or heart and blood-vessel disease in the profile, or when the person asks for help to lose weight: **see a doctor soon** [S144]. (d) BMI below 17: see a doctor soon (the source gives no level; bank's own, needs a doctor's check) [S142]. (e) Weight up by 2.5 kg or more since the first reading the app stored: keep watching, with the weight-gain message above (the bank's use of a study band, reasonable) [S146] |
+| Replaces | — |
+| Overlaps tracker | 114, 170 |
+| Confidence | reasonable |
+| Sources | S106, S110, S141, S142, S143, S144, S146, S154, S156 |
+
+### TREND-WAIST-01 — Waist
+| Field | Value |
+|---|---|
+| Area | Waist |
+| Purpose | trend |
+| English | Please measure your waist with a tape measure. Find the bottom of your ribs and the top of your hip bone, and measure in the middle between them. For many people this is at the belly button. Do not use your trouser size. What is your waist size? |
+| Burmese | ပေကြိုး (တိုင်းကြိုး) နဲ့ ခါးလုံးပတ်ကို တိုင်းပေးပါ။ နံရိုး အောက်ဆုံးနဲ့ တင်ပဆုံရိုး ထိပ်ကို စမ်းကြည့်ပြီး နှစ်ခုရဲ့ အလယ်မှာ ပတ်တိုင်းပါ။ လူအများစုအတွက် ဒီနေရာက ချက်နေရာ ဖြစ်ပါတယ်။ ဘောင်းဘီ ဆိုဒ်ကို မသုံးပါနဲ့။ ခါးလုံးပတ် ဘယ်လောက် ရှိပါသလဲ။ (needs a native speaker's check) |
+| Time window | today (measured now) |
+| Suggested cadence | every 3 months (bank's own; no source says how often) |
+| Answer type | number with unit (+/− stepper, inches or cm as in the profile), plus "I don't have a tape measure" (ပေကြိုး မရှိပါ) and "I don't know" (မသိပါ) buttons |
+| Range and unit | 16–79 inches, step 0.5, or 40–200 cm, step 1 (the profile's waist limits; inches are the profile's default). Picture: a body outline with a dot at the lowest rib, a dot at the top of the hip bone, and the tape halfway between them [S145] |
+| Options | — |
+| Applies to | everyone 18+, except women who are pregnant (profile or GATE-PREG-01): the belly grows with the baby, so the waist rule cannot be used (bank's own; no source on waist in pregnancy was opened). Pregnancy unknown for a woman: asked, and the result adds "if you are pregnant, this measure does not apply". **Bands** (on the result): **waist under half the height** for everyone with a BMI under 35, using the profile's height [S144]; this rule needs no sex or ethnic cut-off, so it is the main one. With a BMI of 35 or more the waist-to-height rule is not used [S144]. **Sex cut-offs:** women under 80 cm (31.5 in) [S145]; men under 90 cm (35 in), the figure Diabetes UK gives for South Asian men (most men: 94 cm, 37 in) [S145]. Using 90 cm for Myanmar men is an inference (**needs a doctor's check**). **Age:** no opened source gives different waist bands by age [S144, S145]. **The profile's waist hint** ("Measure at the navel, after breathing out") differs from this method; the bank follows Diabetes UK [S145] (open question for Task 4) |
+| Follow-up | — |
+| Organ links | Pancreas: harms when the waist is large (type 2 diabetes; moderate) [S145, S155]. Blood Vessels: harms (high blood pressure; moderate: Myanmar men with a high waist had 3.4 times, and women 2.7 times, the odds of high blood pressure [S156]) |
+| What it can lead to | A large waist raises the risk of type 2 diabetes [S145]. In Myanmar, a big waist was linked with diabetes and prediabetes [S155] and with high blood pressure [S156]. The NHS advises keeping the waist under half the height, to avoid carrying too much fat around the tummy [S144] |
+| Warning rule | Waist more than half the height together with a BMI in the Asian overweight or obese band (TREND-WEIGHT-01): **see a doctor soon** [S144]. Above half the height, or above the sex cut-off, otherwise: keep watching, with the advice to keep the waist under half the height [S144, S145] |
+| Replaces | — |
+| Overlaps tracker | 170 |
+| Confidence | reasonable |
+| Sources | S144, S145, S155, S156 |
+
+### TREND-BP-01 — Blood pressure reading
+| Field | Value |
+|---|---|
+| Area | Blood pressure |
+| Purpose | trend, signs |
+| English | In the past 7 days, was your blood pressure measured? If yes, write the numbers from the last time. |
+| Burmese | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးပေါင်ချိန် တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းတွေကို ဖြည့်ပါ။ (needs a native speaker's check) |
+| Time window | past 7 days (the latest measurement); part D: past month |
+| Suggested cadence | weekly for people with a machine at home (GATE-BPDEV-01 answer 1), monthly for others (bank's own); a doctor's own plan for home readings comes first [S148] |
+| Answer type | single choice (part A); then two numbers per reading (part B: top and bottom number, up to 2 readings); then multiple choice (part C, only after a very high reading) and single choice (part D, some people) |
+| Range and unit | part B: top number (systolic) 60–260 mmHg, bottom number (diastolic) 30–160 mmHg, whole numbers (the profile's limits). Each reading has "I don't remember the numbers" (ကိန်းဂဏန်း မမှတ်မိပါ), which stores no number. When two readings are given, the app uses their average (NICE averages home readings [S152]). Picture: a machine screen with the top and bottom numbers marked |
+| Options | see tables below. With part A answer 1, a short picture guide is shown, one picture per step, from the CDC: no food or drink for 30 minutes before; empty the bladder; sit with the back supported for 5 minutes; feet flat, legs not crossed; arm resting on a table, cuff at chest height on the bare upper arm; no talking; same time each day; at least two readings 1–2 minutes apart, written down [S149] |
+| Applies to | everyone 18+: in Myanmar about 1 in 4 adults aged 25–64 had raised blood pressure in 2014, and 9 in 10 of them were not taking blood-pressure medicine [S154]. **Bands** (results; one reading is never a diagnosis [S147]): a **home** reading (part A answer 1) is high at **135/85 or more** [S148, S152]; a reading by a **health worker, clinic or pharmacy** (answer 2) is high at **140/90 or more** [S147, S148]; "or more" means the top number, the bottom number, or both [S147]. No opened source gives a "normal" or a low number [S148 note], so lower readings are shown as "below the high level", never as "normal". **High blood pressure in the profile** (already treated): the goal for most people is below 140/90 [S147]; NICE uses **below 140/90 under age 80 and below 150/90 at 80 and over**, for clinic readings [S152]. These goals are for clinic readings of treated people; no home goal for ages 80 and over was opened, so a home reading at 80+ uses the general home band (needs a doctor's check) [S152 note]. **Age:** the high-level bands do not change with age in the opened sources [S147, S148, S152]; WHO names age over 65 as a risk [S147] and the NHS stresses a check from age 40 [S148]. **80 and over, or type 2 diabetes (profile):** part D is asked [S152]. **Pregnant (profile or GATE-PREG-01):** see warning rule (e). **Pregnancy unknown** for a woman: the result adds "if you are pregnant, tell your midwife or clinic today about any reading of 140/90 or more" (bank's own) |
+| Follow-up | **Part C**, only when a reading has a top number of 180 or more or a bottom number of 120 or more: "Do you have any of these now? Tick all that apply." / "အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။" (WHO's list [S147]). **Part D**, for people aged 80 and over or with type 2 diabetes in the profile: "In the past month, did you feel dizzy, or fall, when you stood up?" / "လွန်ခဲ့တဲ့ တစ်လအတွင်း ထိုင်ရာ ဒါမှမဟုတ် လှဲရာက ထရပ်လိုက်တဲ့အခါ မူးတာ ဒါမှမဟုတ် လဲကျတာ ဖြစ်ခဲ့ပါသလား။" NICE says these groups should have their standing blood pressure measured [S152] |
+| Organ links | Blood Vessels: harms when high (high blood pressure; strong) [S147]. Heart: harms (heart disease; strong) [S147]. Kidney: harms (kidney disease; strong) [S147]. Brain: harms (stroke; strong) [S147]. Uterus and Blood Vessels, in pregnancy: high blood pressure is an early sign of pre-eclampsia (strong) [S150, S151] |
+| What it can lead to | High blood pressure that is not treated can cause kidney disease, heart disease and stroke [S147]. Most people with high blood pressure feel nothing, so measuring is the only way to know [S147]. In Myanmar, a high BMI or a high waist was linked with high blood pressure [S156]. Low blood pressure can cause dizziness or fainting [S148] |
+| Warning rule | (a) A reading with a top number of 180 or more, or a bottom number of 120 or more (WHO: "usually 180/120 or higher" [S147]; counting either number alone is the bank's own, needs a doctor's check), **and any of C1–C11: emergency now** (192: verify locally, needs a doctor's check [S114]). WHO: "seek care immediately" [S147]; NICE: same-day assessment with new confusion, chest pain or signs of heart failure [S152]. (b) The same reading with C12: rest 5 minutes and measure again [S149]; if still that high: **urgent, today** (NICE: tests "as soon as possible" [S152]; the level is the bank's mapping, needs a doctor's check). (c) High by the bands above on 2 different days: **see a doctor soon** [S147, S148]; on one day only: keep watching and measure again on another day [S147]. (d) High blood pressure in the profile and readings above the goal for age on 2 different days: see a doctor soon, "talk to the doctor who looks after your blood pressure" (needs a doctor's check) [S152]. (e) **Pregnant:** any reading of 140/90 or more: **urgent, today**, "contact your midwife or clinic today", and SIGN-PREG-01 part B opens [S150, S151]. The NHS names high blood pressure as an early sign of pre-eclampsia whose signs "need to be checked immediately" [S150]; the level is the bank's mapping (needs a doctor's check). A home reading from 135/85 up to 139/89 in pregnancy: see a doctor soon (tell the midwife) and measure again (bank's own). Any of C1–C11 in pregnancy also opens SIGN-PREG-01. (f) Part D answer 2: **see a doctor soon** and ask for the blood pressure to be measured standing up [S152] (the level is the bank's mapping). (g) Part A answer 3, 4 or 5, and no reading in the profile in the last 12 months: keep watching, with "get your blood pressure checked at a clinic or pharmacy", stressed from age 40 and for people with a family history of high blood pressure, smoking, alcohol or obesity in the profile [S148] (the 12 months is the bank's own) |
+| Replaces | 234 |
+| Overlaps tracker | 8, 9 |
+| Confidence | needs a doctor's check |
+| Sources | S114, S147, S148, S149, S150, S151, S152, S154, S156 |
+
+Part A: was it measured
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Yes, at home with my own machine | ဟုတ်ကဲ့၊ အိမ်မှာ ကိုယ်ပိုင် စက်နဲ့ တိုင်းခဲ့ပါတယ် | home reading; high at 135/85 or more [S148]; part B is asked | upper-arm machine on a table at home |
+| A2 | Yes, by a health worker, at a clinic or at a pharmacy | ဟုတ်ကဲ့၊ ကျန်းမာရေးဝန်ထမ်း၊ ဆေးခန်း ဒါမှမဟုတ် ဆေးဆိုင်မှာ တိုင်းခဲ့ပါတယ် | high at 140/90 or more [S147, S148]; part B is asked | health worker putting a cuff on a person's arm |
+| A3 | No, I don't have a machine | မတိုင်ခဲ့ပါ၊ စက် မရှိပါ | no reading; see warning rule (g) [S148] | blood-pressure machine with a cross |
+| A4 | No, not in the past 7 days | မတိုင်ခဲ့ပါ၊ ဒီ ၇ ရက်အတွင်း မတိုင်ဖြစ်ပါ | no reading; see warning rule (g) | calendar |
+| A5 | I don't know | မသိပါ | no information | question mark |
+
+Part C: signs with a very high reading (WHO list [S147])
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| C1 | A severe headache | ပြင်းပြင်းထန်ထန် ခေါင်းကိုက်တာ | emergency now with the reading [S147] | person holding the head |
+| C2 | Chest pain | ရင်ဘတ် နာတာ | emergency now with the reading [S147, S152] | hand pressed on the chest |
+| C3 | Dizziness | မူးဝေတာ | emergency now with the reading [S147] | person swaying |
+| C4 | Hard to breathe | အသက်ရှူရ ခက်တာ | emergency now with the reading [S147] | person breathing hard |
+| C5 | Feeling sick or vomiting | ပျို့တာ ဒါမှမဟုတ် အန်တာ | emergency now with the reading [S147] | person bent over, feeling sick |
+| C6 | Blurred vision or other changes in seeing | အမြင် ဝါးတာ ဒါမှမဟုတ် အမြင် တခြားပုံ ပြောင်းတာ | emergency now with the reading [S147] | blurred eye |
+| C7 | Feeling very anxious | အရမ်း စိုးရိမ် ပူပန်နေတာ | emergency now with the reading [S147]; on WHO's list, the doctor may decide to narrow it | worried face |
+| C8 | Confused | စိတ်ရှုပ်ထွေးတာ | emergency now with the reading [S147, S152] | person looking dazed |
+| C9 | Buzzing in the ears | နားထဲမှာ တဝီဝီ မြည်နေတာ | emergency now with the reading [S147] | ear with sound lines |
+| C10 | A nosebleed | နှာခေါင်း သွေးလျှံတာ | emergency now with the reading [S147] | nose with a red drop |
+| C11 | The heartbeat feels irregular | နှလုံးခုန်တာ မမှန်ဘူးလို့ ခံစားရတာ | emergency now with the reading [S147] | heart with a jagged line |
+| C12 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | warning rule (b): rest 5 minutes and measure again [S149] | chair and a clock showing 5 minutes |
+
+Part D: dizzy or falling on standing (80 and over, or type 2 diabetes)
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| D1 | No | မဖြစ်ခဲ့ပါ | — | person standing up steadily from a chair |
+| D2 | Yes | ဖြစ်ခဲ့ပါတယ် | see a doctor soon; ask for a standing blood-pressure check [S152] | person rising from a chair, holding it, with dizzy lines |
+| D3 | I don't know | မသိပါ | asked again next month | question mark |
