@@ -32,7 +32,7 @@ Last run: 2026-12-01 (system clock)
 - [x] Task 3 GATE batch part 2: GATE-MED-01 ("yes" opens the profile's medicine list; "I don't know"/"prefer not" → general wording), GATE-DIAB-01 (mirrors the profile's diabetes answer and type, plus insulin/tablets follow-up; unlocks TREND-SUGAR-01/-02, SIGN-SUGAR-02, TREND-BP-01 part D), GATE-BPDEV-01 (sets TREND-BP-01 cadence; not a profile field, so a suggested profile addition). `Used for:` lines filled.
 - [x] Task 3 complete (66 entries: 54 earlier + 5 TREND + 7 GATE)
 - [x] Task 4 complete: `## Old questions mapping` (62 rows: keep 0, change 31, drop 31), `## Suggested profile additions` (P1–P8 new facts, F1–F5 fixes to existing fields), `## Open questions` (OQ01–OQ49: A owner decisions OQ01–OQ07, B evidence gaps OQ08–OQ42, C organs the app lacks OQ43–OQ49), `## Doctor sign-off checklist` (79 boxes: A whole-bank rules 9, B "needs a doctor's check" entries 9, C warning rules with levels 33, D bank-own choices 28). Checks: Task 4 Step 2 = 62; Task 3 Step 2 no duplicates, Step 3 no missing sources, Step 4 = 66 66 66.
-- [x] Task 5 part A: sleep and drinks checked (ACT-SLEEP-01 to -04, ACT-DRINK-01, -02, ACT-CAF-01; F-A01 to F-A06)
+- [x] Task 5 part A: sleep, drinks and food checked (ACT-SLEEP-01 to -04, ACT-DRINK-01, -02, ACT-CAF-01, ACT-FOOD-01 to -07; F-A01 to F-A10)
 ## Next
 - Task 5: independent check (fresh Opus subagent)
 ## Notes for the next run
