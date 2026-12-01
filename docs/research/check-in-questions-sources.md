@@ -624,3 +624,34 @@ Sugar limits for food are in S013 (WHO healthy diet: free sugars under 10% of en
 - Claim: NSAIDs taken from about 20 weeks of pregnancy may cause rare but serious kidney problems in the unborn baby; FDA recommends avoiding NSAIDs from 20 weeks, except low-dose (81 mg) aspirin when a health professional directs it for a pregnancy condition. Pregnant women should talk with their health worker before using over-the-counter NSAIDs. Supports the pregnancy version of the painkiller item (flag any NSAID use from 20 weeks, using the profile's pregnancy weeks; don't flag doctor-directed low-dose aspirin).
 - Quote: "The U.S. Food and Drug Administration (FDA) is warning that use of nonsteroidal anti-inflammatory drugs (NSAIDs) around 20 weeks or later in pregnancy may cause rare but serious kidney problems in an unborn baby." (joined) "We are recommending avoiding NSAIDs in pregnant women at 20 weeks or later in pregnancy" "One exception to the above recommendations is the use of the low 81 mg dose of the NSAID aspirin for certain pregnancy-related conditions at any point in pregnancy under the direction of a health care professional." (joined) "Talk with your health care professional about the benefits and risks of these medicines during pregnancy before using them" (read via WebFetch)
 - Used for:
+
+### S079 — CDC: About Handwashing (2024)
+- Organisation: US Centers for Disease Control and Prevention · Year: 2024 (16 February 2024) · Accessed: 2026-12-01
+- URL: https://www.cdc.gov/clean-hands/about/index.html
+- Claim: Handwashing helps prevent the spread of diarrhoeal and respiratory infections. Key times include before eating, before and during food preparation, after using the toilet, after cleaning up a child who used the toilet, after blowing the nose, coughing or sneezing, after touching animals or animal waste, and after touching rubbish. Steps: wet hands with clean running water, apply soap, lather, scrub for at least 20 seconds, rinse, dry with a clean towel. If soap and water aren't available, use a hand sanitiser with at least 60% alcohol. Supports a "washed hands with soap before eating and after the toilet" item (Stomach, Intestine; Lungs for respiratory infections) with picture options.
+- Quote: "Washing hands can keep you healthy and prevent the spread of respiratory and diarrheal infections." "Before and after eating food" "Before, during, and after preparing food" "After using the toilet" "After blowing your nose, coughing, or sneezing" "Wet your hands with clean, running water (warm or cold), turn off the tap, and apply soap." "Scrub your hands for at least 20 seconds." "If soap and water are not readily available, you can use an alcohol-based hand sanitizer that contains at least 60% alcohol." (read via WebFetch)
+- Used for:
+
+### S080 — CDC: Handwashing Facts (2024)
+- Organisation: US Centers for Disease Control and Prevention · Year: 2024 (17 April 2024) · Accessed: 2026-12-01
+- URL: https://www.cdc.gov/clean-hands/data-research/facts-stats/index.html
+- Claim: Handwashing education cuts the number of people who get diarrhoea by 23–40% and respiratory illnesses such as colds by 16–21%; handwashing can prevent about 30% of diarrhoea-related illness and about 20% of respiratory infections. Only about 19% of people worldwide are estimated to wash hands after using the toilet. Supports the "what it can lead to" wording for the handwashing item (Intestine, Stomach, Lungs) with calm "raises the risk of" phrasing.
+- Quote: "Reduces the number of people who get sick with diarrhea by 23-40%" "Reduces respiratory illnesses, like colds, in the general population by 16-21%" "Handwashing can prevent about 30% of diarrhea-related sicknesses and about 20% of respiratory infections (e.g., colds)." "Estimated global rates of handwashing after using the toilet are only 19%." (read via WebFetch)
+- Note: the percentages describe the effect of handwashing education in community studies, not one person's risk.
+- Used for:
+
+### S081 — WHO fact sheet: Oral health (2025)
+- Organisation: World Health Organization · Year: 2025 (17 March 2025) · Accessed: 2026-12-01
+- URL: https://www.who.int/news-room/fact-sheets/detail/oral-health
+- Claim: Gum (periodontal) disease shows as bleeding or swollen gums, pain and sometimes bad breath; in severe form teeth become loose and can fall out. Its main risk factors are poor oral hygiene and tobacco use. Diabetes and gum disease affect each other (two-way link). Twice-daily brushing with fluoride toothpaste (1000–1500 ppm) should be encouraged. Tobacco, alcohol and areca nut (betel quid) are leading causes of mouth cancer. Supports a "brushed teeth twice yesterday with fluoride toothpaste" item, a "bleeding or swollen gums" sign, the diabetes link (Pancreas), and the betel link to mouth cancer (with S047, S048).
+- Quote: "The disease is characterized by bleeding or swollen gums (gingivitis), pain and sometimes bad breath." "In its more severe form, the gum can come away from the tooth and supporting bone," "causing teeth to become loose and sometimes fall out." "The main risk factors for periodontal disease are poor oral hygiene and tobacco use." "In addition, diabetes has been linked in a reciprocal way with the development and progression of periodontal disease." "Twice-daily tooth brushing with fluoride-containing toothpaste (1000 to 1500 ppm) should be encouraged." "Tobacco, alcohol and areca nut (betel quid) use are among the leading causes of oral cancer." (read via WebFetch)
+- Note: the fact sheet does not state a direct gum-disease-to-heart link; for that see S082.
+- Used for:
+
+### S082 — Sanz M et al.: Periodontitis and cardiovascular diseases: Consensus report (2020)
+- Organisation: European Federation of Periodontology and World Heart Federation workshop, J Clin Periodontol · Year: 2020 · DOI 10.1111/jcpe.13189 (PMID 32011025) · Accessed: 2026-12-01
+- URL: https://europepmc.org/article/MED/32011025
+- Claim: Severe periodontitis affects 11.2% of the world's population and is the sixth most common human disease. There is a significant body of evidence for independent associations between severe periodontitis and several noncommunicable diseases, in particular heart and blood-vessel disease. Supports a gum-disease link to Heart and Blood Vessels marked "reasonable" (association, not proven cause).
+- Quote: "Periodontitis is also a chronic non-communicable disease (NCD) with a high prevalence, being severe periodontitis, affecting 11.2% of the world's population, the sixth most common human disease." "There is now a significant body of evidence to support independent associations between severe periodontitis and several NCDs, in particular CVD." (abstract, read via the Europe PMC REST API)
+- Note: association only; wording must stay "linked with", never "causes".
+- Used for:
