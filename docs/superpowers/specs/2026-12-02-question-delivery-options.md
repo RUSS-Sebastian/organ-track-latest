@@ -29,6 +29,19 @@ Every candidate option below builds over the exact same bank (`68` entries in `d
 
 ---
 
+## 1B. Owner Decisions Locked In Before Round 2 Judging (2026-12-02)
+
+These six choices were confirmed directly with the owner before Round 2 judging and apply across all candidate designs (except where an option tests a distinct UI layout within those bounds):
+
+1. **Daily frequency & length:** **Once a day** in a single sit-down; middle-ground length (**"not too long, not too short"** — target ~`2` minutes). No split mandatory morning + evening check-ins.
+2. **Warning-sign screen:** **1-tap daily question** at the end of daily habits (*"Did anything feel unusual in your body today? `[ No, I feel fine ]` / `[ Yes, check a sign ]`"*) **plus** the full guided `SIGN-SCREEN-01` picture sweep **once a week**, in addition to an anytime Home trigger.
+3. **Shared phones & privacy:** Sensitive questions (vaping, alcohol, mood/private-part bleeding, sores, erection problems) stay tucked inside a closed optional card (`"🔒 Private health questions (optional — open only when alone): [ Open ] / [ Skip this ]"`); Home summaries stay neutral and never print sensitive labels out in the open; no extra PIN lock.
+4. **Reminders:** **Opt-in phone notification** (with email fallback if off), stopping automatically after `3` consecutive missed days until the user returns.
+5. **Pre-fill vs shortcut:** Start habit numeric steppers at yesterday's number so unchanged habits take 1 tap (`Next`), **with no `"copy-all / same as yesterday"` shortcut button**, and never pre-fill symptoms or mood.
+6. **Open warning-sign follow-ups:** Follow medical cadence (`SIGN-FEVER-01` daily while febrile + post-fever; non-fever `keep watching` signs weekly/monthly) with three buttons — **`[ Still there ]`**, **`[ It went away ✓ ]`**, and **`[ Already saw a doctor ]`** — backing off after `3` unresolved non-fever checks to a gentle `"Please check with a doctor"` banner rather than daily nagging.
+
+---
+
 ## 2. Option A — Fixed Daily Core + Rotating Body-Area Depth + Scheduled Anchors
 
 *(Evolves the `PRODUCT_REVIEW §4.3` structure onto the 68-entry researched bank.)*
@@ -219,216 +232,191 @@ Home Screen — Assessment Cards:
 
 ---
 
-## 5. Option D — "Same as My Usual Day" Confirmation + Change-First Flow
+## 5. Option D — Pre-Filled Single-Screen Review Sheet (`Edit-in-Place Card List`)
 
-*(Optimized for older users and daily consistency: confirm your stable routine in 1 tap, edit only what differed today.)*
+*(Adjusted for Owner Decision #5: removes the blind `"copy-all"` button while keeping Option D's distinct architecture — displaying all today's daily habits pre-set to yesterday's values on **one scrollable review card** where users scan every row visually and adjust or tap `Save`, followed by the non-pre-filled 1-tap sign check.)*
 
 ### 1. How a day looks (360px Burmese-first UI sketch)
 ```text
 +---------------------------------------+
-| မင်္ဂလာပါ ဦးမောင် — ယနေ့ ဘယ်လိုနေလဲ?  |
+| မင်္ဂလာပါ ဦးမောင် — ယနေ့ စစ်ဆေးပါ   |
+| (မနေ့က တန်ဖိုးများဖြင့် စထားသည် — ပြင်လိုက ပြင်ပါ)|
 |                                       |
-| 📋 သင့်ပုံမှန် တစ်နေ့တာ (အခြေခံ)       |
-| • အိပ်ချိန်: ၇.၅ နာရီ    • ရေ: ၆ ခွက်   |
-| • အချိုရည်: ၁ ခွက်      • အသီးအရွက်: ၃|
-| • ဆီကြော်: ၁ ကြိမ်      • လမ်းလျှောက်: ၃၀မိနစ်|
-| • ဆေးလိပ်: ၀             • ကွမ်း: ၄ ယာ  |
+| • အိပ်ချိန်       [ - ] 7.5 h [ + ]   |
+| • ရေ (ဖန်ခွက်)    [ - ]  6    [ + ]   |
+| • အချိုရည် (စုစုပေါင်း)    [ ပြင်မည် > ] |
+| • သစ်သီး / ဟင်းသီး  [ - ] 2 / 3 [ + ] |
+| • ဆီကြော် / အချိုစာ [ 1 ကြိမ် / 1 ကြိမ် ]|
+| • လမ်းလျှောက်      [ 30 မိနစ် > ]     |
 |                                       |
-| [ ✅ ဒီနေ့ ပုံမှန်အတိုင်းပါပဲ (၁ ချက်နှိပ်) ]|
-|                                       |
-| [ ✏️ ဒီနေ့ ပြောင်းလဲတာ ရှိတယ် ]       |
-+---------------------------------------+
-Always shown right below before saving:
-+---------------------------------------+
 | 🚨 ယနေ့ ပုံမှန်မဟုတ်တဲ့ လက္ခဏာ ရှိလား? |
 | [ မရှိပါ ✓ ]   [ ရှိတယ် / စစ်ဆေးမည် > ] |
+|                                       |
+|       [ ✅ စစ်ဆေးပြီး သိမ်းဆည်းမည် ]   |
 +---------------------------------------+
 ```
-- **Stage 1 (Confirmation Card):** Shows the user's personalized `"Usual Day"` baseline card (computed as rolling median/mode from the last 7 days, or initialized on Days 1–3). Most days, older/busy users tap `[ ✅ Same as usual today ]` + `[ All fine (no new symptoms) ]` → **done in 2 taps (< 20 seconds)!**
-- **Stage 2 (Exception Editor, only if `"Something changed"` tapped):** Shows tappable visual habit chips (*Sleep, Water, Sweet Drinks, Fruit/Veg, Fried, Sweet Food, Activity, Tobacco/Betel*). Tapping `[Betel]` opens just `ACT-BETEL-01` instead of all 10 questions.
-- **Periodic Check-up Prompts (`≤ 2` extra cards appended only when due):** Weekly (`ACT-ALC`, `ACT-MED`, `ACT-PAIN`, `ACT-MOVE-02`, `TREND-BP/SUGAR`), Biweekly (`MOOD-PHQ/GAD`), Monthly (`ACT-SLEEP-03`, `TREND-WEIGHT`, `ACT-TOB-02`).
+- **Stage 1 (Single Scrollable Pre-Filled Sheet):** Every core daily habit appears on one visual card pre-set to yesterday's number (`ACT-SLEEP-01`, `DRINK-01/02`, `FOOD-01/03/04`, `MOVE-01`, plus `"now"` `TOB-01/BETEL-01`). Users edit only what changed inline, then answer the **blank (never pre-filled)** daily 1-tap symptom check before saving!
+- **Stage 2 (Periodic Drawer at bottom when due):** Weekly `SIGN-SCREEN-01` picture sweep, weekly `ACT-*`/`TREND-*`, closed `🔒 Private [Open / Skip]` card, and biweekly blank `MOOD-PHQ/GAD`.
 
 ### 2. Questions & minutes
-- **Typical day (no change):** **`2` taps** (`Same as usual` + `No new warning signs` check, `~15–30 seconds`)!
-- **Day with changes + 1–2 weekly items:** **`3–6` screens** (`~1–2 min`).
-- **Full Onboarding (Days 1–3) / Re-calibration day (every 14 days forced full-confirm):** `10–12` items (`~2.5–3 min`) so baseline cannot silently drift out of date.
+- **Typical day:** **`1` scrollable habit sheet + `1` blank sign tap** (`~45–90 seconds`)!
+- **Weekly sweep day:** `+1` weekly `SIGN-SCREEN-01` + due `ACT/TREND` items (`~2.5–3.5 min`).
+- **Days 1–3 onboarding / post-lapse (>7d):** Starts un-filled step-by-step (`2 min`) until yesterday's baseline exists.
 
 ### 3. Coverage of all 68 entries
-- **Baseline-Confirmed Daily Pool (`10–14`):** `ACT-SLEEP-01`, `ACT-DRINK-01`, `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-FOOD-02`, `ACT-FOOD-03`, `ACT-FOOD-04`, `ACT-FOOD-05`, `ACT-SIT-01`, `ACT-MOVE-01`, plus `"now"` `ACT-TOB-01`, `ACT-BETEL-01`, `ACT-HYG-01`, `ACT-HEAT-01`. Every 14 days (or when user edits), fields are reviewed one-by-one to prevent stale routines.
-- **Rotating / Weekly / Biweekly / Monthly Append Pool (`2` due cards max appended after `"Same as usual"`):** `ACT-SLEEP-02`, `ACT-CAF-01`, `ACT-FOOD-06/07`, `ACT-MOVE-02`, `ACT-ALC-01/02`, `ACT-MED-01`, `ACT-PAIN-01/02`, `ACT-HYG-02`, `ACT-TOB-02/03`, `ACT-SLEEP-03/04`, `ACT-HEAT-02`, `MOOD-PHQ-01/GAD-01` (always presented together, never `"same as usual"`!), and `TREND-WEIGHT-01 / WAIST-01 / BP-01 / SUGAR-01 / SUGAR-02` (never `"same as usual"` — always fresh readings or `"not measured"`).
-- **Safety Anchor (never skipped by `"Same as usual"`):** Explicit bottom card `"Any unusual signs today?"` → opens `SIGN-SCREEN-01` (`weekly` full checklist prompt even on `"All fine"`, plus anytime tap!).
-- **`GATE-*`:** Collected once during Days 1–3 before building the Usual Day card.
+- **Review Sheet Pool (`10–14`):** `ACT-SLEEP-01`, `ACT-DRINK-01/02`, `ACT-FOOD-01/02/03/04/05`, `ACT-SIT-01`, `ACT-MOVE-01`, `"now"` `ACT-TOB-01/BETEL-01`, `ACT-HYG-01`, `ACT-HEAT-01`.
+- **Weekly / Biweekly / Monthly Footer (`1–3` blank cards below sheet when due):** `ACT-SLEEP-02`, `ACT-CAF-01`, `ACT-FOOD-06/07`, `ACT-MOVE-02`, `ACT-ALC-01/02` (inside private card or gated), `ACT-MED-01`, `ACT-PAIN-01/02`, `ACT-HYG-02`, `ACT-TOB-02/03`, `ACT-SLEEP-03/04`, `ACT-HEAT-02`, `MOOD-PHQ-01/GAD-01`, and `TREND-WEIGHT/WAIST/BP/SUGAR-01/SUGAR-02` (never pre-filled!).
+- **Safety & Gates:** Daily 1-tap sign check + weekly full `SIGN-SCREEN-01` picture sweep + `23 SIGN-*`; `7 GATE-*` asked 1–2/day on Days 1–3.
 
 ### 4. Follow-up of open warning signs
-- If an open `"keep watching"` sign exists (`SIGN-FEVER-01`, `SIGN-COUGH-01`, etc.), the `"Same as usual"` shortcut is **replaced by the open-sign question card first**, forcing explicit confirmation whether the fever/cough/ulcer resolved or worsened before normal habits appear.
+- Pinned at top **above the habit sheet** using owner-approved `Still there / Went away / Saw a doctor` buttons and bank cadence (`SIGN-FEVER-01` daily; non-fever weekly backing off after `3` cycles).
 
 ### 5. Streaks and trends
-- Produces clean 30/30 daily records **without daily questionnaire fatigue**, making streaks easy for consistent users. However, day-to-day variance may look artificially flat if users routinely tap `"Same as usual"` on days when they actually drank 2 extra beers or skipped walking!
+- Records all daily values reliably with fast scanning; still carries moderate **top-of-list skimming bias** on a crowded 360px single-screen list compared with one-question-per-screen steppers.
 
 ### 6. First week for a new user (Days 1–7)
-- **Days 1–3:** `"Same as usual"` is **disabled** while building the user's real baseline (`9–12` full questions/day + missing `GATE-*` + Day 1 `SIGN-SCREEN-01`).
-- **Day 4:** App summarizes Days 1–3 averages into `"Your Usual Day"` and unlocks the 1-tap confirmation flow!
-- **Day 7:** Completes `"Building (7/7)"` + first weekly medicines/painkillers/alcohol/signs review.
+- **Day 1:** Step-by-step blank core (`7`) + `2 GATE-*` + Day 1 `SIGN-SCREEN-01` (`Building 1/7`).
+- **Days 2–7:** Unlocks the pre-filled review sheet on Day 2 (`with yesterday's numbers`), weekly checks on Day 7 (`Building 7/7`).
 
 ### 7. Missed days and skipped answers
-- **Missed days (`1–3` days missed):** `"Same as usual"` stays ready on return for *today only* (missed past days remain `unanswered`, never back-filled as `"usual"`!).
-- **Long lapse (`7+` days missed):** `"Same as usual"` auto-pauses for 1 re-baseline check (`"Welcome back — has your daily routine changed?"`) before re-enabling 1-tap confirm.
-- **Skipped (`"I don't know"` / `"Prefer not"`):** Never stored into `"Your Usual Day"` defaults; sensitive/optional items (`ACT-TOB-02`, `ACT-ALC-*`, `MOOD-*`, private `SIGN-*`) are **never** included inside the `"Same as usual"` shortcut!
+- **Missed days (`1–6` days):** Uses most recent real answer within `7` days only for pre-fill hints (`>7` days missed → resets to blank so old routines aren't carried forward blindly).
+- **Skipped (`"I don't know"` / `"Prefer not"`):** Row stays `"Unset"` (never pre-filled) and scores as `null`.
 
 ### 8. What it needs to build
-- **Backend:** `user_habit_baselines` table or JSON column + baseline-snapshot materializer writing standard `user_answers` rows (flagged `is_baseline_confirm = true` so scoring/analysts can audit rubber-stamping!) + `user_open_signs` + `audit` prompt every 14 days.
-- **Frontend:** Custom `"Usual Day Confirm"` visual summary component + category-chip exception drawer in `Questions.jsx`.
+- **Backend:** Last-answered defaults payload in `GET /api/check-in/today` + `user_open_signs` + `is_prefilled_unchanged` telemetry flag + `question_cadence_rules`.
+- **Frontend:** Multi-row inline stepper sheet tuned for 360px `48px+` tap targets (`Questions.jsx` refactor).
 
 ### 9. Main risk
-- **Rubber-Stamping & Hidden Variance ("Button-Mashing" Bias):** Busy or older users quickly learn that tapping `[ Same as usual ]` finishes in 5 seconds, causing real habit relapses (e.g., extra sweets, missed walk, extra cigarettes) to go unrecorded — flattening `Today's ↑/↓` feedback and fooling the 30-day score into stagnant false confidence. Also **medical liability** if anyone thought `"All fine"` symptoms could be `"same as yesterday"`. (Mitigated above by keeping `SIGN-*`, `MOOD-*`, `TREND-*` outside `"Same as usual"`, though habit rubber-stamping remains strong.)
+- **Scroll Fatigue & Skimming Past Unchanged Defaults:** Putting `8–12` dense numeric rows onto one 360px phone screen risks accidental taps while scrolling or users scrolling straight to `[ Save ]` without checking middle rows — weakening data accuracy vs 1-card-at-a-time steppers (`Options A/B`).
 
 ---
 
 ## 6. Option E — Minimalist Sparse Sampler ("Ask Little + Smart Carry-Forward")
 
-*(Cuts daily load to the bare minimum `≤ 5` questions by dropping settled habits from daily asking and smoothing scores using decayed history.)*
+*(Cuts daily habit load to `≤ 5` habit questions by carrying forward settled habits with decayed weight, while adding Owner Decision #2's daily 1-tap sign check + weekly picture sweep.)*
 
 ### 1. How a day looks (360px Burmese-first UI sketch)
 ```text
 +---------------------------------------+
-| ယနေ့ မြန်ဆန်စစ်ဆေးမှု (၁/၄ • ၄၅ စက္ကန့်)|
+| ယနေ့ မြန်ဆန်စစ်ဆေးမှု (၁/၅ • ၁ မိနစ်)|
 |                                       |
 | 💧 ဒီနေ့ ရေ ဘယ်နှခွက် သောက်ခဲ့ပါသလဲ။ |
 |      [ - ]  7 ခွက်  [ + ]             |
+| (မနေ့က ၇ ခွက်မှ စထားသည်)              |
 |                                       |
 | 🕒 ယခင်အပတ်အတိုင်း ဆက်တွက်ထားသည်:    |
-| • ဆေးလိပ် မသောက် • ဆီကြော် ၀ ကြိမ်  |
-|   (ပြောင်းလဲလျှင် နှိပ်ပြီး ပြင်ပါ)       |
+| • ဆေးလိပ် ၀ • ဆီကြော် ၀  [ ပြင်မည် ]   |
 |                                       |
-|          [ ရှေ့ဆက်မည် > ]             |
+| 🚨 ယနေ့ ထူးခြားတဲ့ လက္ခဏာ ရှိပါသလား?  |
+| [ မရှိပါ ✓ ]   [ ရှိတယ် / စစ်ဆေးမည် > ] |
 +---------------------------------------+
-Home Bottom Strip:
-[ 🏥 နေမကောင်း/လက္ခဏာ စစ်မည် ] (Anytime)
 ```
-- The engine asks **at most `4–5` questions/day**: ONLY volatile daily behaviors (`SLEEP-01`, `DRINK-01/02`, `MOVE-01`) + `1–2` rotating slots drawn from unsettled/stale behaviors.
-- Any habit where the user logged the exact same healthy/stable tier `5+` consecutive times auto-demotes from `daily → weekly → biweekly` (`"Stable: carrying forward with decaying weight"`).
-- `SIGN-SCREEN-01` runs as a **light monthly pulse + anytime `"Report a symptom"` button** (plus auto-trigger if `TREND-WEIGHT-01` drops > 5% or `TREND-BP-01` spikes).
+- The engine asks **at most `4–5` habit questions/day** (pre-filled at yesterday's value) + the **daily 1-tap sign question** (`+ full SIGN-SCREEN-01 once a week`, private drawer closed).
+- Any habit where the user logged the exact same stable tier `5+` consecutive times auto-demotes from `daily → weekly → biweekly` (`"Stable: carrying forward with decaying weight"`).
 
 ### 2. Questions & minutes
-- **Weekday:** `4–5` questions (`~45–90 seconds`).
-- **Once-a-week refresh:** `6–8` items (`~1.5–2 min`) covering `TREND` / `WEEKLY` checks.
+- **Weekday:** `4–5` habit questions + `1` sign tap (`~60–90 seconds`).
+- **Weekly review day:** `6–9` items (`~2–2.5 min`, incl. full `SIGN-SCREEN-01` picture sweep & `TREND`).
 
 ### 3. Coverage of all 68 entries
-- **Asked often (`2–3/day`):** `ACT-SLEEP-01`, `ACT-DRINK-01`, `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-MOVE-01` (only rotated or suppressed once consistent!).
-- **Promoted only when unstable or stale (`1–2/day`):** All remaining `25 ACT-*`, `2 MOOD-*`, `5 TREND-*`, `7 GATE-*` take turns slowly at `7d–90d` intervals; a habit shifts back to daily only if the user reports a change (`"Tap to update"`).
-- **Warning signs (`SIGN-SCREEN-01` + `23 SIGN-*`):** Primarily pull-based (`"I have a symptom"` button on Home) + monthly prompt, EXCEPT `TREND` cross-triggers (`WEIGHT-01` drop -> `SIGN-WEIGHT-01`, `BP-01` crisis -> `SIGN-PREG/CHEST`, `SUGAR-01` low -> `SIGN-SUGAR-02`).
+- **Asked often (`2–4/day`):** `ACT-SLEEP-01`, `ACT-DRINK-01/02`, `ACT-FOOD-01`, `ACT-MOVE-01` (until stabilized).
+- **Promoted when unstable/stale (`1–2/day`):** All remaining `25 ACT-*`, `2 MOOD-*` (paired 14d), `5 TREND-*`, `7 GATE-*` cycle slowly; shifts back to daily if changed.
+- **Safety (`SIGN-*`):** Now honours Owner Decision #2 (`1-tap daily + weekly SIGN-SCREEN-01 sweep` + `TREND` cross-triggers).
 
 ### 4. Follow-up of open warning signs
-- Open `"keep watching"` signs override the 4-question quota at slot #1 until closed, as in Option B. However, because `SIGN-SCREEN-01` runs infrequently unless tapped, new insidious signs (`blood in poo`, `unexplained lump`, `painless testicle change`, `yellow eyes`) wait much longer to be discovered!
+- Open `"keep watching"` signs override quota at slot #1 with owner `[ Still there ] / [ It went away ✓ ] / [ Already saw a doctor ]` buttons and 3-cycle back-off.
 
 ### 5. Streaks and trends
-- **Carried-forward inference scoring:** On days an item isn't asked, scoring carries forward the prior answer with exponential weight decay (e.g., weight `0.9^(days_old)` up to cadence cap), showing `"Estimated from 4 days ago"`.
-- Good for sparse user effort, but weakens `"Today's ↑/↓ action"` feedback (`PRODUCT_REVIEW §0`: users want to see how *today's* actions move each organ!) and hides sudden habit bursts (`ACT-FOOD-03`, `ACT-TOB-01`).
+- **Carried-forward inference scoring:** Unasked daily items decay (`weight = 0.9^(days_old)` up to cadence cap). Smooth for steady users, but dampens day-to-day responsiveness (`Today's ↑/↓`) and hides unprompted relapses (`ACT-FOOD-03`, `ACT-TOB-01`).
 
 ### 6. First week for a new user (Days 1–7)
-- **Days 1–7:** Spreads core questions and `GATE-*` cleanly (`5/day`), reaching 1 observation on major daily habits by Day 3 and minimal coverage across primary organs by Day 7 (`Building: N of 7`).
+- **Days 1–7:** Spreads core questions + `GATE-*` (`5–6/day`), Day 1/7 `SIGN-SCREEN-01` (`Building 7/7`).
 
 ### 7. Missed days and skipped answers
-- **Missed days:** Weight decay handles gaps gracefully with zero penalty (`carry-forward stops decaying into missingness beyond cadence × 1.5`, falling back to `"Not enough info"`).
-- **Skipped (`"Prefer not"` / `"I don't know"`):** Never inferred or carried forward — stored as `null` gap.
+- Weight decay handles gaps without penalty; `"Prefer not"` / `"I don't know"` never carry forward (`null`).
 
 ### 8. What it needs to build
-- **Backend:** Complex per-question stability/volatility state machine (`user_question_stability`), carry-forward decay algorithm in `OrganScoreService`, provenance UI distinguishing *measured today* vs *carried forward*.
-- **Frontend:** Inline `"Assumed from past week — edit?"` tray inside `Questions.jsx` + prominent Home symptom button.
+- **Backend:** Per-question stability/volatility state machine (`user_question_stability`), carry-forward decay algorithm in `OrganScoreService`, `user_open_signs`.
+- **Frontend:** `"Carried forward from past week — edit?"` expandable chips + `Questions.jsx` refactor.
 
 ### 9. Main risk
-- **Medical Safety & Stale/False Confidence Risk (CRITICAL):** Deferring `SIGN-SCREEN-01` mostly to monthly or self-initiated button relies on Myanmar adults *recognizing* silent/painless early alarm signs (`mouth patch`, `blood in urine once`, `postmenopausal spotting`, `painless lump`) on their own — contradicting `PROJECT_OVERVIEW §2` (*"people don't know small signs matter"*). Also carrying forward stale `"no fried food / no smoking"` assumptions gives falsely smooth organ scores when real relapse happens.
+- **Stale Carry-Forward Bias & Hidden Habit Relapse:** Carrying forward `"0 fried food"` or `"0 cigarettes"` for days after consistency breaks `"Today's ↑/↓ action"` honesty (`PRODUCT_REVIEW §0`), can leave users thinking organ scores are steady during bad weeks, and requires opaque `"Assumed"` UI explanations for older low-literacy users.
 
 ---
 
-## 7. Option F — Two-Lane Home Hub: Bite-Sized Day Cards + Anytime Red Safety Shield *(Own Design)*
+## 7. Option F — Two-Lane Once-a-Day Home Hub *(Own Design, Tuned to Owner #1)*
 
-*(Moves away from a single daily questionnaire form altogether: breaks habits into time-of-day micro-cards directly matching human memory, paired with a separate persistent Clinical/Safety lane.)*
+*(Replaces the multi-screen `/questions` funnel with a calm Home Hub split into two clear once-a-day lanes: Lane 1 Safety Shield + Lane 2 Once-a-Day Habit Card Stack with `max 1–2` spread weekly/monthly items.)*
 
 ### 1. How a day looks (360px Burmese-first UI sketch)
 ```text
-Home Screen — Two Clear Lanes:
+Home Screen — Two Clear Lanes (Once a Day):
 +---------------------------------------+
-| 🛡️ ကျန်းမာရေး လက္ခဏာ စစ်ဆေးရန် (အရေးပေါ်)|
-| နေမကောင်းတာ၊ နာတာ၊ ထူးခြားတာ ရှိပါသလား? |
-| [ 🚨 ရှိတယ် — အခု စစ်မည် ]  [ အားလုံးကောင်း✓]|
+| 🛡️ ကျန်းမာရေး လက္ခဏာ စစ်ဆေးရန်      |
+| ယနေ့ ပုံမှန်မဟုတ်တဲ့ လက္ခဏာ ရှိပါသလား?|
+| [ မရှိပါ ✓ ]   [ 🚨 ရှိတယ် / စစ်မည် ]  |
+| (တနင်္ဂနွေနေ့တိုင်း ပုံပါစာရင်း အပြည့်စစ်) |
 +---------------------------------------+
-| ☀️ မနက်ပိုင်း (အိပ်စက်မှု - ၂၀ စက္ကန့်)   |
-|  • မနေ့ညက ဘယ်နှနာရီ အိပ်လဲ? [ - 7.0 + ] |
-|  • အိပ်ရာပြဿနာ ရှိလား?     [ ဖြေမည် > ] |
-+---------------------------------------+
-| 🌇 ညနေပိုင်း နေ့စဉ်အလေ့အကျင့် (၁.၅ မိနစ်)|
-|  • ရေ & အချိုရည်  • အစားအစာ • လှုပ်ရှားမှု |
-|  • ဆေးလိပ်/ကွမ်း (သောက်/စားသူသာ)      |
-| [ ညနေပိုင်း ၆ ခု ဖြေမည် > ]            |
-+---------------------------------------+
-| 📅 ယခုအပတ် အလှည့်ကျ (၁ ခုသာ ကျန်)     |
-|  • သွေးပေါင်ချိန် မှတ်တမ်း (အပတ်စဉ်) >  |
+| 📋 ယနေ့ တစ်နေ့တာ မေးခွန်း (၁ ကြိမ် - ၂ မိနစ်)|
+|  • အခြေခံ ၇ ခု (မနေ့က တန်ဖိုးမှ စထား)  |
+|  • ယနေ့ အလှည့်ကျ ၁–၂ ခု (ဥပမာ: ဆား/ထမင်း)|
+|  • 🔒 ကိုယ်ရေးကိုယ်တာ (ပိတ်ထား - ရွေးချယ်ခွင့်)|
+| [ ✅ ယနေ့ စစ်ဆေးမှု စတင်မည် (၈ ခု) > ] |
 +---------------------------------------+
 ```
-- **Why this is genuinely different:** Every other option (`A–E`) treats check-in as *one chronological quiz session*. Option F separates:
-  1. **Lane 1 — Persistent Red Safety Shield (Always pinned on Home):** Once per week resets to `"Any unusual signs this past week?"` (`[ Check signs -> SIGN-SCREEN-01 ]` / `[ None of these ]`), AND stays tappable **24/7** whenever the user feels unwell or notices a sign — completely independent of habit check-ins! Any active `"keep watching"` sign (`SIGN-FEVER-01`, `SIGN-COUGH-01`, etc.) locks Lane 1 at top until resolved.
-  2. **Lane 2 — Time-Matched Habit Micro-Cards:**
-     - **Morning Strip (`1–2` cards, ~20 sec):** Asks `ACT-SLEEP-01` (+ `ACT-SLEEP-02`/`ACT-CAF-01` when due) right on Home while last night's sleep is fresh!
-     - **Evening / Anytime Strip (`5–7` quick steppers/chips, ~90 sec):** `ACT-DRINK-01`, `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-FOOD-03`, `ACT-FOOD-04`, `ACT-MOVE-01` (+ `"now"` `ACT-TOB-01`, `ACT-BETEL-01`; `ACT-HEAT-01` hot days). Shows live organ `+ / -` instant preview right on completion!
-     - **Rolling Weekly/Monthly/Biweekly Strip (`1–2` cards max shown/day):** Instead of a giant Sunday dump (Option A/C), spreads all non-daily items across available days (`max 1–2 extra cards waiting at a time`: e.g., Mon `ACT-FOOD-05/02`, Tue `ACT-MED-01`, Wed `ACT-PAIN-01/02`, Thu `ACT-ALC`, Fri `ACT-HYG-02/MOVE-02`, Sat `ACT-SIT-01/FOOD-06/07`, plus `MOOD` pair every 14 days & `TREND-*` when due). User can knock them off in 20 seconds anytime during the week!
+- **How this stays genuinely distinct:** Instead of forcing Sunday (`15–20` questions) OR hiding habits in an unpredictable black-box queue (`Option B`) OR putting 10 dense counters on 1 scroll sheet (`Option D`), Option F uses a **steady `~2`-minute daily sit-down (`8–10` cards max) + `1–2` evenly spread weekly/monthly slots per weekday**, anchored by Home's always-visible **Lane 1 Safety Shield**:
+  - **Weekday & Weekend stay balanced (`~8–10` items every day):** `ACT-MED`, `ACT-PAIN`, `ACT-ALC`, `ACT-MOVE-02`, `TREND-BP`, `MOOD-PHQ+GAD` are spread evenly across days (`1–2/day` in the fixed `"Today's Extra"` slot) instead of piling up on Sunday!
+  - **Sunday only adds the weekly full `SIGN-SCREEN-01` picture sweep** (keeping total Sunday time around `~2.5–3 min`, never `5+ min`!).
+  - **Private card (`🔒 Open / Skip`)** appears cleanly only when an optional private item (`ACT-TOB-02`, `ACT-ALC`, private `SIGN-*`) is scheduled or opened.
 
 ### 2. Questions & minutes
-- **Total per day:** `7–10` habit interactions split naturally (`20 sec` morning + `90 sec` evening, OR `2.0 min` if done all at once in the evening) + `1–2` light rolling/weekly card (`~20 sec`) + optional weekly `1-tap` safety confirmation.
-- **Perceived effort:** Dramatically lower because users **never face a 15-question wall** — answering just the Morning Sleep card still counts as partial daily progress and gives brain/sleep feedback immediately!
+- **Every weekday:** `7–9` core daily habits (pre-set to yesterday's stepper values) + `1–2` spread weekly/monthly slots + `1` blank daily sign tap = **`9–11` quick screens (`~2.0–2.5 min`)**.
+- **Weekly Safety Day (Sunday):** Same short habit strip (`~6–8` items) + guided `SIGN-SCREEN-01` picture sweep (`~2.5–3.0 min` total — eliminates Sunday spike!).
 
 ### 3. Coverage of all 68 entries
-- **Morning Card (`1–3`):** `ACT-SLEEP-01` (daily), `ACT-SLEEP-02` (`2×/wk` or daily while issues), `ACT-CAF-01` (daily while `SLEEP-02` issues, else weekly).
-- **Evening Card (`6–9`):** `ACT-DRINK-01`, `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-FOOD-03`, `ACT-FOOD-04`, `ACT-MOVE-01`, plus conditional `"now"` `ACT-TOB-01`, `ACT-BETEL-01`, `ACT-HEAT-01` (hot days).
-- **Due-Soon Weekly/Biweekly/Monthly Card Queue (`max 1–2/day` ready on Home):** Paces `ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, `ACT-HYG-01` (each `2–3×/wk`), `ACT-FOOD-06/07`, `ACT-MOVE-02`, `ACT-ALC-01/02`, `ACT-MED-01`, `ACT-PAIN-01/02`, `ACT-HYG-02`, `ACT-TOB-03`, `ACT-SLEEP-04` (weekly), `ACT-HEAT-02` (after `HEAT-01`), `ACT-SLEEP-03`, `ACT-TOB-02` (monthly), `MOOD-PHQ-01` + `MOOD-GAD-01` (paired biweekly), `TREND-WEIGHT-01 / WAIST-01 / BP-01 / SUGAR-01 / SUGAR-02` (at exact bank cadences), and `GATE-*` (`1/day` until cleared).
-- **Lane 1 Safety Shield:** `SIGN-SCREEN-01` (weekly prompt + 24/7 on-demand) + all `23 SIGN-*` triggered follow-ups.
+- **Daily Core (`7–9`):** `ACT-SLEEP-01`, `ACT-DRINK-01/02`, `ACT-FOOD-01/03/04`, `ACT-MOVE-01`, plus `"now"` `ACT-TOB-01/BETEL-01` (`ACT-HEAT-01` hot days).
+- **Evenly Spread Daily Rolling Slot (`1–2/day`, Mon–Sat):** Mon (`ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`), Tue (`ACT-MED-01`, `ACT-HYG-01`), Wed (`ACT-PAIN-01/02`, `ACT-SLEEP-02`), Thu (`ACT-ALC-01/02` inside private wrapper, `ACT-FOOD-06/07`), Fri (`ACT-MOVE-02`, `ACT-HYG-02`, `ACT-TOB-03`), Sat (`ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-CAF-01` or daily if sleep issues), plus periodic `TREND-WEIGHT/BP/SUGAR/WAIST`, `ACT-SLEEP-03`, `ACT-TOB-02` (closed private card), `ACT-SLEEP-04`, `ACT-HEAT-02`, and paired `MOOD-PHQ-01 + GAD-01` (`biweekly`, never split).
+- **Lane 1 Safety Shield:** Daily `1-tap` safety question (`No, all fine / Check a sign`) + **Sunday guided `SIGN-SCREEN-01` picture sweep** (`with closed Private Signs toggle`) + `23 SIGN-*` follow-up screens + `24/7` on-demand entry.
+- **`7 GATE-*`:** Cleared `1–2/day` in Days 1–4 before rolling habits start (`OQ06`/`OQ07` periodic re-confirm).
 
 ### 4. Follow-up of open warning signs
-- **Pinned Above Habits:** Any `"keep watching"` or post-fever `SIGN-*` state transforms Lane 1 into an amber/red action card (*"Day 2 Fever Check — tap to update"*, `"Week 2 Mouth Check"`), staying pinned on Home at every visit until resolved. Emergency rules trigger full-screen takeover instantly.
+- Lane 1 turns into the explicit follow-up prompt (`SIGN-FEVER-01` daily while febrile + 3d; non-fever weekly/monthly) with `[ Still there ] / [ It went away ✓ ] / [ Already saw a doctor ]` and `3`-cycle gentle back-off.
 
 ### 5. Streaks and trends
-- Supports **granular per-domain completion** (`"Answered Sleep + Food today!"`) alongside full-day streaks (`>= 5` core domains answered today). Still delivers full 30-day weighted habit scores without losing `Today's ↑/↓` action feedback!
-- `ACT-FOOD-02` (rice) and `ACT-FOOD-05` (ngapi/salt) scheduled cleanly `3×/week` in the rolling slot keep Pancreas/Blood Vessels/Heart scores well-supplied without lengthening the daily evening card.
+- Zero Sunday bottleneck + continuous 30-day data on core daily anchors + `2–3×/week` cadence on rice/salt (`ACT-FOOD-02/05`) + predictable weekday variance (`ACT-MOVE-01` sum intact, `MOOD` strictly biweekly).
 
 ### 6. First week for a new user (Days 1–7)
-- **Day 1:** Only `Morning/Evening` daily basics + `Lane 1` quick `SIGN-SCREEN-01` check + `1` `GATE-*` card (`Building: 1 of 7 days`). Zero overwhelming setup wall.
-- **Days 2–6:** Each day clears `1–2` remaining `GATE-*` questions (`MED`, `DIAB`, `TOB`, `BETEL`, `ALC`, `PREG`, `BPDEV`) naturally inside the 20-sec Rolling strip while building `7/7` daily streak!
-- **Day 7:** First weekly items (`PAIN`, `ALC`, `TREND-BP` if cuff) wrap up → full 15-organ baseline activates cleanly with high completion rates!
+- **Day 1:** Core `7` + `2` priority `GATE-*` (`PREG/MED/DIAB`) + quick `SIGN-SCREEN-01` intro (`Building: 1 of 7 days`).
+- **Days 2–6:** Core + `1–2` remaining `GATE-*` or spread items (`~2 min/day`).
+- **Day 7:** First Sunday `SIGN-SCREEN-01` full sweep + baseline organ scores unlocked (`Building: 7 of 7`).
 
 ### 7. Missed days and skipped answers
-- **Partial days work:** If a busy user answers *only* Sleep in the morning and Drinks at lunch, those real answers still update Sleep/Kidney/Pancreas signals (`no all-or-nothing drop`!). Missed days never create backlog; due weekly/monthly cards stay in the single `Rolling` slot until done.
-- **Skipped (`"I don't know"` / `"Prefer not"`):** Handled per card cleanly; `"Prefer not"` records refusal cooldown without punishing organ score (`null`, excluded from denominator).
+- **Missed days:** Never stacks backlog; missing Thursday leaves Thursday's `ACT-ALC` unasked until next cycle (or slips into tomorrow's `1–2` rolling slot only if overdue safety/trend). Reminders stop after `3` consecutive missed days (`Owner #4`).
+- **Skipped (`"I don't know"` / `"Prefer not"`):** Stored explicitly (`null`); excluded from denominators (`"Not enough info yet"` if sparse); `"Prefer not"` respects full cooldown.
 
 ### 8. What it needs to build
-- **Backend:** Most flexible architecture on backend: `check_in_cards` / `user_question_states` + `user_open_signs` + allowing multiple partial same-day submissions to merge cleanly into one daily `health_reports` / `organ_score_histories` recalculation (`UNIQUE(user_id, report_date)` upsert-compatible with live MariaDB schema!). Still requires new state tables (`owner approval`) + migrating `Questions` to slot-based API endpoints (`GET /api/check-in/hub`, `POST /api/check-in/submit-card`).
-- **Frontend:** Largest shift from current sequential `Questions.jsx` -> `Home.jsx` gains interactive Lane 1 Shield + inline Morning/Evening/Rolling micro-cards (still reusing shared stepper/choice subcomponents!).
+- **Backend:** Same clean daily check-in API (`GET /api/check-in/hub` + `POST /api/check-in`) with `question_cadence_rules`, `user_question_states`, `user_open_signs`, and `last_answer_defaults` for yesterday's stepper seed (`new tables need owner approval`). Compatible with `health_reports` 1-row/day!
+- **Frontend:** Persistent Lane 1 Safety Shield on `Home.jsx` + one-question-per-card flow in `Questions.jsx` with yesterday pre-fill steppers, closed `🔒 Private [Open / Skip]` wrapper, and immediate Emergency takeover.
 
 ### 9. Main risk
-- **Build Scope & Partial-Day Data Complexity:** Replacing `Countdown -> Questions.jsx` with a live multi-card Home Hub requires redesigning `Home.jsx` and making `DailyCheckInService` handle partial/incremental updates within a day (e.g., user answers Sleep at 8 AM, Food at 8 PM — deciding when AI narrative runs so free-tier OpenRouter quota isn't called 3 times a day!). Also low-literacy older users accustomed to `"Start -> Finish"` linear wizards might confuse multiple Home cards unless guided clearly with one obvious `"Next card"` CTA.
+- **Still Requires New State Tables & Multi-Slot Scheduling Rules:** Lighter UI lift now that morning/evening split was removed (`Owner #1`), though `Home.jsx` still needs Lane 1 Safety Shield + `Questions.jsx` needs stepper/multi-select/follow-up engine + 2–3 new state tables (`needs owner approval`).
 
 ---
 
-## 8. Side-by-Side Comparison Matrix
+## 8. Updated Side-by-Side Comparison Matrix (Post-Interview)
 
-| Dimension | A: Core + Rotating + Sunday | B: Adaptive Priority Queue | C: Validated Modules | D: "Same as Usual" Shortcut | E: Sparse Carry-Forward | F: Two-Lane Home Hub *(Own)* |
+| Dimension | A: Core + Rotating + Sunday | B: Adaptive Priority Queue | C: Validated Modules | D: Pre-Filled Single Review Sheet | E: Sparse Carry-Forward | F: Two-Lane Once-a-Day Hub *(Own)* |
 |---|---|---|---|---|---|---|
-| **Weekday load** | `9–12` Q (`2–3m`) | `8` Q (`1.5–2.5m`) | `7–10` Q (`1.5–2m`) | `2` taps (`15–30s`) / edit `1–2m` | `4–5` Q (`<90s`) | `7–10` micro-cards split AM/PM (`~2m`) |
-| **Weekly peak** | `14–19+` Q (`4–5.5m` Sun) | Flat `8` Q every day | `11–20` Q Weekly + `2` Mood | `3–6` Q (`1–2m`) | `6–8` Q (`1.5–2m`) | Smooth `~2–2.5m` (spreads weekly `1–2/day`) |
-| **Older user friendliness** | Good predictability; heavy Sunday | Unpredictable daily mix | Clear, but multiple cards to remember | **Easiest tap effort** (`Risk: rubber-stamp`) | Shortest, but confusing `"assumed"` UI | Zero form fatigue; needs clear linear `"Next"` CTA |
-| **Safety (`SIGN-*` speed)** | Weekly + Anytime button | High (open signs Tier 0 + 7d sweep) | Weekly card + Anytime button | **Every day** quick sign check + Weekly sweep | **Weakest** (monthly/pull-based) | **24/7 Red Shield** + weekly reset + pinned follow-ups |
-| **Psychometric integrity (`MOOD`, `ACT-7d`)** | Clean Sunday batches | Respects 14d pairing via scheduler | **Strictest** (`exact windows kept intact`) | Clean (excluded from shortcut) | Risk of drifting windows | Respects exact windows in Rolling slot |
-| **Habit score & 30d trend quality** | Very high (`7` daily + `2–3×/wk` salt/rice) | Moderate (`3` shared adaptive slots tighten) | High (`7–10` daily + exact weekly) | Medium (**high risk of flat rubber-stamped data**) | Low–medium (`imputed decay hides bursts`) | High (`full core + partial-day resilience`) |
-| **Engineering fit (`Laravel + React`)** | Best incremental fit on `Questions.jsx` | Medium (`Queue engine` + 2 tables) | Medium (`Multi-session modules`) | Medium (`Baselines` + exception UI) | High (`Stability state + decay math`) | Highest rework (`Home Hub + partial-day score trigger`) |
+| **Session cadence** | Once/day | Once/day | Daily + separate Weekly/Mood cards | Once/day | Once/day | Once/day (Lane 1 Shield + Lane 2) |
+| **Weekday load** | `9–12` Q (`2–3m`) | `8` Q (`1.5–2.5m`) | `7–10` Q (`1.5–2m`) | `1` scroll sheet + `1` tap (`45–90s`) | `4–5` Q + `1` tap (`~1–1.5m`) | `9–11` Q (`2–2.5m`) |
+| **Weekly peak** | `15–20+` Q (**Sunday spike**) | Flat `8` Q | `11–20` Q Weekly + `2` Mood | `~2.5–3.5m` | `~2–2.5m` | Smooth `~2.5–3m` (**spreads weekly items**) |
+| **Owner Q1–Q6 fit** | Fits all 6; **heavy Sunday** | Fits all 6; less predictable | Fits Q2–Q6; fragmented modules for Q1 | Tests Q5 boundary (1-page scan risk) | Fits Q2; weaker Q1 ("too short / stale") | Tight fit to Q1–Q6 ("not too long/short") |
+| **Safety (`SIGN-*` + Follow-ups)** | High (Q2 + Q6 compliant) | High (Tier 0 open-sign priority) | High if weekly opened; risk if ignored | High if row-scanned carefully | Moderate (`Q2` fixed safety, weak `TREND` link) | Highest visibility (`pinned Lane 1 Shield`) |
+| **Habit data & 30d trend quality** | Very high | Moderate (competition in 3 slots) | Very high (`strict windows`) | Medium (`scroll-skim bias`) | Low–medium (`stale decay`) | Very high (`daily core + 2–3×/wk spread`) |
+| **Build scope (`Laravel + React`)** | Best incremental fit | Medium (`Queue engine`) | Medium (`Multi-module tables`) | Medium (`Dense 360px sheet`) | High (`Decay + stability state`) | Medium–high (`Home Shield + spread scheduler`) |
 
 ---
 
-## 9. Questions to Clarify With the Owner Before Judging (B1 Interview)
+## 9. Ready for Round 2 Independent Judging
 
-Per `GRILL THE OWNER`: ask **one question at a time** in plain words, saying why we ask, and adjust these Round 1 options before launching the 7 fresh Round 2 judges:
-1. Daily `SIGN-SCREEN-01` (`every day` quick tap vs `weekly + "I feel unwell" button`) — *asked first*.
-2. Daily time/question comfort limit for an older user on a cheap phone (`90s / 5Q` vs `2–3m / 8–10Q`).
-3. Time of day / partial completion (`once at end of day` vs `morning + evening bite-sized cards`).
-4. Shared-phone privacy (`household phones in Myanmar`: lock/PIN/hide private signs vs normal login).
-5. Reminders (`push/PWA`, `email`, or `none / pull-only`).
-6. `"Same as usual"` / all-fine tapping tolerance vs real daily re-entry.
-7. Missed days & open `"keep watching"` persistence (`how many days before pausing/backing off?`).
+All 6 owner interview constraints (`§1B`) are locked in. Next: spawn **7 independent Round 2 judge subagents** (fresh sessions that did not write Options A–F) to score every option `1–5` across criteria, name the worst failure mode, propose an improvement/hybrid, and record outputs verbatim in `docs/superpowers/specs/2026-12-02-question-delivery-judging.md`.
