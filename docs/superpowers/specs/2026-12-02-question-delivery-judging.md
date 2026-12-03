@@ -1072,3 +1072,464 @@ Before scoring each candidate, these shared flaws in the Round 3 foundation brea
 **Replace `"past 7 days"` rewording and the overloaded Mon–Sat 3–4-item buckets with strict single-day `"Yesterday"` spot-checks inside an honest `≤ 2` extra-slot/day config (swapping daily 0-organ-link `ACT-FOOD-04` for daily/3×-week `ACT-FOOD-05` ngapi/salt).**
 - **Why this single fix has outsized leverage:** Keeping `ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, and `ACT-HYG-01` as single-day `"Yesterday"` questions preserves their validated 1-day option bands (`3+ cups`, `3+ meals`, `8h+`), eliminates Mon+Sat overlapping 7-day double-counting, removes the `max 2` vs `3–4` item weekday overflow bug so `ACT-MED-01`/`ACT-PAIN-02`/`ACT-FOOD-07` never starve, solves the 8 AM `"Today hasn't happened yet"` recall error on rotated habits, and redirects daily core budget from a 0-organ-link item (`ACT-FOOD-04`) to Myanmar's highest-impact dietary risk (`ACT-FOOD-05`). *(To push `F+` toward `5/5`, pair this with explicit tap-to-confirm on pre-filled cards, a Day-7/14 gentle re-nudge after the 3-day reminder pause, and Myanmar `lb`/`inch` defaults.)*
 ````
+
+
+---
+
+## Round 4 — Judging of Finalist Candidates (`Option CF+` vs `Option F++`) (7 NEW Independent Judges — Final Round)
+
+> **Blinded Input Evaluated:** `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md` (`no Round 2/3 score anchors shared`).
+
+### Consolidated Score & Ranking Table (`/20` per judge, `/140` total)
+
+| Rank | Finalist | J1 Elder (65+) | J2 Working Adult | J3 Safety | J4 Culture & Privacy | J5 Data & Scoring | J6 Engineer | J7 Skeptic | **Total (/140)** | **Avg (/20)** | **#1 Votes** |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1** | **Finalist 1 (`Option CF+`) — Strict-Window Micro-Checkpoint Flow** | **16** | 13.0 | **13** | **16** | **15** | 14 | **12** | **99.0** | **14.1** | **5** |
+| **2** | **Finalist 2 (`Option F++`) — Flat-Cap Daily + Single-Day Spot-Check** | 14 | **17.5** | 11 | 14 | 11 | **17** | 10 | **94.5** | **13.5** | **2** |
+
+### Convergence & Honest Disagreement Assessment (`Maximum Round 4 Reached`)
+- **Consecutive-Round Winner:** **`Option CF` (`Round 3`, `100/140`, 4/7 #1 votes) → `Option CF+` (`Round 4`, `99.0/140`, 5/7 #1 votes)** named the same strict-window guided family in two consecutive rounds, winning **5 of 7 judge perspectives** (`Older User 65+`, `Medical Safety`, `Burmese Culture & Privacy`, `Data & Scoring`, and `Skeptic/Devil's Advocate`).
+- **Honest Disagreement (`5 vs 2`):** Two judges (`Busy Working Adult Retention` `17.5 vs 13.0` and `Lead Software Engineer` `17 vs 14`) ranked **`Option F++`** higher because a flat 8–11 card ceiling without grouped checkpoints feels slightly lighter on worknights and needs simpler staleness config than 3 checkpoint rules — whereas **`Option F++`** failed 5 judges on serious clinical/elder flaws (`20–24` extra-slot/wk demand squeezed into `12` slots/wk, starving `MOOD-*` / `HF TREND-WEIGHT-01` / `TREND-SUGAR-02` for chronic-disease users + `"Today"` vs `"Past 7 days"` tail card-pill mix-ups for 65+ eyes).
+- **Remaining Surgical Fixes Caught on `CF+` (`Resolved directly in Final Design Spec`):**
+  All 7 Round 4 judges still answered **`YES`** to specific fixable details in `CF+`'s draft spec — **every one of which is resolved directly in `2026-12-03-question-delivery-design.md`** (`moving ACT-FOOD-05 daily into Part A`, moving 5 unmodified single-day spot-checks cleanly to `1`/day inside `Part A` so `B3` drops from 10 items to 3–4 items and `"typical day in 7d"` averaging is eliminated, enabling `B2` vitals/pregnancy/HF weight from Day 1–2 rather than Day 7, allowing overdue `Part C` `≥21d` priority over `B3`, fixing Step-1 visual cues & `[ It went away ✓ ]` / `[ Already saw a doctor ]` guards, same-day `user_answers` / `OrganScoreService` idempotency, sensitive open-sign Step-1 stealth + outbox-vs-volatile sync resolution, core offline audio cache budget, and Day-14/21/30 retention micro-wins) — **plus explicitly leaving medical approval, Burmese native review, `192`/helpline verification, PWA/push OEM limits, `AUDIT-C` licensing, and DB migration approval with the owner**.
+
+---
+
+### Verbatim Judge Reports — Round 4
+
+#### R4 Judge 1 — Older User in Myanmar (65+, Low Literacy, Basic Android)
+
+````markdown
+# Round 4 Independent Evaluation — Older User in Myanmar (65+, basic phone skills, low literacy, 360px Android)
+
+---
+
+## Finalist 1: `Option CF+` (Strict-Window Balanced Micro-Checkpoint Flow)
+
+1. **Clarity & tap ease (360px, eyesight, big buttons): `4 / 5`**
+   Both finalists inherit single-card `360px` screens, `48px+` tap targets, pure Burmese Home entry, `1`-tap yesterday pre-fills, and Myanmar `lb`/`in` units. `CF+` earns `4/5` (rather than `5/5`) because while its full-width Burmese section dividers (`"📅 ပြီးခဲ့သည့် ၇ ရက်အတွင်း..."`) are much easier for weak eyesight to spot than small card-top pills, the `4` B3 items phrased *"on a typical day in the past 7 days"* add reading complexity, and `🔊` audio still disappears offline.
+2. **Predictability & memory load ("do I know what day-window is being asked without confusion?"): `4 / 5`**
+   `Part A` (`Today + Last Night`), `Part B` (`Past 7 days`, max 1 grouped checkpoint/day), and `Part C` (`Past 2 weeks / 1 month`, light days only) never collide or ping-pong card-by-card, giving an elder a very clear mental boundary. It loses 1 point only because asking a low-literacy 65+ user to compute a *"typical day in the past 7 days"* average for `ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, and `ACT-HYG-01` still creates minor recall friction.
+3. **Fatigue tolerance on Day 14 & Weekends: `4 / 5`**
+   Zero comeback ambush on missed days (`max 1 checkpoint/day`, clinical priority `B2 > B1 > B3`) and isolating `MOOD-*` onto light days keep Day 14 (`≤ 10–11` cards) and return days manageable. However, `12` cards on checkpoint days—especially if `B3`'s `10` candidate items overflow or Step 1 open-sign follow-ups run first—sits right at the upper fatigue edge for an older user.
+4. **Confidence, privacy & dignity: `4 / 5`**
+   Volatile in-memory stealth cards (zero `localStorage` drafts), non-clustering of sensitive items (`ACT-ALC`, `SIGN-SCREEN-01` opts `30–35`, `MOOD`, `ACT-TOB-02` never stacked together), `50+` menopause respect on `GATE-PREG-01`, and `30d/90d` no-device deferrals strongly protect household privacy and dignity. Still, guessing a *"typical day"* over 7 days on `4` B3 items and reading unreviewed draft Burmese text can cause mild self-doubt.
+
+**`Option CF+` Total: `16 / 20`**
+
+**Worst thing that could still go wrong (`CF+`):**
+On a hot day when an elder also has an active `user_open_signs` follow-up (`[ Still there ]` triggering a `SIGN-*` mini-check), the session exceeds the `12`-card feel, and—if they are offline so the `🔊` read-aloud button hides—they struggle through unapproved draft Burmese wording trying to mentally average *"a typical day in the past 7 days"* for `4` B3 habit items.
+
+---
+
+## Finalist 2: `Option F++` (Flat-Cap Daily + Single-Day Spot-Check Flow)
+
+1. **Clarity & tap ease (360px, eyesight, big buttons): `3 / 5`**
+   Individual `"Today"` questions preserve unmodified 1-day phrasing without `"typical day"` wording, and tap targets/units/pre-fills match `CF+`. However, relying on a small per-card `"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"` pill badge at the top of a `360px` card to distinguish `7d` items from `"Today"` spot-checks in the same 2-slot tail is hard to notice for older adults with poor eyesight and low literacy.
+2. **Predictability & memory load ("do I know what day-window is being asked without confusion?"): `2 / 5`**
+   The Daily Core (`Today + Last Night`) flows directly into a 2-slot tail driven by a hidden staleness formula that mixes `7d` items (`ACT-MED-01`, `ACT-PAIN-02`, `ACT-MOVE-02`), unmodified `"Today / Last night"` single-day spot-checks (`ACT-FOOD-02`, `ACT-SIT-01`, `ACT-HYG-01/02`), and `14d–180d` items. An older user can see `Today` (Card 8) → `Past 7 days` pill (Card 9) → `Today` or `Past 2 weeks` (Card 10), making time-window mix-ups very likely.
+3. **Fatigue tolerance on Day 14 & Weekends: `5 / 5`**
+   Ultra-flat `8–11` cards every day (`~2 min` Mon–Sat, `~2.5 min` Sunday sweep with routine Tier 2 extras suppressed), strict `≤ 2` extra-slot cap, clean Day-14 `MOOD-*` placement, and automatic missed-day/Sunday healing prevent any session spikes. Adding `ACT-FOOD-05` daily is only a tiny extra tap compared to preventing `12+` card days.
+4. **Confidence, privacy & dignity: `4 / 5`**
+   Shares all the strong household privacy safeguards (volatile drafts, stealth cards, `ACT-TOB-02` never paired with `MOOD` or `ACT-ALC`, `50+` `GATE-PREG-01`, `30d/90d` deferrals). However, silently switching timeframes inside the 2-slot tail via a small card-top pill can leave low-literacy elders unsure whether they just answered for today or the whole week.
+
+**`Option F++` Total: `14 / 20`**
+
+**Worst thing that could still go wrong (`F++`):**
+An elder with weak eyesight misses the small `"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"` pill badge at the top of Card 9 or 10 in the rotating tail and answers a weekly safety item (`ACT-PAIN-02` paracetamol, `ACT-MED-01` missed doses, or `ACT-ALC-01`) as if it only asked about *today*, under-reporting a real 7-day risk.
+
+---
+
+## Final Ranking
+- **1st:** **`Option CF+`** (`16 / 20`) — Clear, grouped time-window boundaries (`Part A` / `Part B` / `Part C`) protect older low-literacy users from silent `"Today"` vs `"Past 7 days"` confusion, which outweighs `F++`'s slight edge in flat daily card count.
+- **2nd:** **`Option F++`** (`14 / 20`) — Best daily fatigue flatness (`8–11` cards), but mixing `"Today"` spot-checks and `"Past 7 days"` items inside the same 2-slot tail behind small per-card badges is too error-prone for 65+ low-literacy users.
+
+---
+
+## Explicit Verdict on #1 Pick (`Option CF+`)
+**Are there ANY serious unaddressed usability/accessibility problems left? YES.**
+
+**Reasons:**
+1. **`🔊` read-aloud disappears offline (`Section 1, #8`):** The spec notes that Burmese `🔊` MP3 voice clips hide cleanly when offline. For a **low-literacy** 65+ user in Myanmar (where mobile data is often off or unstable), losing audio during an offline check-in removes their primary way to understand questions independently. Core daily/safety audio clips need pre-bundling or aggressive offline pre-caching.
+2. **Draft Burmese text not yet native-Burmese-approved + `"typical day"` mental averaging (`Header & CF+ B3`):** All `68` bank entries are explicitly marked *"NOT native-Burmese-approved"*, and `CF+` relies on *"on a typical day in the past 7 days"* phrasing for `4` B3 items (`ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, `ACT-HYG-01`). Literal or formal Burmese—or abstract 7-day averaging—will confuse low-literacy elders unless rewritten and tested in plain spoken Burmese.
+3. **Step 1 open-sign follow-ups + B3 overflow aren't explicitly counted inside the `≤ 12`-card ceiling (`Section 1 #3 & CF+ B3`):** Active `user_open_signs` follow-ups (`SIGN-*` mini-checks) and hot-day `ACT-HEAT-01/02` run alongside a up-to-`12`-card checkpoint, and `B3`'s `10` candidate items only have an informal note to *"split cleanly or cap extras at ≤ 12"* rather than a deterministic split rule. Also ensure all Step 1 follow-up buttons (`[ Still there ]`, `[ It went away ✓ ]`, `[ Already saw a doctor ]`) ship in plain Burmese, not English.
+````
+
+---
+
+#### R4 Judge 2 — Busy Working Adult in Myanmar (Retention)
+
+````markdown
+### Round 4 Independent Judge Report
+**Persona:** Busy Working Adult in Myanmar (forgets easily, gets bored fast) + Retention Specialist
+**Scope Read:** `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`, `CLAUDE.md`, `docs/PROJECT_OVERVIEW.md` (§2 & context).
+
+---
+
+### Finalist 1: `Option CF+` (Strict-Window Balanced Micro-Checkpoint Flow)
+
+| Criterion | Score | Brief Reason |
+|---|---|---|
+| 1. Daily friction & speed (Day 14 fatigue after work) | **3.0 / 5** | Normal days are lean (`6–8` cards + Step-1, smart pre-fill, quick-add drink chips). However, 3x/week `Part B` days jump to `9–12` cards (`~2–2.5 min`), `B3` lists up to 10 eligible items requiring splitting/capping, and tired 8:30 PM users must mentally average 4 diet/sitting/hygiene items (*"On a typical day in the past 7 days..."*). |
+| 2. Streak motivation, variety & Day-1 / Day-3 / ongoing payoff | **3.5 / 5** | Day-1 Snapshot, Day-3 Early Habit Pulse, and Grace Streak (`"၇ ရက်အတွင်း ၅ ရက်"`) are strong. However, pushing `ACT-FOOD-05` (ngapi/salt, 6 organ links) to weekly `B3` removes daily dietary payoff for Myanmar meals, normal days repeat the same `6–8` cards, and `Part C` (mood/weight/waist) is starved whenever `Part B` queues up. |
+| 3. Resilience after missing 3–4 days (no catch-up guilt) | **3.5 / 5** | Capping comebacks at 1 checkpoint/open (`B2 > B1 > B3`, `≤ 12` cards) avoids a single-day mega-dump, and Grace Streak avoids reset-to-zero guilt. Still, returning after 3–4 missed days triggers **3 consecutive heavy `10–12` card sessions** (`B2`, then `B1`, then `B3`), and asking *"typical day in the past 7 days"* right after an absence creates recall guilt. |
+| 4. Weekly/monthly completion consistency | **3.0 / 5** | On a realistic 3–4 opens/week schedule, almost *every* session becomes a heavy `Part A + Part B` backlog session, eliminating fast `6–8` card days and trapping irregular users out of `Part C`. Unpredictable session lengths erode habit automaticity by Week 3–4. |
+| **Total (`CF+`)** | **13.0 / 20** | |
+
+**Worst retention failure (`CF+`):** **The Imperfect-User Backlog Trap** — A busy adult checking in 3–4 days/week gets stuck in back-to-back 10–12 card `Part A + Part B` sessions (`B2 → B1 → B3`), never experiencing a light 6-card day, forced to compute 7-day mental averages when exhausted after work, and indefinitely starving `Part C`.
+
+---
+
+### Finalist 2: `Option F++` (Flat-Cap Daily + Single-Day Spot-Check Flow)
+
+| Criterion | Score | Brief Reason |
+|---|---|---|
+| 1. Daily friction & speed (Day 14 fatigue after work) | **4.5 / 5** | Ultra-predictable `8–10` cards Mon–Sat (`~2 min` flat) and `9–11` on Sunday (`SIGN-SCREEN-01` + trimmed Core). Single-day spot-checks (`FOOD-02`, `SIT-01`, `HYG-01/02`, `SLEEP-02`) ask about *"Today / Last night"* with zero 7-day mental math. Minor friction: `+1` daily Core card (`ACT-FOOD-05`) and needing to notice a per-card `"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"` pill on Tier-2 weekly items. |
+| 2. Streak motivation, variety & Day-1 / Day-3 / ongoing payoff | **4.0 / 5** | Combines Day-1 Snapshot, Day-3 Pulse, and Grace Streak with natural daily micro-variety (2 rotating spot-check/weekly cards every evening so it never feels robotic). Promoting `ACT-FOOD-05` (salt/ngapi, 6 organ links) to daily gives immediate Myanmar-relevant cause-and-effect payoff. Minor gap: Tier-1 clinical items can temporarily delay Tier-3 novelty, and post-Day-7 retention hooks remain thin. |
+| 3. Resilience after missing 3–4 days (no catch-up guilt) | **4.5 / 5** | Best-in-class comeback safety: strict `≤ 2` extra-slot cap never breaks on return, missed `SIGN-SCREEN-01` auto-rolls onto a trimmed Core day (`9–11` cards), and single-day spot-checks don't punish absent days with 7-day recall guilt. Slightly slower Tier-2/3 clearing for high-clinical Tier-1 users. |
+| 4. Weekly/monthly completion consistency | **4.5 / 5** | A flat ~2-minute daily time box (no dreaded heavy checkpoint days) plus automatic rolling sweep healing (`even for weekend drinkers`) fits a forgetful, time-poor adult's evening routine far better over 30–90 days. Only minor risk is skim-reading errors if the `Today` vs `Past 7 days` card pill isn't visually unmistakable. |
+| **Total (`F++`)** | **17.5 / 20** | |
+
+**Worst retention failure (`F++`):** **Mixed-Window Skim Risk in the 2-Slot Tail** — Placing `Past 7 days` weekly items (`ACT-MED-01`, `ACT-MOVE-02`) directly behind `"Today"` Core cards with only a card-top `"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"` pill badge risks fast-skimming, tired users answering weekly items as if they meant *"Today"* (corrupting trust in scores).
+
+---
+
+### Final Ranking
+1. **1st: `Option F++`** (**17.5 / 20**) — Clear winner for busy, easily bored adults due to flat `~2 min` daily predictability, zero 7-day averaging on diet/sitting/hygiene, daily salt (`ACT-FOOD-05`) feedback, and guilt-free `≤ 2` extra-slot comeback resilience.
+2. **2nd: `Option CF+`** (**13.0 / 20**) — Cleaner section dividers, but checkpoint spikes (`12` cards), 7-day mental averaging, and 3-day comeback backlogs create severe friction for non-daily trackers.
+
+---
+
+### Explicit Verdict on #1 Pick (`Option F++`)
+**Are there ANY serious unaddressed retention problems left? YES.**
+
+1. **Silent Churn Cliff from 3-Day Reminder Pause + Fragile Notification Channels (Shared Foundation §8):**
+   - Reminders pause after just **`3` consecutive missed days**, relying on PWA *"Add to Home Screen"* phone notifications (unreliable across Myanmar Android/iOS browsers) and email fallback (rarely checked promptly by busy Myanmar working adults). For someone who **forgets easily**, one hectic 4-day workweek permanently silences the app with **no low-frequency win-back nudge** (e.g., a 7-day or 14-day gentle re-engagement check-in, or Myanmar-practical reminder channels).
+2. **Post-Day-7 Motivation Plateau (`Day 14–30+` Boredom Cliff):**
+   - Day 1 (Starting Snapshot), Day 3 (Early Habit Pulse), and Day 7 (Rolling 30-day Baseline) front-load early payoff well, but **nothing in the flow rewards consistency or highlights micro-wins at Day 14, Day 21, or Day 30** (e.g., *"You logged 5 low-salt days this week"* or habit-improvement milestones). Combined with slow `±2/day` score movement, fast-bored users have little emotional/curiosity payoff once the Week-1 novelty fades.
+3. **Window-Confusion Risk on `F++` Tail Cards:**
+   - As noted above, `F++` relies on a card-top pill (`"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"`) to separate `"Today"` Core cards from `"Past 7 days"` Tier-2 cards; without a clear visual step break or loud phrasing in Burmese, tired users will misread the time window.
+````
+
+---
+
+#### R4 Judge 3 — Medical Safety Reviewer
+
+````markdown
+### Round 4 Medical Safety Review — Independent Judgment
+
+> **Scope note:** Evaluated strictly on whether the delivery design (`docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`) introduces safety gaps against `docs/research/check-in-questions.md` and `docs/PROJECT_OVERVIEW.md` §2.
+
+---
+
+### Finalist 1: `Option CF+` (Strict-Window Balanced Micro-Checkpoint Flow)
+
+| Criterion | Score | Brief Reason |
+|---|---|---|
+| **1. Acute & emergency detection speed** | **3 / 5** | Unbypassable Step 1, red Unwell CTA, Day-1 `GATE-PREG/MED/DIAB`, and comeback priority `B2 > B1 > B3` are strong. However, **two serious speed gaps**: (a) `B2` (`SIGN-SCREEN-01`, `TREND-BP-01`, `TREND-SUGAR-01`, `SIGN-SUGAR-02`, `ACT-SLEEP-04`) does not start until **Day 7**, leaving newly onboarded pregnant (`≥28w`), diabetic, and hypertensive users unscreened for a full week; (b) the shared 4-cue daily safety screen (`Fever/Sweats`, `Chest/Breathing`, `Pain/Swelling`, `Toileting/Skin/Other`) hides **Neuro/Stroke (`BE-FAST`), Fainting, Sugar crises, and Pre-eclampsia visual cues** under `"Other"` and uses `"နေကောင်းပါသည် ✓"` (*"I feel well"*). Also, `ACT-PAIN-01` (NSAID GI bleed / ≥20w fetal kidney risk) is omitted from line 56's clinical truncation shield if `B1 + Part A` exceeds 12 cards. |
+| **2. Quiet/progressive red-flag & adherence capture** | **3 / 5** | Dedicated `B1` (`ACT-MED-01`, `ACT-PAIN-01/02`) and `B2` (`TREND-BP/SUGAR`, `SIGN-SUGAR-02`) prevent weekly meds/vitals from competing in a narrow slot queue. However: (a) **`Part C` runs ONLY when zero `Part B` or `GATE-*` cards are due**, which **completely starves `MOOD-PHQ-01/GAD-01`, `TREND-WEIGHT-01` (`>5%` loss / `BMI <16.0`), `TREND-WAIST-01`, `TREND-SUGAR-02` (HbA1c), and `ACT-SLEEP-03` (sleep apnoea)** for users checking in `≤3` days/week; (b) **`7d` Heart Failure `TREND-WEIGHT-01` (urgent sudden weight gain) is missing from `B2`** and left in monthly/quarterly `Part C`; (c) `"typical day in the past 7 days"` softens `ACT-FOOD-05` (salt/ngapi) vs daily tracking. |
+| **3. Open-sign follow-up & duration/escalation safety** | **3 / 5** | Daily `SIGN-FEVER-01` while febrile + 3d post-fever cleanly captures post-defervescence severe dengue, and running the parent `SIGN-*` duration/danger check (`≥2w` cough, `≥3w` mouth ulcer, clot/dengue flags) *before* counting toward the 3-check back-off prevents premature silencing of sub-threshold items. **Shared gaps remain:** (a) `[ It went away ✓ ]` has no guard against dismissing transient-but-urgent signs without doctor review (`SIGN-STROKE-01` TIA, `SIGN-CHEST-01` A2 resolved chest pain, `SIGN-WOMEN-01` opt 1 single postmenopausal bleed); (b) `"3-check gentle doctor back-off"` is not explicitly restricted away from unresolved `urgent`/`2-week` signs; (c) weekly/monthly non-fever cadence misses shorter deterioration rules (`SIGN-URINE-01` 48h non-improvement) and inline 5–30 min re-checks (`SIGN-HEAT-01` B10, `TREND-BP-01` C12, `SIGN-SUGAR-02`). |
+| **4. `GATE-*` fallback safety & silence/skip honesty** | **4 / 5** | Clinical gates (`PREG/MED/DIAB`) on Day 1, conservative `"unknown"` fallbacks, volatile memory-only drafts for sensitive cards, `answer_status` (`unknown`/`skipped`/`no_device`) excluded from denominators, zero infinite skip loops, and explicit `"Not enough info yet"` (replacing the unsafe `75` default, including symptom-only organs) are major strengths. **Gaps:** (a) `"No BP cuff"` pausing `90d` for non-HTN/DM users misses rapid pre-eclampsia BP checks in pregnant women; (b) `GATE-PREG-01` `50+` auto-exemption without confirming menopause misses rare `50–54` perimenopausal pregnancies, and `60d` `"No"` caching hides `SIGN-SCREEN-01` opt 29 during early new pregnancies; (c) `Part C` starvation creates system-induced silence on `≤3d/wk` users. |
+| **Total (`CF+`)** | **13 / 20** | |
+
+- **Worst safety failure (`CF+`):** Delaying `Checkpoint B2` (`SIGN-SCREEN-01`, `TREND-BP-01`, `TREND-SUGAR-01`, `SIGN-SUGAR-02`, `ACT-SLEEP-04`) until **Day 7**—combined with `Part C` starving `7d` Heart Failure `TREND-WEIGHT-01` and `≤3d/wk` users' `MOOD-*` / `TREND-SUGAR-02` / `ACT-SLEEP-03`—leaves newly onboarded high-risk users (late pregnancy, insulin diabetes, hypertension, heart failure) unscreened for critical vitals and stillbirth/DKA/hypo risks during their first week (and HF weight gain indefinitely).
+
+---
+
+### Finalist 2: `Option F++` (Flat-Cap Daily + Single-Day Spot-Check Flow)
+
+| Criterion | Score | Brief Reason |
+|---|---|---|
+| **1. Acute & emergency detection speed** | **3 / 5** | Tier 1 clinical items start immediately from Day 4 (avoiding `CF+`'s fixed Day-7 wait for `TREND-BP/SUGAR/ACT-SLEEP-04`), and Sunday/`≥7d` `SIGN-SCREEN-01` averages ~3.5d on new users (though up to 6d on Monday starts). However, `F++` shares the 4-cue daily screen omission of Stroke/Neuro/Fainting/Sugar/Vision cues **and** introduces a severe **queue-throttling bottleneck**: capping extra slots at **strictly `≤2/day`** means a multi-morbidity or returning user with 5–7 Tier 1 items (`ACT-MED-01`, `ACT-PAIN-01`, `ACT-PAIN-02`, `TREND-BP-01`, `TREND-SUGAR-01`, `SIGN-SUGAR-02`, `ACT-SLEEP-04`) waits **3–4 separate check-in days** to clear acute/urgent checks like `ACT-PAIN-02` (paracetamol overdose) or `TREND-BP-01` crisis. |
+| **2. Quiet/progressive red-flag & adherence capture** | **2 / 5** | Promoting `ACT-FOOD-05` (ngapi/salt) to daily Core, preserving unmodified 1-day spot-check bands (`FOOD-02`, `SIT-01`, `HYG-01`), and naming `7d` Heart Failure `TREND-WEIGHT-01` are good in intent. **However, `F++`'s tiering + `≤2`-slot cap causes severe chronic-care starvation:** **`7d` Heart Failure `TREND-WEIGHT-01`, `TREND-SUGAR-02` (HbA1c), `ACT-SLEEP-03` (sleep apnoea), and `MOOD-PHQ-01/GAD-01` (explicitly blocked on any day with Tier 1 items!) are all demoted to Tier 3.** Complex chronic-disease users (HF + DM + HTN + meds, whose Tier 1 items consume 3–4 days/week + Sunday sweep) will see Tier 3 indefinitely starved behind Tier 1 & overdue Tier 2 items. Tier 1 self-congestion also delays weekly `TREND-BP/SUGAR` `"2 readings"` escalation beyond 7 days. |
+| **3. Open-sign follow-up & duration/escalation safety** | **3 / 5** | Uses the same Step 1 `user_open_signs` + daily+3d post-fever dengue + pre-backoff parent-check guard as `CF+`, and Sunday/`≥7d` `SIGN-SCREEN-01` sits in Step 1. Shares all of the same unaddressed open-sign gaps (`[ It went away ✓ ]` closing transient TIA/chest-pain/postmenopausal-bleed signs, undefined 3-check backoff on urgent/cancer signs, weekly non-fever cadence missing 48h UTI worsening and 5–30 min inline re-checks), plus `TREND-WEIGHT-01` (`>5%` loss trigger for `SIGN-WEIGHT-01`) faces Tier 3 congestion. |
+| **4. `GATE-*` fallback safety & silence/skip honesty** | **3 / 5** | Shares the strong Day-1 clinical `GATE-*` ordering, conservative unknown fallbacks, volatile drafts, `answer_status` exclusion from denominators, and `"Not enough info yet"` baseline rule, as well as the `90d` pregnancy BP-pause and `50+` `GATE-PREG-01` edge cases. Docked 1 point below `CF+` because the `≤2`-slot bottleneck creates **system-induced silence** (items never even asked, neither answered nor skipped) on Tier 3 (`MOOD-*`, `TREND-WEIGHT-01` HF, `TREND-SUGAR-02`, `ACT-SLEEP-03`) specifically for the highest-risk multi-morbidity users. |
+| **Total (`F++`)** | **11 / 20** | |
+
+- **Worst safety failure (`F++`):** Placing **`7d` Heart Failure `TREND-WEIGHT-01`**, **`TREND-SUGAR-02` (HbA1c)**, **`ACT-SLEEP-03`**, and **`MOOD-PHQ-01/GAD-01` (explicitly excluded on any day with a Tier-1 item)** into **Tier 3** behind a strict `≤2`-slot/day cap—so the sickest chronic-disease users (Heart Failure + Diabetes + Hypertension + regular meds, whose 5–7 Tier-1 items saturate the `2`-slot queue for 3–4 days every week) are systematically starved of depression/anxiety, HbA1c, sleep apnoea, and weekly heart-failure fluid-overload checks while urgent Tier-1 items also throttle each other across days.
+
+---
+
+### Final Ranking & Verdict
+
+- **1st:** `Option CF+` (**13 / 20**)
+- **2nd:** `Option F++` (**11 / 20**)
+
+**Verdict on #1 pick (`Option CF+`): Are there ANY serious unaddressed medical safety problems left in the delivery design?**
+**YES.** `Option CF+` is safer than `Option F++` because it groups clinical vitals (`B2`) and meds/painkillers (`B1`) without Tier-1 cross-throttling or Tier-3 exclusion rules, **but serious unaddressed medical safety problems remain** before implementation/clinician review:
+1. **`CF+` Day-7 delay for `B2`:** First `SIGN-SCREEN-01`, `TREND-BP-01`, `TREND-SUGAR-01`, `SIGN-SUGAR-02`, and `ACT-SLEEP-04` (`≥28w` stillbirth tip) wait until **Day 7**—too late for newly onboarded pregnant, diabetic, or hypertensive users. (`B2` vitals/sleep-position/sweep need Day 1–2 entry once Day-1 gates trigger them.)
+2. **Blind spots on the shared daily 4-cue screen:** Omitting **Head/Stroke (`BE-FAST`)**, **Fainting**, **Blood sugar**, and **Pre-eclampsia visual cues** from the 4 visible daily prompts (lumping them under `"Other"`) plus the `"I feel well ✓"` button label risks missed TIAs/strokes and silent-condition false reassurance on non-sweep days.
+3. **`Part C` starvation + HF weight placement (`CF+`) + `ACT-PAIN-01` shield:** Users opening `≤3` days/week never reach `Part C` (`MOOD-*`, `TREND-WEIGHT-01`, `TREND-SUGAR-02`, `ACT-SLEEP-03`); `7d` Heart Failure `TREND-WEIGHT-01` belongs in `B2`, not `Part C`; and `ACT-PAIN-01` must be protected alongside `ACT-PAIN-02` against `B1` truncation.
+4. **Shared `user_open_signs` & `90d` pregnancy BP-pause flaws:** `[ It went away ✓ ]` must not clear transient-but-urgent signs (`SIGN-STROKE-01`, `SIGN-CHEST-01` A2, `SIGN-WOMEN-01` opt 1) without doctor confirmation; the 3-check back-off must exclude `urgent`/`within 2 weeks` signs; `SIGN-URINE-01` needs 48h escalation; and `"No BP cuff"` in pregnancy must not pause `TREND-BP-01` clinic/midwife prompts for `90d` (nor `90d` for `"No scale"` in Heart Failure).
+````
+
+---
+
+#### R4 Judge 4 — Burmese Language, Culture, Shared-Phone Privacy & Low-Connectivity Reviewer
+
+````markdown
+### Round 4 Independent Review — Burmese Language, Culture, Shared-Phone Privacy & Low-Connectivity
+
+Reviewed strictly from:
+- `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`
+- `CLAUDE.md`
+- `docs/PROJECT_OVERVIEW.md` (Section 2)
+
+---
+
+### Finalist 1: `Option CF+` (Strict-Window Balanced Micro-Checkpoint Flow)
+
+| Criterion | Score (/5) | Reasons |
+|---|---|---|
+| **1. Shared household phone privacy & volatile draft safety** | **4 / 5** | Neutral optional card (`[ ဖွင့်မည် ] / [ ကျော်မည် ]`) with no `🔒` badge, volatile memory cleared immediately on skip/submit, and explicit day separation so sensitive cards (`ACT-ALC`, `SIGN-SCREEN-01` opts 30–35, `MOOD-*`, `ACT-TOB-02`) never cluster together. Docked because Step 1 `user_open_signs` follow-ups (`SIGN-GENITAL-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01/02`, `SIGN-MEN-01`, `SIGN-BREAST-01`), same-day `[ ယနေ့အဖြေများ ထပ်မံပြင်ဆင်မည် ]` edits, and `ACT-TOB-01` smart pre-fill are not explicitly stealth-gated; also no explicit `user_id` scoping/logout wipe on `localStorage` or neutral push-notification text. |
+| **2. Respectful plain Burmese tone & cultural/unit fit** | **4 / 5** | Natural, pure Burmese Home/CTA copy (`"၇ ရက်အတွင်း ၅ ရက် စစ်ဆေးပြီး"`, zero English code-switching), Myanmar `ပေါင် (lb)` / `လက်မ (in)`, `50+`/menopause `GATE-PREG-01` exit, `လက်ဖက်ရည် / 3-in-1 / အချိုရည်` chips, and clean `Part A / B / C` section dividers that prevent elders from confusing time windows. Docked because 4 weekly items (`ACT-FOOD-02/05`, `ACT-SIT-01`, `ACT-HYG-01`) use *"typical day in the past 7 days"* mental averaging (harder for 65+ elders than concrete *"Today"*), `ACT-FOOD-05` (*ngapi*/salt) is weekly instead of daily, several spec labels remain English placeholders, and the 68-question bank is explicitly **not native-Burmese-approved**. |
+| **3. Cheap Android & patchy 3G/4G resilience** | **4 / 5** | Single-bundle `GET /api/check-in/today` (questions + all 23 `SIGN-*` drills), offline outbox preserving client `report_date`, rule-first `OrganScoreService` + instant template fallback (never hangs on OpenRouter over 3G), and `🔊` pre-recorded MP3 clips that hide cleanly offline. Docked because checkpoint days reach `≤ 12` cards (`B3` may exceed 5 and need splitting), 68+23 MP3 clips lack a data/storage/bitrate budget and option-level read-aloud spec for low-storage Androids, and Myanmar's dominant OEMs (Xiaomi/Oppo/Vivo) aggressively kill PWA push reminders while email fallback misses non-email elders. |
+| **4. Honest consent & non-coercive sensitive prompts (`OQ02`/`OQ03`)** | **4 / 5** | Clear `[ ဖွင့်မည် ] / [ ကျော်မည် ]` opt-in, `'unknown'`/`'skipped'` excluded from denominators with zero punitive re-prompts or skip loops, plain Burmese *"စိတ်ခံစားမှု စစ်ဆေးချက်"* + `OQ02` helpline card, and zero sensitive-card clustering. Docked because the spec omits plain-Burmese non-coercive consent wording inside the optional card (reassuring elders skipping won't penalize them) and does not confirm a real, reachable Myanmar local helpline for `OQ02`. |
+| **Total (`Option CF+`)** | **16 / 20** | |
+
+**Worst cultural/privacy failure (`CF+`):** Unwrapped `user_open_signs` Step 1 follow-ups and same-day `[ ယနေ့အဖြေများ ထပ်မံပြင်ဆင်မည် ]` re-edits can surface sensitive reproductive/genital/pregnancy symptoms (`SIGN-GENITAL-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01/02`) right at the top of the screen on a shared household phone (alongside visible `ACT-TOB-01` pre-fill and a 68-entry question bank that is not yet native-Burmese-approved).
+
+---
+
+### Finalist 2: `Option F++` (Flat-Cap Daily + Single-Day Spot-Check Flow)
+
+| Criterion | Score (/5) | Reasons |
+|---|---|---|
+| **1. Shared household phone privacy & volatile draft safety** | **3 / 5** | Shares the stealth optional card, volatile-only private drafts, and no `🔒` badge, plus Sunday sweep keeps `SIGN-SCREEN-01` away from routine Tier 2 extras. However, besides the shared Step 1 `user_open_signs`, same-day edit, `ACT-TOB-01` pre-fill, and `localStorage` multi-user gaps, `F++` only blocks `ACT-TOB-02` from pairing with `MOOD-*` or `ACT-ALC` — leaving `ACT-ALC-01/02` (Tier 2) and `MOOD-PHQ-01+GAD-01` (Tier 3) able to land together in the same 2-slot tail on a non-Tier-1 day. |
+| **2. Respectful plain Burmese tone & cultural/unit fit** | **4 / 5** | Preserves concrete `"Today / Last night"` recall on `ACT-FOOD-02`, `ACT-SIT-01`, `ACT-HYG-01/02` (no *"typical day in the past 7 days"* mental math for elders), promotes `ACT-FOOD-05` (*ngapi*/salt — 6 organ links) to daily (accurate for Myanmar meals), and shares `lb`/`in`, `50+`/menopause `GATE-PREG-01` exit, pure Burmese Home copy, and quick-add drink chips. Docked because mixing `"Today"` spot-checks and `"Past 7 days"` items (`ACT-MED-01`, `ACT-MOVE-02`) inside the same 2-slot tail relies on a small per-card `"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"` pill badge that elders on `360px` screens can miss; plus the 68-item bank is still not native-Burmese-approved. |
+| **3. Cheap Android & patchy 3G/4G resilience** | **4 / 5** | Ultra-flat `8–11` cards max every day (`~2 min`, strict `≤ 2` extras/day) with zero checkpoint spikes, plus the same `GET /api/check-in/today` pre-bundle, offline outbox, rule-first template fallback, and offline-hiding MP3 audio. Docked for the same unbudgeted MP3 storage/data footprint across 68+23 clips, volatile state loss if low-RAM Android kills the tab mid-card, and OEM battery-saver killing PWA reminders. |
+| **4. Honest consent & non-coercive sensitive prompts (`OQ02`/`OQ03`)** | **3 / 5** | Neutral `[ ဖွင့်မည် ] / [ ကျော်မည် ]` choice, non-punitive `'unknown'`/`'skipped'` handling without skip loops, and plain Burmese *"စိတ်ခံစားမှု စစ်ဆေးချက်"* + `OQ02` helpline card. Docked because `F++` does not prevent `ACT-ALC-01/02` and `MOOD-PHQ-01+GAD-01` from colliding in the 2-slot tail (two consecutive sensitive stealth prompts in one short check-in), plus the shared gaps on plain-Burmese consent framing and verified Myanmar `OQ02` helpline info. |
+| **Total (`Option F++`)** | **14 / 20** | |
+
+**Worst cultural/privacy failure (`F++`):** On top of the unwrapped Step 1 `user_open_signs` / same-day edit shared-phone leaks and unapproved Burmese question bank, `F++`'s rolling 2-slot queue does not prevent `ACT-ALC-01/02` and `MOOD-PHQ-01+GAD-01` from landing back-to-back in the same session, and its mixed `"Today"` / `"7d"` tail relies on small per-card pill badges that older users can easily misread.
+
+---
+
+### Final Ranking & Verdict
+
+- **1st:** **`Option CF+` (`16 / 20`)**
+- **2nd:** **`Option F++` (`14 / 20`)**
+
+**Explicit verdict on #1 pick (`Option CF+`): Are there ANY serious unaddressed cultural/privacy/connectivity problems left in the delivery design?**
+**YES.** Four concrete issues remain unaddressed and should be resolved in the spec before implementation:
+1. **Shared-phone leaks outside the optional card (`Privacy`):** Step 1 `user_open_signs` follow-ups for sensitive signs (`SIGN-GENITAL-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01/02`, `SIGN-MEN-01`, `SIGN-BREAST-01`), same-day `[ ယနေ့အဖြေများ ထပ်မံပြင်ဆင်မည် ]` re-edits, and `ACT-TOB-01` smart pre-fill need stealth/masking rules, and `localStorage` drafts/outbox must be scoped per `user_id` and wiped on logout (with neutral push-notification text).
+2. **Unapproved Burmese question bank & elder `"typical day"` phrasing (`Language/Culture`):** All 68 bank entries remain **not native-Burmese-approved**, all English spec labels need polite native Burmese copy (`Eng`/`Bur`), and the 4 `"typical day in the past 7 days"` items in `B3` should be tested with 65+ Burmese elders for comprehension.
+3. **Unverified Myanmar `OQ02` helpline & consent copy (`Culture/Safety`):** `OQ02` must point to a real, reachable Myanmar helpline (not a placeholder), and the `[ ဖွင့်မည် ] / [ ကျော်မည် ]` card needs a brief plain-Burmese non-coercive explanation that skipping will not hurt scores.
+4. **Low-end Android audio & reminder reality (`Connectivity/Hardware`):** `🔊` MP3 clips (68+23 items, including options for low-literacy/low-vision elders) need a strict bitrate/lazy-cache budget so they don't blow mobile data or 16–32GB storage, and PWA reminder plans need to account for Xiaomi/Oppo/Vivo background-kill behavior.
+````
+
+---
+
+#### R4 Judge 5 — Data & Rule-Based Scoring Reviewer
+
+````markdown
+# Round 4 Independent Review — Data & Rule-Based Scoring
+
+*(Read only: `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`, `CLAUDE.md`, `docs/PROJECT_OVERVIEW.md` §2, and `docs/research/check-in-questions.md`.)*
+
+---
+
+## Verified Organ-Link Audit (from `check-in-questions.md`)
+- `ACT-FOOD-03`: **Heart** (weak), **Gall Bladder** (weak — **sole Gall Bladder habit**).
+- `ACT-FOOD-04`: **0 organ links** (`—`; tooth decay only, teeth not in 16 organs).
+- `ACT-FOOD-05`: **6 organ links** — **Blood Vessels** (strong), **Heart** (strong), **Kidney** (moderate), **Stomach** (moderate), **Bone** (moderate — **sole habit link for Bone in ages 18–64**, since `ACT-MOVE-01/02` Bone links apply only at `65+`), **Pancreas** (weak).
+- `ACT-MOVE-02`: **Muscles** (moderate — **sole Muscles habit**), **Bone** (`65+` only, strong).
+- `ACT-HEAT-02`: **Skin** (moderate — **sole Skin habit**).
+- `ACT-SLEEP-02`: **0 direct links** (acts via `ACT-SLEEP-01` → Heart, Blood Vessels, Brain, Pancreas).
+- `ACT-SLEEP-03`: **Blood Vessels, Heart, Pancreas, Brain** (moderate).
+- `ACT-SLEEP-04`: **Uterus** (moderate, pregnancy `≥28w`).
+- `TREND-WEIGHT-01`: **Pancreas** (strong), **Heart** (strong), **Blood Vessels** (moderate).
+- `TREND-WAIST-01`: **Pancreas** (moderate), **Blood Vessels** (moderate).
+- `TREND-BP-01`: **Blood Vessels, Heart, Kidney, Brain**, and in pregnancy **Uterus + Blood Vessels** (strong).
+- `TREND-SUGAR-01`: **Pancreas, Brain** (strong).
+- `TREND-SUGAR-02`: **Pancreas** (moderate).
+- `MOOD-PHQ-01` & `MOOD-GAD-01`: **Brain** (sign worth following up), **Heart** (weak), **Blood Vessels** (weak).
+
+---
+
+## Finalist 1: `Option CF+` — **15 / 20**
+
+1. **16-organ coverage & month-over-month comparability — 3 / 5**
+   - Full `68`-entry coverage; weekly `7d` checkpoints stabilize month-over-month comparisons for `B1` (`ACT-MOVE-02` Muscles, `ACT-PAIN-01/02`, `ACT-TOB-03`, `ACT-ALC-01/02`) and `B2` (`TREND-BP/SUGAR`, `SIGN-SCREEN-01`).
+   - *Deductions:* Putting `ACT-FOOD-05` (`6` organ links; **sole 18–64 Bone habit** and key non-NSAID **Stomach** habit) inside `B3` alongside `9–10` other items under a `≤5`-card checkpoint cap (`≤12` total) causes `B3` truncation or splitting, and `B2 > B1 > B3` priority starves `B3` and `Part C` (`MOOD-*`, `TREND-WEIGHT-01`, `ACT-SLEEP-03`) for 3–5 day/week users. `Skin` (`ACT-HEAT-02`, hot days only, max 1×/week) drops below `≥3` inputs/30d in cool/rainy months or indoor users.
+
+2. **Psychometric & time-window integrity — 4 / 5**
+   - Cleanest section-level window separation (`Part A` Today/Last Night vs `Part B` `"📅 ပြီးခဲ့သည့် ၇ ရက်အတွင်း..."` vs `Part C` `"📅 ပြီးခဲ့သည့် ၂ ပတ် / ၁ လအတွင်း..."`), keeping `MOOD-*` strictly `≥14d` and `ACT-HEAT-02` `"Today"`.
+   - *Deductions:* Converting `ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, `ACT-HYG-01` to *"typical day in the past 7 days"* introduces cognitive averaging bias; `ACT-HYG-02` (`"Yesterday"` times) and `ACT-SLEEP-02` (`"Last night"` multi-select of 4 insomnia symptoms) are converted to `7d` day/night counts without re-specified option bands (and `ACT-SLEEP-02` loses symptom detail); `ACT-FOOD-04` (`Today` bands) has unspecified framing inside `B3`.
+
+3. **Bias immunity — 4 / 5**
+   - Strong immunity to weekday confounding (all `Part B` items capture the full 7 days regardless of check-in day) and autopilot (deliberate 1-tap confirm only on `SLEEP-01/TOB-01/BETEL-01`; no pre-fill on food/drinks/mood/trends; `90d` `"used to"` re-checks).
+   - *Deduction:* Lowest-priority `B3` overflow + `Part C` gating (`zero Part B/GATE due`) creates slot starvation for `B3`/`Part C` items when users miss days.
+
+4. **Clean `null`/skip/no-device handling & missed-day denominator honesty — 4 / 5**
+   - Clean `answer_status` (`answered`/`unknown`/`skipped`/`no_device`), exclusion from denominators, `30d/90d` no-device back-off, `≥4/7` prorated `ACT-MOVE-01`, `≥7` active days for 30d baseline, `≥3` informative inputs/30d per organ (`"Not enough info yet"` fallback including symptom-only Prostate / non-smoker Bladder / non-pregnant non-smoker Uterus), and `B2 > B1 > B3` `1`-checkpoint/day comeback rule.
+   - *Deductions:* `B3` truncation/split causes uneven denominators across `B3` items; `ACT-HYG-02` option 4 (`no natural teeth — not scored`) lacks an explicit `7d` denominator rule; non-drinker `Liver` relies on `ACT-DRINK-02`'s weak indirect sweet-drink link (`risk of false precision` if counted as full `≥3` coverage).
+
+- **Worst data/scoring failure (`CF+`):** **`B3` (`9–10` items under a `≤5` cap) + `Part C` starvation**, compounded by putting `6`-organ `ACT-FOOD-05` (sole 18–64 **Bone** habit) in `B3` instead of daily `Part A` and unvalidated `7d` conversions on `ACT-HYG-02` / `ACT-SLEEP-02`.
+
+---
+
+## Finalist 2: `Option F++` — **11 / 20**
+
+1. **16-organ coverage & month-over-month comparability — 3 / 5**
+   - Promoting `ACT-FOOD-05` (`6` links, sole 18–64 `Bone` habit) to Daily Core ahead of `0`-link `ACT-FOOD-04` is a strong data gain.
+   - *Deductions:* Strict `≤2` extra-slot cap (`12` slots/week Mon–Sat max; `6–8` for Grace-Streak users) faces **`15–20` slots/week** of demand (`5–6` Tier 1 + `~12–14` Tier 2 + `~1–2` Tier 3). Because Tier 1 never yields, **Tier 2** (`ACT-MOVE-02` = **sole `Muscles` habit**, `ACT-HYG-01`/`ACT-TOB-03` = **`Lungs`**) stretches past `7d` and can fall below `3` inputs/30d for chronic users, while `1-day` spot-checks (`N=3–5` days/month) create high month-over-month variance.
+
+2. **Psychometric & time-window integrity — 3 / 5**
+   - Preserves unmodified `1-day` `"Today / Last night"` wording and exact sourced option bands for `ACT-FOOD-02/04/05`, `ACT-SIT-01`, `ACT-HYG-01/02`, `ACT-SLEEP-02`, `ACT-CAF-01`, `ACT-HEAT-02`.
+   - *Deductions:* Mixing `Today`, `Yesterday` (`ACT-HYG-02`), `Past 7d` (`MED-01/PAIN/MOVE-02`), and `Past 14d/30d` (`MOOD/SLEEP-03/TOB-02`) inside the same 2-slot tail with only small per-card header pills causes **time-window whiplash** for 65+ users; chronic overflow stretches `MOOD-*` past its `14d` window.
+
+3. **Bias immunity — 2 / 5**
+   - *Two severe structural biases:*
+     1. **Slot starvation:** Tier 1 (`ACT-MED-01`, `ACT-PAIN-01/02`, `TREND-BP/SUGAR`, `SIGN-SUGAR-02`, `ACT-SLEEP-04`) eats up to 6/12 weekly slots, and **`MOOD-PHQ-01 + GAD-01` is explicitly blocked on any day with a Tier-1 item** — starving depression/anxiety screening for the exact multi-condition users at highest risk (e.g., medication non-adherence). Meanwhile `0`-link `ACT-FOOD-04` competes on equal staleness footing with sole-habit `ACT-MOVE-02`.
+     2. **Weekday confounding (Sunday blind spot):** Blocking routine Tier 2 extras on Sunday (`SIGN-SCREEN-01` day) systematically excludes Sundays from `1-day` spot-checks (`FOOD-02`, `FOOD-04`, `SIT-01`, `HYG-01/02`, `SLEEP-02`).
+
+4. **Clean `null`/skip/no-device handling & missed-day denominator honesty — 3 / 5**
+   - Shares Section 1 `answer_status`, `no_device` back-off, `≥3` inputs/30d, and daily `ACT-FOOD-05` resilience.
+   - *Deductions:* Under staleness overflow, sparse Sunday-excluded `1-day` spot-checks (`3–4` days/month) lack explicit sampling-exposure weighting; `ACT-MOVE-02` can silently fall below `3` inputs/30d on chronic users; paired items (`TREND-SUGAR-01 + SIGN-SUGAR-02`, `ACT-ALC-01 + ACT-ALC-02`, `MOOD-PHQ-01 + GAD-01`) have ambiguous 1-slot vs 2-slot accounting under `max 2`.
+
+- **Worst data/scoring failure (`F++`):** **Chronic extra-slot starvation (`15–20` weekly demand vs `≤2`/day Mon–Sat cap) + Sunday Tier-2 suppression**, starving `MOOD-*` on Tier-1-heavy chronic users, stretching `ACT-MOVE-02` (`Muscles`), and blinding `1-day` spot-checks to Sundays.
+
+---
+
+## Final Ranking & Verdict
+
+- **1st:** **`Option CF+` (`15 / 20`)**
+- **2nd:** **`Option F++` (`11 / 20`)**
+
+- **Are there ANY serious unaddressed data/scoring problems left in `Option CF+`? YES.**
+  1. **`B3` overflow (`9–10` items vs `≤5` cap) & `Part C` starvation:** Splitting `B3` steals a `Part C` light day (leaving `Part B` on 4 days/week), while capping drops tail items — and `B2 > B1 > B3` preemption starves `Part C` (`MOOD-*`, `TREND-WEIGHT-01`, `ACT-SLEEP-03`, `ACT-TOB-02`) for 3–5 day/week users. Moving `6`-organ `ACT-FOOD-05` (sole 18–64 **Bone** habit) into daily `Part A` (even as a trade-off) and fixing `B3` item count is needed.
+  2. **Broken `7d` rewording on `ACT-HYG-02`, `ACT-SLEEP-02`, and ambiguous `ACT-FOOD-04`:** `ACT-HYG-02` (`"Yesterday"` times) and `ACT-SLEEP-02` (`"Last night"` multi-select) lack valid `7d` count option bands, and `ACT-FOOD-04` needs explicit `"typical day"` vs `7d` framing.
+  3. **Weak/seasonal single-habit organ scoring gaps:** `Skin` (`ACT-HEAT-02`, hot days only, max 1×/week) drops to `"Not enough info yet"` outside hot weather, and non-drinker `Liver` risk-of-false-precision if `ACT-DRINK-02`'s weak indirect sweet-drink link satisfies `≥3` inputs/30d without a strength/relevance gate.
+````
+
+---
+
+#### R4 Judge 6 — Lead Software Engineer (Laravel 12 + React 19 + MariaDB)
+
+````markdown
+## Round 4 Independent Engineering Judgment (`Option CF+` vs `Option F++`)
+
+Evaluated as Lead Software Engineer (Laravel 12 + React 19 + MariaDB) against `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`, `CLAUDE.md`, `docs/PROJECT_OVERVIEW.md`, `docs/DATABASE_SCHEMA.md`, and `organ-track-be/routes/api.php`.
+
+---
+
+### 1. Option CF+ (`Light-Checkpoint Window Flow`) — **14 / 20**
+
+- **Incremental architecture fit (`Home.jsx`, `Questions.jsx`, `health_reports` vs `ai_reports`): 4 / 5**
+  - Cleanly fits single Home Start CTA + red Unwell CTA (`health_reports` vs `ai_reports`). Section-level grouping (`Part A 24h`, `Part B 7d`, `Part C 14d+`) aligns naturally with a stepped `Questions.jsx` UI and makes same-day `"Update today's answers"` re-hydration deterministic per bucket. Docked 1 point because `Part B3` lists **10** broadly-eligible items, violating its stated `~3–5` checkpoint size and forcing dynamic truncation/splitting inside `Questions.jsx`.
+- **Schema & scheduler simplicity (stateless PHP, cap rules, no skip-loops/collisions): 3 / 5**
+  - Shares the clean `questions.code`, `user_answers` (`option_id` nullable, `answer_payload`, `answer_status`), and `user_open_signs` extensions, and avoids skip-loops via `answer_status='skipped'`. However, the stateless PHP scheduler is noticeably heavier: Days 1–3 gate holdoff, `ACT-HEAT-02` 1×/week guard, 3 distinct `Part B` checkpoints with different start offsets (`Day 4 / Day 7 / Day 5 or +2`), comeback priority (`B2 > B1 > B3`), `Part C` light-day-only exclusion, `MOOD-*` vs `ACT-TOB-02` collision guard, **and an unspecified `B3 > 5` overflow splitter**.
+- **Offline/network resilience & OpenRouter fallback safety: 4 / 5**
+  - `GET /api/check-in/today` pre-bundling `23 SIGN-*` drills + rule-first `OrganScoreService` with OpenRouter template fallback is strong. Grouping stealth cards into `B1`/`B2`/`Part C` keeps routine `Part A` days free of volatile-memory vs offline-outbox conflicts. Docked 1 point because `ACT-FOOD-05` (6 organ links) sits in weekly `B3` (giving `OrganScoreService` less frequent salt signal) and `B3` dynamic splitting complicates offline replay determinism.
+- **Testability (`PHPUnit` / `node --test`) & phased delivery ease: 3 / 5**
+  - Underspecified `B3 > 5` split/cap rules block deterministic golden-path `PHPUnit` tests until another sub-scheduler is designed. Rewording 4 items (`ACT-FOOD-02`, `05`, `SIT-01`, `HYG-01`) to *"typical day in the past 7 days"* also adds extra clinical + Burmese copy review before shipping.
+- **Worst engineering trap (`CF+`):**
+  - **The `Part B3` 10-card overflow & silent starvation trap.** `B3` contains 10 mostly-ungated items (`ACT-FOOD-02/04/05/06/07`, `ACT-SIT-01`, `ACT-HYG-01/02`, `ACT-SLEEP-02`, `ACT-CAF-01`). Combined with Step 1 (`1–2`) + `Part A` (`6–8`), `B3` hits `15–20` cards—breaking the `<= 12` hard ceiling. Capping at `<= 12` without an item-level staleness queue permanently starves tail items (`ACT-HYG-02`, `ACT-SLEEP-02`, `ACT-CAF-01`) and squeezes out `Part C` light days; adding an item-level staleness queue means implementing `F++` *inside* `CF+`.
+
+---
+
+### 2. Option F++ (`Flat-Cap Daily + Single-Day Spot-Check`) — **17 / 20**
+
+- **Incremental architecture fit (`Home.jsx`, `Questions.jsx`, `health_reports` vs `ai_reports`): 4 / 5**
+  - Clean fit with `Home.jsx`, `health_reports` (`UNIQUE(user_id, report_date)`), and `ai_reports`. Keeps every session ultra-flat (`8–11` cards) on `360px` screens and elevates daily `ACT-FOOD-05` (`6 organ links`) into Core. Docked 1 point because `Questions.jsx` needs per-card timeframe pill badges (since `"Today"` spot-checks and `"Past 7 days"` items share the 2 extra slots), and `GET /api/check-in/today` must anchor to today's already-submitted `user_answers` during same-day `"Update today's answers"` so the staleness picker doesn't swap in 2 *different* extras on an 8 PM edit.
+- **Schema & scheduler simplicity (stateless PHP, cap rules, no skip-loops/collisions): 4 / 5**
+  - One unified stateless staleness formula (`days_since_answered - cadence_days`, treating `'answered'|'unknown'|'skipped'|'no_device'` uniformly so skip-loops are impossible) + Tier sort + `slice(0, 2)` + rolling `>=7d` `SIGN-SCREEN-01` Sunday sweep. Much simpler PHP than `CF+`. Docked 1 point for **Tier 3 starvation & slot-budget math** (12 Tier-2 items at `4d–7d` cadences ≈ 15 slots/wk + Tier-1 clinical items competing for `6 days × 2 = 12` extra slots/wk; `MOOD-*` gated on *"no Tier-1 items"* can starve for DM/HTN users) and **slot vs card ambiguity** on paired items (`TREND-SUGAR-01+SIGN-SUGAR-02`, `ACT-ALC-01+02`, `MOOD-PHQ-01+GAD-01`).
+- **Offline/network resilience & OpenRouter fallback safety: 4 / 5**
+  - Smaller, bounded `GET /api/check-in/today` payload (`8–11` cards + `23 SIGN-*` drills); stateless staleness automatically self-heals when an offline outbox payload for `report_date = T-1` syncs late; daily `ACT-FOOD-05` feeds higher-signal data into rule-first `OrganScoreService` before optional `OpenRouterClient` narration. Docked 1 point for the shared unresolved conflict between volatile-only sensitive state and persistent offline outbox queuing, plus needing strict `report_date` binding on late outbox replay of single-day spot-checks (`ACT-FOOD-02`, `SIT-01`, `HYG-01`).
+- **Testability (`PHPUnit` / `node --test`) & phased delivery ease: 5 / 5**
+  - `CheckInScheduleService` is a pure deterministic function ideal for `PHPUnit` `dataProvider` multi-day simulations (Days 1–90, missed-day healing, skip handling, `<= 11` card invariants), and client rendering/outbox tests map cleanly to `node --test`. Preserves original 1-day bank thresholds unchanged and supports trivial phased rollout (Core + Tier 1 first, then Tier 2/3 config entries).
+- **Worst engineering trap (`F++`):**
+  - **Tier 1/2 slot deficit starving `Tier 3` (`MOOD-*` / `TREND-WEIGHT-01`) + same-day re-edit slot drift.** With `12` extra slots/week (`6 days × 2`), users with multiple Tier-1 items (e.g., DM + HTN + pain meds) leave zero Tier-1-free days—starving `MOOD-PHQ-01+GAD-01` indefinitely under the *"no Tier-1 items"* rule—while a naive stateless query on `"Update today's answers"` treats 8 AM extras as `days_since = 0` and rotates in 2 new questions at 8 PM.
+
+---
+
+### Final Ranking
+1. **1st: `Option F++` (17 / 20)**
+2. **2nd: `Option CF+` (14 / 20)**
+
+### Explicit Verdict on #1 Pick (`Option F++`): Are there ANY serious unaddressed engineering problems left?
+**YES.** While `Option F++` is the clear architectural winner, **4 concrete engineering issues remain unaddressed** and must be resolved in the implementation spec before coding:
+
+1. **Same-day `"Update today's answers"` state & job-idempotency gap (`health_reports` + `user_answers` + `OrganScoreService`):**
+   - `user_answers` currently has `answered_date` (client `datetime`), no `report_date` column, and no uniqueness per `(user_id, question_id, report_date)`, while `AnswerController::submitDaily` currently blocks re-submit with `409`. The spec must define: (a) anchoring `GET /api/check-in/today` to today's existing `user_answers` so 8 PM edits re-open the *same* 2 extra cards; (b) atomic upsert/replace of today's daily `user_answers`; and (c) handling an in-flight or completed `GenerateDailyHealthReportJob` (`health_reports.status` `pending`/`processing`/`completed`) so `organ_score_histories` does not apply the `±2` daily score delta twice on the same day.
+2. **Tier 3 (`MOOD-*`) starvation & paired-card slot accounting under `max 2 extras/day`:**
+   - Need explicit slot-vs-card rules for `TREND-SUGAR-01+SIGN-SUGAR-02`, `ACT-ALC-01+02`, and `MOOD-PHQ-01+GAD-01` (counting paired 2-card items as `2` slots or relaxing the cap to `<= 12` on `MOOD` days), plus an overdue escalation cap (e.g., once `MOOD-*` is `>= 21d` overdue, promote it over Tier-2 / allow it alongside 1 Tier-1 item so DM/HTN users are not starved).
+3. **Volatile sensitive memory vs offline outbox persistence contradiction:**
+   - Sensitive items (`ACT-ALC-01/02`, `MOOD-*`, `ACT-TOB-02`, `SIGN-SCREEN-01` opts `30–35`) are banned from `localStorage` drafts, yet the offline outbox persists failed submits for later replay. The spec must explicitly resolve how offline submits containing sensitive answers are handled (e.g., omit sensitive fields with user notice, keep in memory/session only, or explicitly permit encrypted/ephemeral outbox with wipe-on-sync).
+4. **MariaDB schema/index & SQLite test-parity gaps (`DATABASE_SCHEMA.md`):**
+   - `user_answers` currently has only single-column FK indexes; stateless staleness scans need a composite index (e.g. `(user_id, ai_report_id, answered_date, question_id)` or `report_date`). `questions.code` must preserve existing `235` rows' FK integrity on `user_answers`, and migrations must explicitly match MariaDB collations (`utf8mb4_general_ci` on `user_answers`/`health_reports` vs `utf8mb4_unicode_ci` on `questions`/`users`) and verify `ENUM`/`JSON` constraints on MariaDB since `phpunit.xml` runs on SQLite.
+````
+
+---
+
+#### R4 Judge 7 — Skeptic / Devil's Advocate
+
+````markdown
+## Round 4 Independent Skeptic / Devil's Advocate Judgment
+
+*(Read only `docs/superpowers/specs/2026-12-03-question-delivery-candidates-r4.md`, `CLAUDE.md`, and `docs/PROJECT_OVERVIEW.md`.)*
+
+---
+
+### Finalist 1: `Option CF+` — Strict-Window Balanced Micro-Checkpoint Flow
+**Scores (`12 / 20`):**
+1. **Realistic 14-day survival in Myanmar households:** `3 / 5`
+2. **Resistance to autopilot / blind tapping & complacency:** `3 / 5`
+3. **Week-1 drop-off vs value balance:** `4 / 5`
+4. **Absence of unseen operational/UX failure modes:** `2 / 5`
+
+**Sharp Critique:**
+- **Strengths:** Cleanest elder mental model (`Part A Today` vs `📅 Past 7 days` vs `📅 Past 2 weeks/1 month`), zero mid-session recall-window whiplash, calm Days 1–3 gate ramp (`3+2+2`), and `B2 > B1 > B3` recovery avoids comeback ambushes.
+- **Weaknesses:**
+  - **Pushes `ACT-FOOD-05` (`ngapi`/salt — 6 organ links) to weekly B3**, losing real-time tracking of Myanmar's biggest daily hypertension/kidney/stomach habit and replacing it with rosy weekly averaging.
+  - **Converts 4 items (`ACT-FOOD-02`, `ACT-FOOD-05`, `ACT-SIT-01`, `ACT-HYG-01`) to *"on a typical day in the past 7 days"***, introducing recall/optimism bias and modifying bank semantics without doctor or native-Burmese validation.
+  - **Inherits all shared Myanmar loopholes:** 8 AM `"Today"` false-zero check-ins when Web Push fails on budget Androids, 1-tap Step-1/pre-fill zombie-taps, and post-submit shared-phone privacy leaks.
+
+**Concrete Failure Modes (`CF+`):**
+1. **B3 10-Card Overflow & `Part C` Starvation:** `Checkpoint B3` actually contains **10 items** (`FOOD-02/05`, `SIT-01`, `HYG-01`, `FOOD-04/06/07`, `HYG-02`, `SLEEP-02`, `CAF-01`). Combined with Step-1 Safety (`1`) + `Part A` (`6–9` cards, up to `10` on hot tobacco/betel days), a single B3 day hits **17–19 cards** — blowing past the promised `≤ 12` ceiling. Conversely, enforcing `≤ 12` splits B3 across **2–3 opens** (and B1/B2 across 2–3 opens on complex users), occupying **5–7 days/week**. Since `Part C` (`MOOD-PHQ-01+GAD-01`, `TREND-WEIGHT-01`, `TREND-WAIST-01`, `ACT-SLEEP-03`, `ACT-TOB-02`, `HbA1c`) can ONLY run when **zero** `Part B` or `GATE-*` items are due, any realistic 4–5 day/week user will **indefinitely starve `Part C`**.
+2. **Same-Day Edit (`Update today's answers`) Side-Effects:** Re-opening at 8 PM after an 8 AM save risks double-counting `B3` (`"+2 openings after B1"`), mis-incrementing `user_open_signs` (`3-check doctor back-off`), or colliding with `GenerateDailyHealthReportJob` (`±2`/day organ-score clamping in `PROJECT_OVERVIEW.md` §6).
+
+---
+
+### Finalist 2: `Option F++` — Flat-Cap Daily + Single-Day Spot-Check Flow
+**Scores (`10 / 20`):**
+1. **Realistic 14-day survival in Myanmar households:** `3 / 5`
+2. **Resistance to autopilot / blind tapping & complacency:** `2 / 5`
+3. **Week-1 drop-off vs value balance:** `3 / 5`
+4. **Absence of unseen operational/UX failure modes:** `2 / 5`
+
+**Sharp Critique:**
+- **Strengths:** Promoting `ACT-FOOD-05` (`ngapi`/salt) to the Daily Core is clinically smart for Myanmar, and keeping `FOOD-02/SIT-01/HYG-01/02/SLEEP-02` as true `"Today / Last night"` items preserves unmodified bank thresholds.
+- **Weaknesses:**
+  - **Severe Time-Window Whiplash:** After 7–11 `"Today"` cards, the 2-slot tail mixes `7d` items (`ACT-MED-01`, `ACT-PAIN-01/02`, `ACT-MOVE-02`, `ACT-ALC-01/02`, `ACT-TOB-03`, `ACT-FOOD-06/07`) with `Today` spot-checks (`ACT-FOOD-02`, `ACT-SIT-01`, `ACT-HYG-01/02`, `ACT-SLEEP-02`), separated only by a small top card pill (`"ပြီးခဲ့သည့် ၇ ရက်အတွင်း"`). Elders on `360px` screens will routinely answer `"Past 7 days"` Paracetamol/NSAIDs/alcohol with *"None today"*.
+  - **4–5 Day Spot-Check Sampling Blindness:** Measuring sitting, veggies/fried food, or hygiene once every 5–10+ days invites lucky-day complacency.
+  - **Core + Extra Bloat:** Core (`7`) + Step 1 (`1`) + `open_signs` (`0–2`) + conditional `TOB-01/BETEL-01/HEAT-01/HEAT-02` (`up to 4`) + `2` extras = **10–15 cards** on hot tobacco/betel days (breaking the claimed `8–11` max).
+  - **Wastes scarce slots on `ACT-FOOD-04` (`0 organ links`)**.
+
+**Concrete Failure Modes (`F++`):**
+1. **Mathematical ~2x Queue Overbooking & Permanent `MOOD` / Tier-2 Starvation:**
+   - **Demand:** `Tier 1` (`5–7` slots/wk) + `Tier 2` (`~14–16` slots/wk across `3d/4d/5d/7d` cadences) + `Tier 3` (`1–2` slots/wk) = **~20–24 extra slots/week**.
+   - **Supply:** At `max 2/day` across 6 days (`0` routine Tier 2 on Sunday `SIGN-SCREEN-01`), **maximum supply is 12 slots/week** — and for a realistic 4–5 day/week user, only **6–8 slots/week**!
+   - **Result:** Every non-Sunday is **permanently maxed at +2 overdue items** (zero light recovery days). Worse, for a medicated HTN/DM user checking in 4–5 days/week, **`Tier 1` (`MED/PAIN-01/PAIN-02/BP/SUGAR`) eats 5–7 of the 6–8 slots**, starving Tier 2 items to 14–30+ day delays and **permanently blocking `MOOD-PHQ-01+GAD-01`** (which cannot run on any day with a Tier-1 clinical item!).
+2. **Day-4 Cold-Start Stampede & Sunday Collision:** With no staggered start dates specified for `F++`, all ~20 `NULL`-answered Tier 1/2/3 items tie as overdue on Day 4, creating 10+ straight maxed-out days right in Week 1–2. And on Sunday (`SIGN-SCREEN-01`), skipping *"routine Tier 2 extras"* leaves `Tier 1` either overflowing `11` cards or slipping past `7d`.
+
+---
+
+### Final Ranking
+1. **1st: `Option CF+`** (`12 / 20`) — Superior time-window clarity, Week-1 stagger, and elder predictability, despite a major `B3` size/starvation defect.
+2. **2nd: `Option F++`** (`10 / 20`) — Unworkable `2:1` slot overbooking + `Today`/`7d` recall whiplash inside the same tail.
+
+---
+
+### Explicit Verdict on #1 Pick (`Option CF+`)
+**Are there ANY serious unaddressed real-world problems left in the delivery design? YES.**
+
+Even choosing `Option CF+`, **6 serious real-world problems remain unresolved** in the spec:
+1. **Morning `"Today"` Loophole + Myanmar Notification Failure:** Web Push fails silently in Facebook Messenger/Viber webviews, non-installed iOS Safari, and aggressive Xiaomi/Oppo/Vivo/Realme/Tecno battery savers (and older users rarely check Gmail). Without reliable 8 PM reminders, users open at **7–9 AM** when today's food, salt, drinks, alcohol, and smoking haven't occurred—recording false-healthy `"0"` days. Seeing `"Completed ✓"`, few will return to tap `"Update today's answers"` (and re-editing vs `GenerateDailyHealthReportJob` `±2`/day clamping, checkpoint counters, and `open_signs` is unspecified).
+2. **`B3` 10-Item Bloat & `Part C` Starvation (`CF+`-specific):** Moving `ACT-FOOD-05` (`ngapi`/salt) to B3 loses daily salt capture, and 10 eligible B3 items either blow the `12`-card ceiling (`17–19` cards) or block `Part C` (`MOOD`, `WEIGHT`, `TOB-02`) for weeks on 4–5 day/week users.
+3. **Zombie-Tap Traps in Step 1 & Pre-Fill:** A static 1-tap `[ နေကောင်းပါသည် ✓ ]` green gate (culturally misread by Myanmar elders who say `"နေကောင်းပါတယ်"` despite mild swelling/cough) + 1-tap `[ Same as yesterday ✓ ]` on Sleep/Tobacco/Betel will trigger Day-7 muscle-memory tapping.
+4. **Post-Submit Shared-Phone Privacy Leak:** Volatile memory drafts protect answers *while filling*, not *after submit*—`health_reports`, organ cards, and symptom tracks expose alcohol, smoking, mood, or pregnancy data to family members sharing the phone.
+5. **`user_open_signs` `[ Already saw a doctor ]` & `"Not enough info yet"` Gaps:** Unclear if `[ Already saw a doctor ]` permanently suppresses worsening symptoms instead of setting a re-check window; and permanent `"Not enough info yet"` on symptom-only organs (`Prostate`, `Bladder`, `Uterus`) may alarm/confuse elders.
+6. **Unapproved 68-Question Bank + Unbounded Audio Storage:** Line 4 notes the 68-question bank is **neither doctor-approved nor native-Burmese-approved** (plus `CF+` alters 4 items to 7-day averages), and caching MP3s for 68+23 items risks storage/data bloat on budget 32–64GB Myanmar phones while hiding `🔊` offline removes help when elders need it most.
+````
