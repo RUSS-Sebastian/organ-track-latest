@@ -1,19 +1,19 @@
 # Progress — Question Delivery Design (`design/question-delivery`)
 
-Status: ROUND 3 COMPLETE — saved verbatim judge evaluations; bringing top Round 3 objections to the owner before Round 4 synthesis.
-Last updated: 2026-12-02
+Status: ROUND 4 IN PROGRESS — owner interview #10–#11 locked in; drafted 2 clean finalists (`CF+` & `F++`); running 7 NEW fresh judges.
+Last updated: 2026-12-03
 
 ## Done
 - **Read first:** `CLAUDE.md`, `GEMINI.md`, `docs/PROJECT_OVERVIEW.md`, `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md`, `docs/PROJECT_ANALYSIS_AND_ROADMAP.md`, `docs/DATABASE_SCHEMA.md`, `docs/research/HANDOVER-gemini.md`, and all `68` entries of `docs/research/check-in-questions.md`.
-- **Owner Interview #1–#6 (Pre-Round 2):** Locked in once-a-day sit-down (~2 min sweet spot), daily 1-tap safety prompt + weekly `SIGN-SCREEN-01` sweep, closed optional private-health card + neutral Home summaries, opt-in phone reminders stopping after 3 missed days, yesterday's stepper start (no copy-all, never pre-fill symptoms/mood), and open-sign follow-ups `[ Still there ] / [ It went away ✓ ] / [ Already saw a doctor ]` with 3-cycle back-off.
-- **Round 1 (`Propose`):** Drafted `Options A–F` in `docs/superpowers/specs/2026-12-02-question-delivery-options.md`.
-- **Round 2 (`Independent Judging`):** Ran 7 fresh judges; Ranking (`/140`): **F (`108`)** > A (`89`) > B (`83`) > D (`74`) > C (`73`) > E (`70`).
-- **Owner Interview #7–#9 (Post-Round 2):** Single main `"Start today's check-in"` CTA (`Safety Step 1 -> Habits`) + persistent red Unwell strip; Day-1 safety basics + Day-1 Starting Snapshot alongside `"Building (N/7)"`; smart pre-fill (`steady habits only`, quick-tap food & collapsed drinks `+ Add another drink`).
-- **Round 3 (`Synthesise & Re-judge`):** Created 3 candidates in `docs/superpowers/specs/2026-12-02-question-delivery-candidates-r3.md` and ran 7 NEW fresh judges (`docs/superpowers/specs/2026-12-02-question-delivery-judging.md`).
-  - **Ranking (`/140`):** **Candidate 3 `Option CF` (`100`)** > **Candidate 1 `Option F+` (`95`)** > **Candidate 2 `Option BF` (`90`)**.
-  - **7/7 judges flagged serious fixable issues** (`CF` Checkpoint 2 + Part C overflow, misplaced `24h` items inside `7d/14d`, `"Today"` vs morning check-in lockout, `user_answers` schema gap, shared-phone `localStorage` draft leak, un-gated `ACT-PAIN-02` in `F+`, `60d` elder pregnancy re-ask, `90d` known-HTN/DM machine pause).
+- **Owner Interview #1–#11:**
+  - `#1–#6` (Pre-Round 2): Once/day ~2m; 1-tap daily sign + weekly `SIGN-SCREEN-01`; closed neutral private card; opt-in phone+email reminder pausing after 3 missed days; steady habit pre-fill (no copy-all); `[Still there] / [It went away ✓] / [Already saw a doctor]` + 3-cycle back-off.
+  - `#7–#9` (Post-Round 2): One main Start CTA (`Step 1 Safety -> Habits`) + red Unwell CTA; Day-1 safety gates + Day-1 Snapshot; steady-only pre-fill + quick-tap food & collapsed drinks (`+ Add`).
+  - `#10–#11` (Post-Round 3): Ask `"Today + Last night"` with evening ~7:30–8:30 PM reminder AND allow same-day edits (`Option 3`); `"No home machine"` pauses `30d` (clinic check) if diagnosed HTN/DM vs `90d` otherwise.
+- **Round 1 (`Propose`):** `Options A–F` (`2026-12-02-question-delivery-options.md`).
+- **Round 2 (`Judging`):** `F (108)` > `A (89)` > `B (83)` > `D (74)` > `C (73)` > `E (70)` (`2026-12-02-question-delivery-judging.md`).
+- **Round 3 (`Judging`):** `CF (100)` > `F+ (95)` > `BF (90)` (`2026-12-02-question-delivery-candidates-r3.md` & `judging.md`).
+- **Round 4 Finalists (`2026-12-03-question-delivery-candidates-r4.md`):** Refined `CF+` (Light-Checkpoint Window Flow) and `F++` (Flat-Cap Daily + Single-Day Spot-Check Flow), fixing every Round 3 judge objection and verifying `68/68` bank IDs.
 
 ## Next
-1. **Grill Owner on Top Round 3 Objections:** Clarify (a) `"Yesterday"` vs `"Today (Evening)"` habit time-window framing (morning lockout fix) + Day-3 early pulse & `90d` vs `30d` clinic BP/sugar prompt for diagnosed HTN/DM, and confirm `user_answers` / `questions.code` schema extension for the design spec.
-2. **Round 4 (`Final Convergence Check`, max round):** Synthesise 2 ultra-clean finalists (`CF+` Window-Pure Guided Flow vs `F++` Flat-Cap Yesterday Spot-Check Flow) fixing EVERY Round 3 judge objection and run 7 NEW fresh judges to confirm unanimous/clean winner with zero unresolved serious issues.
-3. **Final Spec (`2026-12-02-question-delivery-design.md`):** Write full winning specification, day-in-the-life sketch, exact 68-question rules, owner open decisions, risk mitigations, and build requirements, then request owner approval.
+1. **Round 4 (`Final Judging`):** Collect 7 NEW fresh judges on `2026-12-03-question-delivery-candidates-r4.md` and append verbatim to `docs/superpowers/specs/2026-12-02-question-delivery-judging.md`.
+2. **Final Spec (`2026-12-03-question-delivery-design.md`):** Document the winning design (or any remaining disagreement honestly), day-in-the-life sketch, full 68-question schedule rules, owner open items, risk mitigations, and future build needs; commit, push, and ask owner for approval.
