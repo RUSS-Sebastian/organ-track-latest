@@ -1,5 +1,6 @@
-# OrganTRACK Check-In Delivery Design Specification *(v2 — Stress-Tested & Owner-Refined)*
+# OrganTRACK Check-In Delivery Design Specification *(v2 — Owner-Approved)*
 
+> **Status:** **Owner-Approved (`2026-12-03`)** — ready for future implementation planning once owner-level dependencies in `§5` (doctor review, native Burmese review, `192`/helpline check, schema migration sign-off) are cleared.
 > **Branch:** `design/question-delivery`
 > **Date:** 2026-12-03
 > **Bank Basis:** `docs/research/check-in-questions.md` (`68` entries — **DRAFT ONLY: NOT doctor-approved, NOT native-Burmese-approved**)
