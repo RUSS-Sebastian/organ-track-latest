@@ -1,15 +1,13 @@
 # Progress — Question Delivery Design (`design/question-delivery`)
 
-Status: ROUND 5 STRESS-TEST COMPLETE — 7 brand-new perspectives reviewed `2026-12-03-question-delivery-design.md` and brainstormed major upgrades; discussing choices with owner.
+Status: V2 SPEC UPDATED & COMPLETE — Round 5 new-perspective findings + Owner #12–#15 upgrades incorporated into `2026-12-03-question-delivery-design.md`; awaiting final owner approval.
 Last updated: 2026-12-03
 
 ## Done
-- **Read first:** `CLAUDE.md`, `GEMINI.md`, `docs/PROJECT_OVERVIEW.md`, `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md`, `docs/PROJECT_ANALYSIS_AND_ROADMAP.md`, `docs/DATABASE_SCHEMA.md`, `docs/research/HANDOVER-gemini.md`, and `68` entries of `docs/research/check-in-questions.md`.
-- **Owner Interview (`11` decisions)** + **Rounds 1–4** (`Options A–F` → `F+, BF, CF` → `CF+ vs F++` → `2026-12-03-question-delivery-design.md` `Option CF+`).
-- **Round 5 New-Perspective Stress-Test & Brainstorming (`2026-12-03-question-delivery-perspectives-r5.md`):**
-  - Ran **7 never-used perspectives** against `2026-12-03-question-delivery-design.md`: Behavioral Psychologist (`12/20`), Pregnant & Woman User (`10/20`), Township GP / Nurse (`9/20`), Young Shift Worker (`8/20`), Family Caregiver Proxy (`8/20`), Adversarial QA Tester (`7/20`), Multimorbid 30-Day Simulator (`7/20`).
-  - Uncovered critical Group A math/state/safety bugs (`14–28` card overflow for multimorbid smokers, missing `SIGN-FEVER-01` `defervescence_watch` state, MariaDB `DATETIME`/`NULL` upsert gap, `≤2×/wk` starvation, volatile vs outbox contradiction, trapped ectopic bleeding behind `[Skip]`, pharmacy vs GP `[Already saw a doctor]`) and Group B product upgrades (`Caregiver Mode`, `Shift-worker day boundary + local-only vape`, `Postpartum journey + antenatal sync`, `10s Show-at-Clinic SBAR card`, `Warm Step-1 opener + One Gentle Focus`).
+- **Rounds 1–4 (`21` fresh judges across Options A–F, F+/BF/CF, CF+/F++):** Consecutive winner `Option CF+` (`99.0/140`, 5/7 #1 votes).
+- **Round 5 (`7` brand-new perspectives):** Behavioral Psychologist (`12/20`), Pregnant & Woman User (`10/20`), Township GP / Nurse (`9/20`), Young Shift Worker (`8/20`), Family Caregiver Proxy (`8/20`), Adversarial QA (`7/20`), Multimorbid 30-Day Simulator (`7/20`) recorded in `2026-12-03-question-delivery-perspectives-r5.md`.
+- **Owner Interview (`#12–#15`):** Approved Caregiver Assisted Mode + 10s Clinic SBAR summary, Warm Step-1 body opener + One Gentle Focus, Pregnancy → 6-Week Postpartum Journey + Midwife ANC Sync + Home `👁️ Privacy Mask`, and Shift-Worker Sleep Clock + Dull Cover + On-Device `ACT-TOB-02` Vaping Shield + `<30 KB` Offline Pack.
+- **`v2` Spec Hardening (`2026-12-03-question-delivery-design.md`, `68/68` entries verified):** Fixed `≤ 12`-card ceiling mathematically for heavy chronic users (`Routine Batch Card` + paired Veg/Fried + `B1/B2a/B2b/B3/B4` micro-blocks of `2–4` cards + deficit-age priority scheduling), added `SIGN-FEVER-01` `defervescence_watch`, split `Clinic` vs `Pharmacy`, expanded transient red-flag guards, moved bleeding cue outside `[Skip]`, and fixed midnight/upsert/job-revision/outbox locks.
 
 ## Next
-1. **Brainstorm with Owner (`One question at a time`):** Align on Group B product choices (starting with Caregiver Assisted Mode + Shared-Phone Mask vs stealth privacy, then Shift-worker day rollover / Step-1 warm opener / Clinic Handoff & Postpartum journey) and confirm incorporating all Group A mathematical/safety/QA fixes into `v2` of the design spec.
-2. **Update Design Spec (`2026-12-03-question-delivery-design.md`):** Incorporate approved upgrades and re-verify `68/68` coverage + strict `≤ 12`-card simulation invariants.
+- Owner review & final approval of `docs/superpowers/specs/2026-12-03-question-delivery-design.md` (`v2`) before any B2/B3 spec or implementation planning begins.
