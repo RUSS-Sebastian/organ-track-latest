@@ -34,6 +34,7 @@ Homestead.yaml
 
 # Node dependencies
 /organ-track-fe/node_modules/
+/organ-track-be/node_modules/
 
 # Build / output folders
 /organ-track-fe/dist
