@@ -885,7 +885,7 @@ The old questions on showers, clean clothes, how clean the bed, room and toilet 
 | Warning rule | — (new spots on sun-exposed skin are in the symptom tracker) |
 | Replaces | 205 |
 | Overlaps tracker | 126 |
-| Confidence | reasonable |
+| PConfidence | reasonable |
 | Sources | S086 |
 
 | # | English | Burmese | Meaning | Picture |
