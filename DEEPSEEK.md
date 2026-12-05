@@ -95,18 +95,35 @@ This is test-only; production behaviour is unchanged.
 |---|---|
 | `composer audit` | ✅ No security vulnerability advisories |
 | `npm audit` (frontend) | ✅ 0 vulnerabilities |
-| `php artisan test` | ✅ **320 passed** (1359 assertions) |
+| `php artisan test` | ✅ **327 passed** (1389 assertions) — 320 after the dependency update, 327 after §1.6 |
 | Frontend unit tests (`node --test`) | ✅ **71 passed** |
 | `npm run build` | ✅ succeeds |
 | `composer validate` | ✅ valid |
 | `git diff --check` | ✅ clean |
+
+### 1.6 Email header-injection guard (defence in depth)
+
+The dependency update already rejects CR/LF in email addresses, but the app now enforces the rule
+itself so the guarantee does not depend on a library version.
+
+- **New** `app/Support/EmailRules.php` — `basic()` = `required|string|email|not_regex:/[\r\n\x00]/`,
+  `unique()` adds `unique:users`, plus a shared message (follows the existing `PasswordRules` style).
+- Applied to `AuthController::register` / `login`, `ForgotPasswordRequest`, `ResendVerificationRequest`
+  and `ResetPasswordRequest`. Every email endpoint now returns **422** for CR, LF or NUL before a user
+  is created or mail is queued.
+- **New** `tests/Feature/EmailHeaderInjectionTest.php` — 7 tests: the
+  `"a\r\nBcc: attacker@evil.test"@example.com` payload and bare CR/LF variants are rejected on
+  register/login/forgot-password/resend, no user or notification is produced, a normal address still
+  returns `201`, and NUL is rejected by the rule.
+- Docs updated: `API_DOCUMENTATION.md` (email-field note), `AUTHENTICATION_AND_AUTHORIZATION.md`
+  (security row 16), `TESTING_GUIDE.md` (327 tests, new file).
 
 ---
 
 ## 2. Security review — findings not yet fixed
 
 These were identified by reading the code and, where stated, by executing a check. No code has been
-changed for them yet.
+changed for them except where noted.
 
 ### 2.1 Summary
 
@@ -116,7 +133,7 @@ changed for them yet.
 | 2 | AI endpoints can be abused for cost/DoS | High | Open |
 | 3 | Missing input validation (timezone, answers, dates) | Medium | Open |
 | 4 | API returns HTML 500s instead of JSON | Medium | Open |
-| 5 | Email CRLF injection chain | Medium | **Fixed by §1** (verified) |
+| 5 | Email CRLF injection chain | Medium | **Fixed** (§1 + §1.6, verified) |
 | 6 | Health answers stored in plaintext (`job_params`, `failed_jobs`) | Medium (privacy) | Open |
 | 7 | Production config and hygiene | Low–Medium | Open |
 
@@ -168,17 +185,17 @@ traces and environment details.
 Fix: `forceJsonResponse` / `shouldRenderJsonWhen` in `bootstrap/app.php`, and keep
 `APP_DEBUG=false` in production.
 
-### 2.5 Email CRLF injection (closed by the dependency update, verified)
+### 2.5 Email CRLF injection (fixed and verified)
 
 Before the update:
 
 - `"a\r\nBcc: attacker@evil.test"@example.com` passed Laravel's `email` validation rule.
 - Symfony Mime kept the raw CRLF in the generated header.
 
-After the update, the same payload is **rejected** by the `email` rule (verified on 2026-12-05).
-This closes the chain through `POST /api/register`, which sends a verification email immediately.
-
-Defence in depth still recommended: add `not_regex:/[\r\n]/` to email fields.
+The dependency update closed both layers: the `email` rule and Symfony Mime's `Address` now reject
+control characters (re-verified 2026-12-05). §1.6 adds an explicit `not_regex:/[\r\n\x00]/` to every
+email field and a regression test, so the app rejects the payload with **422** even if a future
+library version regresses.
 
 ### 2.6 Health data at rest
 
@@ -231,7 +248,7 @@ Defence in depth still recommended: add `not_regex:/[\r\n]/` to email fields.
 
 1. Encrypt `job_params` (migration + cast) and prune failed jobs on a schedule.
 2. Trim `OpenRouterClient` error logging.
-3. Add a CRLF guard on email fields.
+3. ✅ Done 2026-12-05: explicit CRLF/NUL guard on email fields (`EmailRules`, §1.6).
 4. Production checklist: `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`.
 5. Remove `/api/test`, the unused `@openrouter/sdk`, and `withCredentials: true`.
 

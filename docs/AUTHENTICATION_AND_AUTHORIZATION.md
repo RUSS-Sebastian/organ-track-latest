@@ -254,6 +254,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | 13 | Production CSP allows `style-src 'unsafe-inline'` | Injected styles are allowed; scripts are not | `vite/cspPlugin.js` |
 | 14 | ✅ Resolved 2026-11-22: a Google one-time code works only in the browser tab that started sign-in (SHA-256 of a `sessionStorage` nonce is checked at `/exchange`), so a code sent to someone else cannot log them in to another account | — | `GoogleButton.jsx`, `GoogleDone.jsx`, `GoogleAuthService` |
 | 15 | The canonical-host redirect on `/auth/google/redirect` compares the request's scheme and port with `GOOGLE_REDIRECT_URI`. Behind a TLS-terminating proxy, Laravel sees `http` until trusted proxies are configured | Redirect loop on `/auth/google/redirect` in production; configure trusted proxies when hosting is chosen | `GoogleAuthController::redirect`, `bootstrap/app.php` |
+| 16 | ✅ Resolved 2026-12-05: every endpoint that accepts an email address rejects CR, LF and NUL with a `422` before the address is stored or mailed (`App\Support\EmailRules`). The dependency update also closed the underlying Laravel `email` rule and Symfony Mime CVEs | — | `EmailRules`, `AuthController`, `ForgotPasswordRequest`, `ResendVerificationRequest`, `ResetPasswordRequest` |
 
 ## 11. Health profile privacy
 
