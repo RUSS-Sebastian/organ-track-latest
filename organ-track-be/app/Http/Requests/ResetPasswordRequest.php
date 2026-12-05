@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\EmailRules;
 use App\Support\PasswordRules;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -18,7 +19,7 @@ class ResetPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => EmailRules::basic(),
             'token' => ['required', 'string'],
             'password' => PasswordRules::strong(),
         ];
@@ -27,6 +28,7 @@ class ResetPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...EmailRules::messages(),
             'password.regex' => PasswordRules::MESSAGE_REGEX,
         ];
     }

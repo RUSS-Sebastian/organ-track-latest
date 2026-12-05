@@ -33,6 +33,10 @@ Laravel decides between JSON and HTML/redirect responses from the `Accept` heade
 | 404 | `findOrFail` miss (`/report-status`, `/retry-report`) | `{"message":"No query results for model [App\\Models\\HealthReport] …"}` |
 | 500 | Unhandled exception | Laravel error JSON; includes trace details when `APP_DEBUG=true` |
 
+### Email fields reject control characters
+
+Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/verification-notification`, `/forgot-password`, `/reset-password`) rejects carriage return, line feed and NUL with a normal **422** (`errors.email`). This blocks header injection in the verification and reset mail. The shared rules live in `App\Support\EmailRules`; see [AUTHENTICATION_AND_AUTHORIZATION.md §10](AUTHENTICATION_AND_AUTHORIZATION.md#10-security-considerations).
+
 ---
 
 ## 2. Endpoint index
