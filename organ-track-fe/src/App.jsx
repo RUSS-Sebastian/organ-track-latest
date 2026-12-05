@@ -3,7 +3,6 @@ import Layout from "./Layout";
 
 import EachOrgan from "./pages/EachOrgan";
 import Home from "./pages/Home";
-import Report from "./pages/Report";
 import TrackSyms from "./pages/TrackSyms";
 import Settings from "./pages/Settings";
 import HealthProfile from "./pages/HealthProfile";
@@ -17,12 +16,10 @@ import GoogleDone from "./pages/GoogleDone";
 import Questions from "./pages/Questions";
 import Thanks from "./pages/Thanks";
 import LandingPage from "./pages/LandingPage";
-import ReportInput from "./pages/ReportInput";
 import EditProfile from "./pages/EditProfile";
 import Countdown from "./pages/Countdown";
 import PrivateRoute from "./components/PrivateRoute";
 import TrackAnalysisPage from "./pages/Track";
-import ReportDetails from "./pages/ReportDetails";
 import ReportBubble from "./components/ReportBubble";
 
 function App() {
@@ -117,32 +114,6 @@ function App() {
             }
           />
 
-          <Route
-            path="/report-details"
-            element={
-              <PrivateRoute>
-                <ReportDetails />
-              </PrivateRoute>
-            }
-          />
-
-          <Route
-            path="/ReportInput"
-            element={
-              <PrivateRoute>
-                <ReportInput />
-              </PrivateRoute>
-            }
-          />
-
-          <Route
-            path="/report"
-            element={
-              <PrivateRoute>
-                <Report />
-              </PrivateRoute>
-            }
-          />
           <Route
             path="/thanks/:type/:reportId?"
             element={

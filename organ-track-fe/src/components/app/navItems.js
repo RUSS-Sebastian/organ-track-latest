@@ -2,9 +2,6 @@ import { ClipboardCheck, House, Settings, Stethoscope } from "lucide-react";
 
 // Main sections of the logged-in app. `short` labels fit the phone tab bar,
 // `long` labels are used in the desktop sidebar. Language codes: en / my.
-//
-// The Report Store tab (/report, /ReportInput, /report-details) is hidden on
-// purpose until that feature is finished; see docs/FEATURES_AND_USER_FLOWS.md.
 export const NAV_ITEMS = [
   {
     key: "home",
