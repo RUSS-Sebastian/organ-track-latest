@@ -44,7 +44,7 @@ Steps 2 and 3 depend on each other and should be planned together. New tables ne
 ### 3.3 Basic gaps
 
 - **Forgot password** does not exist (verified). Email sending now works, so it is quick to add.
-- **Report Store** is half-built with mock data ([FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md)). Replace it with the 30-day "summary to show your doctor" (product review, 4.5).
+- **Report Store** was removed on 2026-12-05 (mock UI and broken endpoint). Rebuild it as the 30-day "summary to show your doctor" (product review, 4.5); see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 - **Account deletion and data export** were not found. The app stores health data, so check what Myanmar law and the Terms require.
 
 ### 3.4 Outside the code
@@ -66,7 +66,7 @@ Steps 2 and 3 depend on each other and should be planned together. New tables ne
 1. Warning-sign rules (3.1 step 1) and forgot password (3.3)
 2. New questions and rule-based scores together (3.1 steps 2–3), with the clinician review (3.4)
 3. "One thing for today" (3.1 step 4) and daily reminders (3.2)
-4. Doctor summary in place of the Report Store, outcome tracking, CI, and the remaining engineering items
+4. Doctor summary (rebuild of the removed Report Store, [FUTURE_WORK.md](FUTURE_WORK.md)), outcome tracking, CI, and the remaining engineering items
 
 Plan each step first and get the owner's go-ahead before coding.
 

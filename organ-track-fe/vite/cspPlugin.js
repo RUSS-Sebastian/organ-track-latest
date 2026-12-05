@@ -1,6 +1,6 @@
 // Adds a Content-Security-Policy <meta> tag to the production HTML only.
-// style-src keeps 'unsafe-inline' because Font Awesome, react-spinners and
-// ReportInput.jsx inject <style> tags at runtime; scripts stay 'self' only.
+// style-src keeps 'unsafe-inline' because Font Awesome injects <style> tags
+// at runtime; scripts stay 'self' only.
 export default function cspPlugin(apiOrigin) {
   const policy = [
     "default-src 'self'",

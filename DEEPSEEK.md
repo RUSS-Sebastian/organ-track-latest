@@ -6,6 +6,8 @@ Commits:
 - `eaebcc7` — `chore(deps): update dependencies with published security advisories`
 - `042279d` — `docs: add DEEPSEEK.md work record`
 - `7d47dd5` — `fix(auth): reject CR/LF/NUL in email addresses`
+- `a4b888a` — `docs: record Report Store removal and rebuild plan`
+- `b20193f` — `chore: remove incomplete Report Store code`
 
 This file records the security review and the dependency fixes done in this session. It separates
 what was **implemented and verified** from what is still **analysis / recommendation**.
@@ -121,6 +123,24 @@ itself so the guarantee does not depend on a library version.
 - Docs updated: `API_DOCUMENTATION.md` (email-field note), `AUTHENTICATION_AND_AUTHORIZATION.md`
   (security row 16), `TESTING_GUIDE.md` (327 tests, new file).
 
+### 1.7 Report Store removed (2026-12-05)
+
+The hidden, unfinished Report Store was deleted; no working feature used it. Full record, defects
+and rebuild plan: `docs/FUTURE_WORK.md`.
+
+- Deleted frontend: `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`,
+  `components/TrackReport.jsx`; removed their imports and routes from `App.jsx` and the stale
+  "hidden on purpose" comment in `components/app/navItems.js`.
+- Deleted backend: `Api/HealthAnalysisController`, `Prompts/HealthRangeAnalysisPrompt`,
+  `Models/HealthRangeReport`; removed the `POST /api/health-report/generate` route and its import.
+- Kept `utils/reportUtils.js` (used by `completeLogin.js`), `ReportBubble.jsx`, `OpenRouterClient`,
+  `HealthReport` and `HealthReportOrgan`.
+- Docs: new `docs/FUTURE_WORK.md`; updated FEATURES §9, PROJECT_OVERVIEW, ARCHITECTURE,
+  API_DOCUMENTATION, DATABASE_SCHEMA, AUTHENTICATION, TECHNICAL_DECISIONS (TD-18),
+  PROJECT_ANALYSIS, SYSTEM_DESIGN, the `CLAUDE.md` index and the CSP comment.
+- Verification: 327 backend tests, 71 frontend tests, `npm run build` succeeds, lint drops from 7 to
+  4 pre-existing errors (the deleted files held 3), no dangling references, no `health-report` route.
+
 ---
 
 ## 2. Security review — findings not yet fixed
@@ -145,8 +165,8 @@ changed for them except where noted.
 - `POST /api/submit-and-generate-report` (`routes/api.php:52`) has **no throttle**. One request runs
   one **synchronous** AI call per organ group (up to ~15), each with a timeout
   (`SymptomReportService::createReports()`).
-- `POST /api/health-report/generate` (`routes/api.php:65`) has no throttle, calls
-  `set_time_limit(240)`, and has **no cap on the date range**.
+- `POST /api/health-report/generate` (removed 2026-12-05, §1.7) had no throttle, called
+  `set_time_limit(240)`, and had **no cap on the date range**.
 - `POST /api/retry-report/{id}` (`routes/api.php:57`) has no throttle and does not set the report
   back to `pending` before dispatching, so repeated calls can queue duplicate jobs.
 - `SubmitAnswersRequest` only validates `answers => required` — no array, shape, count, or
@@ -158,8 +178,9 @@ changed for them except where noted.
 - The same service saves **every** answer once **per organ report**, creating duplicate
   `user_answers` rows.
 
-Additional functional bug: `HealthAnalysisController::generatePrompt()` returns `null` on success
-(no `return response()->json(...)`), so the frontend's `response.data.success` path never runs.
+Additional functional bug (fixed by removal, §1.7): `HealthAnalysisController::generatePrompt()`
+returned `null` on success (no `return response()->json(...)`), so the frontend's
+`response.data.success` path never ran.
 
 Suggested fix: named per-user limiters in `AppServiceProvider` (the project already defines
 `RateLimiter::for` there), e.g. symptom submission 3/min + a daily cap, health-range 5/min, retry
@@ -243,7 +264,7 @@ library version regresses.
    question.
 3. Reuse `OrganTrendService::resolveTimezone()` (or extract a support class) in
    `DailyCheckInService` and `SymptomReportService`.
-4. Fix the missing success response in `HealthAnalysisController`.
+4. ✅ Done 2026-12-05: the incomplete `HealthAnalysisController` was removed (§1.7).
 5. Mark the report `pending` before `retryReport` dispatch.
 6. Validate `date` / `today` query parameters.
 

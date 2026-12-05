@@ -50,7 +50,7 @@ flowchart TB
 
 | Integration | Direction | Where | Notes |
 |---|---|---|---|
-| OpenRouter Chat Completions | Backend → external | `Services/OpenRouterClient.php`, used by `AiReportService` (daily), `Services/SymptomReportService` (symptom) and `HealthAnalysisController` (range) | Key, URL, model and timeouts from `config('services.openrouter')` (`OPENROUTER_*` env vars). Prompts in `app/Prompts/` |
+| OpenRouter Chat Completions | Backend → external | `Services/OpenRouterClient.php`, used by `AiReportService` (daily) and `Services/SymptomReportService` (symptom) | Key, URL, model and timeouts from `config('services.openrouter')` (`OPENROUTER_*` env vars). Prompts in `app/Prompts/` |
 | Database queue | Backend internal | `QUEUE_CONNECTION=database`, `jobs` table | Requires a running worker |
 | Local public disk | Backend | `Storage::disk('public')`, `profiles/` | Profile images |
 | Health check | Ops | `GET /up` (configured in `bootstrap/app.php`) | Laravel default health route |
@@ -128,7 +128,6 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `Api/OrganReportController` | Organ report for the latest or a specific date |
 | `Api/OrganChartController` | Current vs. previous period score series |
 | `Api/TrackController` | List (via `SymptomHistoryService`, newest first), rename, delete symptom reports (`ai_reports`) |
-| `Api/HealthAnalysisController` | Date-range analysis (incomplete) |
 
 `AnswerController::submitDaily` used to call another controller directly. Since 2026-11-20 the previous scores come from `OrganScoreService::latestScores()`.
 
@@ -139,7 +138,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | Organ IDs (1–16) | The backend reads them from the `organs` table by name (`GenerateDailyHealthReportJob`). The frontend still hard-codes them in `src/data/organ.js` |
 | AI model, URL, timeouts | `config/services.php` (`openrouter`), defaults overridable with `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT` (240 s), `OPENROUTER_CONNECT_TIMEOUT` (30 s). Symptom reports use 30 s (`SymptomReportService::AI_TIMEOUT`) |
 | Default score 75; status thresholds 75 / 60 | `OrganScoreService` (default score, also used by `GenerateDailyHealthReportJob`), `OrganScoreController` (thresholds) |
-| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt`, `HealthRangeAnalysisPrompt` |
+| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt` |
 
 ---
 
@@ -178,9 +177,6 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | `/each-organ/:organId` | `EachOrgan` | Private | Bottom nav |
 | `/settings` | `Settings` | Private | Bottom nav |
 | `/EditProfile` | `EditProfile` | Private | Bottom nav |
-| `/report` | `Report` | Private | Bottom nav |
-| `/ReportInput` | `ReportInput` | Private | Bottom nav |
-| `/report-details` | `ReportDetails` | Private | Bottom nav |
 
 React Router matches paths case-insensitively by default, so `navigate("/terms")` reaches `/Terms`. There is no catch-all (404) route.
 
@@ -287,11 +283,11 @@ OrganTRACK/
 ├── organ-track-be/                    Laravel API
 │   ├── app/
 │   │   ├── Http/Controllers/
-│   │   │   ├── Api/                   Auth, Me, Organ, Answer, Track, OrganReport, OrganChart, HealthAnalysis
+│   │   │   ├── Api/                   Auth, Me, Organ, Answer, Track, OrganReport, OrganChart
 │   │   │   ├── Controller.php
 │   │   │   └── OrganScoreController.php
 │   │   ├── Jobs/GenerateDailyHealthReportJob.php
-│   │   ├── Models/                    11 Eloquent models
+│   │   ├── Models/                    10 Eloquent models
 │   │   ├── Providers/AppServiceProvider.php
 │   │   └── Services/                  DailyCheckInService, SymptomReportService, SymptomHistoryService, AiTranslationService, OrganScoreService, AiReportService, OpenRouterClient (also under app/: Http/Requests, Http/Resources, Exceptions, Prompts)
 │   ├── bootstrap/app.php              Routing, middleware, exceptions

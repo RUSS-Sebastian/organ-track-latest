@@ -57,7 +57,6 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 | Organ dashboard | `pages/Home.jsx`, `components/home/` | `OrganScoreController@getLatestOrganStatus` |
 | Organ detail | `pages/EachOrgan.jsx`, `components/organ/` | `Api/OrganReportController`, `Api/OrganChartController` |
 | Symptom tracking | `pages/TrackSyms.jsx`, `components/symptoms/`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Services/SymptomReportService`, `Api/TrackController` |
-| Report Store (incomplete) | `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx` | `Api/HealthAnalysisController` |
 | Marketing / legal | `pages/LandingPage.jsx` and its section components, `pages/Terms.jsx` | — |
 
 ## 5. Feature summary
@@ -75,7 +74,7 @@ Every user record carries a `gender` (`male` / `female`). Gender determines the 
 | Symptom history: list, rename, delete | Implemented |
 | Questionnaire draft auto-save and resume | Implemented |
 | Landing page and Terms page | Implemented (static content) |
-| Date-range Report Store | **Incomplete**: see [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete) |
+| Date-range Report Store | **Removed** 2026-12-05; rebuild recorded in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
 | Legacy organ status from the `tracks` table (`GET /api/me/organs`) | **Removed** 2026-11-20 (the `tracks` table never existed in the database) |
 
 Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md).

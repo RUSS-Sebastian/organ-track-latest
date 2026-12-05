@@ -174,7 +174,7 @@ img-src 'self' data: blob: <API origin>; connect-src 'self' <API origin>;
 object-src 'none'; base-uri 'self'; form-action 'self'
 ```
 
-- `script-src 'self'` only: injected inline or third-party scripts do not run. `style-src` needs `'unsafe-inline'` because Font Awesome, react-spinners and `ReportInput.jsx` inject `<style>` tags at runtime.
+- `script-src 'self'` only: injected inline or third-party scripts do not run. `style-src` needs `'unsafe-inline'` because Font Awesome injects `<style>` tags at runtime.
 - `<API origin>` is the origin of `VITE_API_URL` **at build time**. When it is unset or empty the build uses `http://localhost:8000` (the same `||` fallback as `src/api/axios.js`), so **production builds must set `VITE_API_URL`**, or the built site cannot reach its API.
 - `frame-ancestors` cannot be set in a meta tag. Once hosting is chosen, send it as an HTTP header from the host (it needs a host header).
 - The full-page redirect to the API's `/auth/google/redirect` is a navigation, not a `connect-src` request, so the policy does not affect it.
@@ -207,7 +207,7 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 
 ### Client
 
-Public SPA routes include `/verify-email` (`pages/VerifyEmail.jsx`: pending inbox prompt, expired/invalid/failed link recovery, verified banner, and 60s-cooldown resend) and `/auth/google/done` (`pages/GoogleDone.jsx`: exchanges the code once with the tab's nonce, guarded against React StrictMode's double effect, then logs in or shows Finish sign-up). `PrivateRoute` wraps every route inside `Layout` (`/`, `/checkin`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/report`, `/ReportInput`, `/report-details`, `/thanks/...`). With no token it shows an alert ("You are not logged in…") and redirects to `/login`. It does **not** validate the token.
+Public SPA routes include `/verify-email` (`pages/VerifyEmail.jsx`: pending inbox prompt, expired/invalid/failed link recovery, verified banner, and 60s-cooldown resend) and `/auth/google/done` (`pages/GoogleDone.jsx`: exchanges the code once with the tab's nonce, guarded against React StrictMode's double effect, then logs in or shows Finish sign-up). `PrivateRoute` wraps every route inside `Layout` (`/`, `/checkin`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/thanks/...`). With no token it shows an alert ("You are not logged in…") and redirects to `/login`. It does **not** validate the token.
 
 ## 7. Authorization (ownership)
 
@@ -245,7 +245,7 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 | 4 | ✅ Resolved 2026-11-22: a password change revokes all other tokens, a login keeps only the 5 newest and deletes expired ones, and expired tokens are pruned daily | A token stolen earlier can still live up to 7 days while it is among the 5 newest | `AuthTokenService`, `routes/console.php` |
 | 5 | `APP_DEBUG=true` locally (`AuthController` profile/image handlers updated 2026-11-26 to log and return generic 500 errors instead of `$e->getMessage()`) | Internal details leak if `APP_DEBUG=true` reaches production | `.env` |
 | 6 | Missing JSON `Accept` header on unauthenticated requests → 500 instead of 401 | Confusing errors for non-browser clients | Laravel default `Authenticate` redirect to an undefined `login` route |
-| 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `SymptomReportService`, `HealthAnalysisController` |
+| 7 | Health data and AI prompts are sent to a third-party AI provider (OpenRouter) | Privacy/consent implications for health information | `AiReportService`, `SymptomReportService` |
 | 8 | ✅ Resolved 2026-11-20: the key is read with `config('services.openrouter.api_key')` | — | `OpenRouterClient` |
 | 9 | ✅ Resolved 2026-11-20: minimum 8 characters at registration and on profile update (matching the frontend forms) | — | `AuthController` |
 | 10 | Dev token #1 has no expiry and abilities `["*"]` | Valid forever if leaked; delete the row | `personal_access_tokens` (dev data) |

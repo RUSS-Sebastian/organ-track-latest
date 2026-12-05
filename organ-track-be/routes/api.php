@@ -12,7 +12,6 @@ use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\OrganScoreController;
 use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
-use App\Http\Controllers\Api\HealthAnalysisController;
 use App\Http\Controllers\Api\AiTranslationController;
 use App\Http\Controllers\Api\HealthProfileController;
 use App\Support\HealthProfileSchema;
@@ -62,7 +61,6 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     // Burmese copy of an AI report's text, made on first request (each call may use the AI).
     Route::post('/organ-report-specific/{organId}/translate', [AiTranslationController::class, 'organReport'])->middleware('throttle:20,1');
     Route::post('/ai-report/{report}/translate', [AiTranslationController::class, 'symptomReport'])->middleware('throttle:20,1');
-    Route::post('/health-report/generate', [HealthAnalysisController::class, 'generatePrompt']);
 
     // The caller's own optional health profile (no id in any route). Own throttle bucket
     // because the form autosaves about once a second.
