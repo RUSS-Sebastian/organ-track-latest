@@ -78,7 +78,6 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Health profile | PUT | [`/health-profile/consent`](#10-health-profile) | Bearer |
 | Health profile | DELETE | [`/health-profile`](#10-health-profile) | Bearer |
 | Health profile | POST | [`/health-profile/reminder/dismiss`](#10-health-profile) | Bearer |
-| Health analysis | POST | [`/health-report/generate`](#post-health-reportgenerate-incomplete) (incomplete) | Bearer |
 | Diagnostics | GET | [`/test`](#get-test) | Public |
 
 Non-API routes: `GET /` (Laravel welcome page, `routes/web.php`), `GET /up` (health check), the email verification link `GET /auth/email/verify/{id}/{hash}` (`routes/web.php`, see [below](#email-verification-browser-route)), and the two browser redirects of Google sign-in, `GET /auth/google/redirect` and `GET /auth/google/callback` (`routes/web.php`, see [below](#google-sign-in-browser-routes)).
@@ -553,18 +552,9 @@ Both GET endpoints below include `"translations": {"mm": {...} | null}`: the sav
 
 ---
 
-## 9. Health analysis
+## 9. Health analysis (removed)
 
-### POST `/health-report/generate` (incomplete)
-
-`HealthAnalysisController@generatePrompt`. **Not functional**; see [FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete).
-
-| Body field | Rules |
-|---|---|
-| `start_date` | required, date |
-| `end_date` | required, date, `after_or_equal:start_date` |
-
-Responses visible in the code: **422** validation; **500** `{"success":false,"message":"Failed to generate AI report."}`. On AI success the method returns nothing, so the client receives an empty **200**. Other failures are likely before that point (see the linked section).
+`POST /health-report/generate` was removed on 2026-12-05 together with the incomplete Report Store. The rebuild plan is in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 
 ---
 

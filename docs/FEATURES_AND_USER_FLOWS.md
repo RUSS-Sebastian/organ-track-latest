@@ -26,7 +26,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 6. [Daily habit check-in](#6-daily-habit-check-in--implemented-with-known-gaps)
 7. [Home organ dashboard](#7-home-organ-dashboard--implemented)
 8. [Organ detail and score charts](#8-organ-detail-and-score-charts--implemented)
-9. [Report Store (date-range analysis)](#9-report-store-date-range-health-analysis--incomplete)
+9. [Report Store (removed, future work)](#9-report-store-date-range-health-analysis--removed-2026-12-05)
 10. [Symptom tracking](#10-symptom-tracking--implemented)
 11. [Symptom history (tracks)](#11-symptom-history-tracks--implemented)
 12. [Questionnaire drafts](#12-questionnaire-drafts--implemented)
@@ -351,25 +351,13 @@ Steps (since 2026-11-20):
 
 ---
 
-## 9. Report Store (date-range health analysis) ❌ Incomplete
+## 9. Report Store (date-range health analysis) 🚫 Removed 2026-12-05
+
+**Status:** removed. The UI was never reachable (the nav tab was hidden while it was unfinished) and the backend was not functional. The full record, the defects that caused the removal and the rebuild plan are in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 
 **Intended purpose:** summarize a date range of daily reports into an overall score, per-organ statistics, habit streaks and recommendations.
 
-| Piece | Location | State |
-|---|---|---|
-| List of saved reports | `pages/Report.jsx` → `components/TrackReport.jsx` | **Mock data.** It simulates 47 reports with a delay; rename/delete only change local state |
-| Date selection and generate | `pages/ReportInput.jsx` (`/ReportInput`) | Calls `POST /api/health-report/generate` with `start_date`/`end_date` formatted `M/D/YYYY`. Shows success only if `response.data.success` is true |
-| Report detail | `pages/ReportDetails.jsx` (`/report-details`) | **Hard-coded** sample data |
-| Backend | `Api/HealthAnalysisController::generatePrompt` | Builds a prompt and calls the AI, but **returns no response on success** |
-| Persistence | `Models/HealthRangeReport` → table `health_range_reports` | **Table does not exist** in migrations or in the development DB; the model is unused |
-| Navigation | — | No navigation item links to `/report`. A comment in `components/app/navItems.js` records that the Report Store tab is hidden on purpose |
-
-**Defects visible in the code** (inferred by reading; the endpoint was not executed because it calls a paid external API):
-
-- `orderBy('report.report_date')` references a relation that is not joined, which is likely a SQL error.
-- `$item->report->report_date->toDateString()` assumes a date cast, but `HealthReport` has no casts, so `report_date` is a string.
-- The AI parser requires an `organs` key, which the prompt does not request.
-- No `return` after a successful AI call, so the client receives an empty `200` and treats it as failure.
+**Removed pieces:** `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx`, `Api/HealthAnalysisController`, `Prompts/HealthRangeAnalysisPrompt`, `Models/HealthRangeReport`, and `POST /api/health-report/generate`. Nothing else used them, so no working feature is affected.
 
 ---
 

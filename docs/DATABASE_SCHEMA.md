@@ -44,7 +44,7 @@
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
 | `migrations` | Laravel migration log | framework | ✅ | — | 15 |
 | `tracks` | Legacy symptom tracking (invalid) | ❌ removed 2026-11-20 | ❌ **absent** | — (removed) | — |
-| `health_range_reports` | Date-range reports (planned) | ❌ | ❌ **absent** | `HealthRangeReport` | — |
+| `health_range_reports` | Date-range reports (removed 2026-12-05; future work) | ❌ | ❌ **absent** | — (removed) | — |
 
 There is no `sessions` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
 
@@ -330,7 +330,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | Table | Referenced by | State |
 |---|---|---|
 | `tracks` | Nothing (since 2026-11-20) | Declared invalid by the owner. Its migration, the `Track` model, `TrackFactory` and `GET /me/organs` were removed on 2026-11-20 |
-| `health_range_reports` | `HealthRangeReport` model (`user_id`, `start_date`, `end_date`, `overall_score`, `ai_report`) | No migration, no table, model unused |
+| `health_range_reports` | Nothing (since 2026-12-05) | No migration, no table; the unused model was removed with the Report Store (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
 
 ---
 
@@ -359,7 +359,7 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 | Object | Issue |
 |---|---|
 | `AiReport` `organ_name` | `submitAndGenerateReport` passes `organ_name`, but it is neither fillable nor a column, so it is silently discarded |
-| `HealthReport` casts | No casts; `report_date` is a string in PHP (affects `HealthAnalysisController`) |
+| `HealthReport` casts | No casts; `report_date` is a string in PHP |
 | Tests | `phpunit.xml` uses SQLite. `migrate --seed` succeeds on in-memory SQLite (checked 2026-11-20), but SQLite does not enforce every MariaDB behaviour (e.g. enum values, JSON `CHECK`) |
 
 ---

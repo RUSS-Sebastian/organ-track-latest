@@ -221,13 +221,9 @@ Deep-dive view for a single organ with score ring, summary, habits, conditions, 
   - `GET /organ-report-specific/:organId?date=`
   - `GET /organ-chart/:organId?range=week|month|year`
 
-### 5.6 Report Store (Partial)
+### 5.6 Report Store (Removed 2026-12-05)
 
-Date-range health analysis reports. The backend generates AI output, but persistence and the results UI are incomplete.
-
-- **Routes:** `/report`, `/ReportInput`, `/report-details`
-- **API:** `POST /health-report/generate`
-- **Status:** `TrackReport.jsx` and `ReportDetails.jsx` use mock data
+The incomplete date-range analysis was removed. The routes, endpoint, prompt and unused model no longer exist. The rebuild plan is in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 
 ### 5.7 Navigation
 
@@ -347,7 +343,7 @@ Base path: `/api`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/health-report/generate` | Date-range aggregated AI analysis |
+| `POST` | `/health-report/generate` | Removed 2026-12-05 (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
 
 ---
 
@@ -402,7 +398,7 @@ These tables/columns are used by application code but lack checked-in migrations
 | `health_reports` | `HealthReport` model, daily check-in flow |
 | `health_report_organs` | `HealthReportOrgan` model |
 | `organ_score_histories` | `OrganScoreHistory`, charts, home dashboard |
-| `health_range_reports` | `HealthRangeReport` model |
+| `health_range_reports` | Removed 2026-12-05 (table never existed; see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
 | `user_answers.ai_report_id` | Links answers to symptom reports |
 | `ai_reports.report_name`, `organ_name` | Track history display |
 | `users.language_preference` | Bilingual UI |
@@ -522,7 +518,7 @@ All production AI calls are made **server-side** through the OpenRouter API.
 |----------|-------|-------------------|
 | Daily organ health report | `stepfun/step-3.5-flash:free` | `AnswerController::generateDailyHealthReportAI` |
 | Symptom track report | `openrouter/owl-alpha` | `AnswerController::callOpenRouter` |
-| Date-range health analysis | `stepfun/step-3.5-flash:free` | `HealthAnalysisController::generateHealthReportAI` |
+| Date-range health analysis | — | Removed 2026-12-05 (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
 
 ### Configuration
 
@@ -649,7 +645,7 @@ npm run dev      # http://localhost:5173
 |-------|--------|----------|
 | **Schema drift** | Fresh migrations won't create all tables/columns the app expects | Models vs `database/migrations/` |
 | **Dual tracking systems** | Legacy `tracks` table coexists with `ai_reports` + `organ_score_histories` | `MeController` vs `TrackController` |
-| **Report Store incomplete** | AI generates output but results UI uses mock data | `HealthAnalysisController`, `TrackReport.jsx` |
+| **Report Store removed** | Incomplete code deleted 2026-12-05; rebuild plan recorded | [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
 | **Hardcoded API URLs** | Some components bypass the shared Axios instance | `TrackHistory.jsx` |
 | **Hardcoded API key** | OpenRouter key exposed in browser (dev test page) | `AiTest.jsx` |
 | **No RBAC** | All users have identical API access | `routes/api.php` |

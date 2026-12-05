@@ -219,10 +219,10 @@ Older notes referenced as evidence:
 
 | | |
 |---|---|
-| **Decision** | The date-range Report Store screens were built with hard-coded/simulated data while the backend endpoint is unfinished |
+| **Decision** | The date-range Report Store screens were built with hard-coded/simulated data while the backend endpoint was unfinished |
 | **Reasoning** | ❓ Unknown |
-| **Consequences** | The feature is not usable; the `HealthRangeReport` model has no table. See [FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--incomplete) |
-| **Evidence** | `components/TrackReport.jsx`, `pages/ReportDetails.jsx`, `HealthAnalysisController.php` |
+| **Consequences** | **Removed 2026-12-05.** The mock UI, endpoint, prompt and unused model were deleted; the rebuild plan (30-day doctor summary) is in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
+| **Evidence** | Formerly `components/TrackReport.jsx`, `pages/ReportDetails.jsx`, `HealthAnalysisController.php` (deleted) |
 
 ---
 
@@ -233,5 +233,5 @@ Older notes referenced as evidence:
 3. ~~Should the backend enforce the ±2 daily score limit (TD-10)?~~ Enforced since 2026-11-20 with the owner's approval. Why ±2 was chosen is still undocumented.
 4. ~~Should the XAMPP schema be turned into migrations and seeders (TD-16)?~~ Done 2026-11-20.
 5. ~~Should the legacy `tracks` code be removed (TD-17)?~~ Done 2026-11-20.
-6. What is the intended design and timeline for the Report Store (TD-18)?
+6. ~~What is the intended design and timeline for the Report Store (TD-18)?~~ Resolved 2026-12-05: the incomplete code was removed and the rebuild plan is recorded in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 7. ~~Should changing the password require the **current** password?~~ Resolved 2026-11-26: password updates moved to `PUT /api/profile/password`, which requires `current_password`, enforces complexity rules and `different:current_password`, rate-limits attempts (`5/min` per user), and revokes other tokens; `PUT /api/profile` now prohibits `password`.
