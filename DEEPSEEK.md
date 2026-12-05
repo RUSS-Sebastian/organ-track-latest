@@ -1,8 +1,11 @@
 # DEEPSEEK.md — work record
 
 Date: 2026-12-05
-Branch: `deepseek-fixes` (created from `develop`)
-Commit: `eaebcc7` — `chore(deps): update dependencies with published security advisories`
+Branch: `deepseek-fixes` (created from `develop`, merged into `develop` with `--no-ff`)
+Commits:
+- `eaebcc7` — `chore(deps): update dependencies with published security advisories`
+- `042279d` — `docs: add DEEPSEEK.md work record`
+- `7d47dd5` — `fix(auth): reject CR/LF/NUL in email addresses`
 
 This file records the security review and the dependency fixes done in this session. It separates
 what was **implemented and verified** from what is still **analysis / recommendation**.
@@ -265,6 +268,7 @@ cd organ-track-be
 composer update --no-interaction --prefer-dist
 composer audit
 composer validate --no-check-publish
+php artisan test --filter=EmailHeaderInjectionTest
 php artisan test
 
 # Frontend
