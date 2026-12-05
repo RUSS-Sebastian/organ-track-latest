@@ -61,21 +61,21 @@ Since 2026-11-20 all AI settings are read with `config()`, so they keep working 
 
 ## 2. Technology stack (verified versions)
 
-Versions come from `composer.lock`, installed `node_modules`, and local tool output on 2026-11-20.
+Versions come from `composer.lock`, installed `node_modules`, and local tool output on 2026-12-05.
 
 ### Backend (`organ-track-be`)
 
 | Component | Constraint (`composer.json`) | Installed |
 |---|---|---|
-| PHP | `^8.2` | 8.2.12 (local CLI) |
-| laravel/framework | `^12.0` | v12.48.1 |
-| laravel/sanctum | `^4.3` | v4.3.0 |
-| laravel/tinker | `^2.10.1` | v2.11.0 |
-| guzzlehttp/guzzle (via Laravel HTTP client) | transitive | 7.10.0 |
-| phpunit/phpunit (dev) | `^11.5.3` | 11.5.49 |
-| laravel/pint (dev, code style) | `^1.24` | v1.27.0 |
-| laravel/pail (dev, log tailing) | `^1.2.2` | v1.2.4 |
-| laravel/sail (dev, Docker helper) | `^1.41` | v1.52.0 (installed; no `docker-compose.yml` in repo) |
+| PHP | `^8.2` | 8.3.37 (local CLI) |
+| laravel/framework | `^12.0` | v12.75.0 |
+| laravel/sanctum | `^4.3` | v4.5.0 |
+| laravel/tinker | `^2.10.1` | v2.11.1 |
+| guzzlehttp/guzzle (via Laravel HTTP client) | transitive | 7.17.2 |
+| phpunit/phpunit (dev) | `^11.5.3` | 11.5.58 |
+| laravel/pint (dev, code style) | `^1.24` | v1.32.3 |
+| laravel/pail (dev, log tailing) | `^1.2.2` | v1.3.0 |
+| laravel/sail (dev, Docker helper) | `^1.41` | v1.71.0 (installed; no `docker-compose.yml` in repo) |
 | Database server (dev) | — | MariaDB 10.4.32 via the `mysql` driver |
 
 The backend also has a default Laravel `package.json` and `vite.config.js` (Tailwind 4, laravel-vite-plugin) that only serve the default `welcome` Blade page. They are not part of the product UI.
@@ -85,11 +85,11 @@ The backend also has a default Laravel `package.json` and `vite.config.js` (Tail
 | Component | Constraint (`package.json`) | Installed |
 |---|---|---|
 | react / react-dom | `^19.2.0` | 19.2.4 |
-| react-router-dom | `^7.13.0` | 7.18.2 |
-| vite | `^7.3.1` | 7.3.6 |
+| react-router-dom | `^7.18.7` | 7.18.7 |
+| vite | `^7.3.8` | 7.3.8 |
 | @vitejs/plugin-react | `^5.1.1` | 5.1.4 |
 | tailwindcss + @tailwindcss/vite | `^4.1.18` | 4.1.18 |
-| axios | `^1.13.5` | 1.18.1 |
+| axios | `^1.22.0` | 1.22.0 |
 | recharts | `^3.8.0` | 3.8.0 |
 | gsap / @gsap/react | `^3.15.0` / `^2.1.2` | 3.15.0 |
 | animejs | `^4.3.6` | 4.3.6 |

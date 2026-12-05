@@ -8,7 +8,7 @@
 
 | Area | Tool | Configured in | Test files |
 |---|---|---|---|
-| Backend unit + feature | PHPUnit 11.5.49 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | 26 files in `tests/Feature/` (one is the example test) plus `tests/Unit/ExampleTest.php`. Password reset: `PasswordResetTest` (link, Burmese `lang=my`, uniform answers, Google-only notice and its language link, token consumption, session revocation, rate limit, expiry line from config). Health profile: `HealthProfileApiTest`, `HealthProfileModelTest`, `HealthProfileSummaryTest`, `HealthProfileDailyReportTest`, `HealthProfileSymptomAndStatusTest`, with fixtures `tests/fixtures/daily_prompt_no_profile.txt` and `health-profile-keys.json` |
+| Backend unit + feature | PHPUnit 11.5.58 (run via `php artisan test`) | `organ-track-be/phpunit.xml` | 26 files in `tests/Feature/` (one is the example test) plus `tests/Unit/ExampleTest.php`. Password reset: `PasswordResetTest` (link, Burmese `lang=my`, uniform answers, Google-only notice and its language link, token consumption, session revocation, rate limit, expiry line from config). Health profile: `HealthProfileApiTest`, `HealthProfileModelTest`, `HealthProfileSummaryTest`, `HealthProfileDailyReportTest`, `HealthProfileSymptomAndStatusTest`, with fixtures `tests/fixtures/daily_prompt_no_profile.txt` and `health-profile-keys.json` |
 | Backend mocking | Mockery 1.6, Laravel HTTP/queue fakes (built in) | `composer.json` (dev) | `Http::fake()` for OpenRouter, `Queue::fake()`, Socialite's `Socialite::shouldReceive` for Google |
 | Backend factories | `UserFactory` (sets `gender`) | `database/factories/` | `TrackFactory` was removed with the `tracks` code (2026-11-20) |
 | Backend seeders | `OrganSeeder`, `QuestionSeeder`, `DatabaseSeeder` | `database/seeders/` | Idempotent; JSON data in `database/seeders/data/` |
@@ -28,6 +28,7 @@
 | `CACHE_STORE` / `SESSION_DRIVER` | `array` | No persistence |
 | `MAIL_MAILER` | `array` | No mail sent |
 | `BCRYPT_ROUNDS` | `4` | Faster hashing |
+| `APP_URL` | `http://localhost` | Keeps test request URLs independent of the developer's `.env`; Laravel 12.75 resolves relative test URLs with `url()` |
 
 > Tests that use the database (`RefreshDatabase`) build the schema from migrations. Since 2026-11-20 the migrations create every table, and `migrate --seed` succeeds on in-memory SQLite (see [DATABASE_SCHEMA.md §5](DATABASE_SCHEMA.md#5-migrations-vs-live-database)). Call `$this->seed()` (or `OrganSeeder` / `QuestionSeeder`) in tests that need organs or questions. SQLite does not enforce MariaDB enums or JSON checks.
 
