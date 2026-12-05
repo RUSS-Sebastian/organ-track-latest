@@ -6,6 +6,8 @@ Commits:
 - `eaebcc7` — `chore(deps): update dependencies with published security advisories`
 - `042279d` — `docs: add DEEPSEEK.md work record`
 - `7d47dd5` — `fix(auth): reject CR/LF/NUL in email addresses`
+- `a4b888a` — `docs: record Report Store removal and rebuild plan`
+- `b20193f` — `chore: remove incomplete Report Store code`
 
 This file records the security review and the dependency fixes done in this session. It separates
 what was **implemented and verified** from what is still **analysis / recommendation**.
