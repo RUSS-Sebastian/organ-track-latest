@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * A warning sign or fever the user told us about, kept open and asked about each
+ * day until they say they saw a doctor (or the fever is over).
+ */
+class OpenSign extends Model
+{
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_FEVER_WATCH = 'fever_watch';
+    public const STATUS_CLINIC_SEEN = 'clinic_seen';
+    public const STATUS_RESOLVED = 'resolved';
+
+    protected $table = 'user_open_signs';
+
+    protected $fillable = ['user_id', 'sign_code', 'status', 'opened_on', 'last_asked_on', 'fever_ended_on', 'resolved_on'];
+
+    protected $casts = [
+        'opened_on' => 'date',
+        'last_asked_on' => 'date',
+        'fever_ended_on' => 'date',
+        'resolved_on' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeOpen(Builder $query): Builder
+    {
+        return $query->whereIn('status', [self::STATUS_ACTIVE, self::STATUS_FEVER_WATCH]);
+    }
+}

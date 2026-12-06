@@ -26,6 +26,16 @@ return [
     'mood' => ['MOOD-PHQ-01', 'MOOD-GAD-01'],
 
     // Most urgent first. Texts are filled in from the bank by Task 5.
+    // Warning signs that stay open until the user says they saw a doctor, and the fever watch.
+    'open_signs' => [
+        'fever_option' => 25,
+        'fever_code' => 'SIGN-FEVER-01',
+        'fever_questions' => ['SIGN-FEVER-01A', 'SIGN-FEVER-01B'],
+        // Days asked after the user says the fever has gone. The bank says "a few days"; 3 is the design's own cautious choice.
+        'fever_days_after' => 3,
+        'serious_levels' => ['emergency_now', 'urgent_today'],
+    ],
+
     'level_order' => [
         'emergency_now', 'urgent_today', 'within_2_days',
         'within_2_weeks', 'see_soon', 'watch',
