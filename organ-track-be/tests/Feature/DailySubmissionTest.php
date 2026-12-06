@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\GenerateDailyHealthReportJob;
 use App\Models\HealthReport;
+use App\Models\Question;
 use App\Models\QuestionOption;
 use App\Models\User;
 use App\Models\UserAnswer;
@@ -65,6 +66,37 @@ class DailySubmissionTest extends TestCase
         $this->postJson("/api/retry-report/{$reportId}")->assertOk()->assertJson(['status' => 'pending']);
 
         Queue::assertPushed(GenerateDailyHealthReportJob::class, 2);
+    }
+
+    public function test_multiple_choice_answer_saves_one_row_per_option(): void
+    {
+        $question = Question::create([
+            'category_type' => 'Daily', 'gender' => 'common', 'question_type' => 'multiple',
+            'question_text_en' => 'Which of these?', 'question_text_mm' => 'x', 'is_active' => true,
+        ]);
+        $ids = collect(['Alpha', 'Beta', 'Gamma'])->map(fn ($t) => QuestionOption::create([
+            'question_id' => $question->id, 'option_text_en' => $t, 'option_text_mm' => $t, 'score' => 0, 'is_active' => true,
+        ])->id);
+
+        $response = $this->postJson('/api/submit-daily', [
+            'answers' => [['question_id' => $question->id, 'option_ids' => [$ids[0], $ids[1]]]],
+            'timezone' => 'UTC',
+        ])->assertOk();
+
+        $this->assertEqualsCanonicalizing(
+            [$ids[0], $ids[1]],
+            UserAnswer::where('question_id', $question->id)->pluck('option_id')->all()
+        );
+        $qa = json_decode(HealthReport::findOrFail($response->json('health_report_id'))->job_params, true)['formattedQA'];
+        $this->assertStringContainsString('Alpha, Beta', $qa);
+        $this->assertStringNotContainsString('Gamma', $qa);
+    }
+
+    public function test_single_choice_answer_still_saves_one_row(): void
+    {
+        $this->postJson('/api/submit-daily', $this->payload())->assertOk();
+
+        $this->assertSame(1, UserAnswer::where('user_id', $this->user->id)->where('question_id', 174)->count());
     }
 
     /** Answers to the first three daily questions (174–176). */

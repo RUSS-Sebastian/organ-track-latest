@@ -145,9 +145,12 @@ class DailyCheckInService
         $aiFormat = [];
         $answerRows = [];
 
-        // Collect IDs
+        // Every submitted option id, whether a question sends one id or several.
         $questionIds = collect($answers)->pluck('question_id');
-        $optionIds = collect($answers)->pluck('option_ids');
+        $optionIds = collect($answers)
+            ->flatMap(fn ($answer) => (array) ($answer['option_ids'] ?? []))
+            ->unique()
+            ->values();
 
         $questions = Question::whereIn('id', $questionIds)
             ->where('is_active', true)
@@ -159,21 +162,30 @@ class DailyCheckInService
 
         foreach ($answers as $answer) {
             $question = $questions[$answer['question_id']] ?? null;
-            $optionId = is_array($answer['option_ids']) ? $answer['option_ids'][0] : $answer['option_ids'];
-            $option = $options[$optionId] ?? null;
+            if (!$question) {
+                continue;
+            }
 
-            if ($question && $option) {
-                $aiFormat[] = [
-                    'question_text' => $question->question_text_en,
-                    'answer_text' => $option->option_text_en
-                ];
+            $chosen = collect((array) ($answer['option_ids'] ?? []))
+                ->map(fn ($id) => $options[$id] ?? null)
+                ->filter(fn ($option) => $option && $option->question_id === $question->id);
 
-                // Saved together with the report.
+            if ($chosen->isEmpty()) {
+                continue;
+            }
+
+            $aiFormat[] = [
+                'question_text' => $question->question_text_en,
+                'answer_text' => $chosen->pluck('option_text_en')->implode(', '),
+            ];
+
+            // Saved together with the report: one row per ticked option.
+            foreach ($chosen as $option) {
                 $answerRows[] = [
                     'user_id' => $userId,
                     'question_id' => $question->id,
                     'option_id' => $option->id,
-                    'answered_date' => $now
+                    'answered_date' => $now,
                 ];
             }
         }
