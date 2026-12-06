@@ -16,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request or queued job, so its sweep-option cache is shared but never goes stale in a long-running worker.
+        $this->app->scoped(\App\Services\OpenSignService::class);
     }
 
     /**

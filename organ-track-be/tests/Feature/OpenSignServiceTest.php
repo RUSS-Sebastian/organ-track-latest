@@ -273,4 +273,17 @@ class OpenSignServiceTest extends TestCase
         $this->assertNotSame('', $text['en']);
         $this->assertNotSame('', $text['mm']);
     }
+
+    public function test_sign_texts_for_several_signs_cost_a_fixed_number_of_queries(): void
+    {
+        $signs = collect([4, 5, 6, 7, 8])->map(fn ($n) => $this->sign("SIGN-SCREEN-01#{$n}", 'active', '2027-01-11'));
+
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        $resolved = \App\Http\Resources\OpenSignResource::collection($signs)->resolve(request());
+        $queries = count(\Illuminate\Support\Facades\DB::getQueryLog());
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+
+        $this->assertCount(5, $resolved);
+        $this->assertLessThanOrEqual(3, $queries, 'the sweep lookup must be shared between signs');
+    }
 }

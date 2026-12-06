@@ -9,7 +9,7 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { buildPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
+import { buildPayload, followUpPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -128,7 +128,9 @@ export default function DailyCheckIn() {
   const startCards = () => {
     setIndex(0);
     setNotice(null);
-    setPhase(cards.length > 0 ? "cards" : "empty");
+    // No cards due but the user answered about an open sign: go on to the warning signs list, so the answers are sent with it.
+    if (cards.length === 0 && followUpPayload(entries).length > 0) setPhase("sweep");
+    else setPhase(cards.length > 0 ? "cards" : "empty");
   };
   const afterSweep = () => (recheck ? checkOnly() : cards.length > 0 ? startCards() : submit());
   const afterStep1 = (feelsOff) => {
@@ -301,6 +303,11 @@ export default function DailyCheckIn() {
               <button type="button" className={btnSecondary} onClick={() => afterStep1(true)}>
                 {t(ciText.step1Off, lang)}
               </button>
+              {(plan.follow_ups ?? []).length > 0 && (
+                <button type="button" className={btnSecondary} onClick={() => setPhase("signs")}>
+                  {t(ciText.back, lang)}
+                </button>
+              )}
             </div>
           </section>
         )}

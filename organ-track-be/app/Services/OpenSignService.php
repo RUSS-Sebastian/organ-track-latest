@@ -20,6 +20,8 @@ class OpenSignService
 
     /** @var Collection<int, QuestionOption>|null the weekly list's options by number */
     private ?Collection $sweepOptions = null;
+    /** @var list<int>|null */
+    private ?array $sweepPrivate = null;
 
     /**
      * Open signs from the warnings a submission returned.
@@ -168,7 +170,8 @@ class OpenSignService
     public function signText(OpenSign $sign): array
     {
         $option = $this->optionFor($sign);
-        $private = Question::where('code', config('check_in.sweep_code'))->value('config')['private'] ?? [];
+        $this->sweepPrivate ??= Question::where('code', config('check_in.sweep_code'))->value('config')['private'] ?? [];
+        $private = $this->sweepPrivate;
 
         return [
             'en' => $option?->option_text_en ?? 'A warning sign you told us about',
