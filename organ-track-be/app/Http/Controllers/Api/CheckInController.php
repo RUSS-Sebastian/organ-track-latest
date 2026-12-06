@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CheckInCardResource;
+use App\Http\Resources\OpenSignResource;
 use App\Exceptions\InvalidAnswer;
 use App\Models\HealthReport;
 use App\Services\CheckInAnswerParser;
@@ -42,6 +43,7 @@ class CheckInController extends Controller
             'report_status' => $report?->status,
             'sweep_due' => $plan->sweepDue,
             'pregnant' => $plan->pregnant,
+            'follow_ups' => $report ? [] : OpenSignResource::collection($plan->signFollowUps)->resolve($request),
             'sweep' => CheckInCardResource::make($plan->sweep)->resolve($request),
             'questions' => $report
                 ? []

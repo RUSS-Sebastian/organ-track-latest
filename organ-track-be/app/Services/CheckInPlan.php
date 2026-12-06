@@ -19,6 +19,8 @@ final class CheckInPlan
         public readonly Question $sweep,
         public readonly Collection $questions,
         public readonly bool $pregnant = false,
+        /** @var Collection<int, \App\Models\OpenSign> serious signs to ask about today */
+        public readonly Collection $signFollowUps = new Collection(),
     ) {
     }
 }

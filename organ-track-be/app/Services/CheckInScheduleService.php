@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CheckInScheduleService
 {
+    public function __construct(private OpenSignService $openSigns)
+    {
+    }
+
     public function planFor(User $user, CarbonImmutable $today): CheckInPlan
     {
         $today = $today->startOfDay();
@@ -78,6 +82,13 @@ class CheckInScheduleService
 
         $cards = $picked->concat($others)->take((int) config('check_in.max_cards'))->values();
 
+        // Open signs come first and never count toward the cap.
+        $due = $this->openSigns->dueFor($user, $today);
+        if ($due['fever']) {
+            $fever = collect(config('check_in.open_signs.fever_questions'))->map(fn ($code) => $questions->get($code))->filter();
+            $cards = $fever->concat($cards)->values();
+        }
+
         foreach ($cards as $card) {
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
@@ -87,7 +98,7 @@ class CheckInScheduleService
 
         $pregnant = in_array(1, $latest['GATE-PREG-01']['options'] ?? [], true);
 
-        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant);
+        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs']);
     }
 
     /**

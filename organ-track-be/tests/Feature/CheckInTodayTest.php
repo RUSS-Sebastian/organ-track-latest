@@ -140,4 +140,34 @@ class CheckInTodayTest extends TestCase
 
         $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('report_status', 'pending');
     }
+
+    public function test_follow_ups_have_no_levels(): void
+    {
+        Sanctum::actingAs($this->user);
+        \App\Models\OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#14', 'status' => 'active', 'opened_on' => '2027-01-05', 'last_asked_on' => '2027-01-10']);
+        $text = Question::where('code', 'SIGN-SCREEN-01')->first()->options()->where('option_no', 14)->value('option_text_en');
+
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $follow = $response->json('follow_ups.0');
+        $this->assertSame(['id', 'sign_code', 'sign_en', 'sign_mm', 'sensitive'], array_keys($follow));
+        $this->assertSame($text, $follow['sign_en']);
+        $this->assertStringNotContainsString('urgent_today', json_encode($response->json('follow_ups')));
+    }
+
+    public function test_no_follow_ups_after_todays_report(): void
+    {
+        Sanctum::actingAs($this->user);
+        \App\Models\OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#14', 'status' => 'active', 'opened_on' => '2027-01-05', 'last_asked_on' => '2027-01-10']);
+        HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'pending', 'job_params' => '{}']);
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('follow_ups', []);
+    }
+
+    public function test_follow_ups_is_always_present(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('follow_ups', []);
+    }
 }

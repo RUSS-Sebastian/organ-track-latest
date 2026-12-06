@@ -231,6 +231,44 @@ class CheckInScheduleServiceTest extends TestCase
         $this->simulate('seven', fn (int $d) => true, maxSweepGap: 7);
     }
 
+    private function openSign(User $user, string $code, string $status, string $lastAsked): void
+    {
+        \App\Models\OpenSign::create(['user_id' => $user->id, 'sign_code' => $code, 'status' => $status, 'opened_on' => '2027-01-01', 'last_asked_on' => $lastAsked]);
+    }
+
+    public function test_fever_cards_come_first_and_outside_the_cap(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+        $this->openSign($user, 'SIGN-FEVER-01', 'fever_watch', '2027-01-10');
+
+        $codes = $this->codes($user);
+
+        $this->assertSame(['SIGN-FEVER-01A', 'SIGN-FEVER-01B'], array_slice($codes, 0, 2));
+        $this->assertCount(14, $codes, 'the normal 12 cards plus the two fever cards');
+        $this->assertSame('SIGN-SCREEN-01', $this->service->planFor($user, $this->today)->sweep->code);
+    }
+
+    public function test_fever_cards_never_in_the_normal_list(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+
+        for ($d = 0; $d < 30; $d++) {
+            $codes = $this->codes($user, $this->today->addDays($d));
+            $this->assertNotContains('SIGN-FEVER-01A', $codes);
+            $this->assertNotContains('SIGN-FEVER-01B', $codes);
+        }
+    }
+
+    public function test_sign_follow_ups_are_listed(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+        $this->openSign($user, 'SIGN-SCREEN-01#14', 'active', '2027-01-10');
+
+        $plan = $this->service->planFor($user, $this->today);
+
+        $this->assertSame(['SIGN-SCREEN-01#14'], $plan->signFollowUps->pluck('sign_code')->all());
+    }
+
     private function activateMood(): void
     {
         Question::whereIn('code', config('check_in.mood'))->update([
