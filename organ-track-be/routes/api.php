@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OrganController;
 use App\Http\Controllers\Api\TrackController;
 use App\Http\Controllers\Api\AnswerController;
+use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\OrganScoreController;
 use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
@@ -43,6 +44,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/organs', [OrganController::class, 'index']);
     Route::get('/organs/{id}', [OrganController::class, 'showOrganQuestions']);
     Route::get('/daily-questions', [OrganController::class, 'showDailyQuestions']);
+    Route::get('/check-in/today', [CheckInController::class, 'today']);
 
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);

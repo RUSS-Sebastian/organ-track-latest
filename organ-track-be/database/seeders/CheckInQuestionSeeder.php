@@ -33,7 +33,7 @@ class CheckInQuestionSeeder extends Seeder
                     'question_text_mm' => $entry['burmese'],
                     'question_type' => $entry['answer_type'],
                     'is_active' => (bool) ($settings['active'] ?? false),
-                    'config' => $this->config($settings),
+                    'config' => $this->config($settings, $entry['options']),
                 ]
             );
 
@@ -58,13 +58,24 @@ class CheckInQuestionSeeder extends Seeder
     }
 
     /** The settings the app reads at run time. */
-    private function config(array $settings): ?array
+    private function config(array $settings, array $options): ?array
     {
         $keys = [
             'cadence_days', 'priority', 'eligible_if', 'number', 'exclusive', 'private',
             'sensitive', 'skippable', 'option_gender', 'option_requires', 'note',
         ];
         $config = array_intersect_key($settings, array_flip($keys));
+
+        // Body-area group of each option (the warning-signs screen lists them by area).
+        $areas = [];
+        foreach ($options as $option) {
+            if (isset($option['area'])) {
+                $areas[(string) $option['option_no']] = $option['area'];
+            }
+        }
+        if ($areas !== []) {
+            $config['option_areas'] = $areas;
+        }
 
         return $config === [] ? null : $config;
     }

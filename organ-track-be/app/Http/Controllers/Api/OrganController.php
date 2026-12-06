@@ -65,7 +65,9 @@ class OrganController extends Controller
 public function showDailyQuestions(Request $request)
 {
     // Only the questions that apply to this user's gender.
+    // Legacy questions only: the coded check-in questions come from /check-in/today.
     $questions = Question::where('category_type', 'Daily')
+        ->whereNull('code')
         ->where('is_active', true)
         ->forGender($request->user()->gender)
         ->select([

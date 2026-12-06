@@ -1,0 +1,108 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\HealthReport;
+use App\Models\User;
+use Database\Seeders\CheckInQuestionSeeder;
+use Database\Seeders\OrganSeeder;
+use Database\Seeders\QuestionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class CheckInTodayTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([OrganSeeder::class, QuestionSeeder::class, CheckInQuestionSeeder::class]);
+        $this->user = User::factory()->create(['gender' => 'female']);
+    }
+
+    public function test_requires_authentication(): void
+    {
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertUnauthorized();
+    }
+
+    public function test_missing_or_invalid_today_returns_400(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->getJson('/api/check-in/today')->assertStatus(400);
+        $this->getJson('/api/check-in/today?today=tomorrow')->assertStatus(400);
+        $this->getJson('/api/check-in/today?today=2027-02-30')->assertStatus(400);
+    }
+
+    public function test_returns_cards_with_expected_shape_and_no_warning_levels(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $response->assertJsonStructure([
+            'date', 'already_submitted', 'health_report_id', 'sweep_due',
+            'sweep' => ['id', 'code', 'type', 'text_en', 'text_mm', 'sensitive', 'skippable', 'number', 'exclusive', 'private', 'options' => [['id', 'option_no', 'text_en', 'text_mm', 'area']]],
+            'questions' => [['id', 'code', 'type', 'text_en', 'text_mm', 'sensitive', 'number', 'options']],
+        ]);
+        $this->assertFalse($response->json('already_submitted'));
+        $this->assertTrue($response->json('sweep_due'));
+        $this->assertSame('GATE-PREG-01', $response->json('questions.0.code'));
+        $this->assertCount(12, $response->json('questions'));
+        $this->assertStringNotContainsString('warning_level', $response->getContent());
+        $this->assertStringNotContainsString('meaning', $response->getContent());
+    }
+
+    public function test_number_question_carries_its_range(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $cards = collect($this->getJson('/api/check-in/today?today=2027-01-11')->json('questions'))->keyBy('code');
+
+        $this->assertSame('number', $cards['ACT-SLEEP-01']['type']);
+        $this->assertSame(['unit' => 'hours', 'min' => 0, 'max' => 14, 'step' => 0.5], $cards['ACT-SLEEP-01']['number']);
+        $this->assertSame([], $cards['ACT-SLEEP-01']['options']);
+    }
+
+    public function test_already_submitted_returns_empty_list_and_report_id(): void
+    {
+        Sanctum::actingAs($this->user);
+        $report = HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'completed']);
+
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $this->assertTrue($response->json('already_submitted'));
+        $this->assertSame($report->id, $response->json('health_report_id'));
+        $this->assertSame([], $response->json('questions'));
+    }
+
+    public function test_sweep_present_even_when_not_due(): void
+    {
+        Sanctum::actingAs($this->user);
+        $report = HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'completed']);
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertJsonPath('sweep.code', 'SIGN-SCREEN-01');
+    }
+
+    public function test_daily_check_is_not_answered_when_no_legacy_questions_are_active_and_no_report(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->getJson('/api/daily-check?today=2027-01-11')->assertOk()->assertJsonPath('answered_today', false);
+
+        HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'pending']);
+
+        $this->getJson('/api/daily-check?today=2027-01-11')->assertJsonPath('answered_today', true);
+    }
+
+    public function test_legacy_daily_questions_endpoint_returns_no_coded_questions(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->getJson('/api/daily-questions')->assertOk()->assertJsonPath('questions', []);
+    }
+}

@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CheckInCardResource;
+use App\Models\HealthReport;
+use App\Services\CheckInScheduleService;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+class CheckInController extends Controller
+{
+    /**
+     * Today's check-in cards for the signed-in user. `today` is the date on
+     * the user's device (YYYY-MM-DD), like /daily-check.
+     */
+    public function today(Request $request, CheckInScheduleService $schedule)
+    {
+        $validator = Validator::make($request->query(), ['today' => ['required', 'date_format:Y-m-d']]);
+        if ($validator->fails()) {
+            return response()->json(['message' => 'A valid "today" date (YYYY-MM-DD) is required'], 400);
+        }
+
+        $user = $request->user();
+        $today = CarbonImmutable::createFromFormat('Y-m-d', $request->query('today'))->startOfDay();
+
+        $plan = $schedule->planFor($user, $today);
+
+        // One report a day: once it exists there is nothing left to ask.
+        $report = HealthReport::where('user_id', $user->id)
+            ->where('report_date', $today->toDateString())
+            ->first();
+
+        return response()->json([
+            'date' => $today->toDateString(),
+            'already_submitted' => $report !== null,
+            'health_report_id' => $report?->id,
+            'sweep_due' => $plan->sweepDue,
+            'sweep' => CheckInCardResource::make($plan->sweep)->resolve($request),
+            'questions' => $report
+                ? []
+                : $plan->questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+        ]);
+    }
+}

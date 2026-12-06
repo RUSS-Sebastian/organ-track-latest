@@ -133,6 +133,7 @@ class AnswerController extends Controller
 
         // Active Daily questions that apply to this user's gender
         $applicableIds = Question::where('category_type', 'Daily')
+            ->whereNull('code') // legacy questions; the coded check-in is judged by its report
             ->where('is_active', true) // tinyint 1
             ->forGender($request->user()->gender)
             ->pluck('id');
@@ -151,7 +152,7 @@ class AnswerController extends Controller
             ->where('report_date', $today)
             ->exists();
 
-        $answeredToday = $hasReportToday || $todayAnswersCount >= $totalDailyQuestions;
+        $answeredToday = $hasReportToday || ($totalDailyQuestions > 0 && $todayAnswersCount >= $totalDailyQuestions);
 
         return response()->json([
             'answered_today' => $answeredToday,
