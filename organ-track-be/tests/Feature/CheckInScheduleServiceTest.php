@@ -274,7 +274,7 @@ class CheckInScheduleServiceTest extends TestCase
         }
 
         $expected = Question::whereNotNull('code')->where('is_active', true)->whereIn('gender', ['common', $gender])
-            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && $q->code !== 'SIGN-SCREEN-01' && ! array_key_exists($q->code, $gates))->pluck('code')->all();
+            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && empty($q->config['follow_up_only']) && $q->code !== 'SIGN-SCREEN-01' && ! array_key_exists($q->code, $gates))->pluck('code')->all();
         $this->assertSame([], array_values(array_diff($expected, array_keys($asked))), "$label: never asked");
 
         $this->assertNotEmpty($moodDays, "$label: mood never asked");
