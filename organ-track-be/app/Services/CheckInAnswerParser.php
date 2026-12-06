@@ -42,7 +42,9 @@ class CheckInAnswerParser
                 continue;
             }
 
-            if (($answer['status'] ?? null) === 'unknown') {
+            // "Not sure" never hides a warning sign the user did tick on the same question.
+            $ticked = $question->question_type === 'number' ? collect() : $this->chosenOptions($question, (array) ($answer['option_ids'] ?? []));
+            if (($answer['status'] ?? null) === 'unknown' && ! $ticked->contains(fn ($option) => $option->warning_level)) {
                 $rows[] = $this->row($userId, $question, $now, null, null, 'unknown');
                 $qa[] = $this->pair($question, self::NOT_SURE);
 
@@ -58,7 +60,7 @@ class CheckInAnswerParser
                 continue;
             }
 
-            $chosen = $this->chosenOptions($question, (array) ($answer['option_ids'] ?? []));
+            $chosen = $ticked;
             if ($chosen->isEmpty()) {
                 continue;
             }
@@ -86,7 +88,12 @@ class CheckInAnswerParser
         $exclusive = $question->config['exclusive'] ?? [];
         $only = $chosen->first(fn ($option) => in_array($option->option_no, $exclusive, true));
 
-        return $only ? collect([$only]) : $chosen;
+        $chosen = $only ? collect([$only]) : $chosen;
+
+        // Options the bank says "store nothing" (the private panel's "prefer not to answer") are not answers.
+        $noStore = $question->config['no_store'] ?? [];
+
+        return $chosen->reject(fn ($option) => in_array($option->option_no, $noStore, true))->values();
     }
 
     private function number(Question $question, mixed $raw): string

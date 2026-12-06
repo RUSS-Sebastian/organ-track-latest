@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\HealthReport;
+use App\Models\Question;
 use App\Models\User;
+use App\Models\UserAnswer;
 use Database\Seeders\CheckInQuestionSeeder;
 use Database\Seeders\OrganSeeder;
 use Database\Seeders\QuestionSeeder;
@@ -104,5 +106,20 @@ class CheckInTodayTest extends TestCase
         Sanctum::actingAs($this->user);
 
         $this->getJson('/api/daily-questions')->assertOk()->assertJsonPath('questions', []);
+    }
+
+    public function test_today_tells_whether_the_latest_pregnancy_answer_is_yes(): void
+    {
+        Sanctum::actingAs($this->user);
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('pregnant', false);
+
+        $q = Question::where('code', 'GATE-PREG-01')->firstOrFail();
+        UserAnswer::create([
+            'user_id' => $this->user->id, 'question_id' => $q->id,
+            'option_id' => $q->options()->where('option_no', 1)->value('id'),
+            'answer_status' => 'answered', 'answered_date' => '2027-01-05 10:00:00',
+        ]);
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('pregnant', true);
     }
 }

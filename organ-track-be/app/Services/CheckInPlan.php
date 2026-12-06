@@ -18,6 +18,7 @@ final class CheckInPlan
         public readonly bool $sweepDue,
         public readonly Question $sweep,
         public readonly Collection $questions,
+        public readonly bool $pregnant = false,
     ) {
     }
 }

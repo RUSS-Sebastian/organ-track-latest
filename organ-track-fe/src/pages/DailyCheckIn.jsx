@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, Loader2, Send } from "lucide-react";
 import axios from "../api/axios";
@@ -6,7 +6,7 @@ import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
-import { ChoiceCard, NumberCard, SweepFlow } from "../components/checkin/CheckInCards";
+import { ChoiceCard, NumberCard, PregnancyNotice, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { buildPayload, isAnswered, sweepSummary } from "../components/checkin/checkinLogic";
@@ -41,6 +41,17 @@ function clearDraft(key) {
   }
 }
 
+// The progress card on Home follows this report. Storage can be blocked, and a failure here
+// must never look like a failed save (the answers and warnings are already sent).
+function rememberReport(id) {
+  try {
+    if (id) localStorage.setItem("pendingReportId", id);
+    window.dispatchEvent(new Event("pendingReportChanged"));
+  } catch {
+    // ignore
+  }
+}
+
 const handled = (card, entry) => isAnswered(card, entry) || Boolean(entry?.skipped);
 
 /**
@@ -61,6 +72,8 @@ export default function DailyCheckIn() {
   const [submitting, setSubmitting] = useState(false);
   const [warnings, setWarnings] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
+  const [recheck, setRecheck] = useState(false);
+  const sending = useRef(false);
 
   const today = localDateString();
   const key = draftKey(user?.id, today);
@@ -105,7 +118,7 @@ export default function DailyCheckIn() {
     setNotice(null);
     setPhase(cards.length > 0 ? "cards" : "empty");
   };
-  const afterSweep = () => (cards.length > 0 ? startCards() : submit());
+  const afterSweep = () => (recheck ? checkOnly() : cards.length > 0 ? startCards() : submit());
   const afterStep1 = (feelsOff) => {
     if (feelsOff || plan.sweep_due) setPhase("sweep");
     else startCards();
@@ -121,28 +134,47 @@ export default function DailyCheckIn() {
     else submit();
   };
 
+  // After today's report exists: evaluate the warning signs again without saving anything.
+  const checkOnly = async () => {
+    if (sending.current) return;
+    const payload = buildPayload([sweep], entries, "UTC");
+    if (payload.answers.length === 0) {
+      setNotice("nothing");
+      return;
+    }
+    sending.current = true;
+    setSubmitting(true);
+    try {
+      const response = await axios.post("/check-in/warnings", { answers: payload.answers });
+      setWarnings(response.data.warnings ?? []);
+      setPhase("done");
+    } catch {
+      setNotice("error");
+    } finally {
+      sending.current = false;
+      setSubmitting(false);
+    }
+  };
+
   const submit = async () => {
+    if (sending.current) return;
     const payload = buildPayload([sweep, ...cards], entries, Intl.DateTimeFormat().resolvedOptions().timeZone);
     if (payload.answers.length === 0) {
       setNotice("nothing");
       return;
     }
+    sending.current = true;
     setSubmitting(true);
     try {
       const response = await axios.post("/submit-daily", payload);
-      // The progress card (ReportBubble) follows this report.
-      localStorage.setItem("pendingReportId", response.data.health_report_id);
-      window.dispatchEvent(new Event("pendingReportChanged"));
+      rememberReport(response.data.health_report_id);
       clearDraft(key);
       setWarnings(response.data.warnings ?? []);
       setPhase("done");
     } catch (err) {
       if (err.response?.status === 409) {
         const { health_report_id, status } = err.response.data ?? {};
-        if (health_report_id && status !== "completed") {
-          localStorage.setItem("pendingReportId", health_report_id);
-          window.dispatchEvent(new Event("pendingReportChanged"));
-        }
+        if (health_report_id && status !== "completed") rememberReport(health_report_id);
         clearDraft(key);
         setPhase("already");
       } else if (err.response?.status === 422) {
@@ -151,9 +183,14 @@ export default function DailyCheckIn() {
         setNotice("error");
       }
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };
+
+  const pregnancyCard = cards.find((c) => c.code === "GATE-PREG-01");
+  const pregnancyEntry = pregnancyCard ? entries[pregnancyCard.id] : undefined;
+  const pregnant = pregnancyEntry?.optionNos ? pregnancyEntry.optionNos.includes(1) : Boolean(plan?.pregnant);
 
   const goHome = (
     <button type="button" onClick={() => navigate("/")} className={btnPrimary}>
@@ -214,9 +251,17 @@ export default function DailyCheckIn() {
         )}
 
         {phase === "already" && (
-          <StatusCard icon={Info} tone="info" title={t(ciText.alreadyTitle, lang)} text={t(ciText.alreadyText, lang)}>
-            {goHome}
-          </StatusCard>
+          <>
+            <StatusCard icon={Info} tone="info" title={t(ciText.alreadyTitle, lang)} text={t(ciText.alreadyText, lang)}>
+              <div className="flex flex-wrap justify-center gap-3">
+                <button type="button" className={btnPrimary} onClick={() => { setRecheck(true); setNotice(null); setPhase("sweep"); }}>
+                  {t(ciText.checkSigns, lang)}
+                </button>
+                {goHome}
+              </div>
+            </StatusCard>
+            {pregnant && <PregnancyNotice lang={lang} />}
+          </>
         )}
 
         {phase === "step1" && (
@@ -241,9 +286,10 @@ export default function DailyCheckIn() {
               entry={entries[sweep.id]}
               onChange={(entry) => change(sweep, entry)}
               onDone={afterSweep}
-              onBack={() => setPhase("step1")}
+              onBack={() => setPhase(recheck ? "already" : "step1")}
               lang={lang}
               maskOn={maskOn}
+              busy={submitting}
             />
             {notice && !submitting && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
           </div>
@@ -295,7 +341,8 @@ export default function DailyCheckIn() {
             {warnings.length === 0 && sweepSummary(sweep, entries[sweep.id]) !== "some" && (
               <p className="rounded-2xl border border-line bg-white p-4 text-base leading-relaxed text-body">{t(ciText.warnNone, lang)}</p>
             )}
-            <StatusCard icon={CircleCheck} title={t(ciText.doneTitle, lang)} text={t(ciText.doneText, lang)}>
+            {pregnant && <PregnancyNotice lang={lang} />}
+            <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
               {goHome}
             </StatusCard>
           </div>

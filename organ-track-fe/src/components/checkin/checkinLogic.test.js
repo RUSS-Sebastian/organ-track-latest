@@ -9,6 +9,7 @@ import {
   pickText,
   sortWarnings,
   sweepSummary,
+  toggleNotSure,
   toggleOption,
   validateNumber,
 } from "./checkinLogic.js";
@@ -117,4 +118,21 @@ test("groupOptions separates areas, private panel and the none option", () => {
   assert.deepEqual(g.groups.map((x) => x.area), ["Chest and breathing", "Mouth, throat and neck"]);
   assert.deepEqual(g.privateOptions.map((o) => o.option_no), [30, 36]);
   assert.equal(g.noneOption.option_no, 37);
+});
+
+test("Not sure never deletes a ticked warning sign", () => {
+  const ticked = { optionNos: [5] };
+  const after = toggleNotSure(ticked);
+  assert.deepEqual(buildPayload([sweep], { 1: after }, "UTC").answers, [{ question_id: 1, option_ids: [11] }]);
+  assert.equal(sweepSummary(sweep, after), "some");
+});
+
+test("Not sure toggles on an empty answer and off again", () => {
+  assert.deepEqual(toggleNotSure(undefined), { unknown: true });
+  assert.equal(toggleNotSure({ unknown: true }), undefined);
+});
+
+test("a sweep with only the private-panel skip is not sent", () => {
+  assert.deepEqual(buildPayload([sweep], { 1: { optionNos: [36] } }, "UTC").answers, []);
+  assert.equal(buildPayload([sweep], { 1: { optionNos: [36, 5] } }, "UTC").answers.length, 1);
 });

@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/organs/{id}', [OrganController::class, 'showOrganQuestions']);
     Route::get('/daily-questions', [OrganController::class, 'showDailyQuestions']);
     Route::get('/check-in/today', [CheckInController::class, 'today']);
+    Route::post('/check-in/warnings', [CheckInController::class, 'warnings']);
 
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);

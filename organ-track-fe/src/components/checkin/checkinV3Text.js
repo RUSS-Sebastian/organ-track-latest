@@ -60,6 +60,11 @@ export const ciText = {
     en: "You have already sent today's check-in. Come back tomorrow.",
     mm: "ယနေ့ စစ်ဆေးမှုကို ပို့ပြီးပါပြီ။ မနက်ဖြန် ပြန်လာပါ။",
   },
+  recheckTitle: { en: "Warning signs checked", mm: "သတိပေး လက္ခဏာ စစ်ပြီးပါပြီ" },
+  recheckText: {
+    en: "Nothing was saved. If you feel very unwell, see a doctor or call for help.",
+    mm: "ဘာမျှ မသိမ်းထားပါ။ အလွန်နေမကောင်းလျှင် ဆရာဝန်နဲ့ ပြပါ သို့မဟုတ် အကူအညီ တောင်းပါ။",
+  },
   emptyTitle: { en: "Nothing more to ask today", mm: "ယနေ့ ထပ်မေးစရာ မရှိပါ" },
   emptyText: { en: "You can still check for warning signs.", mm: "သတိပေး လက္ခဏာများကို ဆက်စစ်နိုင်ပါသည်။" },
   checkSigns: { en: "Check warning signs", mm: "သတိပေး လက္ခဏာ စစ်မည်" },

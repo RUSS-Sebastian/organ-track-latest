@@ -62,7 +62,7 @@ class CheckInQuestionSeeder extends Seeder
     {
         $keys = [
             'cadence_days', 'priority', 'eligible_if', 'number', 'exclusive', 'private',
-            'sensitive', 'skippable', 'option_gender', 'option_requires', 'note',
+            'sensitive', 'skippable', 'option_gender', 'option_requires', 'no_store', 'note',
         ];
         $config = array_intersect_key($settings, array_flip($keys));
 

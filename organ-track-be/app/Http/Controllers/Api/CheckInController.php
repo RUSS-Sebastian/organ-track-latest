@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CheckInCardResource;
+use App\Exceptions\InvalidAnswer;
 use App\Models\HealthReport;
+use App\Services\CheckInAnswerParser;
 use App\Services\CheckInScheduleService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -38,10 +40,34 @@ class CheckInController extends Controller
             'already_submitted' => $report !== null,
             'health_report_id' => $report?->id,
             'sweep_due' => $plan->sweepDue,
+            'pregnant' => $plan->pregnant,
             'sweep' => CheckInCardResource::make($plan->sweep)->resolve($request),
             'questions' => $report
                 ? []
                 : $plan->questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
         ]);
+    }
+
+    /**
+     * The warnings for ticked warning signs, without saving anything. The
+     * "already done today" screen uses it so the signs stay reachable all day.
+     */
+    public function warnings(Request $request, CheckInAnswerParser $parser)
+    {
+        $data = $request->validate([
+            'answers' => ['required', 'array', 'min:1'],
+            'answers.*.question_id' => ['required', 'integer'],
+            'answers.*.option_ids' => ['nullable'],
+            'answers.*.status' => ['nullable', 'string'],
+        ]);
+
+        $user = $request->user();
+        try {
+            $parsed = $parser->parse($data['answers'], (string) $user->gender, $user->id, now()->toDateTimeString());
+        } catch (InvalidAnswer $e) {
+            return response()->json(['code' => 'invalid_answer', 'question_id' => $e->questionId], 422);
+        }
+
+        return response()->json(['warnings' => $parsed->warnings]);
     }
 }

@@ -64,6 +64,7 @@ class CheckInSeederTest extends TestCase
             }
         }
         $this->assertSame('emergency_now', $options->firstWhere('option_no', 5)->warning_level);
+        $this->assertSame('emergency_now', $options->firstWhere('option_no', 26)->warning_level, 'the option text itself says confused or fainting');
     }
 
     public function test_exclusive_option_set_on_sweep(): void

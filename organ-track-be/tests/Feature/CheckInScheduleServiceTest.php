@@ -117,7 +117,27 @@ class CheckInScheduleServiceTest extends TestCase
 
         $this->assertNotContains('SIGN-SCREEN-01', $plan->questions->pluck('code')->all());
         $this->assertSame('SIGN-SCREEN-01', $plan->sweep->code);
-        $this->assertCount(32, $plan->sweep->options, 'a man does not see the 4 women-only options, the pregnancy option or the diabetes option');
+        $this->assertCount(33, $plan->sweep->options, 'a man does not see the 4 women-only options or the pregnancy option');
+    }
+
+    public function test_new_user_sees_the_low_blood_sugar_sign_before_any_gate_is_answered(): void
+    {
+        foreach (['male', 'female'] as $gender) {
+            $numbers = $this->service->planFor(User::factory()->create(['gender' => $gender]), $this->today)->sweep->options->pluck('option_no')->all();
+            $this->assertContains(28, $numbers, $gender);
+        }
+    }
+
+    public function test_pregnant_flag_follows_the_latest_pregnancy_gate_answer(): void
+    {
+        $woman = User::factory()->create(['gender' => 'female']);
+        $this->assertFalse($this->service->planFor($woman, $this->today)->pregnant);
+
+        $this->answer($woman, 'GATE-PREG-01', $this->today->subDays(3), 1);
+        $this->assertTrue($this->service->planFor($woman, $this->today)->pregnant);
+
+        $this->answer($woman, 'GATE-PREG-01', $this->today->subDay(), 2);
+        $this->assertFalse($this->service->planFor($woman, $this->today)->pregnant);
     }
 
     public function test_sweep_options_follow_sex_and_diabetes_gate(): void

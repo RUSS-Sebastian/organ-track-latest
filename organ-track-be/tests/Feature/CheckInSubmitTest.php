@@ -6,6 +6,8 @@ use App\Jobs\GenerateDailyHealthReportJob;
 use App\Models\HealthReport;
 use App\Models\Question;
 use App\Models\User;
+use App\Services\CheckInScheduleService;
+use Carbon\CarbonImmutable;
 use App\Models\UserAnswer;
 use Database\Seeders\CheckInQuestionSeeder;
 use Database\Seeders\OrganSeeder;
@@ -161,5 +163,46 @@ class CheckInSubmitTest extends TestCase
         $this->submit([['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-05', 1)]])->assertOk();
 
         $this->assertSame(0, UserAnswer::count());
+    }
+
+    public function test_not_sure_together_with_a_ticked_warning_sign_still_returns_the_warning(): void
+    {
+        $sweep = $this->q('SIGN-SCREEN-01');
+
+        $response = $this->submit([['question_id' => $sweep->id, 'status' => 'unknown', 'option_ids' => [$this->opt('SIGN-SCREEN-01', 4)]]])->assertOk();
+
+        $this->assertSame('emergency_now', $response->json('warnings.0.level'));
+        $this->assertSame([$this->opt('SIGN-SCREEN-01', 4)], UserAnswer::where('question_id', $sweep->id)->pluck('option_id')->all());
+    }
+
+    public function test_ticking_only_prefer_not_to_answer_does_not_count_as_a_sweep(): void
+    {
+        $sweep = $this->q('SIGN-SCREEN-01');
+
+        $this->submit([
+            ['question_id' => $sweep->id, 'option_ids' => [$this->opt('SIGN-SCREEN-01', 36)]],
+            ['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 1)],
+        ])->assertOk();
+
+        $this->assertSame(0, UserAnswer::where('question_id', $sweep->id)->count());
+        $plan = app(CheckInScheduleService::class)->planFor($this->user, CarbonImmutable::now()->addDay());
+        $this->assertTrue($plan->sweepDue, 'a skipped private panel must not postpone the weekly sweep');
+    }
+
+    public function test_warnings_endpoint_returns_warnings_without_saving_anything(): void
+    {
+        $response = $this->postJson('/api/check-in/warnings', ['answers' => [
+            ['question_id' => $this->q('SIGN-SCREEN-01')->id, 'option_ids' => [$this->opt('SIGN-SCREEN-01', 5), $this->opt('SIGN-SCREEN-01', 8)]],
+        ]])->assertOk();
+
+        $this->assertSame(['emergency_now', 'within_2_weeks'], array_column($response->json('warnings'), 'level'));
+        $this->assertSame(0, UserAnswer::count());
+        $this->assertSame(0, HealthReport::count());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_warnings_endpoint_needs_answers(): void
+    {
+        $this->postJson('/api/check-in/warnings', [])->assertStatus(422);
     }
 }

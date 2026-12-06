@@ -84,7 +84,9 @@ class CheckInScheduleService
 
         $sweepDue = $this->daysSince($latest[$sweepCode]['date'] ?? null, $today) >= (int) config('check_in.sweep_cadence_days');
 
-        return new CheckInPlan($sweepDue, $sweep, $cards);
+        $pregnant = in_array(1, $latest['GATE-PREG-01']['options'] ?? [], true);
+
+        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant);
     }
 
     /**

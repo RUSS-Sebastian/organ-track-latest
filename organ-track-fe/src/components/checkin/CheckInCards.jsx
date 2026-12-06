@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
-import { groupOptions, maskedTitle, pickText, sweepSummary, toggleOption, validateNumber } from "./checkinLogic";
+import { groupOptions, maskedTitle, pickText, sweepSummary, toggleNotSure, toggleOption, validateNumber } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
 
 const optionClass = (selected) =>
@@ -41,9 +41,10 @@ function OptionRow({ card, option, selected, multiple, lang, onPick }) {
 /** "Not sure" (every card) and "Skip" (optional cards). */
 function SideButtons({ card, entry, lang, onChange }) {
   const sure = entry?.unknown;
+  const ticked = (entry?.optionNos ?? []).length > 0;
   return (
     <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" aria-pressed={Boolean(sure)} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""}`} onClick={() => onChange(sure ? undefined : { unknown: true })}>
+      <button type="button" aria-pressed={Boolean(sure)} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(toggleNotSure(entry))}>
         {t(ciText.notSure, lang)}
       </button>
       {card.skippable && (
@@ -145,7 +146,7 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
  * screen has the optional private panel, "None of these" and "Not sure".
  * A "Not sure" or empty answer is never shown or sent as "none".
  */
-export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn }) {
+export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn, busy = false }) {
   const { groups, privateOptions, noneOption } = groupOptions(card);
   const [page, setPage] = useState(0);
   const [privateOpen, setPrivateOpen] = useState(false);
@@ -211,8 +212,8 @@ export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn 
         <button type="button" className={btnSecondary} onClick={prev}>
           {t(ciText.back, lang)}
         </button>
-        <button type="button" className={btnPrimary} onClick={next}>
-          {last ? t(ciText.next, lang) : t(ciText.next, lang)}
+        <button type="button" className={btnPrimary} onClick={next} disabled={busy}>
+          {t(ciText.next, lang)}
         </button>
       </div>
     </section>

@@ -61,6 +61,7 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Organs & questions | GET | [`/organs/{id}`](#get-organsid) | Bearer |
 | Organs & questions | GET | [`/daily-questions`](#get-daily-questions) | Bearer |
 | Daily check-in | GET | [`/check-in/today`](#get-check-intoday) | Bearer |
+| Check warning signs only | POST | [`/check-in/warnings`](#post-check-inwarnings) | Bearer |
 | Daily check-in | GET | [`/daily-check`](#get-daily-check) | Bearer |
 | Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
@@ -347,13 +348,17 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 
 **200**
 ```json
-{ "date": "2027-01-11", "already_submitted": false, "health_report_id": null, "sweep_due": true,
+{ "date": "2027-01-11", "already_submitted": false, "health_report_id": null, "sweep_due": true, "pregnant": false,
   "sweep": { "id": 301, "code": "SIGN-SCREEN-01", "type": "multiple", "text_en": "…", "text_mm": "…",
              "sensitive": false, "skippable": false, "number": null, "exclusive": [37], "private": [30,31,32,33,34,35,36],
              "options": [ { "id": 1, "option_no": 1, "text_en": "…", "text_mm": "…", "area": "Head and brain" } ] },
   "questions": [ { "id": 236, "code": "ACT-SLEEP-01", "type": "number", "number": { "unit": "hours", "min": 0, "max": 14, "step": 0.5 }, "options": [] } ] }
 ```
-`type` is `single`, `multiple` or `number`. `sweep` (the warning-signs question) is always present; it is shown when `sweep_due` is true (last answered 7 or more calendar days ago, or never) or when the user taps "Something feels off". Options are filtered by the user's sex and earlier answers. Warning levels and the bank's meaning notes are never sent. When a report already exists for `today`, `already_submitted` is true and `questions` is empty.
+`type` is `single`, `multiple` or `number`. `sweep` (the warning-signs question) is always present; it is shown when `sweep_due` is true (last answered 7 or more calendar days ago, or never) or when the user taps "Something feels off". Options are filtered by the user's sex and earlier answers. Warning levels and the bank's meaning notes are never sent. When a report already exists for `today`, `already_submitted` is true and `questions` is empty. `pregnant` is true when the latest answer to the pregnancy question is "Yes"; the app then shows the notice that it only checks pre-eclampsia signs.
+
+### POST `/check-in/warnings`
+
+Body `{ "answers": [ { "question_id": 12, "option_ids": [301, 305] } ] }` (the same answer shape as `/submit-daily`). Returns `{ "warnings": [...] }`, most urgent first, and **saves nothing** and creates no report. The "already done today" screen uses it so the warning signs stay reachable all day. 422 `{code: "invalid_answer"}` for a bad number, 422 for a missing `answers`. A "Not sure" sent together with a ticked sign still returns that sign's warning. Options the bank marks "stores nothing" (the private panel's "prefer not to answer") are ignored, here and in `/submit-daily`.
 
 ### GET `/daily-check`
 

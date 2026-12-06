@@ -293,16 +293,9 @@
       "33": "male",
       "34": "male"
     },
-    "option_requires": {
-      "28": [
-        {
-          "code": "GATE-DIAB-01",
-          "options": [
-            1
-          ]
-        }
-      ]
-    },
+    "no_store": [
+      36
+    ],
     "option_levels": {
       "1": "emergency_now",
       "2": "emergency_now",
@@ -329,7 +322,7 @@
       "23": "within_2_weeks",
       "24": "urgent_today",
       "25": "urgent_today",
-      "26": "urgent_today",
+      "26": "emergency_now",
       "27": "urgent_today",
       "28": "urgent_today",
       "29": "emergency_now",

@@ -34,6 +34,16 @@ export function validateNumber(card, raw) {
   return { ok: true, value: text };
 }
 
+/**
+ * What "Not sure" does to a card's answer. On an empty card it turns "Not sure" on or off.
+ * Once something is ticked it changes nothing: a ticked warning sign must never be lost.
+ */
+export function toggleNotSure(entry) {
+  if (entry?.unknown) return undefined;
+  if (Array.isArray(entry?.optionNos) && entry.optionNos.length > 0) return entry;
+  return { unknown: true };
+}
+
 export function isAnswered(card, entry) {
   if (!entry) return false;
   if (entry.unknown) return true;
@@ -47,6 +57,8 @@ export function buildPayload(cards, entries, timezone) {
   for (const card of cards) {
     const entry = entries[card.id];
     if (!isAnswered(card, entry)) continue;
+    // Only "prefer not to answer" on the private panel is not an answer: the weekly list stays due.
+    if ((card.private ?? []).length > 0 && sweepSummary(card, entry) === "skipped") continue;
     if (entry.unknown) {
       answers.push({ question_id: card.id, status: "unknown" });
     } else if (card.type === "number") {
