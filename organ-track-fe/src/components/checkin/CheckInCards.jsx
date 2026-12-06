@@ -223,3 +223,64 @@ export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn,
     </section>
   );
 }
+
+function SignFollowUp({ sign, entry, onChange, lang, maskOn }) {
+  const [shown, setShown] = useState(false);
+  const neutral = !shown ? maskedTitle(sign, maskOn, lang) : null;
+  const choices = [
+    ["still_there", ciText.signStill],
+    ["went_away", ciText.signGone],
+    ["saw_doctor", ciText.signDoctor],
+  ];
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4">
+      {neutral ? (
+        <div>
+          <h3 className="text-lg font-bold text-ink">{neutral}</h3>
+          <button type="button" className={`${btnSecondary} mt-3 !min-h-12`} onClick={() => setShown(true)}>
+            {t(ciText.maskShow, lang)}
+          </button>
+        </div>
+      ) : (
+        <h3 className="text-lg font-bold leading-snug text-ink">{pickText({ text_en: sign.sign_en, text_mm: sign.sign_mm }, lang)}</h3>
+      )}
+      <div className="mt-3 flex flex-col gap-3">
+        {choices.map(([answer, label]) => (
+          <button
+            key={answer}
+            type="button"
+            aria-pressed={entry?.answer === answer}
+            className={`${btnSecondary} !min-h-12 ${entry?.answer === answer ? "!border-brand-600 !bg-brand-50" : ""}`}
+            onClick={() => onChange(entry?.answer === answer ? undefined : { answer })}
+          >
+            {t(label, lang)}
+          </button>
+        ))}
+      </div>
+      {entry?.answer === "went_away" && <p className="mt-3 text-base text-body">{t(ciText.signGoneNote, lang)}</p>}
+    </div>
+  );
+}
+
+/** Open warning signs from earlier check-ins: still there, gone, or seen by a doctor. */
+export function SignFollowUps({ signs, entries, onChange, onDone, lang, maskOn }) {
+  return (
+    <section aria-labelledby="signs-title">
+      <h2 id="signs-title" className="text-2xl font-extrabold text-ink">
+        {t(ciText.signsTitle, lang)}
+      </h2>
+      <p className="mt-1 text-base text-body">{t(ciText.signsHint, lang)}</p>
+      <div className="mt-5 space-y-4">
+        {signs.map((sign) => (
+          <SignFollowUp key={sign.id} sign={sign} entry={entries[`sign-${sign.id}`]} onChange={(entry) => onChange(sign, entry)} lang={lang} maskOn={maskOn} />
+        ))}
+      </div>
+      <div className="mt-8 flex justify-end">
+        <button type="button" className={btnPrimary} onClick={onDone}>
+          {t(ciText.signsContinue, lang)}
+        </button>
+      </div>
+    </section>
+  );
+}

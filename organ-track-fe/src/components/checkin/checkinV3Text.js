@@ -60,6 +60,13 @@ export const ciText = {
     en: "You have already sent today's check-in. Come back tomorrow.",
     mm: "ယနေ့ စစ်ဆေးမှုကို ပို့ပြီးပါပြီ။ မနက်ဖြန် ပြန်လာပါ။",
   },
+  signsTitle: { en: "Signs you told us about", mm: "သင်ပြောခဲ့တဲ့ လက္ခဏာများ" },
+  signsHint: { en: "Tell us how each one is now.", mm: "တစ်ခုချင်းစီ အခု ဘယ်လိုရှိလဲ ပြောပြပါ။" },
+  signStill: { en: "Still there", mm: "ရှိနေသေးတယ်" },
+  signGone: { en: "It went away", mm: "ပျောက်သွားပြီ" },
+  signDoctor: { en: "I saw a doctor", mm: "ဆရာဝန်နဲ့ ပြပြီးပြီ" },
+  signGoneNote: { en: "Even if it went away, please see a doctor.", mm: "ပျောက်သွားပေမယ့် ဆရာဝန်နဲ့ ပြပါ။" },
+  signsContinue: { en: "Continue", mm: "ဆက်သွားမည်" },
   recheckTitle: { en: "Warning signs checked", mm: "သတိပေး လက္ခဏာ စစ်ပြီးပါပြီ" },
   recheckText: {
     en: "Nothing was saved. If you feel very unwell, see a doctor or call for help.",

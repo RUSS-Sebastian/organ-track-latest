@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildPayload,
+  followUpPayload,
   groupOptions,
   isAnswered,
   maskedTitle,
@@ -157,4 +158,22 @@ test("validateNumber reads Myanmar digits and returns Western digits", () => {
 test("staleDraftKeys lists other check-in drafts and nothing else", () => {
   const keys = ["token", "checkin-v3-draft-2-2027-01-10", "checkin-v3-draft-2-2027-01-11", "privacyMask"];
   assert.deepEqual(staleDraftKeys(keys, "checkin-v3-draft-2-2027-01-11"), ["checkin-v3-draft-2-2027-01-10"]);
+});
+
+test("followUpPayload keeps answered sign entries only", () => {
+  const entries = {
+    "sign-7": { answer: "saw_doctor" },
+    "sign-8": { answer: "maybe" },
+    "sign-9": {},
+    2: { optionNos: [1] },
+  };
+  assert.deepEqual(followUpPayload(entries), [{ id: 7, answer: "saw_doctor" }]);
+});
+
+test("buildPayload adds follow_ups only when there are some", () => {
+  const without = buildPayload([sleep], { 2: { value: "7" } }, "UTC");
+  assert.equal("follow_ups" in without, false);
+
+  const withSigns = buildPayload([sleep], { 2: { value: "7" }, "sign-7": { answer: "still_there" } }, "UTC");
+  assert.deepEqual(withSigns.follow_ups, [{ id: 7, answer: "still_there" }]);
 });

@@ -51,6 +51,15 @@ export function isAnswered(card, entry) {
   return Array.isArray(entry.optionNos) && entry.optionNos.length > 0;
 }
 
+export const SIGN_ANSWERS = ["still_there", "went_away", "saw_doctor"];
+
+/** Answers about open signs: entries keyed "sign-<id>" with a known answer. */
+export function followUpPayload(entries) {
+  return Object.keys(entries)
+    .filter((key) => /^sign-\d+$/.test(key) && SIGN_ANSWERS.includes(entries[key]?.answer))
+    .map((key) => ({ id: Number(key.slice(5)), answer: entries[key].answer }));
+}
+
 /** The body of POST /submit-daily. Cards without an answer are left out. */
 export function buildPayload(cards, entries, timezone) {
   const answers = [];
@@ -68,7 +77,10 @@ export function buildPayload(cards, entries, timezone) {
       answers.push({ question_id: card.id, option_ids: ids });
     }
   }
-  return { answers, timezone };
+  const payload = { answers, timezone };
+  const followUps = followUpPayload(entries);
+  if (followUps.length > 0) payload.follow_ups = followUps;
+  return payload;
 }
 
 /**

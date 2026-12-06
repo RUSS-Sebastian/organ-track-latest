@@ -6,7 +6,7 @@ import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
-import { ChoiceCard, NumberCard, PregnancyNotice, SweepFlow } from "../components/checkin/CheckInCards";
+import { ChoiceCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { buildPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
@@ -72,7 +72,7 @@ export default function DailyCheckIn() {
   const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
   const [maskOn, setMaskOn] = usePrivacyMask();
 
-  const [phase, setPhase] = useState("loading"); // loading | error | already | step1 | sweep | cards | empty | done
+  const [phase, setPhase] = useState("loading"); // loading | error | already | signs | step1 | sweep | cards | empty | done
   const [plan, setPlan] = useState(null);
   const [entries, setEntries] = useState({});
   const [index, setIndex] = useState(0);
@@ -99,7 +99,7 @@ export default function DailyCheckIn() {
         // Reloading after today's check-in: the progress card on Home follows its report.
         if (data.already_submitted && data.report_status !== "completed") rememberReport(data.health_report_id);
         setEntries(loadDraft(key));
-        setPhase(data.already_submitted ? "already" : "step1");
+        setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : "step1");
       })
       .catch(() => {
         if (!cancelled) setPhase("error");
@@ -275,6 +275,19 @@ export default function DailyCheckIn() {
             </StatusCard>
             {pregnant && <PregnancyNotice lang={lang} />}
           </>
+        )}
+
+        {phase === "signs" && (
+          <div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
+            <SignFollowUps
+              signs={plan.follow_ups}
+              entries={entries}
+              onChange={(sign, entry) => change({ id: `sign-${sign.id}` }, entry)}
+              onDone={() => setPhase("step1")}
+              lang={lang}
+              maskOn={maskOn}
+            />
+          </div>
         )}
 
         {phase === "step1" && (
