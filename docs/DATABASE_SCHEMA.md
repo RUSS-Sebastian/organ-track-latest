@@ -39,6 +39,7 @@
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
 | `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
 | `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
+| `user_open_signs` | Serious warning signs and fever watches kept open until the user saw a doctor (check-in v3 Phase 2) | ✅ | ❌ **pending** (run `migrate`) | `OpenSign` | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -324,6 +325,19 @@ No unique key on `(health_report_id, organ_id)`. Since 2026-11-20 the job writes
 This table duplicates the `score` already stored inside `health_report_organs.ai_response`, in a form that is easy to query for charts and "latest score" lookups.
 
 In the dev data, user 2 (January–March 2026, including dates after the rows were created) and user 15 (27 July–2 August 2026, scores 80–96 without matching reports) have rows that look hand-inserted for testing *(inferred from timestamps)*. Their charts do not reflect real check-ins.
+
+### 4.10a `user_open_signs`
+
+Created by `2026_12_08_000001_create_user_open_signs_table` (skipped if the table exists; `utf8mb4_unicode_ci` on MySQL/MariaDB). One row per open sign.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | bigint unsigned | no | PK |
+| `user_id` | bigint unsigned | no | FK `user_open_signs_user_id_foreign` → `users.id` ON DELETE CASCADE. Index `user_open_signs_user_status_index` (`user_id`, `status`) |
+| `sign_code` | varchar(32) | no | `SIGN-FEVER-01`, or `SIGN-SCREEN-01#<option number>` for a serious sign of the weekly list |
+| `status` | varchar(16) | no | `active` (serious sign), `fever_watch`, `clinic_seen` (user saw a doctor), `resolved` (fever watch over). Default `active` |
+| `opened_on`, `last_asked_on`, `fever_ended_on`, `resolved_on` | date | `opened_on` no, others yes | `fever_ended_on` is the day the user said the fever had gone |
+| `created_at`, `updated_at` | timestamp | yes | |
 
 ### 4.11 Infrastructure tables
 

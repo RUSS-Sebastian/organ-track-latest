@@ -12,6 +12,6 @@ Last updated: 2026-12-07
 - Checked on a throwaway MariaDB 10.11: migration keeps the foreign keys and collations; seeding twice adds nothing; a real submit saved a number, "Not sure" and a sweep option.
 
 ## Next (Phase 2, spec §10)
-- The 23 follow-up drills; `user_open_signs`; show-at-clinic card; night-shift day clock; same-day edit.
+- Done 2026-12-08: `user_open_signs`, the fever follow-up questions and the open-sign flow (design `2026-12-06-open-signs-fever-watch-design.md`). Still to do: the other 22 follow-up drills; show-at-clinic card; night-shift day clock; same-day edit.
 - Mood screens (two scored items + rule), blood pressure, sugar, weight, waist, paracetamol (numeric warning rules); `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-TOB-01`, `ACT-ALC-02` (several numbers on one card); heart-failure and pregnancy-week eligibility.
 - Owner-gated before real users: doctor review of the bank, native Burmese review (all Burmese here is unreviewed; 5 urgency phrases are drafted), `192` check, WHO AUDIT-C licensing.
