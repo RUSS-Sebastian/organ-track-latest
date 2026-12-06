@@ -26,7 +26,7 @@ export function toggleOption(card, current, optionNo) {
 /** A typed number: digits with an optional decimal point, inside the card's range. */
 export function validateNumber(card, raw) {
   if (typeof raw !== "string" && typeof raw !== "number") return { ok: false };
-  const text = String(raw).trim();
+  const text = String(raw).trim().replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040));
   if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false };
   const value = Number(text);
   const { min = 0, max = Infinity } = card.number ?? {};
@@ -140,4 +140,11 @@ export function groupOptions(card) {
     }
   }
   return { groups, privateOptions, noneOption };
+}
+
+const DRAFT_PREFIX = "checkin-v3-draft-";
+
+/** Saved drafts of other days (or users): sensitive answers must not stay on the device. */
+export function staleDraftKeys(allKeys, currentKey) {
+  return allKeys.filter((k) => k.startsWith(DRAFT_PREFIX) && k !== currentKey);
 }

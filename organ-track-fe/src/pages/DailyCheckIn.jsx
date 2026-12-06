@@ -9,7 +9,7 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, NumberCard, PregnancyNotice, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { buildPayload, isAnswered, sweepResultNote } from "../components/checkin/checkinLogic";
+import { buildPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -29,6 +29,14 @@ function loadDraft(key) {
 function saveDraft(key, entries) {
   try {
     localStorage.setItem(key, JSON.stringify(entries));
+  } catch {
+    // ignore
+  }
+}
+// Drafts of other days are removed on load: sensitive answers must not stay on the device.
+function clearStaleDrafts(currentKey) {
+  try {
+    staleDraftKeys(Object.keys(localStorage), currentKey).forEach((k) => localStorage.removeItem(k));
   } catch {
     // ignore
   }
@@ -87,6 +95,9 @@ export default function DailyCheckIn() {
         if (cancelled) return;
         const data = res.data;
         setPlan(data);
+        clearStaleDrafts(key);
+        // Reloading after today's check-in: the progress card on Home follows its report.
+        if (data.already_submitted && data.report_status !== "completed") rememberReport(data.health_report_id);
         setEntries(loadDraft(key));
         setPhase(data.already_submitted ? "already" : "step1");
       })

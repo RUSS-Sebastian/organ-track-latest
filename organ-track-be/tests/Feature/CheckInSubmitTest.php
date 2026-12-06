@@ -249,4 +249,13 @@ class CheckInSubmitTest extends TestCase
 
         $this->getJson('/api/check-in/today?today=2027-01-11')->assertStatus(503)->assertJsonStructure(['message']);
     }
+
+    public function test_myanmar_digits_are_read_as_numbers(): void
+    {
+        $id = $this->q('ACT-MOVE-02')->id;
+
+        $this->submit([['question_id' => $id, 'value' => '၃']])->assertOk();
+
+        $this->assertSame('3', UserAnswer::where('question_id', $id)->value('answer_value'));
+    }
 }

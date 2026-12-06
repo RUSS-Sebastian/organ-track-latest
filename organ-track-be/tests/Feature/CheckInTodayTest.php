@@ -122,4 +122,22 @@ class CheckInTodayTest extends TestCase
 
         $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('pregnant', true);
     }
+
+    public function test_number_cards_carry_no_options(): void
+    {
+        $question = Question::where('code', 'ACT-BETEL-01')->with('options')->firstOrFail();
+        $this->assertSame('number', $question->question_type);
+
+        $this->assertSame([], \App\Http\Resources\CheckInCardResource::make($question)->resolve(request())['options']->all());
+    }
+
+    public function test_today_reports_the_status_of_an_existing_report(): void
+    {
+        Sanctum::actingAs($this->user);
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('report_status', null);
+
+        HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'pending', 'job_params' => '{}']);
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('report_status', 'pending');
+    }
 }

@@ -81,7 +81,7 @@ class CheckInScheduleService
         foreach ($cards as $card) {
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
-        $sweep->setRelation('options', $this->visibleOptions($sweep, $user, $latest));
+        $sweep->setRelation('options', $this->emergencyAreasFirst($sweep, $this->visibleOptions($sweep, $user, $latest)));
 
         $sweepDue = $this->daysSince($latest[$sweepCode]['date'] ?? null, $today) >= (int) config('check_in.sweep_cadence_days');
 
@@ -172,5 +172,25 @@ class CheckInScheduleService
 
             return $this->eligible(['requires' => $requires[$no] ?? []], $latest);
         })->values();
+    }
+
+    /**
+     * Orders the warning-signs options so the body areas that hold an emergency sign are
+     * listed first. The app shows them area by area in this order; levels never reach it.
+     * Within an area (and among equal areas) the bank's order is kept.
+     */
+    private function emergencyAreasFirst(Question $q, Collection $options): Collection
+    {
+        $areas = $q->config['option_areas'] ?? [];
+        $areaOf = fn ($option) => $areas[(string) $option->option_no] ?? '';
+
+        $emergency = $options->filter(fn ($o) => $o->warning_level === 'emergency_now')->map($areaOf)->flip();
+        $firstSeen = $options->map($areaOf)->unique()->values()->flip();
+
+        return $options->sortBy([
+            fn ($a, $b) => (isset($emergency[$areaOf($a)]) ? 0 : 1) <=> (isset($emergency[$areaOf($b)]) ? 0 : 1),
+            fn ($a, $b) => $firstSeen[$areaOf($a)] <=> $firstSeen[$areaOf($b)],
+            fn ($a, $b) => $a->option_no <=> $b->option_no,
+        ])->values();
     }
 }

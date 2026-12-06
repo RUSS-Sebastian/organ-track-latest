@@ -112,6 +112,8 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
   const value = entry?.value ?? "";
   const bad = value !== "" && !validateNumber(card, value).ok;
   const id = `number-${card.id}`;
+  // While the privacy mask hides a sensitive card, the unit would give the topic away.
+  const hideUnit = Boolean(maskedTitle(card, maskOn, lang));
 
   return (
     <div>
@@ -131,7 +133,7 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
           onChange={(event) => onChange({ value: event.target.value })}
           className={`min-h-14 w-40 rounded-2xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${bad ? "border-red-500" : "border-line focus:border-brand-600"}`}
         />
-        <span className="text-lg text-body">{t(unitText[unit] ?? { en: unit }, lang)}</span>
+        {!hideUnit && <span className="text-lg text-body">{t(unitText[unit] ?? { en: unit }, lang)}</span>}
       </div>
       {bad && (
         <p id={`${id}-error`} role="alert" className="mt-2 text-base font-semibold text-red-700">

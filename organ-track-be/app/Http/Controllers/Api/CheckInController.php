@@ -39,6 +39,7 @@ class CheckInController extends Controller
             'date' => $today->toDateString(),
             'already_submitted' => $report !== null,
             'health_report_id' => $report?->id,
+            'report_status' => $report?->status,
             'sweep_due' => $plan->sweepDue,
             'pregnant' => $plan->pregnant,
             'sweep' => CheckInCardResource::make($plan->sweep)->resolve($request),

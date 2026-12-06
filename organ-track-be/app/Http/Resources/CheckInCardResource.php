@@ -31,7 +31,8 @@ class CheckInCardResource extends JsonResource
             'number' => $config['number'] ?? null,
             'exclusive' => $config['exclusive'] ?? [],
             'private' => $config['private'] ?? [],
-            'options' => $this->options->map(fn ($option) => [
+            // A number card has no choices (the bank's follow-up options belong to other cards).
+            'options' => $this->question_type === 'number' ? collect() : $this->options->map(fn ($option) => [
                 'id' => $option->id,
                 'option_no' => $option->option_no,
                 'text_en' => $option->option_text_en,

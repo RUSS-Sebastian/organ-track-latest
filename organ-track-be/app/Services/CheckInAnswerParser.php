@@ -99,7 +99,8 @@ class CheckInAnswerParser
     private function number(Question $question, mixed $raw): string
     {
         $text = match (true) {
-            is_string($raw) => trim($raw),
+            // Myanmar digits (၀-၉) are read as 0-9.
+            is_string($raw) => strtr(trim($raw), ['၀' => '0', '၁' => '1', '၂' => '2', '၃' => '3', '၄' => '4', '၅' => '5', '၆' => '6', '၇' => '7', '၈' => '8', '၉' => '9']),
             is_int($raw) => (string) $raw,
             is_float($raw) && is_finite($raw) => rtrim(rtrim(sprintf('%.6F', $raw), '0'), '.'),
             default => '',

@@ -203,6 +203,29 @@ class CheckInScheduleServiceTest extends TestCase
         $this->simulate('five', fn (int $d) => $d % 7 < 5, maxSweepGap: 7 + 3);
     }
 
+    public function test_ninety_day_simulation_woman_with_diabetes_and_pregnancy_five_per_week(): void
+    {
+        $this->simulate('woman', fn (int $d) => $d % 7 < 5, maxSweepGap: 7 + 3, gender: 'female', gates: ['GATE-DIAB-01' => 1, 'GATE-PREG-01' => 1]);
+    }
+
+    public function test_sweep_lists_the_areas_with_an_emergency_sign_first(): void
+    {
+        $options = $this->service->planFor(User::factory()->create(['gender' => 'female']), $this->today)->sweep->options;
+        $levels = $options->pluck('warning_level', 'option_no');
+
+        $areaOf = fn ($option) => Question::where('code', 'SIGN-SCREEN-01')->first()->config['option_areas'][(string) $option->option_no];
+        $order = [];
+        foreach ($options as $option) {
+            $order[$areaOf($option)] ??= false;
+            $order[$areaOf($option)] = $order[$areaOf($option)] || $option->warning_level === 'emergency_now';
+        }
+        $flags = array_values($order);
+        $firstNonEmergency = array_search(false, $flags, true);
+        $this->assertNotFalse($firstNonEmergency);
+        $this->assertNotContains(true, array_slice($flags, $firstNonEmergency), 'an area with an emergency sign comes after one without');
+        $this->assertSame('emergency_now', $levels[$options->first()->option_no]);
+    }
+
     public function test_ninety_day_simulation_every_day(): void
     {
         $this->simulate('seven', fn (int $d) => true, maxSweepGap: 7);
@@ -216,11 +239,14 @@ class CheckInScheduleServiceTest extends TestCase
         ]);
     }
 
-    private function simulate(string $label, callable $checksIn, int $maxSweepGap): void
+    private function simulate(string $label, callable $checksIn, int $maxSweepGap, string $gender = 'male', array $gates = []): void
     {
         $this->activateMood();
-        $user = User::factory()->create(['gender' => 'male']);
+        $user = User::factory()->create(['gender' => $gender]);
         $start = CarbonImmutable::parse('2027-02-01');
+        foreach ($gates as $code => $optionNo) {
+            $this->answer($user, $code, $start->subDay(), $optionNo);
+        }
         $asked = [];
         $moodDays = [];
         $sweepDays = [];
@@ -247,8 +273,8 @@ class CheckInScheduleServiceTest extends TestCase
             }
         }
 
-        $expected = Question::whereNotNull('code')->where('is_active', true)->whereIn('gender', ['common', 'male'])
-            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && $q->code !== 'SIGN-SCREEN-01')->pluck('code')->all();
+        $expected = Question::whereNotNull('code')->where('is_active', true)->whereIn('gender', ['common', $gender])
+            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && $q->code !== 'SIGN-SCREEN-01' && ! array_key_exists($q->code, $gates))->pluck('code')->all();
         $this->assertSame([], array_values(array_diff($expected, array_keys($asked))), "$label: never asked");
 
         $this->assertNotEmpty($moodDays, "$label: mood never asked");

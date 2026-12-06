@@ -7,7 +7,6 @@
 return [
     'max_cards' => 12,
     'gates_per_day' => 3,
-    'gate_recheck_days' => 90,
     'sweep_code' => 'SIGN-SCREEN-01',
     'sweep_cadence_days' => 7,
 

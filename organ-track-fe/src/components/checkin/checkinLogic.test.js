@@ -8,6 +8,7 @@ import {
   maskWarning,
   pickText,
   sortWarnings,
+  staleDraftKeys,
   sweepResultNote,
   sweepSummary,
   toggleNotSure,
@@ -144,4 +145,16 @@ test("sweepResultNote: only an explicit none gets the 'did not tick' note; unsur
   assert.equal(sweepResultNote(sweep, undefined), null);
   assert.equal(sweepResultNote(sweep, { optionNos: [36] }), null);
   assert.equal(sweepResultNote(sweep, { optionNos: [5] }), null);
+});
+
+test("validateNumber reads Myanmar digits and returns Western digits", () => {
+  const card = { number: { min: 0, max: 14 } };
+  assert.deepEqual(validateNumber(card, "၃"), { ok: true, value: "3" });
+  assert.deepEqual(validateNumber(card, "၁၂.၅"), { ok: true, value: "12.5" });
+  assert.equal(validateNumber(card, "၁၅").ok, false);
+});
+
+test("staleDraftKeys lists other check-in drafts and nothing else", () => {
+  const keys = ["token", "checkin-v3-draft-2-2027-01-10", "checkin-v3-draft-2-2027-01-11", "privacyMask"];
+  assert.deepEqual(staleDraftKeys(keys, "checkin-v3-draft-2-2027-01-11"), ["checkin-v3-draft-2-2027-01-10"]);
 });
