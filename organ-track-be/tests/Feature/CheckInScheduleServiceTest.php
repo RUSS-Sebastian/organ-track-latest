@@ -323,4 +323,16 @@ class CheckInScheduleServiceTest extends TestCase
         $this->assertLessThanOrEqual($maxSweepGap, max($sweepGaps ?: [0]), "$label: sweep gap");
         $this->assertSame(0, $sweepDays[0], "$label: sweep on the first check-in");
     }
+
+    public function test_missing_fever_questions_are_logged_not_fatal(): void
+    {
+        \Illuminate\Support\Facades\Log::spy();
+        Question::whereIn('code', ['SIGN-FEVER-01A', 'SIGN-FEVER-01B'])->update(['is_active' => false]);
+        $user = User::factory()->create(['gender' => 'male']);
+        $this->openSign($user, 'SIGN-FEVER-01', 'fever_watch', '2027-01-10');
+
+        $this->assertNotContains('SIGN-FEVER-01A', $this->codes($user));
+
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($message) => str_contains($message, 'fever questions are not seeded'));
+    }
 }

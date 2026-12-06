@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Builds the day's check-in as a due list (spec §5.2): gates, the daily core,
@@ -86,6 +87,9 @@ class CheckInScheduleService
         $due = $this->openSigns->dueFor($user, $today);
         if ($due['fever']) {
             $fever = collect(config('check_in.open_signs.fever_questions'))->map(fn ($code) => $questions->get($code))->filter();
+            if ($fever->count() < count(config('check_in.open_signs.fever_questions'))) {
+                Log::warning('check-in: a fever watch is open but the fever questions are not seeded or are switched off. Run: php artisan db:seed --class=CheckInQuestionSeeder');
+            }
             $cards = $fever->concat($cards)->values();
         }
 

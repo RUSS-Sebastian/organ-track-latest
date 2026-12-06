@@ -78,9 +78,11 @@ class DailyCheckInService
                 }
 
                 // Signs the user ticked stay open; the answers about open signs are applied with the report.
-                $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate);
-                $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
+                // Order matters: answers about old signs first, so a sign ticked again today opens a new row.
+                $this->openSigns->resolveExpired($user, $reportDate);
                 $stillThere = $this->openSigns->applyFollowUps($user, $followUps, $reportDate);
+                $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate, $parsed->warnings);
+                $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
 
                 return HealthReport::create([
                     'user_id'     => $userId,
@@ -109,7 +111,13 @@ class DailyCheckInService
 
         Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
-        return new CheckInSubmission($healthReport, WarningFactory::sort(array_merge($parsed->warnings, $stillThere)));
+        // One warning per sign: a sign that is both still there and ticked again is listed once.
+        $warnings = [];
+        foreach (array_merge($parsed->warnings, $stillThere) as $warning) {
+            $warnings[($warning['code'] ?? '').'#'.$warning['option_no']] ??= $warning;
+        }
+
+        return new CheckInSubmission($healthReport, WarningFactory::sort(array_values($warnings)));
     }
 
     private function closeToToday(string $today, string $serverDate): bool

@@ -156,6 +156,9 @@ class OpenSignServiceTest extends TestCase
 
         $fever->update(['last_asked_on' => '2027-01-13']);
         $this->assertFalse($this->service->dueFor($this->user, CarbonImmutable::parse('2027-01-14'))['fever']);
+        $this->assertSame('fever_watch', $fever->fresh()->status, 'reading never closes the watch');
+
+        $this->service->resolveExpired($this->user, '2027-01-14');
         $this->assertSame('resolved', $fever->fresh()->status);
         $this->assertSame('2027-01-14', $fever->fresh()->resolved_on->toDateString());
     }
@@ -219,5 +222,55 @@ class OpenSignServiceTest extends TestCase
         $this->assertNotSame('', $this->service->signText($plain)['en']);
         $this->assertFalse($this->service->signText($plain)['sensitive']);
         $this->assertTrue($this->service->signText($private)['sensitive']);
+    }
+
+    public function test_due_for_never_writes(): void
+    {
+        $fever = $this->sign('SIGN-FEVER-01', 'fever_watch', '2027-01-05', '2027-01-10', '2027-01-10');
+
+        $this->assertFalse($this->service->dueFor($this->user, CarbonImmutable::parse('2027-01-20'))['fever']);
+
+        $this->assertSame('fever_watch', $fever->fresh()->status, 'a read must not close the watch');
+        $this->assertTrue($this->service->dueFor($this->user, CarbonImmutable::parse('2027-01-11'))['fever']);
+    }
+
+    public function test_resolve_expired_closes_a_watch_past_its_window(): void
+    {
+        $over = $this->sign('SIGN-FEVER-01', 'fever_watch', '2027-01-05', '2027-01-13', '2027-01-10');
+
+        $this->service->resolveExpired($this->user, '2027-01-14');
+
+        $this->assertSame('resolved', $over->fresh()->status);
+        $this->assertSame('2027-01-14', $over->fresh()->resolved_on->toDateString());
+    }
+
+    public function test_resolve_expired_leaves_a_watch_inside_its_window(): void
+    {
+        $fever = $this->sign('SIGN-FEVER-01', 'fever_watch', '2027-01-05', '2027-01-12', '2027-01-10');
+
+        $this->service->resolveExpired($this->user, '2027-01-13');
+
+        $this->assertSame('fever_watch', $fever->fresh()->status);
+    }
+
+    public function test_a_serious_fever_answer_clears_the_end_date(): void
+    {
+        $fever = $this->sign('SIGN-FEVER-01', 'fever_watch', '2027-01-05', '2027-01-12', '2027-01-10');
+
+        $this->service->recordFeverAnswers($this->user, ['SIGN-FEVER-01A' => [3], 'SIGN-FEVER-01B' => [4]], '2027-01-13', [
+            ['code' => 'SIGN-FEVER-01B', 'option_no' => 4, 'level' => 'emergency_now'],
+        ]);
+
+        $this->assertNull($fever->fresh()->fever_ended_on);
+    }
+
+    public function test_sign_text_has_a_fallback_when_the_option_is_missing(): void
+    {
+        $sign = $this->sign('SIGN-SCREEN-01#999', 'active', '2027-01-11');
+
+        $text = $this->service->signText($sign);
+
+        $this->assertNotSame('', $text['en']);
+        $this->assertNotSame('', $text['mm']);
     }
 }

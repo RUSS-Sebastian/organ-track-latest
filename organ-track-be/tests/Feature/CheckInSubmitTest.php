@@ -103,14 +103,26 @@ class CheckInSubmitTest extends TestCase
         $this->assertStringContainsString('Not sure', $this->formattedQa($response->json('health_report_id')));
     }
 
-    public function test_exclusive_option_drops_other_ticks(): void
+    public function test_exclusive_option_drops_other_ticks_that_carry_no_warning(): void
+    {
+        $question = $this->q('ACT-SLEEP-02');
+        $exclusive = $question->config['exclusive'][0];
+        $other = $question->options()->where('option_no', '!=', $exclusive)->first();
+        $exclusiveId = $this->opt('ACT-SLEEP-02', $exclusive);
+
+        $this->submit([['question_id' => $question->id, 'option_ids' => [$other->id, $exclusiveId]]])->assertOk();
+
+        $this->assertSame([$exclusiveId], UserAnswer::where('question_id', $question->id)->pluck('option_id')->all());
+    }
+
+    public function test_exclusive_option_never_hides_a_ticked_warning_sign(): void
     {
         $sweep = $this->q('SIGN-SCREEN-01');
 
-        $this->submit([['question_id' => $sweep->id, 'option_ids' => [$this->opt('SIGN-SCREEN-01', 14), $this->opt('SIGN-SCREEN-01', 37)]]])
-            ->assertOk()->assertJson(['warnings' => []]);
+        $response = $this->submit([['question_id' => $sweep->id, 'option_ids' => [$this->opt('SIGN-SCREEN-01', 14), $this->opt('SIGN-SCREEN-01', 37)]]])->assertOk();
 
-        $this->assertSame([$this->opt('SIGN-SCREEN-01', 37)], UserAnswer::where('question_id', $sweep->id)->pluck('option_id')->all());
+        $this->assertSame([$this->opt('SIGN-SCREEN-01', 14)], UserAnswer::where('question_id', $sweep->id)->pluck('option_id')->all());
+        $this->assertSame([14], array_column($response->json('warnings'), 'option_no'));
     }
 
     public function test_sweep_emergency_option_returns_emergency_warning_first(): void

@@ -46,7 +46,7 @@ class OpenSignService
     }
 
     /**
-     * What to ask today. A fever whose end date is more than the watch window ago is closed here.
+     * What to ask today. Read-only.
      *
      * @return array{fever: bool, signs: Collection<int, OpenSign>}
      */
@@ -58,10 +58,8 @@ class OpenSignService
         $fever = false;
         $feverRow = $this->openRow($user, $config['fever_code']);
         if ($feverRow) {
-            $ended = $feverRow->fever_ended_on;
-            if ($ended && $ended->copy()->addDays($config['fever_days_after'])->toDateString() < $day) {
-                $feverRow->update(['status' => OpenSign::STATUS_RESOLVED, 'resolved_on' => $day]);
-            } else {
+            // Reading never closes a watch: a wrong device date must not end it. resolveExpired() does that on submit.
+            if (! $this->windowOver($feverRow, $day)) {
                 $fever = $feverRow->last_asked_on === null || $feverRow->last_asked_on->toDateString() < $day;
             }
         }
@@ -75,12 +73,24 @@ class OpenSignService
         return ['fever' => $fever, 'signs' => $signs];
     }
 
+    /** Closes a fever watch whose window after "it has gone" is over. Called on submit, with the server-checked date. */
+    public function resolveExpired(User $user, string $date): void
+    {
+        $fever = $this->openRow($user, config('check_in.open_signs.fever_code'));
+        if ($fever && $this->windowOver($fever, $date)) {
+            $fever->update(['status' => OpenSign::STATUS_RESOLVED, 'resolved_on' => $date]);
+        }
+    }
+
     /**
      * Part A of the fever question moves the end date; answering either part counts as asked today.
      *
+     * A serious answer (an emergency or urgent option, in either part) keeps the watch open: the end date is cleared.
+     *
      * @param  array<string, list<int>>  $chosen  ParsedAnswers::$chosen
+     * @param  list<array<string, mixed>>  $warnings  the submission's warnings
      */
-    public function recordFeverAnswers(User $user, array $chosen, string $date): void
+    public function recordFeverAnswers(User $user, array $chosen, string $date, array $warnings = []): void
     {
         $config = config('check_in.open_signs');
         [$partA, $partB] = $config['fever_questions'];
@@ -99,6 +109,11 @@ class OpenSignService
         } elseif (array_intersect($a, [1, 2, 4]) !== []) {
             $changes['fever_ended_on'] = null;
         }
+        $serious = collect($warnings)->contains(fn ($w) => in_array($w['code'] ?? null, $config['fever_questions'], true)
+            && in_array($w['level'] ?? '', $config['serious_levels'], true));
+        if ($serious) {
+            $changes['fever_ended_on'] = null;
+        }
         $fever->update($changes);
     }
 
@@ -115,12 +130,19 @@ class OpenSignService
         }
 
         $warnings = [];
-        foreach ($items as $item) {
+        $seen = [];
+        // At most 50 answers, and the first answer for a sign wins.
+        foreach (array_slice($items, 0, 50) as $item) {
             $id = is_array($item) ? ($item['id'] ?? null) : null;
             $answer = is_array($item) ? ($item['answer'] ?? null) : null;
             if ((! is_int($id) && ! (is_string($id) && ctype_digit($id))) || ! in_array($answer, self::ANSWERS, true)) {
                 continue;
             }
+
+            if (isset($seen[(int) $id])) {
+                continue;
+            }
+            $seen[(int) $id] = true;
 
             $sign = OpenSign::where('user_id', $user->id)->where('status', OpenSign::STATUS_ACTIVE)->find((int) $id);
             if (! $sign) {
@@ -149,10 +171,17 @@ class OpenSignService
         $private = Question::where('code', config('check_in.sweep_code'))->value('config')['private'] ?? [];
 
         return [
-            'en' => $option?->option_text_en ?? '',
-            'mm' => $option?->option_text_mm,
+            'en' => $option?->option_text_en ?? 'A warning sign you told us about',
+            'mm' => $option?->option_text_mm ?? 'သင်ပြောခဲ့တဲ့ သတိပေး လက္ခဏာ',
             'sensitive' => $option !== null && in_array($option->option_no, $private, true),
         ];
+    }
+
+    private function windowOver(OpenSign $fever, string $date): bool
+    {
+        $ended = $fever->fever_ended_on;
+
+        return $ended !== null && $ended->copy()->addDays(config('check_in.open_signs.fever_days_after'))->toDateString() < $date;
     }
 
     private function openRow(User $user, string $code): ?OpenSign

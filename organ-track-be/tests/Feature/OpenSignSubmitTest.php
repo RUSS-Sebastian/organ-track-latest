@@ -151,4 +151,61 @@ class OpenSignSubmitTest extends TestCase
         $this->submit([$this->food()], 'x')->assertOk();
         $this->submit([$this->food()], [['id' => 'abc', 'answer' => 5], 'oops'])->assertStatus(409);
     }
+
+    public function test_a_sign_ticked_again_after_saw_doctor_opens_a_new_row(): void
+    {
+        $old = OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#14', 'status' => 'active', 'opened_on' => '2027-01-01', 'last_asked_on' => '2027-01-01']);
+
+        $this->submit([$this->sweep(14)], [['id' => $old->id, 'answer' => 'saw_doctor']])->assertOk();
+
+        $this->assertSame('clinic_seen', $old->fresh()->status);
+        $this->assertSame(1, OpenSign::open()->where('sign_code', 'SIGN-SCREEN-01#14')->count(), 'the pain is back: it must be open again');
+    }
+
+    public function test_still_there_and_a_fresh_tick_give_one_warning(): void
+    {
+        $old = OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#14', 'status' => 'active', 'opened_on' => '2027-01-01', 'last_asked_on' => '2027-01-01']);
+
+        $response = $this->submit([$this->sweep(14)], [['id' => $old->id, 'answer' => 'still_there']])->assertOk();
+
+        $this->assertCount(1, $response->json('warnings'));
+    }
+
+    public function test_none_of_these_never_hides_a_ticked_emergency_option(): void
+    {
+        $response = $this->submit([['question_id' => $this->q('SIGN-FEVER-01B')->id, 'option_ids' => [$this->opt('SIGN-FEVER-01B', 1), $this->opt('SIGN-FEVER-01B', 11)]]])->assertOk();
+
+        $this->assertSame(['emergency_now'], array_column($response->json('warnings'), 'level'));
+    }
+
+    public function test_follow_ups_are_capped_and_the_first_answer_per_id_wins(): void
+    {
+        $first = OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#14', 'status' => 'active', 'opened_on' => '2027-01-01', 'last_asked_on' => '2027-01-01']);
+        $late = OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-SCREEN-01#5', 'status' => 'active', 'opened_on' => '2027-01-01', 'last_asked_on' => '2027-01-01']);
+
+        $items = [['id' => $first->id, 'answer' => 'saw_doctor'], ['id' => $first->id, 'answer' => 'still_there']];
+        for ($i = 0; $i < 60; $i++) {
+            $items[] = ['id' => 999999 + $i, 'answer' => 'went_away'];
+        }
+        $items[] = ['id' => $late->id, 'answer' => 'saw_doctor'];
+
+        $response = $this->submit([$this->food()], $items)->assertOk();
+
+        $this->assertSame('clinic_seen', $first->fresh()->status);
+        $this->assertSame([], $response->json('warnings'), 'the second answer for the same sign is ignored');
+        $this->assertSame('active', $late->fresh()->status, 'items past the cap are ignored');
+    }
+
+    public function test_an_emergency_answer_during_the_fever_watch_keeps_it_open(): void
+    {
+        $fever = OpenSign::create(['user_id' => $this->user->id, 'sign_code' => 'SIGN-FEVER-01', 'status' => 'fever_watch', 'opened_on' => '2027-01-01', 'last_asked_on' => '2027-01-01', 'fever_ended_on' => now('UTC')->subDays(3)->toDateString()]);
+
+        $this->submit([
+            ['question_id' => $this->q('SIGN-FEVER-01A')->id, 'option_ids' => $this->opt('SIGN-FEVER-01A', 3)],
+            ['question_id' => $this->q('SIGN-FEVER-01B')->id, 'option_ids' => [$this->opt('SIGN-FEVER-01B', 4)]],
+        ])->assertOk();
+
+        $this->assertNull($fever->fresh()->fever_ended_on, 'bleeding after the fever went down must not let the watch run out');
+        $this->assertSame('fever_watch', $fever->fresh()->status);
+    }
 }

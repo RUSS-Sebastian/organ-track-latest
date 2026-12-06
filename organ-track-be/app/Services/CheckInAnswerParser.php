@@ -92,7 +92,11 @@ class CheckInAnswerParser
         $exclusive = $question->config['exclusive'] ?? [];
         $only = $chosen->first(fn ($option) => in_array($option->option_no, $exclusive, true));
 
-        $chosen = $only ? collect([$only]) : $chosen;
+        if ($only) {
+            // "None of these" never hides a ticked option that carries a warning (only a crafted request sends both).
+            $others = $chosen->reject(fn ($option) => in_array($option->option_no, $exclusive, true));
+            $chosen = $others->contains(fn ($option) => $option->warning_level) ? $others->values() : collect([$only]);
+        }
 
         // Options the bank says "store nothing" (the private panel's "prefer not to answer") are not answers.
         $noStore = $question->config['no_store'] ?? [];
