@@ -35,6 +35,7 @@ class CheckInAnswerParser
         $rows = [];
         $qa = [];
         $warnings = [];
+        $chosenNos = [];
 
         foreach ($answers as $answer) {
             $question = $questions[$answer['question_id']] ?? null;
@@ -67,14 +68,17 @@ class CheckInAnswerParser
 
             $qa[] = $this->pair($question, $chosen->pluck('option_text_en')->implode(', '));
             foreach ($chosen as $option) {
+                if ($question->code) {
+                    $chosenNos[$question->code][] = $option->option_no;
+                }
                 $rows[] = $this->row($userId, $question, $now, $option->id, null, 'answered');
                 if ($option->warning_level) {
-                    $warnings[] = $this->warning($question, $option);
+                    $warnings[] = WarningFactory::make($question->code, $option);
                 }
             }
         }
 
-        return new ParsedAnswers($rows, $qa, $this->sortWarnings($warnings));
+        return new ParsedAnswers($rows, $qa, WarningFactory::sort($warnings), $chosenNos);
     }
 
     /** @return \Illuminate\Support\Collection<int, QuestionOption> */
@@ -141,28 +145,5 @@ class CheckInAnswerParser
     private function pair(Question $question, string $answerText): array
     {
         return ['question_text' => $question->question_text_en, 'answer_text' => $answerText];
-    }
-
-    private function warning(Question $question, QuestionOption $option): array
-    {
-        $level = config("check_in.levels.{$option->warning_level}", []);
-
-        return [
-            'code' => $question->code,
-            'option_no' => $option->option_no,
-            'level' => $option->warning_level,
-            'text_en' => $level['en'] ?? '',
-            'text_mm' => $level['mm'] ?? '',
-            'sign_en' => $option->option_text_en,
-            'sign_mm' => $option->option_text_mm,
-        ];
-    }
-
-    private function sortWarnings(array $warnings): array
-    {
-        $order = array_flip(config('check_in.level_order'));
-        usort($warnings, fn ($a, $b) => [$order[$a['level']] ?? 99, $a['option_no']] <=> [$order[$b['level']] ?? 99, $b['option_no']]);
-
-        return $warnings;
     }
 }

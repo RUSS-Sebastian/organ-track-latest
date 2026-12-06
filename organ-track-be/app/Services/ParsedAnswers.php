@@ -15,6 +15,8 @@ final class ParsedAnswers
         public readonly array $rows,
         public readonly array $qa,
         public readonly array $warnings,
+        /** @var array<string, list<int>> question code => option numbers ticked */
+        public readonly array $chosen = [],
     ) {
     }
 
