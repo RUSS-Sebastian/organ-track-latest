@@ -1,0 +1,122 @@
+// Pure helpers for the daily check-in page: no React, no network.
+// An "entry" is what the user did on one card:
+//   { optionNos: number[] }  ticked options (by the bank's option number)
+//   { value: string }        a number answer
+//   { unknown: true }        "Not sure"
+
+export const LEVEL_ORDER = ["emergency_now", "urgent_today", "within_2_days", "within_2_weeks", "see_soon", "watch"];
+
+const MASKED_TITLE = { en: "General wellness question", mm: "ယေဘုယျ ကျန်းမာရေး မေးခွန်း" };
+const MASKED_LABEL = { en: "Needs attention, tap to read", mm: "အာရုံစိုက်ရန် လိုသည်၊ ဖတ်ရန် နှိပ်ပါ" };
+
+export function pickText(item, lang) {
+  const mm = item?.text_mm;
+  return lang === "mm" && typeof mm === "string" && mm.trim() !== "" ? mm : (item?.text_en ?? "");
+}
+
+/** The option numbers after a tick. An exclusive option ("None of these") clears the others, and any other tick clears it. */
+export function toggleOption(card, current, optionNo) {
+  const exclusive = card.exclusive ?? [];
+  const list = Array.isArray(current) ? current : [];
+  if (exclusive.includes(optionNo)) return list.includes(optionNo) ? [] : [optionNo];
+  const withoutExclusive = list.filter((n) => !exclusive.includes(n));
+  return withoutExclusive.includes(optionNo) ? withoutExclusive.filter((n) => n !== optionNo) : [...withoutExclusive, optionNo];
+}
+
+/** A typed number: digits with an optional decimal point, inside the card's range. */
+export function validateNumber(card, raw) {
+  if (typeof raw !== "string" && typeof raw !== "number") return { ok: false };
+  const text = String(raw).trim();
+  if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false };
+  const value = Number(text);
+  const { min = 0, max = Infinity } = card.number ?? {};
+  if (!Number.isFinite(value) || value < min || value > max) return { ok: false };
+  return { ok: true, value: text };
+}
+
+export function isAnswered(card, entry) {
+  if (!entry) return false;
+  if (entry.unknown) return true;
+  if (card.type === "number") return validateNumber(card, entry.value).ok;
+  return Array.isArray(entry.optionNos) && entry.optionNos.length > 0;
+}
+
+/** The body of POST /submit-daily. Cards without an answer are left out. */
+export function buildPayload(cards, entries, timezone) {
+  const answers = [];
+  for (const card of cards) {
+    const entry = entries[card.id];
+    if (!isAnswered(card, entry)) continue;
+    if (entry.unknown) {
+      answers.push({ question_id: card.id, status: "unknown" });
+    } else if (card.type === "number") {
+      answers.push({ question_id: card.id, value: validateNumber(card, entry.value).value });
+    } else {
+      const ids = card.options.filter((o) => entry.optionNos.includes(o.option_no)).map((o) => o.id);
+      answers.push({ question_id: card.id, option_ids: ids });
+    }
+  }
+  return { answers, timezone };
+}
+
+/**
+ * What the warning-signs answer says. Only an explicit "None of these" is "none":
+ * "Not sure" and an empty or skipped answer are never read as an all-clear.
+ */
+export function sweepSummary(card, entry) {
+  if (!entry) return "skipped";
+  if (entry.unknown) return "unsure";
+  const nos = entry.optionNos ?? [];
+  const exclusive = card.exclusive ?? [];
+  const privateSkip = (card.private ?? []).slice(-1)[0];
+  if (nos.some((n) => exclusive.includes(n))) return "none";
+  const real = nos.filter((n) => n !== privateSkip);
+  return real.length > 0 ? "some" : "skipped";
+}
+
+/** A neutral heading for a sensitive card while the privacy mask is on, else null. */
+export function maskedTitle(card, maskOn, lang) {
+  return maskOn && card.sensitive ? MASKED_TITLE[lang] ?? MASKED_TITLE.en : null;
+}
+
+/** The mask never hides a warning or changes its level: it only adds a neutral label to tap through. */
+export function maskWarning(warning, maskOn) {
+  return {
+    ...warning,
+    masked: Boolean(maskOn),
+    neutral_en: MASKED_LABEL.en,
+    neutral_mm: MASKED_LABEL.mm,
+  };
+}
+
+export function sortWarnings(list) {
+  const rank = (w) => {
+    const i = LEVEL_ORDER.indexOf(w.level);
+    return i === -1 ? LEVEL_ORDER.length : i;
+  };
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
+/** The warning-signs options split for display: body-area groups, the private panel, and "None of these". */
+export function groupOptions(card) {
+  const privateNos = card.private ?? [];
+  const exclusive = card.exclusive ?? [];
+  const groups = [];
+  const privateOptions = [];
+  let noneOption = null;
+  for (const option of card.options) {
+    if (exclusive.includes(option.option_no)) {
+      noneOption = option;
+    } else if (privateNos.includes(option.option_no)) {
+      privateOptions.push(option);
+    } else {
+      let group = groups.find((g) => g.area === option.area);
+      if (!group) {
+        group = { area: option.area, options: [] };
+        groups.push(group);
+      }
+      group.options.push(option);
+    }
+  }
+  return { groups, privateOptions, noneOption };
+}
