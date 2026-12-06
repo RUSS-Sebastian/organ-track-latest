@@ -193,6 +193,14 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 
 ## 6. Daily habit check-in ✅ Implemented (with known gaps)
 
+> **Check-in v3 (Phase 1, 2026-12-07).** `/questions/daily` is now the page `DailyCheckIn.jsx`; the text below describes the old flow of 62 fixed questions, which is switched off once `CheckInQuestionSeeder` has run. What v3 does:
+> 1. **Opener:** "Nothing unusual noticed" / "Something feels off", nothing pre-selected. The second opens the warning-signs list at once.
+> 2. **Warning-signs list** (`SIGN-SCREEN-01`, 37 options by body area): shown after the opener when it was last answered 7 or more calendar days ago, and any time the user says something feels off. It is outside the card limit. Options for the other sex and the diabetes-only option are hidden.
+> 3. **Due list of cards**, at most 12 a day: up to 3 gates (re-asked every 90 days), the 5 daily core questions, then the most overdue of the rest. Cards are single choice, multiple choice or a typed number; every card has "Not sure".
+> 4. **Result:** the submit response lists the warning levels of the ticked signs; the page shows them in a banner above the report, most urgent first. "Not sure" or an empty list never shows an all-clear.
+> 5. **Privacy mask** (Home and check-in): hides sensitive question wording behind a neutral heading on this device. Warnings are never hidden. It is not security.
+> Not in Phase 1 (design §10): follow-up drills, `user_open_signs`, mood screens, blood pressure and sugar readings, the clinic card, night-shift clock, same-day edit. Design: `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md`; plan: `docs/superpowers/plans/2026-12-06-check-in-v3.md`.
+
 **Purpose:** collect the day's habits and generate scores for 15 organs. **Roles:** registered user.
 
 ### Components

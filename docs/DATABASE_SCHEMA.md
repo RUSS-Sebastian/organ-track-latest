@@ -209,8 +209,12 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | `organ_id` | bigint unsigned | yes | | FK → `organs.id` **ON DELETE CASCADE** (live) |
 | `gender` | enum('common','male','female') | no | `'common'` | Who is asked the question, same values as `organs.gender`. Daily questions 208, 214, 216 are `female`, 235 is `male`, all others `common`. Added 2026-11-23 (`add_gender_to_questions_table`); see the note below the options table |
 | `question_text_en` / `question_text_mm` | text | no | | English / Burmese |
-| `question_type` | enum('single','multiple') | no | | All current rows are `single` |
+| `question_type` | enum('single','multiple','number') | no | | Old rows are all `single`. `number` (a typed number) was added by `add_check_in_columns` (2026-12-07) |
+| `code` | varchar(32) | yes | | Unique (`questions_code_unique`). The check-in v3 questions carry their bank code, e.g. `ACT-SLEEP-01`; the 235 old rows stay NULL. Added 2026-12-07 |
+| `config` | JSON | yes | | Check-in v3 settings: `cadence_days`, `priority`, `eligible_if`, `number {unit,min,max,step}`, `exclusive`, `private`, `sensitive`, `skippable`, `option_gender`, `option_requires`, `option_areas`. NULL on old rows |
 | `is_active` | tinyint(1) | no | 1 | Inactive questions are not served |
+
+**Check-in v3 questions (2026-12-07).** `CheckInQuestionSeeder` adds the 68 bank entries as `category_type = 'Daily'` rows with a `code` (31 active, 37 switched off until Phase 2) and switches the 62 old daily questions (IDs 174–235) off. Nothing is deleted. See `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md`.
 
 ### 4.5 `question_options`
 
@@ -220,6 +224,9 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | `option_text_en` / `option_text_mm` | text | no | | |
 | `score` | int | no | | 0–3 in dev data; **not used by application logic** and not returned by the questions API |
 | `is_active` | tinyint(1) | no | 1 | Inactive options are not served by the questions API or accepted on daily submit (since 2026-11-23). Options 748–750 ("I am Male") are switched off |
+| `option_no` | tinyint unsigned | yes | | The option's number in the question bank (`GATE-TOB-01` option 3 = "Now"). NULL on old rows |
+| `warning_level` | varchar(20) | yes | | `emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon` or `watch`. Used only by the warning-signs question; never sent to the client before submit |
+| `meaning` | text | yes | | The bank's "meaning" note. Not sent to the client |
 
 **Gender-specific daily questions (2026-11-23).** A male user is asked 59 daily questions (`common` + `male`) and a female user 61 (`common` + `female`); the 62 active daily questions in total are unchanged. The three "I am Male" options (748, 749, 750) on questions 208, 214 and 216 were switched off, not deleted, because past answers point to them. The migration `add_gender_to_questions_table` adds the column and also updates existing rows, so it works on the hand-built dev database; `questions.json` and `question_options.json` carry the same values for fresh databases. Past answers of either gender are kept.
 
@@ -238,7 +245,9 @@ Questions and options are seeded by `QuestionSeeder` from `database/seeders/data
 | `ai_report_id` | bigint unsigned | yes | FK → `ai_reports.id` ON DELETE CASCADE. **NULL means a daily answer**; set means a symptom answer |
 | `user_id` | bigint unsigned | no | FK → `users.id` ON DELETE CASCADE |
 | `question_id` | bigint unsigned | no | FK → `questions.id` ON DELETE CASCADE |
-| `option_id` | bigint unsigned | no | FK → `question_options.id` ON DELETE CASCADE |
+| `option_id` | bigint unsigned | **yes** | FK → `question_options.id` ON DELETE CASCADE. NULL for a number answer or "Not sure" (nullable since 2026-12-07) |
+| `answer_value` | varchar(32) | yes | A typed number (`question_type = 'number'`). Added 2026-12-07 |
+| `answer_status` | varchar(16) | no | `answered` (default) or `unknown` ("Not sure"). Added 2026-12-07 |
 | `answered_date` | datetime | no | Computed in the client's submitted timezone |
 
 Indexes: one per FK column. There is no uniqueness, so the same question can be answered several times per day.

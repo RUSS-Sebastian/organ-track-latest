@@ -60,6 +60,7 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Organs & questions | GET | [`/organs`](#get-organs) | Bearer |
 | Organs & questions | GET | [`/organs/{id}`](#get-organsid) | Bearer |
 | Organs & questions | GET | [`/daily-questions`](#get-daily-questions) | Bearer |
+| Daily check-in | GET | [`/check-in/today`](#get-check-intoday) | Bearer |
 | Daily check-in | GET | [`/daily-check`](#get-daily-check) | Bearer |
 | Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
@@ -328,11 +329,31 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 
 `OrganController@showDailyQuestions`
 
-**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above. Questions are filtered by `category_type = 'Daily'`, `is_active = true` and the **user's gender** (`questions.gender` is `common` or equals `users.gender`, since 2026-11-23): 59 questions for a male user, 61 for a female user. Only active options are returned, so the old "I am Male" options never appear.
+**Legacy.** Since 2026-12-07 the app uses [`/check-in/today`](#get-check-intoday); this endpoint returns only the old questions without a `code`, which are all switched off after `CheckInQuestionSeeder`.
+
+**200** `{"category_type":"Daily","questions":[{ "id", "question_text_en", "question_text_mm", "question_type", "options":[…] }]}`. Same option shape as above. Questions are filtered by `category_type = 'Daily'`, `code IS NULL`, `is_active = true` and the **user's gender** (`questions.gender` is `common` or equals `users.gender`, since 2026-11-23): 59 questions for a male user, 61 for a female user. Only active options are returned, so the old "I am Male" options never appear.
 
 ---
 
 ## 6. Daily check-in
+
+### GET `/check-in/today`
+
+`CheckInController@today`: today's check-in cards, built by `CheckInScheduleService` (a due list: gates, daily core, mood pair, then the most overdue questions, at most 12; spec §5.2).
+
+| Query | Description |
+|---|---|
+| `today` | required, `YYYY-MM-DD` on the user's device. Missing or invalid → **400** `{"message":"A valid \"today\" date (YYYY-MM-DD) is required"}` |
+
+**200**
+```json
+{ "date": "2027-01-11", "already_submitted": false, "health_report_id": null, "sweep_due": true,
+  "sweep": { "id": 301, "code": "SIGN-SCREEN-01", "type": "multiple", "text_en": "…", "text_mm": "…",
+             "sensitive": false, "skippable": false, "number": null, "exclusive": [37], "private": [30,31,32,33,34,35,36],
+             "options": [ { "id": 1, "option_no": 1, "text_en": "…", "text_mm": "…", "area": "Head and brain" } ] },
+  "questions": [ { "id": 236, "code": "ACT-SLEEP-01", "type": "number", "number": { "unit": "hours", "min": 0, "max": 14, "step": 0.5 }, "options": [] } ] }
+```
+`type` is `single`, `multiple` or `number`. `sweep` (the warning-signs question) is always present; it is shown when `sweep_due` is true (last answered 7 or more calendar days ago, or never) or when the user taps "Something feels off". Options are filtered by the user's sex and earlier answers. Warning levels and the bank's meaning notes are never sent. When a report already exists for `today`, `already_submitted` is true and `questions` is empty.
 
 ### GET `/daily-check`
 
@@ -342,9 +363,9 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 |---|---|
 | `today` | `YYYY-MM-DD` in the user's local date. Not validated; if omitted, the date filter receives `null` |
 
-**200** `{"answered_today":true,"total_daily_questions":59,"today_answers_count":59}` (59 for a male user, 61 for a female user)
+**200** `{"answered_today":true,"total_daily_questions":0,"today_answers_count":0}`
 
-Rule: `answered_today` is true when the user has a health report for `today`, or when `today_answers_count >= total_daily_questions`. The report check (added 2026-11-23) keeps a user "done" after switching gender mid-day. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
+Rule: `answered_today` is true when the user has a health report for `today`, or when there are legacy daily questions (`code IS NULL`, active) and `today_answers_count >= total_daily_questions`. After `CheckInQuestionSeeder` no legacy question is active, so only the report counts (2026-12-07). The report check (added 2026-11-23) keeps a user "done" after switching gender mid-day. `total_daily_questions` counts the active daily questions that apply to the user's gender. `today_answers_count` counts the user's `user_answers` with `ai_report_id IS NULL` on that date **to those questions only** (since 2026-11-23), so answers to questions that do not apply, for example after a gender change, are not counted.
 
 ### POST `/submit-daily`
 
@@ -359,14 +380,19 @@ Rule: `answered_today` is true when the user has a health report for `today`, or
 | Field | Rules (enforced in code, not by a validator) |
 |---|---|
 | `answers` | non-empty array, otherwise 400. Entries are skipped silently (status stays 200) when the question or option does not exist, is switched off, or the question is meant for the other gender (since 2026-11-23). Skipped answers are neither saved nor sent to the AI |
-| `answers[].option_ids` | integer, or array (only the first element is used) |
+| `answers[].option_ids` | integer or array; every ticked option is saved as its own row (since 2026-12-07). An exclusive option (e.g. "None of these") keeps only itself. An option that belongs to another question is ignored |
+| `answers[].value` | number questions only: a number inside the question's `min`..`max`, else **422** |
+| `answers[].status` | `"unknown"` for "Not sure": saved with no option, and told to the AI as missing information |
 | `timezone` | optional IANA name; default `UTC`. An invalid name throws → 500 |
 
 **200**
 ```json
-{ "message": "Report generation started", "health_report_id": 21, "status": "processing" }
+{ "message": "Report generation started", "health_report_id": 21, "status": "processing",
+  "warnings": [ { "code": "SIGN-SCREEN-01", "option_no": 5, "level": "emergency_now", "text_en": "Call 192…", "text_mm": "…", "sign_en": "Very hard to breathe now…", "sign_mm": "…" } ] }
 ```
-**Errors:** 400 `{"message":"No answers provided"}`.
+`warnings` lists the warning-sign options the user ticked, most urgent first (`emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon`, `watch`). It is `[]` when none was ticked, or the answer was "Not sure".
+
+**Errors:** 400 `{"message":"No answers provided"}`. **422** `{"message":"…","code":"invalid_answer","question_id":236}` for a non-numeric, negative or out-of-range number; nothing is saved.
 
 **409** if a report already exists for this user and local date (nothing is saved):
 ```json

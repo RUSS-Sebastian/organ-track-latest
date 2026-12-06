@@ -1,14 +1,17 @@
-# Progress — Question Delivery Design (`design/question-delivery`)
+# Progress — Question Delivery v3
 
-Status: OWNER-APPROVED — final `v2` question-delivery design approved by owner (`2026-12-03`); zero app/DB code written yet.
-Last updated: 2026-12-03
+Status: PHASE 1 BUILT on branch `feat/check-in-v3` (2026-12-06/07); design `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md` approved by the owner; plan `docs/superpowers/plans/2026-12-06-check-in-v3.md`. Not merged to `develop`.
+Last updated: 2026-12-07
 
-## Done
-- **Rounds 1–4 (`21` fresh judges across Options A–F, F+/BF/CF, CF+/F++):** Consecutive winner `Option CF+` (`99.0/140`, 5/7 #1 votes).
-- **Round 5 (`7` brand-new perspectives):** Behavioral Psychologist (`12/20`), Pregnant & Woman User (`10/20`), Township GP / Nurse (`9/20`), Young Shift Worker (`8/20`), Family Caregiver Proxy (`8/20`), Adversarial QA (`7/20`), Multimorbid 30-Day Simulator (`7/20`) recorded in `2026-12-03-question-delivery-perspectives-r5.md`.
-- **Owner Interview (`15` decisions total):** Pre-Round 2 (`#1–#6`), Post-Round 2 (`#7–#9`), Post-Round 3 (`#10–#11`), and Post-Round 5 brainstorming (`#12–#15`).
-- **Owner-Approved Final Spec (`2026-12-03-question-delivery-design.md`, `68/68` entries verified):** Full schedule, `≤ 12`-card multimorbid budget, Caregiver Assisted Mode + 10s Clinic SBAR summary, Pregnancy → 6-week Postpartum + `👁️ Privacy Mask`, Shift Clock + browser-local `ACT-TOB-02`, calm Step-1 opener + One Gentle Focus, dengue `defervescence_watch`, and `user_open_signs` / same-day edit / offline idempotency rules.
+## Done (Phase 1)
+- Fixes: multi-select answers save every option; profile requires 18+.
+- Migration `add_check_in_columns`; bank parser (`php artisan check-in:parse-bank`); `CheckInQuestionSeeder` (68 entries, 31 active; old daily questions switched off).
+- `CheckInScheduleService` (due list, cap 12, sweep every 7 calendar days) with 90-day simulations at 7, 5 and 2 check-ins a week.
+- `GET /api/check-in/today`; `POST /api/submit-daily` takes numbers and "Not sure" and returns `warnings`; AI prompt never advises extra water and treats "Not sure" as missing.
+- Frontend: `DailyCheckIn.jsx` (opener, warning-signs list, cards, warning banner), privacy mask (Home and check-in).
+- Checked on a throwaway MariaDB 10.11: migration keeps the foreign keys and collations; seeding twice adds nothing; a real submit saved a number, "Not sure" and a sweep option.
 
-## Next
-- Owner-gated prerequisites before building (`§5`): clinician review (`18 OQ*` + `24 SIGN-*` + Round 5 clinical items), native Burmese copy & core `🔊` voiceovers, `192` & local helpline confirmation, `WHO AUDIT-C` licensing decision, and live DB migration approval.
-- Do not merge `design/question-delivery` into `develop`/`main` unless requested by the owner.
+## Next (Phase 2, spec §10)
+- The 23 follow-up drills; `user_open_signs`; show-at-clinic card; night-shift day clock; same-day edit.
+- Mood screens (two scored items + rule), blood pressure, sugar, weight, waist, paracetamol (numeric warning rules); `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-TOB-01`, `ACT-ALC-02` (several numbers on one card); heart-failure and pregnancy-week eligibility.
+- Owner-gated before real users: doctor review of the bank, native Burmese review (all Burmese here is unreviewed; 5 urgency phrases are drafted), `192` check, WHO AUDIT-C licensing.

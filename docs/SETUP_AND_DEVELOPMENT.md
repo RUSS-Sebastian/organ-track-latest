@@ -142,12 +142,15 @@ php artisan migrate
 ```bash
 php artisan db:seed                          # organs, questions, options + test user
 php artisan db:seed --class=QuestionSeeder   # question bank only (needs organs)
+php artisan db:seed --class=CheckInQuestionSeeder   # check-in v3 questions; switches the old daily questions off (needs QuestionSeeder). Safe to run again
+php artisan check-in:parse-bank              # rebuild database/seeders/data/check_in_bank.json from docs/research/check-in-questions.md
 ```
 
 | Seeder | Inserts | Source |
 |---|---|---|
 | `OrganSeeder` | 16 organs, IDs 1–16 | `database/seeders/data/organs.json` |
 | `QuestionSeeder` | 235 questions, 750 options (English + Burmese) | `database/seeders/data/questions.json`, `question_options.json` |
+| `CheckInQuestionSeeder` | 68 check-in v3 questions (31 active) and their options; switches the 62 old daily questions off | `check_in_bank.json` (parsed from the bank), `check_in_overlay.json` (hand-written cadence, eligibility, warning levels) |
 | `DatabaseSeeder` | Both of the above, plus `test@example.com` / `password` if missing | — |
 
 - The JSON files were exported from the dev database on 2026-11-20 and keep the original IDs. Organ IDs 1–16 are hard-coded in the frontend (`src/data/organ.js`); the backend reads them from the `organs` table.
