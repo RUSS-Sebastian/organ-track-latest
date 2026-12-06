@@ -17,13 +17,13 @@ return [
         'GATE-TOB-01', 'GATE-BETEL-01', 'GATE-ALC-01', 'GATE-BPDEV-01',
     ],
 
-    // Asked on every check-in.
+    // Asked on every check-in. ACT-DRINK-02 and ACT-FOOD-01 (several numbers
+    // on one card) move into this list in Phase 2.
     'core' => [
-        'ACT-SLEEP-01', 'ACT-DRINK-01', 'ACT-DRINK-02', 'ACT-FOOD-01',
-        'ACT-FOOD-03', 'ACT-FOOD-05', 'ACT-MOVE-01',
+        'ACT-SLEEP-01', 'ACT-DRINK-01', 'ACT-FOOD-03', 'ACT-FOOD-05', 'ACT-MOVE-01',
     ],
 
-    // Reserved slot: both questions, together, when due.
+    // Reserved slot: both questions, together, when due (inactive until Phase 2).
     'mood' => ['MOOD-PHQ-01', 'MOOD-GAD-01'],
 
     // Most urgent first. Texts are filled in from the bank by Task 5.
@@ -31,5 +31,31 @@ return [
         'emergency_now', 'urgent_today', 'within_2_days',
         'within_2_weeks', 'see_soon', 'watch',
     ],
-    'levels' => [],
+    'levels' => [
+        'emergency_now' => [
+            'en' => 'Call 192 for an ambulance now, or go to the nearest hospital now. Do not drive yourself.',
+            'mm' => '၁၉၂ ကို အခုချက်ချင်း ဖုန်းဆက်ပြီး လူနာတင်ယာဉ် ခေါ်ပါ၊ ဒါမှမဟုတ် အနီးဆုံး ဆေးရုံကို အခုပဲ သွားပါ။ ကိုယ်တိုင် ကား ဒါမှမဟုတ် ဆိုင်ကယ် မမောင်းပါနဲ့။',
+        ],
+        // The five phrases below are drafted, not from the bank: needs native check.
+        'urgent_today' => [
+            'en' => 'See a doctor, or go to a clinic or hospital, today.',
+            'mm' => 'ဒီနေ့ပဲ ဆရာဝန်နဲ့ ပြပါ၊ ဒါမှမဟုတ် ဆေးခန်း သို့မဟုတ် ဆေးရုံကို ဒီနေ့ သွားပါ။',
+        ],
+        'within_2_days' => [
+            'en' => 'See a doctor within 2 days, so they can arrange urgent tests.',
+            'mm' => '၂ ရက်အတွင်း ဆရာဝန်နဲ့ ပြပါ၊ စစ်ဆေးမှုတွေ အမြန် စီစဉ်နိုင်ဖို့ပါ။',
+        ],
+        'within_2_weeks' => [
+            'en' => 'See a doctor within 2 weeks, so they can arrange tests.',
+            'mm' => '၂ ပတ်အတွင်း ဆရာဝန်နဲ့ ပြပါ၊ စစ်ဆေးမှုတွေ စီစဉ်နိုင်ဖို့ပါ။',
+        ],
+        'see_soon' => [
+            'en' => 'Book a visit with a doctor or health worker soon.',
+            'mm' => 'မကြာခင် ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းနဲ့ ပြဖို့ ရက်ချိန်းယူပါ။',
+        ],
+        'watch' => [
+            'en' => 'Keep watching. We will ask again at your next check-in.',
+            'mm' => 'ဆက်ကြည့်ပါ။ နောက်ထပ် စစ်ဆေးတဲ့အခါ ထပ်မေးပါမယ်။',
+        ],
+    ],
 ];

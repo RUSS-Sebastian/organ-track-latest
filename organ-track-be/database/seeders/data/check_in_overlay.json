@@ -1,0 +1,529 @@
+{
+  "ACT-SLEEP-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit",
+    "number": {
+      "unit": "hours",
+      "min": 0,
+      "max": 14,
+      "step": 0.5
+    }
+  },
+  "ACT-SLEEP-02": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit",
+    "exclusive": [
+      1,
+      6
+    ]
+  },
+  "ACT-SLEEP-03": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 30,
+    "priority": "habit",
+    "exclusive": [
+      1,
+      7
+    ]
+  },
+  "ACT-SLEEP-04": {
+    "active": false,
+    "phase": 2,
+    "note": "needs the pregnancy week"
+  },
+  "ACT-DRINK-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit",
+    "number": {
+      "unit": "glasses",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    }
+  },
+  "ACT-DRINK-02": {
+    "active": false,
+    "phase": 2,
+    "note": "one number per drink row"
+  },
+  "ACT-CAF-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-FOOD-01": {
+    "active": false,
+    "phase": 2,
+    "note": "two numbers (fruit and vegetables)"
+  },
+  "ACT-FOOD-02": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-FOOD-03": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit"
+  },
+  "ACT-FOOD-04": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-FOOD-05": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit"
+  },
+  "ACT-FOOD-06": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-FOOD-07": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-MOVE-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit"
+  },
+  "ACT-MOVE-02": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit",
+    "number": {
+      "unit": "days",
+      "min": 0,
+      "max": 7,
+      "step": 1
+    }
+  },
+  "ACT-SIT-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-TOB-01": {
+    "active": false,
+    "phase": 2,
+    "note": "one number per tobacco row"
+  },
+  "ACT-TOB-02": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 30,
+    "priority": "habit",
+    "sensitive": true,
+    "skippable": true
+  },
+  "ACT-TOB-03": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit",
+    "number": {
+      "unit": "days",
+      "min": 0,
+      "max": 7,
+      "step": 1
+    },
+    "sensitive": true
+  },
+  "ACT-BETEL-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-BETEL-01",
+          "options": [
+            3
+          ]
+        }
+      ]
+    },
+    "number": {
+      "unit": "quids",
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    "sensitive": true
+  },
+  "ACT-ALC-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-ALC-01",
+          "options": [
+            3
+          ]
+        }
+      ]
+    },
+    "number": {
+      "unit": "days",
+      "min": 0,
+      "max": 7,
+      "step": 1
+    },
+    "sensitive": true
+  },
+  "ACT-ALC-02": {
+    "active": false,
+    "phase": 2,
+    "note": "one number per row"
+  },
+  "ACT-MED-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-MED-01",
+          "options": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "ACT-PAIN-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "number": {
+      "unit": "days",
+      "min": 0,
+      "max": 7,
+      "step": 1
+    }
+  },
+  "ACT-PAIN-02": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule (paracetamol limit)"
+  },
+  "ACT-HYG-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-HYG-02": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-HEAT-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit"
+  },
+  "ACT-HEAT-02": {
+    "active": false,
+    "phase": 2,
+    "note": "follows ACT-HEAT-01 on hot days"
+  },
+  "MOOD-PHQ-01": {
+    "active": false,
+    "phase": 2,
+    "note": "two scored items and a see-a-doctor rule"
+  },
+  "MOOD-GAD-01": {
+    "active": false,
+    "phase": 2,
+    "note": "two scored items and a see-a-doctor rule"
+  },
+  "SIGN-SCREEN-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "exclusive": [
+      37
+    ],
+    "private": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+    ],
+    "option_gender": {
+      "18": "male",
+      "29": "female",
+      "30": "female",
+      "31": "female",
+      "32": "female",
+      "33": "male",
+      "34": "male"
+    },
+    "option_requires": {
+      "28": [
+        {
+          "code": "GATE-DIAB-01",
+          "options": [
+            1
+          ]
+        }
+      ]
+    },
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "urgent_today",
+      "7": "urgent_today",
+      "8": "within_2_weeks",
+      "9": "within_2_weeks",
+      "10": "within_2_weeks",
+      "11": "emergency_now",
+      "12": "emergency_now",
+      "13": "urgent_today",
+      "14": "urgent_today",
+      "15": "urgent_today",
+      "16": "urgent_today",
+      "17": "within_2_weeks",
+      "18": "within_2_weeks",
+      "19": "within_2_weeks",
+      "20": "urgent_today",
+      "21": "urgent_today",
+      "22": "within_2_days",
+      "23": "within_2_weeks",
+      "24": "urgent_today",
+      "25": "urgent_today",
+      "26": "urgent_today",
+      "27": "urgent_today",
+      "28": "urgent_today",
+      "29": "emergency_now",
+      "30": "urgent_today",
+      "31": "within_2_weeks",
+      "32": "see_soon",
+      "33": "see_soon",
+      "34": "within_2_weeks",
+      "35": "within_2_weeks"
+    }
+  },
+  "SIGN-STROKE-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-CHEST-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-BREATH-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-COUGH-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-MOUTH-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-THROAT-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-BOWEL-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-URINE-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-LIVER-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-SWELL-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-SKIN-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-WEIGHT-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-SUGAR-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-SUGAR-02": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-FEVER-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-HEAT-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-FAINT-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-PREG-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-WOMEN-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-WOMEN-02": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-BREAST-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-MEN-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "SIGN-GENITAL-01": {
+    "active": false,
+    "phase": 2,
+    "note": "follow-up drill or later phase"
+  },
+  "TREND-WEIGHT-01": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule"
+  },
+  "TREND-WAIST-01": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule"
+  },
+  "TREND-BP-01": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule"
+  },
+  "TREND-SUGAR-01": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule"
+  },
+  "TREND-SUGAR-02": {
+    "active": false,
+    "phase": 2,
+    "note": "numeric warning rule"
+  },
+  "GATE-PREG-01": {
+    "active": true,
+    "gender": "female",
+    "cadence_days": 90,
+    "priority": "clinical"
+  },
+  "GATE-TOB-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "habit",
+    "sensitive": true
+  },
+  "GATE-BETEL-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "habit",
+    "sensitive": true
+  },
+  "GATE-ALC-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "habit",
+    "sensitive": true
+  },
+  "GATE-MED-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "clinical"
+  },
+  "GATE-DIAB-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "clinical"
+  },
+  "GATE-BPDEV-01": {
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "habit"
+  }
+}

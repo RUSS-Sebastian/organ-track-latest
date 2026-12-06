@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             OrganSeeder::class,
             QuestionSeeder::class,
+            CheckInQuestionSeeder::class,
         ]);
 
         // Default local test user (created only if it does not exist).
