@@ -93,6 +93,16 @@ class ParseCheckInBank extends Command
                 continue;
             }
 
+            // Two-part questions number their rows A1, A2, B1 ...; the letter names the part.
+            if ($optionHeader && preg_match('/^\|\s*([A-Z])(\d+)\s*\|/u', $line, $m)) {
+                $cells = array_slice(self::cells($line), 0, count($optionHeader));
+                $row = array_combine($optionHeader, array_pad($cells, count($optionHeader), ''));
+                $row['#'] = $m[2];
+                $current['parts'][$m[1]][] = self::optionRow($row);
+
+                continue;
+            }
+
             if ($optionHeader && preg_match('/^\|\s*\d+\s*\|/u', $line)) {
                 $cells = array_slice(self::cells($line), 0, count($optionHeader));
                 $row = array_combine($optionHeader, array_pad($cells, count($optionHeader), ''));
@@ -153,7 +163,7 @@ class ParseCheckInBank extends Command
         // Whatever follows the first choice type (follow-ups, rows, optional) is a note.
         $notes = preg_match('/^(single choice|multiple choice|number with unit)\s*[,;:(]?\s*(.*)$/u', $answer, $m) ? trim($m[2]) : '';
 
-        return [
+        $result = [
             'code' => $entry['code'],
             'title' => $entry['title'],
             'area' => $fields['Area'] ?? '',
@@ -163,5 +173,10 @@ class ParseCheckInBank extends Command
             'notes' => $notes,
             'options' => $entry['options'],
         ];
+        if (! empty($entry['parts'])) {
+            $result['parts'] = $entry['parts'];
+        }
+
+        return $result;
     }
 }

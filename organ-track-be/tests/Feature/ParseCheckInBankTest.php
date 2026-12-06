@@ -79,4 +79,40 @@ class ParseCheckInBankTest extends TestCase
         $this->assertCount(37, $entries->firstWhere('code', 'SIGN-SCREEN-01')['options']);
         $this->assertTrue($entries->every(fn ($e) => $e['english'] !== '' && $e['burmese'] !== ''));
     }
+
+    public function test_lettered_rows_become_parts(): void
+    {
+        $md = "### SIGN-FEVER-01 — Fever
+| Field | Value |
+|---|---|
+| English | q |
+| Answer type | single choice (part A), then multiple choice (part B) |
+
+Part A
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| A1 | Fever now | x | keep watching | p |
+| A3 | Gone | x | watch | p |
+
+Part B
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B10 | Pain | x | urgent, today | p |
+";
+
+        $entry = ParseCheckInBank::parse($md)[0];
+
+        $this->assertSame([], $entry['options']);
+        $this->assertSame([1, 3], array_column($entry['parts']['A'], 'option_no'));
+        $this->assertSame(10, $entry['parts']['B'][0]['option_no']);
+        $this->assertSame('Pain', $entry['parts']['B'][0]['english']);
+    }
+
+    public function test_entries_without_letters_have_no_parts_key(): void
+    {
+        $this->assertArrayNotHasKey('parts', $this->entries()['ACT-DRINK-01']);
+        $this->assertArrayNotHasKey('parts', $this->entries()['GATE-PREG-01']);
+    }
 }
