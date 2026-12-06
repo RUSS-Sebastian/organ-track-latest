@@ -14,6 +14,9 @@ class QuestionOption extends Model
         'option_text_en',
         'option_text_mm',
         'score',
+        'option_no',
+        'warning_level',
+        'meaning',
         'is_active'
     ];
 

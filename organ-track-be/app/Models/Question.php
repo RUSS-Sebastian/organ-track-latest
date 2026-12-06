@@ -17,11 +17,14 @@ class Question extends Model
         'question_text_en',
         'question_text_mm',
         'question_type',
+        'code',
+        'config',
         'is_active'
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'config' => 'array',
     ];
 
     // Relationship with Organ

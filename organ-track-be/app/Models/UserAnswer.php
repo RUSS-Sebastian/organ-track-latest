@@ -11,6 +11,8 @@ class UserAnswer extends Model
         'question_id',
         'option_id',
         'answered_date',
+        'answer_value',
+        'answer_status',
         'ai_report_id'
     ];
 
