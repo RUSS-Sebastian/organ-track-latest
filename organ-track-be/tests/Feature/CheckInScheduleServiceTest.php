@@ -1,0 +1,242 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Question;
+use App\Models\User;
+use App\Models\UserAnswer;
+use App\Services\CheckInScheduleService;
+use Carbon\CarbonImmutable;
+use Database\Seeders\CheckInQuestionSeeder;
+use Database\Seeders\OrganSeeder;
+use Database\Seeders\QuestionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CheckInScheduleServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private CheckInScheduleService $service;
+
+    private CarbonImmutable $today;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([OrganSeeder::class, QuestionSeeder::class, CheckInQuestionSeeder::class]);
+        $this->service = app(CheckInScheduleService::class);
+        $this->today = CarbonImmutable::parse('2027-01-11');
+    }
+
+    private function codes(User $user, ?CarbonImmutable $day = null): array
+    {
+        return $this->service->planFor($user, $day ?? $this->today)->questions->pluck('code')->all();
+    }
+
+    /** Record an answer: option number for choice questions, or a number value. */
+    private function answer(User $user, string $code, CarbonImmutable $date, int|string|null $optionNo = 1, ?string $status = null): void
+    {
+        $question = Question::where('code', $code)->firstOrFail();
+        $option = is_int($optionNo) ? $question->options()->where('option_no', $optionNo)->first() : null;
+
+        UserAnswer::create([
+            'user_id' => $user->id, 'question_id' => $question->id, 'option_id' => $option?->id,
+            'answer_value' => is_string($optionNo) ? $optionNo : null,
+            'answer_status' => $status ?? 'answered', 'answered_date' => $date->setTime(10, 0),
+        ]);
+    }
+
+    public function test_new_user_gets_three_gates_then_core_within_12(): void
+    {
+        $codes = $this->codes(User::factory()->create(['gender' => 'male']));
+
+        $this->assertSame(['GATE-MED-01', 'GATE-DIAB-01', 'GATE-TOB-01'], array_slice($codes, 0, 3));
+        $this->assertSame(config('check_in.core'), array_slice($codes, 3, 5));
+        $this->assertCount(12, $codes);
+    }
+
+    public function test_female_only_gate_not_shown_to_male(): void
+    {
+        $male = $this->codes(User::factory()->create(['gender' => 'male']));
+        $female = $this->codes(User::factory()->create(['gender' => 'female']));
+
+        $this->assertNotContains('GATE-PREG-01', $male);
+        $this->assertSame('GATE-PREG-01', $female[0]);
+    }
+
+    public function test_conditional_question_hidden_until_gate_says_yes(): void
+    {
+        config(['check_in.max_cards' => 60]);
+        $user = User::factory()->create(['gender' => 'male']);
+        $this->assertNotContains('ACT-BETEL-01', $this->codes($user));
+
+        $this->answer($user, 'GATE-BETEL-01', $this->today->subDay(), 3);
+
+        $this->assertContains('ACT-BETEL-01', $this->codes($user));
+    }
+
+    public function test_question_not_due_before_cadence(): void
+    {
+        config(['check_in.max_cards' => 60]);
+        $user = User::factory()->create(['gender' => 'male']);
+
+        $this->answer($user, 'ACT-FOOD-04', $this->today->subDays(6));
+        $this->assertNotContains('ACT-FOOD-04', $this->codes($user));
+
+        $this->answer($user, 'ACT-FOOD-06', $this->today->subDays(7));
+        $this->assertContains('ACT-FOOD-06', $this->codes($user));
+    }
+
+    public function test_unknown_answer_counts_as_asked(): void
+    {
+        config(['check_in.max_cards' => 60]);
+        $user = User::factory()->create(['gender' => 'male']);
+
+        $this->answer($user, 'ACT-FOOD-04', $this->today->subDay(), null, 'unknown');
+
+        $this->assertNotContains('ACT-FOOD-04', $this->codes($user));
+    }
+
+    public function test_sweep_due_after_seven_calendar_days_not_before(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+        $this->assertTrue($this->service->planFor($user, $this->today)->sweepDue);
+
+        $this->answer($user, 'SIGN-SCREEN-01', $this->today->subDays(6), 37);
+        $this->assertFalse($this->service->planFor($user, $this->today)->sweepDue);
+
+        $this->answer($user, 'SIGN-SCREEN-01', $this->today->subDays(7), 37);
+        $this->assertFalse($this->service->planFor($user, $this->today)->sweepDue, 'the newer answer counts');
+        $this->assertTrue($this->service->planFor($user, $this->today->addDay())->sweepDue);
+    }
+
+    public function test_sweep_never_in_card_list_and_always_present(): void
+    {
+        $plan = $this->service->planFor(User::factory()->create(['gender' => 'male']), $this->today);
+
+        $this->assertNotContains('SIGN-SCREEN-01', $plan->questions->pluck('code')->all());
+        $this->assertSame('SIGN-SCREEN-01', $plan->sweep->code);
+        $this->assertCount(32, $plan->sweep->options, 'a man does not see the 4 women-only options, the pregnancy option or the diabetes option');
+    }
+
+    public function test_sweep_options_follow_sex_and_diabetes_gate(): void
+    {
+        $woman = User::factory()->create(['gender' => 'female']);
+        $this->answer($woman, 'GATE-DIAB-01', $this->today->subDay(), 1);
+
+        $numbers = $this->service->planFor($woman, $this->today)->sweep->options->pluck('option_no')->all();
+
+        $this->assertContains(28, $numbers);
+        $this->assertContains(29, $numbers);
+        $this->assertContains(30, $numbers);
+        $this->assertNotContains(18, $numbers);
+        $this->assertNotContains(33, $numbers);
+    }
+
+    public function test_mood_pair_reserved_when_due(): void
+    {
+        $this->activateMood();
+        $user = User::factory()->create(['gender' => 'male']);
+        foreach (config('check_in.gate_order') as $gate) {
+            if ($gate !== 'GATE-PREG-01') {
+                $this->answer($user, $gate, $this->today->subDay(), 1);
+            }
+        }
+
+        $codes = $this->codes($user);
+
+        $this->assertSame(['MOOD-PHQ-01', 'MOOD-GAD-01'], array_slice($codes, 5, 2));
+    }
+
+    public function test_most_overdue_comes_first(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+        foreach (Question::whereNotNull('code')->where('is_active', true)->get() as $q) {
+            $this->answer($user, $q->code, $this->today->subDay(), $q->question_type === 'number' ? '1' : 1);
+        }
+        $this->answer($user, 'ACT-FOOD-04', $this->today->subDays(20));
+        $this->answer($user, 'ACT-FOOD-06', $this->today->subDays(8));
+        // Most recent answers win, so re-answer the two older ones as the latest for their question only.
+        UserAnswer::where('question_id', Question::where('code', 'ACT-FOOD-04')->value('id'))
+            ->where('answered_date', '>', $this->today->subDays(2))->delete();
+        UserAnswer::where('question_id', Question::where('code', 'ACT-FOOD-06')->value('id'))
+            ->where('answered_date', '>', $this->today->subDays(2))->delete();
+
+        $others = array_values(array_diff($this->codes($user), config('check_in.core')));
+
+        $this->assertSame(['ACT-FOOD-04', 'ACT-FOOD-06'], $others);
+    }
+
+    public function test_never_more_than_12_cards(): void
+    {
+        $this->assertLessThanOrEqual(12, count($this->codes(User::factory()->create(['gender' => 'female']))));
+    }
+
+    public function test_ninety_day_simulation_two_per_week(): void
+    {
+        $this->simulate('two', fn (int $d) => in_array($d % 7, [0, 3], true), maxSweepGap: 7 + 4);
+    }
+
+    public function test_ninety_day_simulation_five_per_week(): void
+    {
+        $this->simulate('five', fn (int $d) => $d % 7 < 5, maxSweepGap: 7 + 3);
+    }
+
+    public function test_ninety_day_simulation_every_day(): void
+    {
+        $this->simulate('seven', fn (int $d) => true, maxSweepGap: 7);
+    }
+
+    private function activateMood(): void
+    {
+        Question::whereIn('code', config('check_in.mood'))->update([
+            'is_active' => true,
+            'config' => json_encode(['cadence_days' => 14, 'priority' => 'clinical']),
+        ]);
+    }
+
+    private function simulate(string $label, callable $checksIn, int $maxSweepGap): void
+    {
+        $this->activateMood();
+        $user = User::factory()->create(['gender' => 'male']);
+        $start = CarbonImmutable::parse('2027-02-01');
+        $asked = [];
+        $moodDays = [];
+        $sweepDays = [];
+
+        for ($d = 0; $d < 90; $d++) {
+            if (! $checksIn($d)) {
+                continue;
+            }
+            $day = $start->addDays($d);
+            $plan = $this->service->planFor($user, $day);
+
+            $this->assertLessThanOrEqual(12, $plan->questions->count(), "$label day $d");
+
+            foreach ($plan->questions as $q) {
+                $asked[$q->code] = true;
+                if ($q->code === 'MOOD-PHQ-01') {
+                    $moodDays[] = $d;
+                }
+                $q->question_type === 'number' ? $this->answer($user, $q->code, $day, '1') : $this->answer($user, $q->code, $day, 1);
+            }
+            if ($plan->sweepDue) {
+                $sweepDays[] = $d;
+                $this->answer($user, 'SIGN-SCREEN-01', $day, 37);
+            }
+        }
+
+        $expected = Question::whereNotNull('code')->where('is_active', true)->whereIn('gender', ['common', 'male'])
+            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && $q->code !== 'SIGN-SCREEN-01')->pluck('code')->all();
+        $this->assertSame([], array_values(array_diff($expected, array_keys($asked))), "$label: never asked");
+
+        $this->assertNotEmpty($moodDays, "$label: mood never asked");
+        $gaps = array_map(fn ($a, $b) => $b - $a, $moodDays, array_slice($moodDays, 1));
+        $this->assertLessThanOrEqual(14 + 7, max($gaps ?: [0]), "$label: mood gap");
+
+        $sweepGaps = array_map(fn ($a, $b) => $b - $a, $sweepDays, array_slice($sweepDays, 1));
+        $this->assertLessThanOrEqual($maxSweepGap, max($sweepGaps ?: [0]), "$label: sweep gap");
+        $this->assertSame(0, $sweepDays[0], "$label: sweep on the first check-in");
+    }
+}
