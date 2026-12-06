@@ -1,0 +1,82 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Console\Commands\ParseCheckInBank;
+use Tests\TestCase;
+
+class ParseCheckInBankTest extends TestCase
+{
+    private function entries(): array
+    {
+        $entries = ParseCheckInBank::parse(file_get_contents(base_path('tests/fixtures/check_in_bank_sample.md')));
+
+        return collect($entries)->keyBy('code')->all();
+    }
+
+    public function test_parses_entry_codes_and_titles(): void
+    {
+        $entries = $this->entries();
+
+        $this->assertSame(['ACT-DRINK-01', 'SIGN-SCREEN-01', 'GATE-PREG-01'], array_keys($entries));
+        $this->assertSame('Plain water', $entries['ACT-DRINK-01']['title']);
+        $this->assertSame('Water and drinks', $entries['ACT-DRINK-01']['area']);
+        $this->assertStringStartsWith('Today, how many glasses', $entries['ACT-DRINK-01']['english']);
+    }
+
+    public function test_strips_native_speaker_mark_from_burmese(): void
+    {
+        $burmese = $this->entries()['GATE-PREG-01']['burmese'];
+
+        $this->assertStringNotContainsString('native speaker', $burmese);
+        $this->assertStringStartsWith('အခု ကိုယ်ဝန်', $burmese);
+    }
+
+    public function test_number_entry_has_no_options(): void
+    {
+        $entry = $this->entries()['ACT-DRINK-01'];
+
+        $this->assertSame('number', $entry['answer_type']);
+        $this->assertSame([], $entry['options']);
+    }
+
+    public function test_option_table_maps_columns_by_header(): void
+    {
+        $gate = $this->entries()['GATE-PREG-01']['options'];
+        $this->assertCount(4, $gate);
+        $this->assertSame(1, $gate[0]['option_no']);
+        $this->assertSame('Yes', $gate[0]['english']);
+        $this->assertStringStartsWith('pregnancy versions', $gate[0]['meaning']);
+
+        // The sweep table has an extra "Area" column before English.
+        $sweep = $this->entries()['SIGN-SCREEN-01']['options'];
+        $this->assertCount(3, $sweep);
+        $this->assertStringStartsWith('Suddenly: one side of the face', $sweep[0]['english']);
+        $this->assertSame('Head and brain', $sweep[0]['area']);
+        $this->assertStringContainsString('stroke', $sweep[0]['meaning']);
+    }
+
+    public function test_multiple_choice_and_single_choice_detected(): void
+    {
+        $entries = $this->entries();
+
+        $this->assertSame('multiple', $entries['SIGN-SCREEN-01']['answer_type']);
+        $this->assertSame('single', $entries['GATE-PREG-01']['answer_type']);
+        $this->assertNotEmpty($entries['GATE-PREG-01']['notes']);
+    }
+
+    public function test_real_bank_has_68_entries_and_24_sign_entries(): void
+    {
+        $path = base_path('../docs/research/check-in-questions.md');
+        if (! is_file($path)) {
+            $this->markTestSkipped('The research bank is not in this checkout.');
+        }
+
+        $entries = collect(ParseCheckInBank::parse(file_get_contents($path)));
+
+        $this->assertCount(68, $entries);
+        $this->assertSame(24, $entries->filter(fn ($e) => str_starts_with($e['code'], 'SIGN-'))->count());
+        $this->assertCount(37, $entries->firstWhere('code', 'SIGN-SCREEN-01')['options']);
+        $this->assertTrue($entries->every(fn ($e) => $e['english'] !== '' && $e['burmese'] !== ''));
+    }
+}

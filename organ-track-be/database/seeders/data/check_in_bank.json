@@ -1,0 +1,2714 @@
+[
+    {
+        "code": "ACT-SLEEP-01",
+        "title": "Hours slept",
+        "area": "Sleep",
+        "english": "How many hours did you sleep last night? (People who work night shifts, per the profile: \"How many hours did you sleep in your last main sleep, by day or by night?\")",
+        "burmese": "မနေ့ညက ဘယ်နှနာရီ အိပ်ခဲ့ပါသလဲ။ (ညဆိုင်းလုပ်သူများအတွက်: နောက်ဆုံး အဓိက အိပ်ခဲ့တဲ့အချိန်မှာ — နေ့ဖြစ်ဖြစ် ညဖြစ်ဖြစ် — ဘယ်နှနာရီ အိပ်ခဲ့ပါသလဲ။)",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus a \"Not sure\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-SLEEP-02",
+        "title": "Sleep problems last night",
+        "area": "Sleep",
+        "english": "Last night, did any of these happen? Tick all that apply.",
+        "burmese": "မနေ့ညက အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 1 and option 6 each clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None of these. I slept well",
+                "burmese": "ဒါတွေ တစ်ခုမှ မဖြစ်ပါ။ ကောင်းကောင်း အိပ်ပျော်ခဲ့ပါတယ်",
+                "meaning": "no sign of poor sleep"
+            },
+            {
+                "option_no": 2,
+                "english": "It was hard to fall asleep",
+                "burmese": "အိပ်ပျော်ဖို့ ခက်ခဲ့ပါတယ်",
+                "meaning": "insomnia sign [S006]"
+            },
+            {
+                "option_no": 3,
+                "english": "I woke up several times in the night",
+                "burmese": "ညဘက်မှာ အကြိမ်ကြိမ် နိုးခဲ့ပါတယ်",
+                "meaning": "insomnia sign [S006]"
+            },
+            {
+                "option_no": 4,
+                "english": "I woke up too early and could not sleep again",
+                "burmese": "စောစော နိုးသွားပြီး ပြန်အိပ်လို့ မရတော့ပါ",
+                "meaning": "insomnia sign [S006]"
+            },
+            {
+                "option_no": 5,
+                "english": "I still felt tired after waking up",
+                "burmese": "နိုးလာတော့လည်း ပင်ပန်းနေဆဲပါ",
+                "meaning": "insomnia sign [S006]"
+            },
+            {
+                "option_no": 6,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-SLEEP-03",
+        "title": "Snoring and breathing in sleep",
+        "area": "Sleep",
+        "english": "In the past month, did you or someone else notice any of these while you were asleep? Tick all that apply.",
+        "burmese": "လွန်ခဲ့တဲ့ တစ်လအတွင်း သင် အိပ်နေတုန်း အောက်ပါအရာတွေကို ကိုယ်တိုင်ဖြစ်ဖြစ်၊ တခြားသူဖြစ်ဖြစ် သတိထားမိခဲ့ပါသလား။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 1 and option 7 each clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None of these",
+                "burmese": "ဒါတွေ တစ်ခုမှ မဖြစ်ပါ",
+                "meaning": "no sign"
+            },
+            {
+                "option_no": 2,
+                "english": "Loud snoring",
+                "burmese": "ကျယ်ကျယ် ဟောက်ပါတယ်",
+                "meaning": "sleep apnoea symptom; keep watching [S005]"
+            },
+            {
+                "option_no": 3,
+                "english": "My breathing stopped and started",
+                "burmese": "အသက်ရှူတာ ခဏရပ်သွားပြီး ပြန်ရှူပါတယ်",
+                "meaning": "see a doctor soon [S005]"
+            },
+            {
+                "option_no": 4,
+                "english": "Gasping, snorting or choking noises",
+                "burmese": "အသက်ရှူမဝသလို၊ အိပ်နေရင်း နှာခေါင်းက အသံပြင်းပြင်း ထွက်သလို၊ လည်ချောင်းဆို့သလို အသံတွေ ထွက်ပါတယ်",
+                "meaning": "see a doctor soon [S005]"
+            },
+            {
+                "option_no": 5,
+                "english": "I feel very tired in the daytime almost every day",
+                "burmese": "နေ့ခင်းဘက်မှာ နေ့တိုင်းလိုလို အရမ်း ပင်ပန်းပါတယ်",
+                "meaning": "see a doctor soon (\"always feel very tired during the day\") [S005]"
+            },
+            {
+                "option_no": 6,
+                "english": "I sleep alone, so nobody could tell me",
+                "burmese": "တစ်ယောက်တည်း အိပ်လို့ ပြောပြမယ့်သူ မရှိပါ",
+                "meaning": "night signs unknown; can be ticked together with 5"
+            },
+            {
+                "option_no": 7,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-SLEEP-04",
+        "title": "Sleep position in late pregnancy",
+        "area": "Sleep",
+        "english": "Last night, which way were you lying when you fell asleep?",
+        "burmese": "မနေ့ညက အိပ်ပျော်သွားချိန်မှာ ဘယ်လို လှဲအိပ်နေခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "On my side (left or right)",
+                "burmese": "ဘေးတစ်စောင်း (ဘယ်ဘက် ဒါမှမဟုတ် ညာဘက်)",
+                "meaning": "safest position [S007]"
+            },
+            {
+                "option_no": 2,
+                "english": "On my back",
+                "burmese": "ပက်လက်",
+                "meaning": "raises stillbirth risk after 28 weeks [S007]; gentle tip to fall asleep on the side"
+            },
+            {
+                "option_no": 3,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information; show the side-sleeping tip"
+            }
+        ]
+    },
+    {
+        "code": "ACT-DRINK-01",
+        "title": "Plain water",
+        "area": "Water and drinks",
+        "english": "Today, how many glasses of plain water did you drink? Count drinking water and boiled water. Other drinks are asked next.",
+        "burmese": "ဒီနေ့ ရေ ဘယ်နှခွက် သောက်ခဲ့ပါသလဲ။ သောက်ရေနဲ့ ကျိုချက်ထားတဲ့ရေကိုသာ ရေတွက်ပါ။ တခြား သောက်စရာတွေကို နောက်မေးခွန်းမှာ မေးပါမယ်။",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus an \"I don't know\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-DRINK-02",
+        "title": "Other drinks by type (sweet drinks, tea, coffee)",
+        "area": "Water and drinks",
+        "english": "Today, how many cups, glasses or cans of each of these did you drink? Leave a row at 0 if you had none.",
+        "burmese": "ဒီနေ့ အောက်ပါ သောက်စရာ တစ်မျိုးချင်းစီကို ဘယ်နှခွက် (ဒါမှမဟုတ် ဘယ်နှဘူး) သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။",
+        "answer_type": "number",
+        "notes": "one +/− stepper per row in the table below, plus an \"I don't know\" button for the whole question",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Milk tea with sugar or condensed milk (tea shop or home)",
+                "burmese": "နို့ဆီ ဒါမှမဟုတ် သကြား ပါတဲ့ လက်ဖက်ရည် (လက်ဖက်ရည်ဆိုင် ဒါမှမဟုတ် အိမ်)",
+                "meaning": "sweet drink [S014]; caffeine about 75 mg a cup (tea) [S018]"
+            },
+            {
+                "option_no": 2,
+                "english": "3-in-1 coffee mix, or coffee with sugar or condensed milk",
+                "burmese": "ကော်ဖီမစ် (သရီးအင်ဝမ်း) ဒါမှမဟုတ် သကြား၊ နို့ဆီ ပါတဲ့ ကော်ဖီ",
+                "meaning": "sweet drink [S014]; caffeine counted as a cup of instant coffee, 100 mg [S018], an upper estimate: no source gives the caffeine in 3-in-1 mix (needs a doctor's check)"
+            },
+            {
+                "option_no": 3,
+                "english": "Plain tea or green tea with no sugar (tea-shop green tea)",
+                "burmese": "သကြား မပါတဲ့ ရေနွေးကြမ်း ဒါမှမဟုတ် လက်ဖက်ရည်ကြမ်း",
+                "meaning": "not sweet (counts in 6–8 fluid guide [S009]); caffeine about 75 mg a cup (black or green tea) [S018]"
+            },
+            {
+                "option_no": 4,
+                "english": "Coffee with no sugar",
+                "burmese": "သကြား မပါတဲ့ ကော်ဖီ",
+                "meaning": "not sweet (counts in 6–8 fluid guide [S009]); caffeine about 100 mg a cup (instant), shop coffee can have more [S018]"
+            },
+            {
+                "option_no": 5,
+                "english": "Cola or other fizzy soft drink with sugar (1 can or 330 ml bottle)",
+                "burmese": "သကြား ပါတဲ့ ကိုလာ ဒါမှမဟုတ် တခြား ဆိုဒါ အချိုရည် (တစ်ဘူး ဒါမှမဟုတ် ၃၃၀ မီလီလီတာ တစ်ပုလင်း)",
+                "meaning": "sweet drink [S014]; caffeine about 40 mg per can-sized cola serving (estimate) [S018]; non-cola sodas may have less or none"
+            },
+            {
+                "option_no": 6,
+                "english": "Energy drink (1 can or bottle)",
+                "burmese": "အားဖြည့် အချိုရည် (တစ်ဘူး ဒါမှမဟုတ် တစ်ပုလင်း)",
+                "meaning": "sweet drink [S014]; caffeine about 80 mg a 250 ml can [S018] (US products 54–328 mg per 16 ounces [S017])"
+            },
+            {
+                "option_no": 7,
+                "english": "Fruit juice or smoothie (1 glass)",
+                "burmese": "သစ်သီးဖျော်ရည် (တစ်ခွက်)",
+                "meaning": "free sugars [S013]; best kept to one small glass (150 ml) a day [S009, S025]"
+            },
+            {
+                "option_no": 8,
+                "english": "Other sweet drinks: sugarcane juice, sweet milk, falooda, sweet iced drinks",
+                "burmese": "တခြား အချိုရည်များ — ကြံရည်၊ နို့ချို၊ ဖာလူဒါ၊ ရေခဲနဲ့ အချိုရည်",
+                "meaning": "sweet drink [S014, S015]; sugarcane juice is placed here by the bank (no source names it)"
+            }
+        ]
+    },
+    {
+        "code": "ACT-CAF-01",
+        "title": "Tea or coffee close to bedtime",
+        "area": "Water and drinks (caffeine)",
+        "english": "Yesterday, did you drink tea, coffee, cola or an energy drink in the 6 hours before you went to bed?",
+        "burmese": "မနေ့က အိပ်ရာ မဝင်ခင် ၆ နာရီအတွင်းမှာ လက်ဖက်ရည်၊ ရေနွေးကြမ်း၊ ကော်ဖီ၊ ကိုလာ ဒါမှမဟုတ် အားဖြည့်အချိုရည် သောက်ခဲ့ပါသလား။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "No",
+                "burmese": "မသောက်ခဲ့ပါ",
+                "meaning": "follows the sleep habit [S006]"
+            },
+            {
+                "option_no": 2,
+                "english": "Yes",
+                "burmese": "သောက်ခဲ့ပါတယ်",
+                "meaning": "against the sleep habit [S006]; gentle tip if sleep problems are reported"
+            },
+            {
+                "option_no": 3,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-01",
+        "title": "Fruit and vegetables",
+        "area": "Food",
+        "english": "Today, how many portions of fruit and how many portions of vegetables did you eat? One portion is, for example, 1 banana or orange, 1 slice of papaya, a 5 cm slice of melon, 3 heaped big spoons of cooked vegetables, or 1 tomato.",
+        "burmese": "ဒီနေ့ သစ်သီး ဘယ်နှပုံ၊ ဟင်းသီးဟင်းရွက် ဘယ်နှပုံ စားခဲ့ပါသလဲ။ တစ်ပုံဆိုတာ ဥပမာ — ငှက်ပျောသီး ဒါမှမဟုတ် လိမ္မော်သီး တစ်လုံး၊ သင်္ဘောသီး တစ်ချပ်၊ ဖရဲသီး ဒါမှမဟုတ် သခွားမွှေး ၅ စင်တီမီတာ တစ်စိတ်၊ ချက်ထားတဲ့ ဟင်းသီးဟင်းရွက် ဇွန်းကြီးနဲ့ ပုံပုံ ၃ ဇွန်း၊ ခရမ်းချဉ်သီး တစ်လုံး။",
+        "answer_type": "number",
+        "notes": "two +/− steppers (fruit, vegetables), plus an \"I don't know\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-FOOD-02",
+        "title": "Rice",
+        "area": "Food",
+        "english": "Today, how much cooked rice did you eat in total, counting all meals? One cup is shown in the picture.",
+        "burmese": "ဒီနေ့ ထမင်းနပ် အားလုံးပေါင်း ချက်ပြီးသား ထမင်း ဘယ်လောက် စားခဲ့ပါသလဲ။ တစ်ခွက်ဆိုတာ ပုံမှာ ပြထားပါတယ်။",
+        "answer_type": "single",
+        "notes": "then a follow-up single choice",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Less than 1 cup",
+                "burmese": "တစ်ခွက် မပြည့်ပါ",
+                "meaning": "under 150 g; the study's lowest band [S028]"
+            },
+            {
+                "option_no": 2,
+                "english": "1 to less than 2 cups",
+                "burmese": "တစ်ခွက်ကနေ နှစ်ခွက်အောက်",
+                "meaning": "150 to under 300 g [S028]"
+            },
+            {
+                "option_no": 3,
+                "english": "2 to less than 3 cups",
+                "burmese": "နှစ်ခွက်ကနေ သုံးခွက်အောက်",
+                "meaning": "300 to under 450 g [S028]"
+            },
+            {
+                "option_no": 4,
+                "english": "3 cups or more",
+                "burmese": "သုံးခွက် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "450 g or more: higher type 2 diabetes risk for white rice [S028]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-03",
+        "title": "Fried food",
+        "area": "Food",
+        "english": "Today, how many times did you eat fried food? For example: fritters, samosas, fried snacks, fried rice, fried noodles, or fried meat or fish.",
+        "burmese": "ဒီနေ့ ဆီနဲ့ကြော်ထားတဲ့ အစားအစာ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — အကြော်၊ စမူဆာ၊ ကြော်ထားတဲ့ မုန့်၊ ထမင်းကြော်၊ ခေါက်ဆွဲကြော်၊ ကြော်ထားတဲ့ အသား ဒါမှမဟုတ် ငါး။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None today",
+                "burmese": "ဒီနေ့ မစားခဲ့ပါ",
+                "meaning": "lowest intake"
+            },
+            {
+                "option_no": 2,
+                "english": "1 time",
+                "burmese": "တစ်ကြိမ်",
+                "meaning": "some fried food"
+            },
+            {
+                "option_no": 3,
+                "english": "2 times",
+                "burmese": "နှစ်ကြိမ်",
+                "meaning": "more fried food [S029]"
+            },
+            {
+                "option_no": 4,
+                "english": "3 times or more",
+                "burmese": "သုံးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "most fried food [S029]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-04",
+        "title": "Sweet food",
+        "area": "Food",
+        "english": "Today, how many times did you eat sweet food? For example: cake, sweet snacks, biscuits, sweets, jaggery (palm sugar) or sweet desserts. Sweet drinks were asked before; do not count them here.",
+        "burmese": "ဒီနေ့ အချိုစာ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — ကိတ်မုန့်၊ မုန့်ချို၊ ဘီစကွတ်၊ သကြားလုံး၊ ထန်းလျက် ဒါမှမဟုတ် အချိုပွဲ။ အချိုရည်တွေကို အရင်က မေးပြီးပါပြီ၊ ဒီမှာ ထပ်မရေတွက်ပါနဲ့။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None today",
+                "burmese": "ဒီနေ့ မစားခဲ့ပါ",
+                "meaning": "no sweet food"
+            },
+            {
+                "option_no": 2,
+                "english": "1 time",
+                "burmese": "တစ်ကြိမ်",
+                "meaning": "some free sugar [S013]"
+            },
+            {
+                "option_no": 3,
+                "english": "2 times",
+                "burmese": "နှစ်ကြိမ်",
+                "meaning": "more free sugar [S013]"
+            },
+            {
+                "option_no": 4,
+                "english": "3 times or more",
+                "burmese": "သုံးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "most free sugar [S013]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-05",
+        "title": "Salty things added at meals (fish paste, fish sauce, salt, MSG)",
+        "area": "Food",
+        "english": "Today, at how many meals did you add something salty to your food while eating? For example: fish paste dip (ngapi), fish sauce, salt, soy sauce, seasoning powder or MSG.",
+        "burmese": "ဒီနေ့ ထမင်းစားနေရင်း အစားအစာထဲကို ငံတဲ့အရာ ဘယ်နှနပ် ထပ်ထည့်စားခဲ့ပါသလဲ။ ဥပမာ — ငပိရည်၊ ငံပြာရည်၊ ဆား၊ ပဲငံပြာရည်၊ ဟင်းခတ်မှုန့် ဒါမှမဟုတ် အချိုမှုန့်။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "At no meal",
+                "burmese": "ဘယ်ထမင်းနပ်မှာမှ မထည့်ခဲ့ပါ",
+                "meaning": "no added salt at the table"
+            },
+            {
+                "option_no": 2,
+                "english": "At 1 meal",
+                "burmese": "တစ်နပ်",
+                "meaning": "some added salt [S020]"
+            },
+            {
+                "option_no": 3,
+                "english": "At 2 meals",
+                "burmese": "နှစ်နပ်",
+                "meaning": "more added salt [S020]"
+            },
+            {
+                "option_no": 4,
+                "english": "At 3 meals or more",
+                "burmese": "သုံးနပ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "added salt at every meal [S020, S034]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-06",
+        "title": "Instant noodles",
+        "area": "Food",
+        "english": "In the past 7 days, how many times did you eat instant noodles (from a packet or cup)?",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အထုပ် ဒါမှမဟုတ် ခွက်နဲ့ ရောင်းတဲ့ အသင့်စား ခေါက်ဆွဲ ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "တစ်ခါမှ မစားခဲ့ပါ",
+                "meaning": "none"
+            },
+            {
+                "option_no": 2,
+                "english": "1 time",
+                "burmese": "တစ်ကြိမ်",
+                "meaning": "one pack can exceed a day's salt limit [S033, S020]"
+            },
+            {
+                "option_no": 3,
+                "english": "2–3 times",
+                "burmese": "နှစ်ကြိမ်ကနေ သုံးကြိမ်",
+                "meaning": "2 or more a week: the level linked to metabolic syndrome in women [S032]"
+            },
+            {
+                "option_no": 4,
+                "english": "4 times or more",
+                "burmese": "လေးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "frequent"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-FOOD-07",
+        "title": "Processed meat",
+        "area": "Food",
+        "english": "In the past 7 days, how many times did you eat processed meat? For example: sausages, ham, luncheon meat, or meat that is salted, dried or smoked.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပြုပြင်ထားတဲ့ အသား ဘယ်နှကြိမ် စားခဲ့ပါသလဲ။ ဥပမာ — အူချောင်း (ဆော့ဆေ့ချ်)၊ ဝက်ပေါင်ခြောက် (ဟမ်)၊ ဘူးသား၊ ဆားနယ်ထားတဲ့၊ အခြောက်လှန်းထားတဲ့ ဒါမှမဟုတ် မီးခိုးတိုက်ထားတဲ့ အသား။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "တစ်ခါမှ မစားခဲ့ပါ",
+                "meaning": "no exposure"
+            },
+            {
+                "option_no": 2,
+                "english": "1 time",
+                "burmese": "တစ်ကြိမ်",
+                "meaning": "some exposure [S036]"
+            },
+            {
+                "option_no": 3,
+                "english": "2–3 times",
+                "burmese": "နှစ်ကြိမ်ကနေ သုံးကြိမ်",
+                "meaning": "more exposure [S036]"
+            },
+            {
+                "option_no": 4,
+                "english": "4 times or more",
+                "burmese": "လေးကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "frequent exposure [S036]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-MOVE-01",
+        "title": "Active time today",
+        "area": "Physical activity",
+        "english": "Today, for how long in total were you active enough to breathe faster than usual? Count everything: work, farm work, housework, walking or cycling to get somewhere, and sport. A sign: you can still talk, but you cannot sing. (People who need help walking, per the profile: \"Today, for how long in total were you moving rather than sitting or lying down? Any movement counts, such as walking around your home, standing up, or light housework.\")",
+        "burmese": "ဒီနေ့ ပုံမှန်ထက် အသက်ရှူ မြန်လာလောက်အောင် လှုပ်ရှားခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အလုပ်၊ လယ်ယာအလုပ်၊ အိမ်အလုပ်၊ တစ်နေရာရာကို လမ်းလျှောက်သွားတာ ဒါမှမဟုတ် စက်ဘီးစီးသွားတာ၊ အားကစား — အားလုံး ထည့်တွက်ပါ။ မှတ်ရန် — စကားပြောလို့ ရသေးပေမယ့် သီချင်းဆိုလို့ မရတော့တဲ့ အခြေအနေပါ။ (လမ်းလျှောက်ရာမှာ အကူအညီ လိုသူများအတွက်: ဒီနေ့ ထိုင်နေတာ၊ လှဲနေတာ မဟုတ်ဘဲ လှုပ်ရှားနေခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အိမ်ထဲမှာ လမ်းလျှောက်တာ၊ မတ်တပ်ရပ်တာ၊ အိမ်အလုပ် အပေါ့စား လုပ်တာ — ဘယ်လို လှုပ်ရှားမှုမဆို ထည့်တွက်ပါ။)",
+        "answer_type": "single",
+        "notes": "then a follow-up single choice",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "1 hour or more",
+                "burmese": "တစ်နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "about 60–75 minutes a day of moderate activity seemed to remove the extra risk linked with long sitting [S042]; well on the way to the weekly range [S038]"
+            },
+            {
+                "option_no": 2,
+                "english": "30 minutes to under 1 hour",
+                "burmese": "မိနစ် ၃၀ ကနေ တစ်နာရီအောက်",
+                "meaning": "30 minutes on 5 days reaches 150 minutes a week [S038, S040]"
+            },
+            {
+                "option_no": 3,
+                "english": "10 minutes to under 30 minutes",
+                "burmese": "မိနစ် ၁၀ ကနေ မိနစ် ၃၀ အောက်",
+                "meaning": "counts towards the weekly total; any amount helps [S038]"
+            },
+            {
+                "option_no": 4,
+                "english": "Less than 10 minutes",
+                "burmese": "မိနစ် ၁၀ မပြည့်ပါ",
+                "meaning": "still counts; activity of any length helps [S038]"
+            },
+            {
+                "option_no": 5,
+                "english": "None",
+                "burmese": "လုံးဝ မလှုပ်ရှားခဲ့ပါ",
+                "meaning": "no activity today; gentle tip that any amount helps [S038]"
+            },
+            {
+                "option_no": 6,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-MOVE-02",
+        "title": "Strength and balance days",
+        "area": "Physical activity",
+        "english": "In the past 7 days, on how many days did you do something that made your muscles work hard? For example: carrying heavy bags or loads, digging or shovelling, or lifting and carrying children. (Age 65 and over: \"In the past 7 days, on how many days did you do activities that made your muscles work hard or trained your balance?\")",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ကြွက်သားတွေ အားစိုက်ရတဲ့ အလုပ်ကို ဘယ်နှရက် လုပ်ခဲ့ပါသလဲ။ ဥပမာ — လေးတဲ့ အိတ် ဒါမှမဟုတ် ဝန်ထုပ် သယ်တာ၊ မြေတူးတာ ဒါမှမဟုတ် ဂေါ်ပြားနဲ့ ကော်တာ၊ ကလေးကို ချီပြီး သယ်တာ။ (အသက် ၆၅ နှစ်နဲ့ အထက်: လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ကြွက်သား အားစိုက်ရတဲ့ ဒါမှမဟုတ် ဟန်ချက်ညီအောင် လေ့ကျင့်တဲ့ လှုပ်ရှားမှုကို ဘယ်နှရက် လုပ်ခဲ့ပါသလဲ။)",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus an \"I don't know\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-SIT-01",
+        "title": "Sitting time today",
+        "area": "Sitting",
+        "english": "Today, about how many hours in total did you spend sitting or lying down while awake? Count sitting at work, at home, in a car, bus or train, reading, and watching TV or a phone. Do not count sleep.",
+        "burmese": "ဒီနေ့ နိုးနေချိန်မှာ ထိုင်နေတာ ဒါမှမဟုတ် လှဲနေတာ စုစုပေါင်း ဘယ်နှနာရီလောက် ရှိခဲ့ပါသလဲ။ အလုပ်မှာ၊ အိမ်မှာ၊ ကား၊ ဘတ်စ်ကား ဒါမှမဟုတ် ရထားပေါ်မှာ ထိုင်တာ၊ စာဖတ်တာ၊ တီဗီ ဒါမှမဟုတ် ဖုန်းကြည့်တာ အားလုံး ထည့်တွက်ပါ။ အိပ်ချိန်ကို မထည့်ပါနဲ့။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Less than 4 hours",
+                "burmese": "၄ နာရီ မပြည့်ပါ",
+                "meaning": "the lowest band in the meta-analysis [S042]"
+            },
+            {
+                "option_no": 2,
+                "english": "4 hours to under 6 hours",
+                "burmese": "၄ နာရီကနေ ၆ နာရီအောက်",
+                "meaning": "below the 6–8 hour level where the risk of death was seen to rise; type 2 diabetes risk rises a little with every extra hour [S043]"
+            },
+            {
+                "option_no": 3,
+                "english": "6 hours to under 8 hours",
+                "burmese": "၆ နာရီကနေ ၈ နာရီအောက်",
+                "meaning": "around the level where risk starts to rise [S043]; tip to break up sitting [S040]"
+            },
+            {
+                "option_no": 4,
+                "english": "8 hours or more",
+                "burmese": "၈ နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "above the 6–8 hour level [S043]; highest risk when also little activity [S042]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-TOB-01",
+        "title": "Cigarettes and cheroots in the last 24 hours",
+        "area": "Tobacco",
+        "english": "In the last 24 hours, how many of each did you smoke? Leave a row at 0 if you smoked none.",
+        "burmese": "လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း အောက်ပါ တစ်မျိုးချင်းစီကို ဘယ်နှလိပ် (ဒါမှမဟုတ် ဆေးတံ ဘယ်နှကြိမ်) သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။",
+        "answer_type": "number",
+        "notes": "one +/− stepper per row in the table below, plus an \"I don't know\" button for the whole question",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Factory-made cigarettes",
+                "burmese": "စက်လုပ် စီးကရက်",
+                "meaning": "tobacco smoking [S049, S046]"
+            },
+            {
+                "option_no": 2,
+                "english": "Cheroots, light or strong (hand-rolled too)",
+                "burmese": "ဆေးပေါ့လိပ် ဒါမှမဟုတ် ဆေးပြင်းလိပ် (လက်လိပ် အပါအဝင်)",
+                "meaning": "tobacco smoking; as harmful as cigarettes for the blood vessels in one Myanmar study [S055, S049]"
+            },
+            {
+                "option_no": 3,
+                "english": "Cigars",
+                "burmese": "စီးကား (ဆေးပြင်းလိပ်ကြီး)",
+                "meaning": "tobacco smoking [S046, S049]"
+            },
+            {
+                "option_no": 4,
+                "english": "Pipe (times smoked)",
+                "burmese": "ဆေးတံ (သောက်တဲ့ အကြိမ်)",
+                "meaning": "tobacco smoking [S046, S049]"
+            }
+        ]
+    },
+    {
+        "code": "ACT-TOB-02",
+        "title": "Vaping (optional)",
+        "area": "Tobacco and nicotine",
+        "english": "This question is optional. In the past 7 days, on how many days did you use an e-cigarette or vape?",
+        "burmese": "ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အီလက်ထရောနစ် ဆေးလိပ် (ဗေ့ပ်) ကို ဘယ်နှရက် သုံးခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "can be skipped",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "လုံးဝ မသုံးခဲ့ပါ",
+                "meaning": "no exposure"
+            },
+            {
+                "option_no": 2,
+                "english": "1–2 days",
+                "burmese": "၁ ရက်ကနေ ၂ ရက်",
+                "meaning": "some vape use (usually with nicotine) [S050]"
+            },
+            {
+                "option_no": 3,
+                "english": "3–6 days",
+                "burmese": "၃ ရက်ကနေ ၆ ရက်",
+                "meaning": "frequent vape use (usually with nicotine) [S050]"
+            },
+            {
+                "option_no": 4,
+                "english": "Every day",
+                "burmese": "နေ့တိုင်း",
+                "meaning": "daily vape use (usually with nicotine) [S050]"
+            },
+            {
+                "option_no": 5,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "no information; no message shown"
+            }
+        ]
+    },
+    {
+        "code": "ACT-TOB-03",
+        "title": "Other people's smoke",
+        "area": "Tobacco (second-hand smoke)",
+        "english": "In the past 7 days, on how many days did you breathe in smoke from other people's cigarettes or cheroots? For example at home, at work, in a tea shop, or in a car or bus.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း တခြားလူတွေ သောက်တဲ့ စီးကရက် ဒါမှမဟုတ် ဆေးပေါ့လိပ် အငွေ့ကို ဘယ်နှရက် ရှူမိခဲ့ပါသလဲ။ ဥပမာ — အိမ်မှာ၊ အလုပ်မှာ၊ လက်ဖက်ရည်ဆိုင်မှာ၊ ကား ဒါမှမဟုတ် ဘတ်စ်ကားပေါ်မှာ။",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus an \"I don't know\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-BETEL-01",
+        "title": "Betel quids in the last 24 hours",
+        "area": "Betel quid",
+        "english": "In the last 24 hours, how many betel quids did you chew?",
+        "burmese": "လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း ကွမ်းယာ ဘယ်နှယာ စားခဲ့ပါသလဲ။",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus an \"I don't know\" button; then a follow-up single choice",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None of them had tobacco",
+                "burmese": "ဘယ်ကွမ်းယာမှာမှ ဆေးရွက်ကြီး (ဆေး) မထည့်ခဲ့ပါ",
+                "meaning": "no tobacco, but betel quid and areca nut still cause mouth cancer [S048]"
+            },
+            {
+                "option_no": 2,
+                "english": "Some had tobacco",
+                "burmese": "တချို့ ကွမ်းယာမှာ ဆေးရွက်ကြီး (ဆေး) ထည့်ခဲ့ပါတယ်",
+                "meaning": "tobacco use [S049] plus betel risks [S048]"
+            },
+            {
+                "option_no": 3,
+                "english": "All had tobacco",
+                "burmese": "ကွမ်းယာ အားလုံးမှာ ဆေးရွက်ကြီး (ဆေး) ထည့်ခဲ့ပါတယ်",
+                "meaning": "tobacco use [S049] plus betel risks [S048]"
+            },
+            {
+                "option_no": 4,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-ALC-01",
+        "title": "Drinking days in the past 7 days",
+        "area": "Alcohol",
+        "english": "In the past 7 days, on how many days did you drink any alcohol? Count beer, wine, whisky or other spirits, palm toddy and home-made liquor.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အရက်ပါတဲ့ သောက်စရာကို ဘယ်နှရက် သောက်ခဲ့ပါသလဲ။ ဘီယာ၊ ဝိုင်၊ ဝီစကီ ဒါမှမဟုတ် တခြား အရက်ပြင်း၊ ထန်းရည်နဲ့ အိမ်ချက်အရက် (တောအရက်) အားလုံး ထည့်တွက်ပါ။",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus \"I don't know\" and \"Prefer not to answer\" buttons",
+        "options": []
+    },
+    {
+        "code": "ACT-ALC-02",
+        "title": "Amount on the heaviest drinking day",
+        "area": "Alcohol",
+        "english": "Think of the day in the past 7 days when you drank the most. How many of each did you drink that day? Leave a row at 0 if you had none.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အများဆုံး သောက်ခဲ့တဲ့ နေ့ကို စဉ်းစားပါ။ အဲဒီနေ့က အောက်ပါ တစ်မျိုးချင်းစီကို ဘယ်လောက် သောက်ခဲ့ပါသလဲ။ မသောက်ခဲ့ရင် ၀ ထားခဲ့ပါ။",
+        "answer_type": "number",
+        "notes": "one +/− stepper per row in the table below, plus \"I don't know\" and \"Prefer not to answer\" buttons for the whole question",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Beer: can or small bottle (about 330 ml)",
+                "burmese": "ဘီယာ — တစ်ဘူး ဒါမှမဟုတ် ပုလင်းသေး တစ်ပုလင်း (၃၃၀ မီလီလီတာခန့်)",
+                "meaning": "about 13 g pure alcohol (1 WHO/S063 beer serving) [S063, S068]"
+            },
+            {
+                "option_no": 2,
+                "english": "Beer: large bottle",
+                "burmese": "ဘီယာ — ပုလင်းကြီး တစ်ပုလင်း",
+                "meaning": "at least 13 g alcohol; never classed \"not heavy\"; exact amount needs bottle size (open question)"
+            },
+            {
+                "option_no": 3,
+                "english": "Whisky, rum or other factory spirits: 1 small shot glass (about 40 ml)",
+                "burmese": "ဝီစကီ၊ ရမ် ဒါမှမဟုတ် တခြား စက်ရုံထွက် အရက်ပြင်း — ခွက်ကလေး တစ်ခွက် (၄၀ မီလီလီတာခန့်)",
+                "meaning": "about 13 g pure alcohol (1 S063 spirits serving) [S063, S068]"
+            },
+            {
+                "option_no": 4,
+                "english": "Wine: 1 glass (about 140 ml)",
+                "burmese": "ဝိုင် — တစ်ခွက် (၁၄၀ မီလီလီတာခန့်)",
+                "meaning": "about 13 g pure alcohol (1 S063 wine serving) [S063, S068]"
+            },
+            {
+                "option_no": 5,
+                "english": "Palm toddy (htan yay): 1 glass",
+                "burmese": "ထန်းရည် — တစ်ခွက်",
+                "meaning": "counted, not converted: strength not measured in the opened sources [S067]"
+            },
+            {
+                "option_no": 6,
+                "english": "Home-made liquor: 1 small glass",
+                "burmese": "အိမ်ချက်အရက် (တောအရက်) — ခွက်ကလေး တစ်ခွက်",
+                "meaning": "counted, not converted: strength unknown [S067]"
+            }
+        ]
+    },
+    {
+        "code": "ACT-MED-01",
+        "title": "Regular medicines taken as directed",
+        "area": "Medicines",
+        "english": "In the past 7 days, did you take your regular medicines as your doctor or health worker told you? Count tablets, injections such as insulin, and inhalers.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပုံမှန် သုံးရတဲ့ ဆေးတွေကို ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်း ပြောထားတဲ့အတိုင်း သုံးခဲ့ပါသလား။ ဆေးပြား၊ အင်ဆူလင်လို ထိုးဆေး၊ ရှူဆေး အားလုံး ထည့်တွက်ပါ။",
+        "answer_type": "single",
+        "notes": "then follow-ups",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes, every day as I was told",
+                "burmese": "ဟုတ်ကဲ့၊ ပြောထားတဲ့အတိုင်း နေ့တိုင်း သုံးခဲ့ပါတယ်",
+                "meaning": "taken as directed [S074]"
+            },
+            {
+                "option_no": 2,
+                "english": "I missed 1 or 2 days",
+                "burmese": "၁ ရက် ဒါမှမဟုတ် ၂ ရက် လွတ်သွားခဲ့ပါတယ်",
+                "meaning": "some doses missed [S074]"
+            },
+            {
+                "option_no": 3,
+                "english": "I missed 3 days or more",
+                "burmese": "၃ ရက် ဒါမှမဟုတ် အဲဒီထက် ပိုပြီး လွတ်သွားခဲ့ပါတယ်",
+                "meaning": "many doses missed [S073, S074]"
+            },
+            {
+                "option_no": 4,
+                "english": "I have stopped one or more of them",
+                "burmese": "ဆေးတစ်မျိုး ဒါမှမဟုတ် တစ်မျိုးထက် ပိုပြီး ရပ်လိုက်ပါပြီ",
+                "meaning": "stopped; see follow-up (b) [S072]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-PAIN-01",
+        "title": "Ibuprofen-type painkillers (NSAIDs)",
+        "area": "Painkillers",
+        "english": "In the past 7 days, on how many days did you take an ibuprofen-type painkiller? For example: ibuprofen, diclofenac, naproxen, mefenamic acid, or aspirin for pain or fever. Do not count paracetamol (asked next), and do not count a low-dose aspirin your doctor gave you for your heart.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေးကို ဘယ်နှရက် သောက်ခဲ့ပါသလဲ။ ဥပမာ — အိုင်ဗျူပရိုဖင်၊ ဒိုင်ကလိုဖီနက်၊ နာပရိုဆင်၊ မက်ဖနမစ်အက်ဆစ်၊ ဒါမှမဟုတ် နာကျင်တာ၊ ဖျားတာအတွက် သောက်တဲ့ အက်စ်ပရင်။ ပါရာစီတမောကို မထည့်ပါနဲ့ (နောက်မေးခွန်းမှာ မေးပါမယ်)။ ဆရာဝန်က နှလုံးအတွက် ပေးထားတဲ့ ပမာဏနည်း အက်စ်ပရင်ကိုလည်း မထည့်ပါနဲ့။",
+        "answer_type": "number",
+        "notes": "+/− stepper), plus an \"I don't know\" button",
+        "options": []
+    },
+    {
+        "code": "ACT-PAIN-02",
+        "title": "Paracetamol on the heaviest day",
+        "area": "Painkillers",
+        "english": "Think of the day in the past 7 days when you took the most paracetamol. How many 500 mg paracetamol tablets did you take that day?",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပါရာစီတမော အများဆုံး သောက်ခဲ့တဲ့ နေ့ကို စဉ်းစားပါ။ အဲဒီနေ့က ပါရာစီတမော ၅၀၀ မီလီဂရမ် ဆေးပြား စုစုပေါင်း ဘယ်နှပြား သောက်ခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "then a follow-up single choice",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "None in the past 7 days",
+                "burmese": "ဒီ ၇ ရက်အတွင်း မသောက်ခဲ့ပါ",
+                "meaning": "no paracetamol"
+            },
+            {
+                "option_no": 2,
+                "english": "1 to 8 tablets",
+                "burmese": "၁ ပြားကနေ ၈ ပြားအထိ",
+                "meaning": "within the 24-hour adult limit of 8 tablets only if at most 2 at a time and at least 4 hours apart; if more than 2 at once or under 4 hours apart, that is over the limit: urgent, today — get medical help today [S077]"
+            },
+            {
+                "option_no": 3,
+                "english": "More than 8 tablets",
+                "burmese": "၈ ပြားထက် ပိုပါတယ်",
+                "meaning": "above the limit; liver-damage risk — **urgent, today**: get medical help today, even if you feel well [S077]"
+            },
+            {
+                "option_no": 4,
+                "english": "I took another strength, or I don't know the strength",
+                "burmese": "တခြား ပမာဏရှိတဲ့ ဆေးပြား သောက်ခဲ့တာ ဒါမှမဟုတ် ပမာဏ မသိပါ",
+                "meaning": "check the packet or ask a pharmacist (for 1 g / 1000 mg tablets, the limit is 1 at a time and no more than 4 in 24 hours [S077])"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-HYG-01",
+        "title": "Handwashing with soap",
+        "area": "Hygiene",
+        "english": "Today, did you wash your hands with soap and water before eating and after using the toilet?",
+        "burmese": "ဒီနေ့ ထမင်းမစားခင်နဲ့ အိမ်သာသုံးပြီးတိုင်း ဆပ်ပြာနဲ့ ရေနဲ့ လက်ဆေးခဲ့ပါသလား။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes, with soap every time",
+                "burmese": "ဟုတ်ကဲ့၊ အကြိမ်တိုင်း ဆပ်ပြာနဲ့ ဆေးခဲ့ပါတယ်",
+                "meaning": "the advised habit [S079]"
+            },
+            {
+                "option_no": 2,
+                "english": "I used hand gel because there was no soap and water",
+                "burmese": "ဆပ်ပြာနဲ့ ရေ မရှိလို့ လက်သန့်စင်ဆေး (အရက်ပျံပါတဲ့ ဂျယ်) သုံးခဲ့ပါတယ်",
+                "meaning": "acceptable when soap and water are not available; the gel needs at least 60% alcohol [S079]"
+            },
+            {
+                "option_no": 3,
+                "english": "With soap some of the times",
+                "burmese": "တချို့ အကြိမ်တွေမှာပဲ ဆပ်ပြာနဲ့ ဆေးခဲ့ပါတယ်",
+                "meaning": "some key times missed [S079]"
+            },
+            {
+                "option_no": 4,
+                "english": "With water only, no soap",
+                "burmese": "ဆပ်ပြာ မပါဘဲ ရေနဲ့ပဲ ဆေးခဲ့ပါတယ်",
+                "meaning": "the advised steps include soap [S079]"
+            },
+            {
+                "option_no": 5,
+                "english": "I did not wash my hands at those times",
+                "burmese": "အဲဒီအချိန်တွေမှာ လက် မဆေးခဲ့ပါ",
+                "meaning": "key times missed [S079]"
+            },
+            {
+                "option_no": 6,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-HYG-02",
+        "title": "Toothbrushing",
+        "area": "Oral care",
+        "english": "Yesterday, how many times did you brush your teeth with toothpaste?",
+        "burmese": "မနေ့က သွားတိုက်ဆေးနဲ့ သွား ဘယ်နှကြိမ် တိုက်ခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "then a follow-up single choice",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "2 times or more",
+                "burmese": "၂ ကြိမ် ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "twice a day, as WHO advises [S081]"
+            },
+            {
+                "option_no": 2,
+                "english": "1 time",
+                "burmese": "၁ ကြိမ်",
+                "meaning": "less than advised [S081]"
+            },
+            {
+                "option_no": 3,
+                "english": "Not at all",
+                "burmese": "လုံးဝ မတိုက်ခဲ့ပါ",
+                "meaning": "poor oral hygiene is a main risk factor for gum disease [S081]"
+            },
+            {
+                "option_no": 4,
+                "english": "I have no natural teeth (full dentures or no teeth)",
+                "burmese": "ကိုယ်ပိုင်သွား မရှိတော့ပါ (သွားတုအပြည့် တပ်ထားတာ ဒါမှမဟုတ် သွားမရှိတာ)",
+                "meaning": "not scored; no source on denture care was opened"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-HEAT-01",
+        "title": "Time in the heat today",
+        "area": "Sun and heat",
+        "english": "Today, about how long were you out in the hot sun, or working or exercising in a hot place?",
+        "burmese": "ဒီနေ့ ပူပြင်းတဲ့ နေပူထဲမှာ ဒါမှမဟုတ် ပူတဲ့နေရာမှာ အလုပ်လုပ်တာ၊ လေ့ကျင့်ခန်းလုပ်တာ စုစုပေါင်း ဘယ်လောက်ကြာ ရှိခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "then two follow-up single choices",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "လုံးဝ မရှိခဲ့ပါ",
+                "meaning": "no time in the heat"
+            },
+            {
+                "option_no": 2,
+                "english": "Less than 1 hour",
+                "burmese": "၁ နာရီ မပြည့်ပါ",
+                "meaning": "short time in the heat"
+            },
+            {
+                "option_no": 3,
+                "english": "1 hour to under 3 hours",
+                "burmese": "၁ နာရီကနေ ၃ နာရီအောက်",
+                "meaning": "longer time in the heat; working outside in the heat raises the risk [S085]"
+            },
+            {
+                "option_no": 4,
+                "english": "3 hours or more",
+                "burmese": "၃ နာရီ ဒါမှမဟုတ် အဲဒီထက် ပိုပါတယ်",
+                "meaning": "long time in the heat [S085]"
+            },
+            {
+                "option_no": 5,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "ACT-HEAT-02",
+        "title": "Sun protection",
+        "area": "Sun and heat",
+        "english": "Today, when you were out in the sun, what did you do to protect yourself from it? Tick all that apply.",
+        "burmese": "ဒီနေ့ နေပူထဲ ထွက်ခဲ့တဲ့အခါ နေရောင်က ကာကွယ်ဖို့ ဘာတွေ လုပ်ခဲ့ပါသလဲ။ လုပ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); options 7 and 8 each clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Stayed in the shade as much as I could",
+                "burmese": "တတ်နိုင်သမျှ အရိပ်ထဲမှာ နေခဲ့ပါတယ်",
+                "meaning": "protection [S086]"
+            },
+            {
+                "option_no": 2,
+                "english": "Kept out of the midday sun",
+                "burmese": "နေ့လယ် နေပူချိန်မှာ နေပူထဲ မထွက်ခဲ့ပါ",
+                "meaning": "protection [S086]"
+            },
+            {
+                "option_no": 3,
+                "english": "Wore a wide-brimmed hat or used an umbrella",
+                "burmese": "အနားကျယ် ဦးထုပ် ဆောင်းခဲ့တာ ဒါမှမဟုတ် ထီး ဆောင်းခဲ့ပါတယ်",
+                "meaning": "protection: WHO names the hat [S086]; the umbrella is counted by the bank as shade you carry"
+            },
+            {
+                "option_no": 4,
+                "english": "Wore clothes that covered my arms and legs",
+                "burmese": "လက်နဲ့ ခြေထောက်ကို ဖုံးတဲ့ အဝတ် ဝတ်ခဲ့ပါတယ်",
+                "meaning": "protection [S086]"
+            },
+            {
+                "option_no": 5,
+                "english": "Put sunscreen on skin not covered by clothes",
+                "burmese": "အဝတ်နဲ့ မဖုံးထားတဲ့ အသားအရေမှာ နေလောင်ကာ ခရင်မ် လိမ်းခဲ့ပါတယ်",
+                "meaning": "protection [S086]"
+            },
+            {
+                "option_no": 6,
+                "english": "Put on thanaka",
+                "burmese": "သနပ်ခါး လိမ်းခဲ့ပါတယ်",
+                "meaning": "not scored: no opened source says how well thanaka protects from the sun (open question); can be ticked with others"
+            },
+            {
+                "option_no": 7,
+                "english": "None of these",
+                "burmese": "ဒါတွေ တစ်ခုမှ မလုပ်ခဲ့ပါ",
+                "meaning": "no protection [S086]"
+            },
+            {
+                "option_no": 8,
+                "english": "I don't remember",
+                "burmese": "မမှတ်မိပါ",
+                "meaning": "no information"
+            }
+        ]
+    },
+    {
+        "code": "MOOD-PHQ-01",
+        "title": "Low mood (PHQ-2)",
+        "area": "Mood",
+        "english": "Over the last 2 weeks, how often have you been bothered by any of the following problems? 1. Little interest or pleasure in doing things. 2. Feeling down, depressed, or hopeless.",
+        "burmese": "လွန်ခဲ့တဲ့ ၂ ပတ်အတွင်း အောက်ပါ ပြဿနာတွေထဲက တစ်ခုခုကြောင့် ဘယ်လောက် မကြာခဏ စိတ်အနှောင့်အယှက် ဖြစ်ခဲ့ပါသလဲ။ ၁။ ဘာလုပ်လုပ် စိတ်မဝင်စားတာ ဒါမှမဟုတ် ဘာလုပ်ရလည်း မပျော်တာ။ ၂။ စိတ်ဓာတ်ကျတာ၊ စိတ်ညစ်တာ ဒါမှမဟုတ် မျှော်လင့်ချက် မရှိသလို ခံစားရတာ။",
+        "answer_type": "single",
+        "notes": "for each of the 2 items, with the same 4 options; one \"Prefer not to answer\" button skips the whole question",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "လုံးဝ မဖြစ်ပါ",
+                "meaning": "0 [S087]"
+            },
+            {
+                "option_no": 2,
+                "english": "Several days",
+                "burmese": "ရက်အနည်းငယ်",
+                "meaning": "1 [S087]"
+            },
+            {
+                "option_no": 3,
+                "english": "More than half the days",
+                "burmese": "ရက်ဝက်ကျော်",
+                "meaning": "2 [S087]"
+            },
+            {
+                "option_no": 4,
+                "english": "Nearly every day",
+                "burmese": "နေ့တိုင်းလိုလို",
+                "meaning": "3 [S087]"
+            }
+        ]
+    },
+    {
+        "code": "MOOD-GAD-01",
+        "title": "Anxiety (GAD-2)",
+        "area": "Mood",
+        "english": "Over the last 2 weeks, how often have you been bothered by the following problems? 1. Feeling nervous, anxious or on edge. 2. Not being able to stop or control worrying.",
+        "burmese": "လွန်ခဲ့တဲ့ ၂ ပတ်အတွင်း အောက်ပါ ပြဿနာတွေကြောင့် ဘယ်လောက် မကြာခဏ စိတ်အနှောင့်အယှက် ဖြစ်ခဲ့ပါသလဲ။ ၁။ စိတ်ပူပြီး ရင်တုန်တာ၊ စိုးရိမ်ပူပန်တာ ဒါမှမဟုတ် စိတ်မတည်မငြိမ် ဖြစ်တာ။ ၂။ စိုးရိမ်ပူပန်တာကို ရပ်လို့ မရတာ ဒါမှမဟုတ် ထိန်းလို့ မရတာ။",
+        "answer_type": "single",
+        "notes": "for each of the 2 items, with the same 4 options; one \"Prefer not to answer\" button skips the whole question",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not at all",
+                "burmese": "လုံးဝ မဖြစ်ပါ",
+                "meaning": "0 [S087]"
+            },
+            {
+                "option_no": 2,
+                "english": "Several days",
+                "burmese": "ရက်အနည်းငယ်",
+                "meaning": "1 [S087]"
+            },
+            {
+                "option_no": 3,
+                "english": "More than half the days",
+                "burmese": "ရက်ဝက်ကျော်",
+                "meaning": "2 [S087]"
+            },
+            {
+                "option_no": 4,
+                "english": "Nearly every day",
+                "burmese": "နေ့တိုင်းလိုလို",
+                "meaning": "3 [S087]"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-SCREEN-01",
+        "title": "Warning signs: did you notice any of these?",
+        "area": "Warning signs (all body areas)",
+        "english": "In the past 7 days, or right now, did you notice any of these? Tick all that apply.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ဒါမှမဟုတ် အခုလောလောဆယ်မှာ အောက်ပါ လက္ခဏာတွေထဲက တစ်ခုခုကို သတိထားမိပါသလား။ ဖြစ်တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), grouped by body area, one picture per option; option 37 clears the others. Options 30–35 sit in a separate, optional \"private signs\" panel that is closed until opened; option 36 skips that panel",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Suddenly: one side of the face drooping, an arm or leg weak or numb, or speech slurred or confused",
+                "burmese": "ရုတ်တရက် — မျက်နှာ တစ်ခြမ်း ရွဲ့ကျသွားတာ၊ လက် ဒါမှမဟုတ် ခြေထောက် တစ်ဖက် အားမရှိတာ ထုံတာ၊ ဒါမှမဟုတ် စကား ဝါးတာ ရှုပ်ထွေးတာ",
+                "meaning": "stroke signs (FAST); SIGN-STROKE-01 timing check first (emergency now if within 24 h or not sure) [S099, S100, S101]",
+                "area": "Head and brain"
+            },
+            {
+                "option_no": 2,
+                "english": "Suddenly: lost balance or very dizzy, or trouble seeing with one or both eyes",
+                "burmese": "ရုတ်တရက် — ဟန်ချက် ပျက်တာ ဒါမှမဟုတ် အရမ်း မူးတာ၊ ဒါမှမဟုတ် မျက်စိ တစ်ဖက် ဒါမှမဟုတ် နှစ်ဖက်လုံး မမြင်ရတာ ဝါးတာ",
+                "meaning": "stroke signs (the B and E of BE-FAST); SIGN-STROKE-01 timing check first (emergency now if within 24 h or not sure) [S099, S101, S102]",
+                "area": "Head and brain"
+            },
+            {
+                "option_no": 3,
+                "english": "A sudden, very bad headache with no known cause",
+                "burmese": "အကြောင်းရင်း မသိဘဲ ရုတ်တရက် ပြင်းပြင်းထန်ထန် ခေါင်းကိုက်တာ",
+                "meaning": "stroke sign; SIGN-STROKE-01 timing check first [S099, S101]; if pregnant, also SIGN-PREG-01 [S150]",
+                "area": "Head and brain"
+            },
+            {
+                "option_no": 4,
+                "english": "Pain, pressure, tightness or discomfort in the chest",
+                "burmese": "ရင်ဘတ် နာတာ၊ ဖိထားသလို ဖြစ်တာ၊ တင်းကျပ်တာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ",
+                "meaning": "possible heart-attack sign; SIGN-CHEST-01 opens at once and its answers decide whether it is an emergency [S103, S104]",
+                "area": "Chest and breathing"
+            },
+            {
+                "option_no": 5,
+                "english": "Very hard to breathe now (gasping, choking, cannot get words out), or lips, skin, palms or gums look blue, grey or very pale",
+                "burmese": "အခု အသက်ရှူရ အရမ်းခက်တာ (အသက်ရှူမဝ၊ လည်ချောင်းဆို့သလို၊ စကား မပြောနိုင်)၊ ဒါမှမဟုတ် နှုတ်ခမ်း၊ အသားအရေ၊ လက်ဖဝါး ဒါမှမဟုတ် သွားဖုံး ပြာတာ၊ မီးခိုးရောင် ဖြစ်တာ ဒါမှမဟုတ် အရမ်း ဖြူဖျော့နေတာ",
+                "meaning": "emergency now, then SIGN-BREATH-01 [S103, S106]",
+                "area": "Chest and breathing"
+            },
+            {
+                "option_no": 6,
+                "english": "Out of breath when lying down or with everyday activities, or more out of breath than usual",
+                "burmese": "လှဲလိုက်ရင် ဒါမှမဟုတ် နေ့စဉ် လုပ်ရိုးလုပ်စဉ်တွေ လုပ်ရင် မောတာ၊ ဒါမှမဟုတ် ပုံမှန်ထက် ပိုမောတာ",
+                "meaning": "SIGN-BREATH-01 (urgent, today) [S103, S106]",
+                "area": "Chest and breathing"
+            },
+            {
+                "option_no": 7,
+                "english": "A cough for 2 weeks or more, or coughing up blood",
+                "burmese": "၂ ပတ် ဒါမှမဟုတ် အဲဒီထက် ပိုကြာတဲ့ ချောင်းဆိုး၊ ဒါမှမဟုတ် ချောင်းဆိုးရင် သွေးပါတာ",
+                "meaning": "SIGN-COUGH-01 (coughing blood is urgent today, or emergency now if heavy/with chest or breathing signs) [S107, S108, S110, S175]",
+                "area": "Chest and breathing"
+            },
+            {
+                "option_no": 8,
+                "english": "A mouth sore (ulcer), a red or white patch, or a lump in the mouth or on the lip; or the mouth is harder to open",
+                "burmese": "ပါးစပ်ထဲ အနာ၊ အနီကွက် ဒါမှမဟုတ် အဖြူကွက်၊ ပါးစပ်ထဲ ဒါမှမဟုတ် နှုတ်ခမ်းပေါ်မှာ အဖု၊ ဒါမှမဟုတ် ပါးစပ် ဟရ ခက်လာတာ",
+                "meaning": "SIGN-MOUTH-01 [S110, S112, S113]",
+                "area": "Mouth, throat and neck"
+            },
+            {
+                "option_no": 9,
+                "english": "Bleeding or swollen gums",
+                "burmese": "သွားဖုံး သွေးထွက်တာ ဒါမှမဟုတ် ရောင်တာ",
+                "meaning": "SIGN-MOUTH-01 [S081]; if bleeding gums without fever, also SIGN-SKIN-01 [S110]",
+                "area": "Mouth, throat and neck"
+            },
+            {
+                "option_no": 10,
+                "english": "Trouble swallowing, a hoarse voice that does not go away, or a lump in the neck",
+                "burmese": "မျိုချရ ခက်တာ၊ မပျောက်တဲ့ အသံဝင်တာ၊ ဒါမှမဟုတ် လည်ပင်းမှာ အဖု",
+                "meaning": "SIGN-THROAT-01 [S110, S112]",
+                "area": "Mouth, throat and neck"
+            },
+            {
+                "option_no": 11,
+                "english": "Vomiting blood, or poo that is black, sticky and like tar",
+                "burmese": "သွေးအန်တာ၊ ဒါမှမဟုတ် မည်းပြီး ကတ္တရာလို စေးကပ်တဲ့ ဝမ်း",
+                "meaning": "SIGN-BOWEL-01 at once (emergency now if active/with danger signs or cirrhosis, else urgent today) [S075, S116, S166, S176, S179]",
+                "area": "Stomach and poo"
+            },
+            {
+                "option_no": 12,
+                "english": "Sudden, severe pain in the belly, vomit that looks green or like coffee grounds, or cannot poo or fart at all",
+                "burmese": "ဗိုက်ထဲ ရုတ်တရက် ပြင်းပြင်းထန်ထန် နာတာ၊ အန်ဖတ်က အစိမ်းရောင် ဒါမှမဟုတ် ကော်ဖီအမှုန့်လို ဖြစ်နေတာ၊ ဒါမှမဟုတ် ဝမ်းလည်း မသွားနိုင် လေလည်း မလည်နိုင်တာ",
+                "meaning": "emergency now, then SIGN-BOWEL-01 [S177]",
+                "area": "Stomach and poo"
+            },
+            {
+                "option_no": 13,
+                "english": "Blood in the poo, or poo habits changed and not back to normal",
+                "burmese": "ဝမ်းထဲ သွေးပါတာ၊ ဒါမှမဟုတ် ဝမ်းသွားပုံ ပြောင်းပြီး ပုံမှန် ပြန်မဖြစ်တာ",
+                "meaning": "SIGN-BOWEL-01 (follow-up checks for emergency heavy bleeding) [S110, S176]",
+                "area": "Stomach and poo"
+            },
+            {
+                "option_no": 14,
+                "english": "Blood in the pee (pink, red or dark brown)",
+                "burmese": "ဆီးထဲ သွေးပါတာ (ပန်းရောင်၊ အနီ ဒါမှမဟုတ် အညိုရင့်)",
+                "meaning": "urgent, today, then SIGN-URINE-01 [S123]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 15,
+                "english": "Pain or burning when peeing",
+                "burmese": "ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ",
+                "meaning": "SIGN-URINE-01 [S124]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 16,
+                "english": "Peeing much less than usual, or cannot pee at all",
+                "burmese": "ပုံမှန်ထက် ဆီး အများကြီး နည်းတာ၊ ဒါမှမဟုတ် ဆီး လုံးဝ မသွားနိုင်တာ",
+                "meaning": "urgent, today (emergency now if cannot pee with belly pain), then SIGN-URINE-01 [S122, S125, S177]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 17,
+                "english": "Getting up at night to pee more than before",
+                "burmese": "ညဘက် ဆီးသွားဖို့ အရင်ကထက် ပိုခဏခဏ ထရတာ",
+                "meaning": "SIGN-URINE-01 (everyone: kidney, diabetes, prostate) [S119, S125, S126]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 18,
+                "english": "(men) Weak flow, straining, or stopping and starting when peeing",
+                "burmese": "(အမျိုးသားများ) ဆီးထွက်အား ပျော့တာ၊ ညှစ်ပြီး သွားရတာ ဒါမှမဟုတ် ရပ်လိုက် ပြန်ထွက်လိုက် ဖြစ်တာ",
+                "meaning": "SIGN-URINE-01 [S125]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 19,
+                "english": "Foamy pee, again and again",
+                "burmese": "ဆီးမှာ အမြှုပ်တွေ ခဏခဏ ထတာ",
+                "meaning": "SIGN-URINE-01 [S121]",
+                "area": "Pee"
+            },
+            {
+                "option_no": 20,
+                "english": "The whites of the eyes, or the skin, look yellow",
+                "burmese": "မျက်လုံးအဖြူသား ဒါမှမဟုတ် အသားအရေ ဝါနေတာ",
+                "meaning": "urgent, today, then SIGN-LIVER-01 [S115]",
+                "area": "Eyes, skin and swelling"
+            },
+            {
+                "option_no": 21,
+                "english": "Swelling of the feet, ankles, legs, hands, belly or face",
+                "burmese": "ခြေထောက်၊ ခြေချင်းဝတ်၊ ခြေသလုံး၊ ပေါင်၊ လက်၊ ဗိုက် ဒါမှမဟုတ် မျက်နှာ ရောင်တာ",
+                "meaning": "SIGN-SWELL-01 (follow-up checks blood-clot emergency and urgent signs) [S106, S119, S121, S178]",
+                "area": "Eyes, skin and swelling"
+            },
+            {
+                "option_no": 22,
+                "english": "Bruises or bleeding (gums, nose) without a reason, tiny red-purple spots on the skin, a mole or skin patch that changed, or a lump anywhere getting bigger",
+                "burmese": "အကြောင်းရင်း မရှိဘဲ အညိုအမည်းစွဲတာ ဒါမှမဟုတ် သွေးထွက်တာ (သွားဖုံး၊ နှာခေါင်း)၊ အရေပြားမှာ အနီရောင် ခရမ်းရောင် အစက်သေးသေးလေးတွေ ထွက်တာ၊ မှဲ့ ဒါမှမဟုတ် အသားအရေအကွက် ပြောင်းလဲတာ၊ ဒါမှမဟုတ် ဘယ်နေရာမဆို အဖု ကြီးလာတာ",
+                "meaning": "SIGN-SKIN-01 (bruising/bleeding/petechiae very urgent within 2 days; changing mole or growing lump urgent within 2 weeks) [S110, S111]",
+                "area": "Eyes, skin and swelling"
+            },
+            {
+                "option_no": 23,
+                "english": "Lost weight without trying, or lost appetite",
+                "burmese": "ကြိုးစားတာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျတာ၊ ဒါမှမဟုတ် စားချင်စိတ် မရှိတာ",
+                "meaning": "SIGN-WEIGHT-01 [S107, S110]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 24,
+                "english": "Very thirsty all the time, peeing a lot, very tired",
+                "burmese": "အမြဲ အရမ်း ရေငတ်တာ၊ ဆီး ခဏခဏ သွားတာ၊ အရမ်း ပင်ပန်းတာ",
+                "meaning": "SIGN-SUGAR-01 [S126, S128]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 25,
+                "english": "A fever (feeling hot and shivery, or a high temperature)",
+                "burmese": "ဖျားတာ (ကိုယ် ပူပြီး ချမ်းတုန်တာ ဒါမှမဟုတ် ကိုယ်အပူချိန် မြင့်တာ)",
+                "meaning": "SIGN-FEVER-01 [S166, S181]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 26,
+                "english": "After being in the heat: headache, dizziness, feeling sick, very weak, confused, hot skin, or fainting",
+                "burmese": "အပူထဲမှာ နေပြီးနောက် — ခေါင်းကိုက်တာ၊ မူးတာ၊ ပျို့တာ၊ အရမ်း အားမရှိတာ၊ စိတ်ရှုပ်ထွေးတာ၊ ကိုယ် မီးလို ပူနေတာ ဒါမှမဟုတ် သတိလစ်တာ",
+                "meaning": "SIGN-HEAT-01; if confused or not waking up, emergency now at once [S084, S182]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 27,
+                "english": "Fainted or passed out",
+                "burmese": "မေ့လဲသွားတာ ဒါမှမဟုတ် သတိလစ်သွားတာ",
+                "meaning": "SIGN-FAINT-01 (follow-up checks 999 signs; otherwise see a doctor soon) [S180]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 28,
+                "english": "(people on insulin or diabetes tablets) Low blood sugar: shaking, sweating, very hungry or confused",
+                "burmese": "(အင်ဆူလင် ဒါမှမဟုတ် ဆီးချိုဆေးပြား သုံးသူများ) သွေးချို ကျတာ — တုန်တာ၊ ချွေးထွက်တာ၊ အရမ်း ဗိုက်ဆာတာ ဒါမှမဟုတ် စိတ်ရှုပ်ထွေးတာ",
+                "meaning": "SIGN-SUGAR-02 [S127]",
+                "area": "Whole body"
+            },
+            {
+                "option_no": 29,
+                "english": "(pregnant, or gave birth in the last few weeks) A severe headache, trouble seeing, pain below the ribs, or sudden swelling of the face, hands or feet",
+                "burmese": "(ကိုယ်ဝန်ရှိနေသူ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း မွေးဖွားထားသူ) ပြင်းထန်တဲ့ ခေါင်းကိုက်တာ၊ အမြင် ပြဿနာ၊ နံရိုးအောက်မှာ နာတာ ဒါမှမဟုတ် မျက်နှာ၊ လက်၊ ခြေထောက် ရုတ်တရက် ရောင်တာ",
+                "meaning": "urgent, get checked immediately, then SIGN-PREG-01 [S150, S151]",
+                "area": "Pregnancy"
+            },
+            {
+                "option_no": 30,
+                "english": "(women) Unusual bleeding from the vagina: after the menopause, between periods, after sex, or very heavy periods",
+                "burmese": "(အမျိုးသမီးများ) မိန်းမကိုယ်က ပုံမှန်မဟုတ်တဲ့ သွေးဆင်းတာ — သွေးဆုံးပြီးနောက်၊ ရာသီကြားရက်မှာ၊ လိင်ဆက်ဆံပြီးနောက် ဒါမှမဟုတ် ရာသီသွေး အရမ်းများတာ",
+                "meaning": "SIGN-WOMEN-01 [S130, S131, S132, S133, S183, S184]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 31,
+                "english": "(women) A lump or other change in a breast or armpit",
+                "burmese": "(အမျိုးသမီးများ) ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ အဖု ဒါမှမဟုတ် တခြား ပြောင်းလဲမှု",
+                "meaning": "SIGN-BREAST-01 [S129, S134]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 32,
+                "english": "(women) Bloating, feeling full quickly, or lower belly pain often (several times a month) or that does not go away",
+                "burmese": "(အမျိုးသမီးများ) တစ်လအတွင်း အကြိမ်များစွာ ဒါမှမဟုတ် မပျောက်ဘဲ ဗိုက်ပွတာ၊ မြန်မြန် ဗိုက်ပြည့်တာ ဒါမှမဟုတ် ဗိုက်အောက်ပိုင်း နာတာ",
+                "meaning": "SIGN-WOMEN-02 [S129]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 33,
+                "english": "(men) Trouble getting or keeping an erection, again and again",
+                "burmese": "(အမျိုးသားများ) လိင်တံ မတောင်တာ ဒါမှမဟုတ် ကြာကြာ မတောင်နိုင်တာ ခဏခဏ ဖြစ်တာ",
+                "meaning": "SIGN-MEN-01 [S135, S136]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 34,
+                "english": "(men) A painless lump, swelling, or change in shape or feel of a testicle",
+                "burmese": "(အမျိုးသားများ) ဝှေးစေ့မှာ နာကျင်မှု မရှိဘဲ အဖုထွက်တာ၊ ရောင်တာ ဒါမှမဟုတ် ပုံသဏ္ဌာန်၊ အထိအတွေ့ ပြောင်းလဲတာ",
+                "meaning": "urgent, within 2 weeks, then SIGN-GENITAL-01 [S110]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 35,
+                "english": "Sores, blisters, warts or lumps on or around the private parts, or unusual discharge",
+                "burmese": "လိင်အင်္ဂါ တစ်ဝိုက်မှာ အနာ၊ အရည်ကြည်ဖု၊ ကြွက်နို့ ဒါမှမဟုတ် အဖု၊ ဒါမှမဟုတ် ပုံမှန်မဟုတ်တဲ့ အရည်ထွက်တာ",
+                "meaning": "SIGN-GENITAL-01 [S139, S140]",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 36,
+                "english": "Prefer not to answer the private questions",
+                "burmese": "ကိုယ်ရေးကိုယ်တာ မေးခွန်းတွေကို မဖြေလိုပါ",
+                "meaning": "skips options 30–35; stores nothing",
+                "area": "Private signs (optional)"
+            },
+            {
+                "option_no": 37,
+                "english": "None of these",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ",
+                "meaning": "no sign noticed; never read as \"healthy\" (see \"Silent conditions\")",
+                "area": "—"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-STROKE-01",
+        "title": "Stroke signs: when did they start",
+        "area": "Warning signs: head and brain (stroke)",
+        "english": "When did this start? Please answer even if it has already gone away.",
+        "burmese": "ဒီလက္ခဏာ ဘယ်တုန်းက စဖြစ်ခဲ့ပါသလဲ။ အခု ပျောက်သွားပြီ ဆိုရင်တောင် ဖြေပေးပါ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "It is happening now",
+                "burmese": "အခု ဖြစ်နေတုန်းပါ",
+                "meaning": "emergency now [S099, S101]"
+            },
+            {
+                "option_no": 2,
+                "english": "It started in the last 24 hours, even if it has gone now",
+                "burmese": "လွန်ခဲ့တဲ့ ၂၄ နာရီအတွင်း စဖြစ်ခဲ့ပါတယ် (အခု ပျောက်သွားပြီ ဆိုရင်တောင်)",
+                "meaning": "emergency now: signs in the last 24 hours, \"even if they've now stopped\" [S099, S100]"
+            },
+            {
+                "option_no": 3,
+                "english": "More than 24 hours ago; it went away and I did not see a doctor",
+                "burmese": "၂၄ နာရီထက် ပိုကြာခဲ့ပြီ၊ ပျောက်သွားပေမယ့် ဆရာဝန် မပြရသေးပါ",
+                "meaning": "urgent, today [S100]"
+            },
+            {
+                "option_no": 4,
+                "english": "More than 24 hours ago, and a doctor has checked me",
+                "burmese": "၂၄ နာရီထက် ပိုကြာခဲ့ပြီ၊ ဆရာဝန် ပြပြီးပါပြီ",
+                "meaning": "keep watching; follow the doctor's advice [S099]"
+            },
+            {
+                "option_no": 5,
+                "english": "I'm not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "treated as option 2 (bank's own safe choice)"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-CHEST-01",
+        "title": "Chest pain or discomfort",
+        "area": "Warning signs: chest (heart attack)",
+        "english": "Is the chest pain or discomfort happening now, or did it happen in the last few hours? Then tick everything that is true about it.",
+        "burmese": "ရင်ဘတ် နာတာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ အခု ဖြစ်နေတုန်းလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း ဖြစ်ခဲ့တာလား။ ပြီးရင် ဒီနာကျင်မှုနဲ့ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "part A), then multiple choice (part B); option B9 clears the others",
+        "options": []
+    },
+    {
+        "code": "SIGN-BREATH-01",
+        "title": "Breathlessness and heart-failure signs",
+        "area": "Warning signs: chest and breathing (heart failure)",
+        "english": "About your breathing: tick everything that is true.",
+        "burmese": "သင့်ရဲ့ အသက်ရှူပုံနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 8 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Very hard to breathe now: gasping, choking, or cannot get words out",
+                "burmese": "အခု အသက်ရှူရ အရမ်းခက်နေတယ် — အသက်ရှူမဝ၊ လည်ချောင်းဆို့သလို ဒါမှမဟုတ် စကား မပြောနိုင်ဘူး",
+                "meaning": "emergency now [S103, S106]"
+            },
+            {
+                "option_no": 2,
+                "english": "Lips, skin, palms or gums look blue, grey or very pale",
+                "burmese": "နှုတ်ခမ်း၊ အသားအရေ၊ လက်ဖဝါး ဒါမှမဟုတ် သွားဖုံး ပြာနေတာ၊ မီးခိုးရောင် ဒါမှမဟုတ် အရမ်း ဖြူဖျော့နေတာ",
+                "meaning": "emergency now (on brown skin, check palms, soles or gums [S103, S106])"
+            },
+            {
+                "option_no": 3,
+                "english": "Out of breath when lying down",
+                "burmese": "လှဲလိုက်ရင် အသက်ရှူ ကျပ်တယ်",
+                "meaning": "urgent, today [S106]"
+            },
+            {
+                "option_no": 4,
+                "english": "Out of breath with everyday activities, such as walking around the house or getting dressed",
+                "burmese": "အိမ်ထဲ လမ်းလျှောက်တာ၊ အဝတ်လဲတာလို နေ့စဉ် လုပ်ရိုးလုပ်စဉ်တွေမှာတောင် မောတယ်",
+                "meaning": "urgent, today [S106]"
+            },
+            {
+                "option_no": 5,
+                "english": "Suddenly more out of breath than usual",
+                "burmese": "ပုံမှန်ထက် ရုတ်တရက် ပိုမောလာတယ်",
+                "meaning": "urgent, today [S103]"
+            },
+            {
+                "option_no": 6,
+                "english": "Coughing up frothy pink phlegm",
+                "burmese": "အမြှုပ်ထနေတဲ့ ပန်းရောင် သလိပ် ချောင်းဆိုးထွက်တယ်",
+                "meaning": "urgent, today [S106]"
+            },
+            {
+                "option_no": 7,
+                "english": "Coughing at night",
+                "burmese": "ညဘက် ချောင်းဆိုးတယ်",
+                "meaning": "see a doctor soon [S106]"
+            },
+            {
+                "option_no": 8,
+                "english": "None of these",
+                "burmese": "ဒါတွေ တစ်ခုမှ မဟုတ်ပါ",
+                "meaning": "see the warning rule"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-COUGH-01",
+        "title": "Long cough or coughing up blood (TB and lung signs)",
+        "area": "Warning signs: chest and breathing (TB, lung)",
+        "english": "How long have you had this cough? Then: do you also have any of these? Tick all that apply.",
+        "burmese": "ဒီချောင်းဆိုးတာ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိသေးလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "part A), then multiple choice (part B), plus a 1-tap emergency follow-up if B1 is ticked; option B9 clears the others",
+        "options": []
+    },
+    {
+        "code": "SIGN-MOUTH-01",
+        "title": "Mouth and gum signs",
+        "area": "Warning signs: mouth (mouth cancer, oral submucous fibrosis, gum disease)",
+        "english": "What did you notice in your mouth? Tick all that apply. If you can, look inside your mouth with a mirror in good light.",
+        "burmese": "ပါးစပ်ထဲမှာ ဘာတွေ သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဖြစ်နိုင်ရင် အလင်းကောင်းကောင်းမှာ မှန်နဲ့ ပါးစပ်ထဲကို ကြည့်ပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), with a follow-up single choice for option 1; option 9 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "A sore (ulcer) in the mouth",
+                "burmese": "ပါးစပ်ထဲမှာ အနာပေါက်တာ",
+                "meaning": "see the follow-up; 3 weeks or more → urgent, within 2 weeks [S110, S112]"
+            },
+            {
+                "option_no": 2,
+                "english": "A red patch, or a patch that is red and white",
+                "burmese": "အနီကွက်၊ ဒါမှမဟုတ် အနီနဲ့ အဖြူ ရောနေတဲ့ အကွက်",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 3,
+                "english": "A white patch",
+                "burmese": "အဖြူကွက်",
+                "meaning": "see a doctor soon [S112]"
+            },
+            {
+                "option_no": 4,
+                "english": "A lump inside the mouth or on the lip",
+                "burmese": "ပါးစပ်ထဲ ဒါမှမဟုတ် နှုတ်ခမ်းပေါ်မှာ အဖု",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 5,
+                "english": "Pain in the mouth that is not going away",
+                "burmese": "မပျောက်တဲ့ ပါးစပ်ထဲ နာကျင်မှု",
+                "meaning": "see a doctor soon [S112]"
+            },
+            {
+                "option_no": 6,
+                "english": "Strong burning in the mouth when eating spicy food",
+                "burmese": "အစပ်စားရင် ပါးစပ်ထဲ အရမ်း ပူစပ်ပူလောင် ဖြစ်တယ်",
+                "meaning": "see a doctor soon (bank's level) [S113]"
+            },
+            {
+                "option_no": 7,
+                "english": "I cannot open my mouth as wide as before",
+                "burmese": "ပါးစပ်ကို အရင်လောက် ကျယ်ကျယ် မဟနိုင်တော့ဘူး",
+                "meaning": "see a doctor soon (bank's level) [S113]"
+            },
+            {
+                "option_no": 8,
+                "english": "Bleeding or swollen gums",
+                "burmese": "သွားဖုံး သွေးထွက်တာ ဒါမှမဟုတ် ရောင်တာ",
+                "meaning": "gum-disease sign; keep watching [S081]"
+            },
+            {
+                "option_no": 9,
+                "english": "I'm not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-THROAT-01",
+        "title": "Swallowing, hoarse voice, lump in the neck",
+        "area": "Warning signs: throat and neck",
+        "english": "Which of these did you notice? Tick all that apply.",
+        "burmese": "အောက်ပါအရာတွေထဲက ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 5 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Food gets stuck, or it is hard to swallow",
+                "burmese": "အစာ တစ်နေတာ၊ ဒါမှမဟုတ် မျိုချရ ခက်တာ",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 2,
+                "english": "A hoarse or croaky voice that does not go away",
+                "burmese": "မပျောက်တဲ့ အသံဝင်တာ ဒါမှမဟုတ် အသံ အက်ကွဲတာ",
+                "meaning": "45+ urgent within 2 weeks; under 45 see a doctor soon [S110, S112]"
+            },
+            {
+                "option_no": 3,
+                "english": "A lump in the neck that does not go away",
+                "burmese": "မပျောက်တဲ့ လည်ပင်းက အဖု",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 4,
+                "english": "Losing weight, with heartburn, indigestion or pain in the upper belly",
+                "burmese": "ရင်ပူတာ၊ အစာမကြေတာ ဒါမှမဟုတ် ဗိုက်အပေါ်ပိုင်း နာတာနဲ့အတူ ကိုယ်အလေးချိန် ကျတာ",
+                "meaning": "55+ urgent within 2 weeks [S110]"
+            },
+            {
+                "option_no": 5,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-BOWEL-01",
+        "title": "Blood in vomit or poo, change in poo",
+        "area": "Warning signs: stomach and bowel",
+        "english": "What did you notice? Tick all that apply.",
+        "burmese": "ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), with short 1-tap follow-ups for options 1 and 3; option 9 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Vomiting blood",
+                "burmese": "သွေးအန်တာ",
+                "meaning": "emergency now if active/with danger signs or cirrhosis; urgent today if stopped alone [S116, S166, S179]"
+            },
+            {
+                "option_no": 2,
+                "english": "Poo that is black, sticky and like tar",
+                "burmese": "မည်းပြီး ကတ္တရာလို စေးကပ်နေတဲ့ ဝမ်း",
+                "meaning": "urgent today; emergency now with cirrhosis, belly pain or vomiting blood [S075, S116, S176, S177, S179]"
+            },
+            {
+                "option_no": 3,
+                "english": "Red blood in or on the poo",
+                "burmese": "ဝမ်းထဲမှာ ဒါမှမဟုတ် ဝမ်းပေါ်မှာ သွေးနီ ပါတာ",
+                "meaning": "follow-up checks emergency heavy bleeding / urgent dark-red / FIT stool test [S110, S176]"
+            },
+            {
+                "option_no": 4,
+                "english": "My poo has changed and has not gone back to normal (looser, harder, more often or less often)",
+                "burmese": "ဝမ်းသွားပုံ ပြောင်းလဲသွားပြီး ပုံမှန် ပြန်မဖြစ်တော့ပါ (ပိုပျော့တာ၊ ပိုမာတာ၊ ပိုခဏခဏ သွားရတာ ဒါမှမဟုတ် ပိုနည်းတာ)",
+                "meaning": "see a doctor soon, FIT stool test [S110]"
+            },
+            {
+                "option_no": 5,
+                "english": "Pale, clay-coloured poo",
+                "burmese": "ဖျော့ဖျော့ မြေစေးရောင် ဝမ်း",
+                "meaning": "opens SIGN-LIVER-01 [S115]"
+            },
+            {
+                "option_no": 6,
+                "english": "Belly pain together with any of the above",
+                "burmese": "အပေါ်က တစ်ခုခုနဲ့အတူ ဗိုက်နာတာ",
+                "meaning": "raises bleeding/black-poo urgency, urgent today in pregnancy, and triggers FIT testing [S110, S177, S179]"
+            },
+            {
+                "option_no": 7,
+                "english": "Sudden, severe belly pain, green or coffee-ground vomit, or cannot poo or fart at all",
+                "burmese": "ဗိုက်ထဲ ရုတ်တရက် ပြင်းပြင်းထန်ထန် နာတာ၊ အန်ဖတ် အစိမ်းရောင် ဒါမှမဟုတ် ကော်ဖီအမှုန့်လို ဖြစ်တာ၊ ဒါမှမဟုတ် ဝမ်းလည်း မသွားနိုင် လေလည်း မလည်နိုင်တာ",
+                "meaning": "emergency now [S177]"
+            },
+            {
+                "option_no": 8,
+                "english": "A lump or sore around the bottom (anus) that does not go away",
+                "burmese": "စအိုတစ်ဝိုက်မှာ မပျောက်တဲ့ အဖု ဒါမှမဟုတ် အနာ",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 9,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-URINE-01",
+        "title": "Pee signs",
+        "area": "Warning signs: pee (bladder, kidney, prostate)",
+        "english": "About your pee: tick everything that is true.",
+        "burmese": "သင့်ရဲ့ ဆီးနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), with a 1-tap follow-up if option 4 is ticked; option 10 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Blood in my pee: pink, red or dark brown",
+                "burmese": "ဆီးထဲ သွေးပါတာ — ပန်းရောင်၊ အနီ ဒါမှမဟုတ် အညိုရင့်",
+                "meaning": "urgent, today [S123]"
+            },
+            {
+                "option_no": 2,
+                "english": "Pain or burning when I pee",
+                "burmese": "ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ",
+                "meaning": "possible urine infection; level by group [S124]"
+            },
+            {
+                "option_no": 3,
+                "english": "Peeing much less than usual",
+                "burmese": "ပုံမှန်ထက် ဆီး အများကြီး နည်းသွားတာ",
+                "meaning": "urgent, today [S122]"
+            },
+            {
+                "option_no": 4,
+                "english": "I cannot pee at all",
+                "burmese": "ဆီး လုံးဝ မသွားနိုင်တာ",
+                "meaning": "urgent, today; emergency now with belly pain [S125, S177]"
+            },
+            {
+                "option_no": 5,
+                "english": "(men) Weak flow, straining, or stopping and starting",
+                "burmese": "(အမျိုးသားများ) ဆီးထွက်အား ပျော့တာ၊ ညှစ်ပြီး သွားရတာ ဒါမှမဟုတ် ရပ်လိုက် ပြန်ထွက်လိုက် ဖြစ်တာ",
+                "meaning": "see a doctor soon [S125]"
+            },
+            {
+                "option_no": 6,
+                "english": "Getting up at night to pee more often than before",
+                "burmese": "ညဘက် ဆီးသွားဖို့ အရင်ကထက် ပိုခဏခဏ ထရတာ",
+                "meaning": "see a doctor soon [S125, S119, S126]"
+            },
+            {
+                "option_no": 7,
+                "english": "Foamy pee (lots of bubbles), again and again",
+                "burmese": "ဆီးမှာ အမြှုပ်တွေ အများကြီး ထတာ၊ ခဏခဏ ဖြစ်တာ",
+                "meaning": "see a doctor soon, urine test [S121]"
+            },
+            {
+                "option_no": 8,
+                "english": "Fever, shivering, pain in the lower belly, or pain in the back just under the ribs",
+                "burmese": "ဖျားတာ၊ ချမ်းတုန်တာ၊ ဗိုက်အောက်ပိုင်း နာတာ ဒါမှမဟုတ် နံရိုးအောက် ကျောဘက်မှာ နာတာ",
+                "meaning": "with option 2, or fever + back pain under ribs: urgent, today [S124]"
+            },
+            {
+                "option_no": 9,
+                "english": "Confused, very drowsy, or finding it hard to speak",
+                "burmese": "စိတ်ရှုပ်ထွေးတာ၊ အရမ်း အိပ်ငိုက်တာ ဒါမှမဟုတ် စကားပြောရ ခက်တာ",
+                "meaning": "emergency now [S124]"
+            },
+            {
+                "option_no": 10,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-LIVER-01",
+        "title": "Yellow eyes or skin (jaundice)",
+        "area": "Warning signs: eyes and skin (liver)",
+        "english": "Look at the white part of your eyes in daylight. Tick everything that is true.",
+        "burmese": "နေ့အလင်းရောင်မှာ မျက်လုံးအဖြူသားကို ကြည့်ပါ။ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 8 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "The white part of my eyes looks yellow",
+                "burmese": "မျက်လုံးအဖြူသား ဝါနေတယ်",
+                "meaning": "urgent, today [S115]"
+            },
+            {
+                "option_no": 2,
+                "english": "My skin looks yellow",
+                "burmese": "အသားအရေ ဝါနေတယ်",
+                "meaning": "urgent, today [S115]"
+            },
+            {
+                "option_no": 3,
+                "english": "My pee is darker than usual",
+                "burmese": "ဆီး ပုံမှန်ထက် ပိုရင့်တယ်",
+                "meaning": "companion sign [S115, S117]"
+            },
+            {
+                "option_no": 4,
+                "english": "My poo is paler than usual",
+                "burmese": "ဝမ်း ပုံမှန်ထက် ပိုဖျော့တယ်",
+                "meaning": "companion sign [S115]"
+            },
+            {
+                "option_no": 5,
+                "english": "Itchy skin",
+                "burmese": "အရေပြား ယားတယ်",
+                "meaning": "companion sign [S115]"
+            },
+            {
+                "option_no": 6,
+                "english": "My belly is getting bigger or swollen",
+                "burmese": "ဗိုက် ကြီးလာတာ ဒါမှမဟုတ် ရောင်လာတာ",
+                "meaning": "opens SIGN-SWELL-01 [S116]"
+            },
+            {
+                "option_no": 7,
+                "english": "Sudden confusion or slurred speech",
+                "burmese": "ရုတ်တရက် စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် စကား ဝါးတာ",
+                "meaning": "emergency now [S116, S099]"
+            },
+            {
+                "option_no": 8,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-SWELL-01",
+        "title": "Swelling",
+        "area": "Warning signs: swelling (kidney, heart, liver, pregnancy)",
+        "english": "Where is the swelling? Tick all that apply.",
+        "burmese": "ဘယ်နေရာတွေမှာ ရောင်နေပါသလဲ။ ရောင်နေတဲ့ နေရာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), with short follow-ups for leg swelling and sudden weight gain; option 6 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Feet, ankles or legs",
+                "burmese": "ခြေထောက်၊ ခြေချင်းဝတ်၊ ခြေသလုံး ဒါမှမဟုတ် ပေါင်",
+                "meaning": "follow-up checks emergency blood clot / urgent signs; otherwise see a doctor soon [S106, S119, S121, S178]"
+            },
+            {
+                "option_no": 2,
+                "english": "Hands",
+                "burmese": "လက်",
+                "meaning": "see a doctor soon [S119]"
+            },
+            {
+                "option_no": 3,
+                "english": "Around the eyes when I wake up",
+                "burmese": "မနက် နိုးလာရင် မျက်လုံးတစ်ဝိုက် ဖောင်းနေတာ",
+                "meaning": "see a doctor soon, urine test [S121]"
+            },
+            {
+                "option_no": 4,
+                "english": "My belly is getting bigger or swollen",
+                "burmese": "ဗိုက် ကြီးလာတာ ဒါမှမဟုတ် ရောင်လာတာ",
+                "meaning": "see a doctor soon; urgent with cirrhosis or leg swelling [S116, S178]"
+            },
+            {
+                "option_no": 5,
+                "english": "(pregnant or recently gave birth) Face, hands or feet swelled up suddenly",
+                "burmese": "(ကိုယ်ဝန်ရှိနေသူ ဒါမှမဟုတ် မကြာသေးခင်က မွေးဖွားထားသူ) မျက်နှာ၊ လက် ဒါမှမဟုတ် ခြေထောက် ရုတ်တရက် ရောင်လာတာ",
+                "meaning": "urgent, get checked immediately [S150]"
+            },
+            {
+                "option_no": 6,
+                "english": "I'm not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-SKIN-01",
+        "title": "Skin changes, growing lumps, or unexplained bruising or bleeding",
+        "area": "Warning signs: skin, lumps and unexplained bleeding",
+        "english": "What did you notice? Tick all that apply.",
+        "burmese": "ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 5 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Unexplained bruises or bleeding (from gums or nose) without a knock or fever",
+                "burmese": "ထိခိုက်မိတာ ဒါမှမဟုတ် ဖျားတာ မရှိဘဲ အညိုအမည်းစွဲတာ ဒါမှမဟုတ် သွားဖုံး၊ နှာခေါင်းက သွေးထွက်တာ",
+                "meaning": "very urgent, within 2 days [S110, S111]"
+            },
+            {
+                "option_no": 2,
+                "english": "Tiny red or purple spots on the skin that do not fade when pressed",
+                "burmese": "ဖိကြည့်ရင် မပျောက်တဲ့ အရေပြားပေါ်က အနီ ဒါမှမဟုတ် ခရမ်းရောင် အစက်သေးသေးလေးတွေ",
+                "meaning": "very urgent, within 2 days [S110, S111]"
+            },
+            {
+                "option_no": 3,
+                "english": "A mole or dark skin patch that changed in size, shape or colour, or is oozing or itching",
+                "burmese": "မှဲ့ ဒါမှမဟုတ် အသားအရေ အမည်းကွက် အရွယ်အစား၊ ပုံသဏ္ဌာန် ဒါမှမဟုတ် အရောင် ပြောင်းလဲတာ၊ အရည်ထွက်တာ ဒါမှမဟုတ် ယားတာ",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 4,
+                "english": "An unexplained lump anywhere on the body that is getting bigger",
+                "burmese": "ခန္ဓာကိုယ် ဘယ်နေရာမဆို အကြောင်းရင်း မသိဘဲ တဖြည်းဖြည်း ကြီးလာတဲ့ အဖု",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 5,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-WEIGHT-01",
+        "title": "Weight loss or loss of appetite without trying",
+        "area": "Warning signs: whole body",
+        "english": "About your weight and appetite: tick everything that is true.",
+        "burmese": "သင့်ရဲ့ ကိုယ်အလေးချိန်နဲ့ စားချင်စိတ်နဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several), then a number follow-up for option 1; option 4 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "I lost weight without trying (clothes got looser, or the scale shows less)",
+                "burmese": "ကြိုးစားလျှော့တာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျသွားတယ် (အဝတ်အစား ချောင်လာတာ ဒါမှမဟုတ် ချိန်ခွင်မှာ လျော့ပြနေတာ)",
+                "meaning": "see the follow-up and the warning rule [S110, S107, S126]"
+            },
+            {
+                "option_no": 2,
+                "english": "I lost my appetite, and I don't know why",
+                "burmese": "ဘာကြောင့်လဲ မသိဘဲ စားချင်စိတ် ပျောက်သွားတယ်",
+                "meaning": "urgent, within 2 weeks (needs a doctor's check) [S110]"
+            },
+            {
+                "option_no": 3,
+                "english": "Together with weight loss: heartburn, indigestion, or pain in the upper belly",
+                "burmese": "ကိုယ်အလေးချိန် ကျတာနဲ့အတူ ရင်ပူတာ၊ အစာမကြေတာ ဒါမှမဟုတ် ဗိုက်အပေါ်ပိုင်း နာတာ",
+                "meaning": "55+ urgent within 2 weeks [S110]"
+            },
+            {
+                "option_no": 4,
+                "english": "I'm not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "asked again next month"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-SUGAR-01",
+        "title": "Signs of high blood sugar",
+        "area": "Warning signs: whole body (blood sugar)",
+        "english": "In the past 7 days, which of these did you have? Tick all that apply.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 13 clears the others. Option 6 has a separate per-item \"Prefer not to answer\" toggle beside it (storing nothing)",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Very thirsty all the time",
+                "burmese": "အမြဲတမ်း အရမ်း ရေငတ်တယ်",
+                "meaning": "high-sugar sign [S126, S128]"
+            },
+            {
+                "option_no": 2,
+                "english": "Peeing more than usual",
+                "burmese": "ပုံမှန်ထက် ဆီး ပိုသွားတယ်",
+                "meaning": "high-sugar sign [S126, S128]"
+            },
+            {
+                "option_no": 3,
+                "english": "Very tired or weak",
+                "burmese": "အရမ်း ပင်ပန်းတယ်၊ အားမရှိဘူး",
+                "meaning": "high-sugar sign [S126, S128]"
+            },
+            {
+                "option_no": 4,
+                "english": "Blurred vision",
+                "burmese": "အမြင် ဝါးတယ်",
+                "meaning": "high-sugar sign [S126, S128]"
+            },
+            {
+                "option_no": 5,
+                "english": "Cuts or wounds take longer to heal",
+                "burmese": "ရှနာ ဒါမှမဟုတ် ဒဏ်ရာ ကျက်ဖို့ ပုံမှန်ထက် ကြာတယ်",
+                "meaning": "diabetes sign [S126]"
+            },
+            {
+                "option_no": 6,
+                "english": "Itching around the private parts, or thrush that keeps coming back",
+                "burmese": "လိင်အင်္ဂါ တစ်ဝိုက် ယားတာ၊ ဒါမှမဟုတ် မှိုပိုး ခဏခဏ ပြန်ဖြစ်တာ",
+                "meaning": "diabetes sign [S126]; optional, with \"prefer not to answer\""
+            },
+            {
+                "option_no": 7,
+                "english": "Losing weight without trying",
+                "burmese": "ကြိုးစားတာ မဟုတ်ဘဲ ကိုယ်အလေးချိန် ကျတယ်",
+                "meaning": "diabetes sign [S126, S128]; opens SIGN-WEIGHT-01"
+            },
+            {
+                "option_no": 8,
+                "english": "Feeling sick, vomiting, or stomach pain",
+                "burmese": "ပျို့တာ၊ အန်တာ ဒါမှမဟုတ် ဗိုက်နာတာ",
+                "meaning": "with diabetes, screen option 24, options 1–4 or high reading: emergency now [S128]"
+            },
+            {
+                "option_no": 9,
+                "english": "Breathing faster, or heart beating faster, than usual",
+                "burmese": "ပုံမှန်ထက် အသက်ရှူ မြန်တာ ဒါမှမဟုတ် နှလုံးခုန် မြန်တာ",
+                "meaning": "with diabetes, screen option 24, options 1–4 or high reading: emergency now [S128]"
+            },
+            {
+                "option_no": 10,
+                "english": "Very drowsy, struggling to stay awake",
+                "burmese": "အရမ်း အိပ်ငိုက်ပြီး နိုးနိုးကြားကြား နေရ ခက်တာ",
+                "meaning": "with diabetes, screen option 24, options 1–4 or high reading: emergency now [S128]"
+            },
+            {
+                "option_no": 11,
+                "english": "Breath smells fruity, like sweets",
+                "burmese": "အသက်ရှူရင် သကြားလုံးလို သစ်သီးနံ့ ချိုချို ထွက်တာ",
+                "meaning": "emergency now [S128]"
+            },
+            {
+                "option_no": 12,
+                "english": "Confused, or hard to concentrate",
+                "burmese": "စိတ်ရှုပ်ထွေးတာ ဒါမှမဟုတ် အာရုံ မစူးစိုက်နိုင်တာ",
+                "meaning": "with diabetes, screen option 24, options 1–4 or high reading: emergency now [S128]"
+            },
+            {
+                "option_no": 13,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-SUGAR-02",
+        "title": "Low blood sugar (people on insulin or diabetes tablets)",
+        "area": "Warning signs: whole body (blood sugar)",
+        "english": "In the past 7 days, did you have a low blood sugar (a \"hypo\")? The signs are shaking, sweating, feeling very hungry, dizzy or confused.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချို ကျတာ ဖြစ်ခဲ့ပါသလား။ လက္ခဏာတွေက တုန်တာ၊ ချွေးထွက်တာ၊ အရမ်း ဗိုက်ဆာတာ၊ မူးတာ ဒါမှမဟုတ် စိတ်ရှုပ်ထွေးတာ ဖြစ်ပါတယ်။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "No",
+                "burmese": "မဖြစ်ခဲ့ပါ",
+                "meaning": "no hypo reported"
+            },
+            {
+                "option_no": 2,
+                "english": "Yes, once, and I treated it myself",
+                "burmese": "တစ်ကြိမ် ဖြစ်ခဲ့ပြီး ကိုယ်တိုင် သကြားစားသောက် ထိန်းနိုင်ခဲ့ပါတယ်",
+                "meaning": "keep watching, tip card [S127]"
+            },
+            {
+                "option_no": 3,
+                "english": "Yes, more than once",
+                "burmese": "တစ်ကြိမ်ထက် ပို ဖြစ်ခဲ့ပါတယ်",
+                "meaning": "see a doctor soon [S127]"
+            },
+            {
+                "option_no": 4,
+                "english": "Yes, at night",
+                "burmese": "ညဘက်မှာ ဖြစ်ခဲ့ပါတယ်",
+                "meaning": "see a doctor soon [S127]"
+            },
+            {
+                "option_no": 5,
+                "english": "Yes, and someone had to help me, or I passed out or had a fit",
+                "burmese": "ဖြစ်ခဲ့ပြီး တခြားသူ ကူညီပေးရတယ်၊ ဒါမှမဟုတ် သတိလစ်သွားတာ ဒါမှမဟုတ် တက်တာ ဖြစ်ခဲ့ပါတယ်",
+                "meaning": "severe hypo; see a doctor soon [S127]"
+            },
+            {
+                "option_no": 6,
+                "english": "I'm not sure, or I don't always notice them",
+                "burmese": "မသေချာပါ၊ ဒါမှမဟုတ် ဖြစ်တာကို အမြဲ သတိမထားမိပါ",
+                "meaning": "see a doctor soon [S127]"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-FEVER-01",
+        "title": "Fever, and the danger signs of dengue",
+        "area": "Warning signs: whole body (fever, dengue)",
+        "english": "Do you still have the fever, and for how long? Then: do you have any of these now, or since the fever went down? Tick all that apply.",
+        "burmese": "အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "part A), then multiple choice (part B); option B11 clears the others",
+        "options": []
+    },
+    {
+        "code": "SIGN-HEAT-01",
+        "title": "Signs after being in the heat",
+        "area": "Warning signs: whole body (heat illness)",
+        "english": "Is this happening now or today? Then tick everything that is true.",
+        "burmese": "ဒီလက္ခဏာတွေ အခု ဒါမှမဟုတ် ဒီနေ့ ဖြစ်နေတာလား။ ပြီးရင် ကိုက်ညီတာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "part A), then multiple choice (part B); option B11 clears the others",
+        "options": []
+    },
+    {
+        "code": "SIGN-FAINT-01",
+        "title": "Fainting or passing out",
+        "area": "Warning signs: whole body (fainting)",
+        "english": "About the fainting: tick everything that happened.",
+        "burmese": "မေ့လဲသွားတာနဲ့ ပတ်သက်ပြီး ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "multiple",
+        "notes": "tick several); option 8 clears the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Not breathing, or could not be woken up within 1 minute",
+                "burmese": "အသက် မရှူတာ ဒါမှမဟုတ် ၁ မိနစ်အတွင်း ပြန်မနိုးလာတာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 2,
+                "english": "Has not fully recovered, or has trouble speaking or moving",
+                "burmese": "ပြန်လည် မသက်သာသေးတာ၊ ဒါမှမဟုတ် စကားပြောရ လှုပ်ရှားရ ခက်တာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 3,
+                "english": "Chest pain, or a pounding, fluttering or irregular heartbeat",
+                "burmese": "ရင်ဘတ် နာတာ ဒါမှမဟုတ် နှလုံးခုန် မြန်တာ၊ တဖျပ်ဖျပ် ခုန်မမှန်တာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 4,
+                "english": "Shaking or jerking (had a seizure or fit)",
+                "burmese": "တက်တာ ဒါမှမဟုတ် အကြောဆွဲတာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 5,
+                "english": "Fainted while exercising, or while lying down",
+                "burmese": "လေ့ကျင့်ခန်း လုပ်နေတုန်း ဒါမှမဟုတ် လှဲနေတုန်း မေ့လဲတာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 6,
+                "english": "Seriously hurt yourself before or after fainting",
+                "burmese": "မေ့လဲခင် ဒါမှမဟုတ် လဲကျပြီး ပြင်းပြင်းထန်ထန် ဒဏ်ရာရသွားတာ",
+                "meaning": "emergency now [S180]"
+            },
+            {
+                "option_no": 7,
+                "english": "None of options 1–6, and happened in hot weather",
+                "burmese": "အပေါ်က ၁–၆ မပါဘဲ ပူတဲ့ရာသီဥတုထဲမှာ ဖြစ်တာ",
+                "meaning": "opens SIGN-HEAT-01 [S182]"
+            },
+            {
+                "option_no": 8,
+                "english": "None of options 1–7 (fainted and woke up quickly)",
+                "burmese": "အပေါ်က ၁–၇ မဟုတ်ပါ (မေ့လဲပြီး မြန်မြန် ပြန်နိုးလာတာ)",
+                "meaning": "see a doctor soon [S180]"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-PREG-01",
+        "title": "Danger signs in pregnancy and after birth (pre-eclampsia)",
+        "area": "Warning signs: pregnancy and after birth (pre-eclampsia)",
+        "english": "Are you pregnant now, or did you give birth in the last few weeks? Then: which of these do you have now, or had in the past 7 days? Tick all that apply.",
+        "burmese": "အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါသလား။ ပြီးရင် — အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "part A, asked only when the profile does not record a pregnancy now), then multiple choice (part B); option B9 clears the others",
+        "options": []
+    },
+    {
+        "code": "SIGN-WOMEN-01",
+        "title": "Unusual bleeding from the vagina (optional)",
+        "area": "Warning signs: private signs, women (unusual vaginal bleeding)",
+        "english": "About the bleeding: tick everything that is true. You can skip this question.",
+        "burmese": "သွေးဆင်းတာနဲ့ ပတ်သက်ပြီး ကိုက်ညီတာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။",
+        "answer_type": "multiple",
+        "notes": "tick several), optional, with a 1-tap emergency follow-up for options 5 and 6; options 7 and 8 clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Bleeding after my periods stopped for good (after the menopause), even a little or only once",
+                "burmese": "ရာသီ လုံးဝ ဆုံးသွားပြီးနောက် (သွေးဆုံးပြီးနောက်) သွေးဆင်းတာ — နည်းနည်းလေး ဒါမှမဟုတ် တစ်ခါပဲ ဖြစ်ရင်တောင်",
+                "meaning": "55+ and under 55: urgent within 2 weeks [S129, S132]"
+            },
+            {
+                "option_no": 2,
+                "english": "Bleeding between periods",
+                "burmese": "ရာသီ နှစ်ခါကြား ရက်တွေမှာ သွေးဆင်းတာ",
+                "meaning": "see a doctor soon [S130, S131]"
+            },
+            {
+                "option_no": 3,
+                "english": "Bleeding during or after sex",
+                "burmese": "လိင်ဆက်ဆံနေစဉ် ဒါမှမဟုတ် ပြီးနောက် သွေးဆင်းတာ",
+                "meaning": "see a doctor soon [S130, S131]"
+            },
+            {
+                "option_no": 4,
+                "english": "Very heavy periods: changing a pad every 1 to 2 hours, periods lasting more than 7 days, clots bigger than about 2.5 cm, or blood coming through to clothes or bedding",
+                "burmese": "ရာသီသွေး အရမ်းများတာ — ၁ နာရီ ဒါမှမဟုတ် ၂ နာရီတိုင်း အမျိုးသမီးသုံး ပက်ဒ် လဲရတာ၊ ရာသီ ၇ ရက်ထက် ပိုကြာတာ၊ ၂.၅ စင်တီမီတာလောက်ထက် ကြီးတဲ့ သွေးခဲတွေ ပါတာ၊ ဒါမှမဟုတ် အဝတ်အစား ဒါမှမဟုတ် အိပ်ရာကို သွေး ပေါက်ထွက်တာ",
+                "meaning": "see a doctor soon [S133]"
+            },
+            {
+                "option_no": 5,
+                "english": "My period is late or missed, and I have bleeding and pain in my belly",
+                "burmese": "ရာသီ နောက်ကျနေတာ ဒါမှမဟုတ် မလာတာ၊ ပြီးတော့ သွေးဆင်းပြီး ဗိုက်ထဲ နာတယ်",
+                "meaning": "follow-up checks emergency signs; else urgent today (possible ectopic pregnancy) [S131, S184]"
+            },
+            {
+                "option_no": 6,
+                "english": "I am pregnant and bleeding",
+                "burmese": "ကိုယ်ဝန် ရှိနေပြီး သွေးဆင်းနေတယ်",
+                "meaning": "follow-up checks emergency signs; else urgent today [S183]"
+            },
+            {
+                "option_no": 7,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "stores nothing"
+            },
+            {
+                "option_no": 8,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-WOMEN-02",
+        "title": "Bloating, feeling full, lower belly pain (optional)",
+        "area": "Warning signs: private signs, women (belly and pelvis signs)",
+        "english": "In the past month, which of these did you have? Then: how often? You can skip this question.",
+        "burmese": "လွန်ခဲ့တဲ့ ၁ လအတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ပြီးရင် — ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။",
+        "answer_type": "multiple",
+        "notes": "part A), optional, A6 and A7 clear the others; then single choice (part B)",
+        "options": []
+    },
+    {
+        "code": "SIGN-BREAST-01",
+        "title": "Breast or armpit changes (optional)",
+        "area": "Warning signs: private signs, women (breast)",
+        "english": "What did you notice in your breast or armpit? Tick all that apply. You can skip this question.",
+        "burmese": "ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။",
+        "answer_type": "multiple",
+        "notes": "tick several), optional, with a follow-up single choice for option 5; options 7 and 8 clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "A lump or swelling in the breast or chest",
+                "burmese": "ရင်သား ဒါမှမဟုတ် ရင်ဘတ်မှာ အဖု ဒါမှမဟုတ် ရောင်တာ",
+                "meaning": "30+ urgent within 2 weeks; under 30 see a doctor soon [S129, S134]"
+            },
+            {
+                "option_no": 2,
+                "english": "A lump or swelling in the armpit",
+                "burmese": "ချိုင်းမှာ အဖု ဒါမှမဟုတ် ရောင်တာ",
+                "meaning": "30+ urgent within 2 weeks; under 30 see a doctor soon [S129, S134]"
+            },
+            {
+                "option_no": 3,
+                "english": "The skin of the breast has changed: dimpled like orange peel, or darker or redder than usual",
+                "burmese": "ရင်သားက အသားအရေ ပြောင်းလဲတာ — လိမ္မော်သီးအခွံလို အပေါက်သေးသေးလေးတွေ ချိုင့်နေတာ၊ ဒါမှမဟုတ် ပုံမှန်ထက် ညိုလာတာ နီလာတာ",
+                "meaning": "urgent, within 2 weeks [S129, S134]"
+            },
+            {
+                "option_no": 4,
+                "english": "One or both breasts changed in size or shape",
+                "burmese": "ရင်သား တစ်ဖက် ဒါမှမဟုတ် နှစ်ဖက်လုံး အရွယ်အစား ဒါမှမဟုတ် ပုံသဏ္ဌာန် ပြောင်းလဲတာ",
+                "meaning": "see a doctor soon [S134]"
+            },
+            {
+                "option_no": 5,
+                "english": "A change in a nipple: liquid coming out when not pregnant or breastfeeding (it may have blood in it), the nipple turning inwards, or a rash on it",
+                "burmese": "နို့သီးခေါင်း ပြောင်းလဲတာ — ကိုယ်ဝန်မရှိ၊ နို့မတိုက်ဘဲ အရည် ထွက်တာ (သွေး ပါနိုင်တယ်)၊ နို့သီးခေါင်း အထဲကို ချိုင့်ဝင်သွားတာ ဒါမှမဟုတ် အနီကွက် အဖုအပိမ့် ထွက်တာ",
+                "meaning": "see the follow-up [S129, S134]"
+            },
+            {
+                "option_no": 6,
+                "english": "Pain in the breast or armpit, and nothing else",
+                "burmese": "တခြား ဘာမှ မရှိဘဲ ရင်သား ဒါမှမဟုတ် ချိုင်းမှာ နာတာ",
+                "meaning": "keep watching; see the warning rule [S134]"
+            },
+            {
+                "option_no": 7,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "stores nothing"
+            },
+            {
+                "option_no": 8,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-MEN-01",
+        "title": "Erection problems (optional)",
+        "area": "Warning signs: private signs, men (erection problems)",
+        "english": "In the past month, how often did you have trouble getting an erection or keeping it? You can skip this question.",
+        "burmese": "လွန်ခဲ့တဲ့ ၁ လအတွင်း လိင်တံ မတောင်တာ ဒါမှမဟုတ် ကြာကြာ မတောင်နိုင်တာ ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။",
+        "answer_type": "single",
+        "notes": "optional",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Never",
+                "burmese": "မဖြစ်ခဲ့ပါ",
+                "meaning": "no sign"
+            },
+            {
+                "option_no": 2,
+                "english": "Only now and then (for example when tired, stressed, or after drinking alcohol)",
+                "burmese": "တစ်ခါတလေပဲ (ဥပမာ — ပင်ပန်းတဲ့အခါ၊ စိတ်ဖိစီးတဲ့အခါ ဒါမှမဟုတ် အရက် သောက်ပြီးတဲ့အခါ)",
+                "meaning": "keep watching [S135]"
+            },
+            {
+                "option_no": 3,
+                "english": "It keeps happening (most times, or again and again)",
+                "burmese": "ခဏခဏ ဖြစ်နေတယ် (အကြိမ်တော်တော်များများ)",
+                "meaning": "see a doctor soon for a heart and blood-vessel check [S135, S136, S138]"
+            },
+            {
+                "option_no": 4,
+                "english": "I'm not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "asked again next month"
+            },
+            {
+                "option_no": 5,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "SIGN-GENITAL-01",
+        "title": "Sores, discharge or itching on the private parts (optional)",
+        "area": "Warning signs: private signs (sores, discharge, itching on or around the private parts)",
+        "english": "What did you notice on or around your private parts? Tick all that apply. You can skip this question.",
+        "burmese": "လိင်အင်္ဂါ ဒါမှမဟုတ် အနားတစ်ဝိုက်မှာ ဘာတွေကို သတိထားမိပါသလဲ။ ဖြစ်တာ အားလုံးကို ရွေးပါ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။",
+        "answer_type": "multiple",
+        "notes": "tick several), optional, with 1-tap follow-ups for persistent/first-time discharge; options 9 and 10 clear the others",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Sores or ulcers",
+                "burmese": "အနာ ဒါမှမဟုတ် အနာပေါက်",
+                "meaning": "see a doctor soon; urgent within 2 weeks if persistent/unhealed [S110, S129, S139, S140]"
+            },
+            {
+                "option_no": 2,
+                "english": "Blisters",
+                "burmese": "အရည်ကြည်ဖု",
+                "meaning": "see a doctor soon [S140]"
+            },
+            {
+                "option_no": 3,
+                "english": "Warts, lumps or skin growths",
+                "burmese": "ကြွက်နို့၊ အဖု ဒါမှမဟုတ် အသားပို ထွက်တာ",
+                "meaning": "see a doctor soon; urgent within 2 weeks if persistent/unexplained [S110, S129, S140]"
+            },
+            {
+                "option_no": 4,
+                "english": "Unusual discharge from the vagina, penis or bottom",
+                "burmese": "မိန်းမကိုယ်၊ လိင်တံ ဒါမှမဟုတ် စအိုက ပုံမှန်မဟုတ်တဲ့ အရည် ထွက်တာ",
+                "meaning": "see a doctor soon; women 55+ first-time urgent within 2 weeks [S129, S139, S140]"
+            },
+            {
+                "option_no": 5,
+                "english": "Itching, or thrush that keeps coming back",
+                "burmese": "ယားတာ ဒါမှမဟုတ် မှိုပိုး ခဏခဏ ပြန်ဖြစ်တာ",
+                "meaning": "see a doctor soon; blood-sugar test [S126, S140]"
+            },
+            {
+                "option_no": 6,
+                "english": "A rash",
+                "burmese": "အနီကွက် အဖုအပိမ့် ထွက်တာ",
+                "meaning": "see a doctor soon [S140]"
+            },
+            {
+                "option_no": 7,
+                "english": "Pain or burning when peeing",
+                "burmese": "ဆီးသွားရင် နာတာ ဒါမှမဟုတ် ပူစပ်တာ",
+                "meaning": "opens SIGN-URINE-01 [S124] AND keeps STI test reminder [S140]"
+            },
+            {
+                "option_no": 8,
+                "english": "(men) A painless lump, swelling, or change in shape or feel of a testicle",
+                "burmese": "(အမျိုးသားများ) ဝှေးစေ့မှာ နာကျင်မှု မရှိဘဲ အဖုထွက်တာ၊ ရောင်တာ ဒါမှမဟုတ် ပုံသဏ္ဌာန်၊ အထိအတွေ့ ပြောင်းလဲတာ",
+                "meaning": "urgent, within 2 weeks [S110]"
+            },
+            {
+                "option_no": 9,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "stores nothing"
+            },
+            {
+                "option_no": 10,
+                "english": "None of these, or I'm not sure",
+                "burmese": "ဒါတွေ တစ်ခုမှ မရှိပါ၊ ဒါမှမဟုတ် မသေချာပါ",
+                "meaning": "asked again next week; most STIs give no signs [S139, S140]"
+            }
+        ]
+    },
+    {
+        "code": "TREND-WEIGHT-01",
+        "title": "Weight",
+        "area": "Weight",
+        "english": "How much do you weigh? Use a reading from a scale in the past 7 days.",
+        "burmese": "သင့် ကိုယ်အလေးချိန် ဘယ်လောက် ရှိပါသလဲ။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ချိန်ခွင်နဲ့ ချိန်ထားတဲ့ အလေးချိန်ကို ဖြည့်ပါ။",
+        "answer_type": "number",
+        "notes": "+/− stepper, kg or lb as in the profile), plus \"I don't have a scale\" (ချိန်ခွင် မရှိပါ), \"No, not in the past 7 days\" (မချိန်ခဲ့ပါ၊ ဒီ ၇ ရက်အတွင်း မချိန်ဖြစ်ပါ) and \"I don't know\" (မသိပါ) buttons",
+        "options": []
+    },
+    {
+        "code": "TREND-WAIST-01",
+        "title": "Waist",
+        "area": "Waist",
+        "english": "Please measure your waist with a tape measure. Find the bottom of your ribs and the top of your hip bone, and measure in the middle between them. For many people this is at the belly button. Do not use your trouser size. What is your waist size?",
+        "burmese": "ပေကြိုး (တိုင်းကြိုး) နဲ့ ခါးလုံးပတ်ကို တိုင်းပေးပါ။ နံရိုး အောက်ဆုံးနဲ့ တင်ပဆုံရိုး ထိပ်ကို စမ်းကြည့်ပြီး နှစ်ခုရဲ့ အလယ်မှာ ပတ်တိုင်းပါ။ လူအများစုအတွက် ဒီနေရာက ချက်နေရာ ဖြစ်ပါတယ်။ ဘောင်းဘီ ဆိုဒ်ကို မသုံးပါနဲ့။ ခါးလုံးပတ် ဘယ်လောက် ရှိပါသလဲ။",
+        "answer_type": "number",
+        "notes": "+/− stepper, inches or cm as in the profile), plus \"I don't have a tape measure\" (ပေကြိုး မရှိပါ) and \"I don't know\" (မသိပါ) buttons",
+        "options": []
+    },
+    {
+        "code": "TREND-BP-01",
+        "title": "Blood pressure reading",
+        "area": "Blood pressure",
+        "english": "In the past 7 days, was your blood pressure measured? If yes, write the numbers from the last time.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးပေါင်ချိန် တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းတွေကို ဖြည့်ပါ။",
+        "answer_type": "single",
+        "notes": "part A); then two numbers per reading (part B: top and bottom number, up to 2 readings); then multiple choice (part C, only after a very high reading) and single choice (part D, some people)",
+        "options": []
+    },
+    {
+        "code": "TREND-SUGAR-01",
+        "title": "Home blood-sugar reading (people with diabetes)",
+        "area": "Blood sugar",
+        "english": "In the past 7 days, did you check your blood sugar with a meter? If yes, write your last reading and when you took it.",
+        "burmese": "လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချိုတိုင်းစက်နဲ့ သွေးထဲက သကြားဓာတ်ကို တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းနဲ့ ဘယ်အချိန်မှာ တိုင်းခဲ့လဲဆိုတာကို ဖြည့်ပါ။",
+        "answer_type": "single",
+        "notes": "part A); then, for up to 2 readings, a number with unit and a single choice \"when\" (part B); then multiple choice (part C, only after a reading above the target)",
+        "options": []
+    },
+    {
+        "code": "TREND-SUGAR-02",
+        "title": "HbA1c test (people with diabetes)",
+        "area": "Blood sugar",
+        "english": "In the past 6 months, did you have an HbA1c blood test (the \"3-month average\" sugar test in your profile)? If yes, what was the result?",
+        "burmese": "လွန်ခဲ့တဲ့ ၆ လအတွင်း HbA1c သွေးစစ်ဆေးချက် (ပရိုဖိုင်ထဲက \"၃ လ ပျမ်းမျှ သကြား\" စစ်ဆေးချက်) စစ်ခဲ့ပါသလား။ စစ်ခဲ့ရင် အဖြေ ဘယ်လောက် ရခဲ့ပါသလဲ။",
+        "answer_type": "single",
+        "notes": "then a number with unit after option 1",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes",
+                "burmese": "ဟုတ်ကဲ့၊ စစ်ခဲ့ပါတယ်",
+                "meaning": "the result is asked; offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "No",
+                "burmese": "မစစ်ခဲ့ပါ",
+                "meaning": "reminder: at least twice a year [S158]"
+            },
+            {
+                "option_no": 3,
+                "english": "I don't know what this test is",
+                "burmese": "ဒီစစ်ဆေးချက်ကို မသိပါ",
+                "meaning": "a one-line explanation and the reminder [S158]"
+            }
+        ]
+    },
+    {
+        "code": "GATE-PREG-01",
+        "title": "Pregnant now?",
+        "area": "Gate: pregnancy",
+        "english": "Are you pregnant now?",
+        "burmese": "အခု ကိုယ်ဝန် ရှိနေပါသလား။",
+        "answer_type": "single",
+        "notes": "then a number after option 1",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes",
+                "burmese": "ဟုတ်ကဲ့၊ ကိုယ်ဝန် ရှိပါတယ်",
+                "meaning": "pregnancy versions; weeks asked; offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "No",
+                "burmese": "မရှိပါ",
+                "meaning": "usual versions; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "Not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "safe-for-everyone wording"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "safe-for-everyone wording; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-TOB-01",
+        "title": "Smoking now?",
+        "area": "Gate: tobacco",
+        "english": "Do you smoke now? Count cigarettes, cheroots, a pipe or cigars.",
+        "burmese": "အခု ဆေးလိပ် သောက်ပါသလား။ စီးကရက်၊ ဆေးပေါ့လိပ်၊ ဆေးပြင်းလိပ် ဒါမှမဟုတ် ဆေးတံ အားလုံး ထည့်တွက်ပါ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Never",
+                "burmese": "ဘယ်တုန်းကမှ မသောက်ဖူးပါ",
+                "meaning": "no tobacco entries; offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "I used to, but I have stopped",
+                "burmese": "အရင်က သောက်ဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ",
+                "meaning": "\"ever smoked\" rules [S110, S112]; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "Now",
+                "burmese": "အခု သောက်နေပါတယ်",
+                "meaning": "ACT-TOB-01 and the \"ever smoked\" rules; offered as a profile update"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "see Applies to; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-BETEL-01",
+        "title": "Chewing betel quid now?",
+        "area": "Gate: betel quid",
+        "english": "Do you chew betel quid now, with or without tobacco?",
+        "burmese": "အခု ကွမ်း စားပါသလား။ ဆေးရွက်ကြီး ပါတာ မပါတာ နှစ်မျိုးလုံး ထည့်တွက်ပါ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Never",
+                "burmese": "ဘယ်တုန်းကမှ မစားဖူးပါ",
+                "meaning": "no betel entries; offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "I used to, but I have stopped",
+                "burmese": "အရင်က စားဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ",
+                "meaning": "mirror prompt [S112]; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "Now",
+                "burmese": "အခု စားနေပါတယ်",
+                "meaning": "ACT-BETEL-01 and the mirror prompt; offered as a profile update"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "see Applies to; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-ALC-01",
+        "title": "Drinking alcohol now?",
+        "area": "Gate: alcohol",
+        "english": "Do you drink alcohol now? Count beer, wine, spirits, palm toddy and home-made liquor.",
+        "burmese": "အခု အရက် သောက်ပါသလား။ ဘီယာ၊ ဝိုင်၊ အရက်ပြင်း၊ ထန်းရည်နဲ့ အိမ်ချက်အရက် (တောအရက်) အားလုံး ထည့်တွက်ပါ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Never",
+                "burmese": "ဘယ်တုန်းကမှ မသောက်ဖူးပါ",
+                "meaning": "no alcohol entries; offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "I used to, but I have stopped",
+                "burmese": "အရင်က သောက်ဖူးပေမဲ့ အခု ရပ်လိုက်ပါပြီ",
+                "meaning": "no alcohol entries; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "Now",
+                "burmese": "အခု သောက်နေပါတယ်",
+                "meaning": "ACT-ALC-01; offered as a profile update"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "see Applies to; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-MED-01",
+        "title": "Regular medicines?",
+        "area": "Gate: medicines",
+        "english": "Do you take any medicine regularly, every day or most days, that a doctor or health worker gave you?",
+        "burmese": "ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်း ပေးထားတဲ့ ဆေးကို နေ့တိုင်း ဒါမှမဟုတ် ရက်တော်တော်များများ ပုံမှန် သုံးနေပါသလား။",
+        "answer_type": "single",
+        "notes": "option 1 then opens the profile's medicine list",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes",
+                "burmese": "ဟုတ်ကဲ့၊ သုံးနေပါတယ်",
+                "meaning": "opens the profile's medicine list"
+            },
+            {
+                "option_no": 2,
+                "english": "No",
+                "burmese": "မသုံးပါ",
+                "meaning": "ACT-MED-01 not asked; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "general wording"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "general wording; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-DIAB-01",
+        "title": "Told you have diabetes?",
+        "area": "Gate: diabetes",
+        "english": "Has a doctor or health worker ever told you that you have diabetes (high blood sugar)?",
+        "burmese": "ဆရာဝန် ဒါမှမဟုတ် ကျန်းမာရေးဝန်ထမ်းက သင့်ကို ဆီးချို (သွေးထဲမှာ သကြားဓာတ် များတဲ့ ရောဂါ) ရှိတယ်လို့ ပြောဖူးပါသလား။",
+        "answer_type": "single",
+        "notes": "then two follow-ups after \"Yes\"",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes",
+                "burmese": "ဟုတ်ကဲ့၊ ပြောဖူးပါတယ်",
+                "meaning": "diabetes versions; follow-ups (a) and (b); offered as a profile update"
+            },
+            {
+                "option_no": 2,
+                "english": "No",
+                "burmese": "မပြောဖူးပါ",
+                "meaning": "no diabetes entries; offered as a profile update"
+            },
+            {
+                "option_no": 3,
+                "english": "Not sure",
+                "burmese": "မသေချာပါ",
+                "meaning": "without-diagnosis versions; test suggestion [S153]"
+            },
+            {
+                "option_no": 4,
+                "english": "Prefer not to answer",
+                "burmese": "မဖြေလိုပါ",
+                "meaning": "without-diagnosis versions; stores nothing"
+            }
+        ]
+    },
+    {
+        "code": "GATE-BPDEV-01",
+        "title": "Can you measure your blood pressure?",
+        "area": "Gate: blood-pressure device",
+        "english": "Can you get your blood pressure measured? Choose the answer that fits best.",
+        "burmese": "သွေးပေါင်ချိန်ကို တိုင်းလို့ ရပါသလား။ အကိုက်ညီဆုံး အဖြေ တစ်ခုကို ရွေးပါ။",
+        "answer_type": "single",
+        "notes": "",
+        "options": [
+            {
+                "option_no": 1,
+                "english": "Yes, I have a blood pressure machine at home",
+                "burmese": "ဟုတ်ကဲ့၊ အိမ်မှာ သွေးပေါင်ချိန် တိုင်းစက် ရှိပါတယ်",
+                "meaning": "TREND-BP-01 weekly; home band [S148, S149]"
+            },
+            {
+                "option_no": 2,
+                "english": "I can get it measured nearby (health worker, clinic or pharmacy)",
+                "burmese": "အနီးနားမှာ (ကျန်းမာရေးဝန်ထမ်း၊ ဆေးခန်း ဒါမှမဟုတ် ဆေးဆိုင်မှာ) တိုင်းလို့ ရပါတယ်",
+                "meaning": "TREND-BP-01 monthly [S147]"
+            },
+            {
+                "option_no": 3,
+                "english": "No",
+                "burmese": "မရပါ",
+                "meaning": "TREND-BP-01 monthly with the check suggestion [S148]"
+            },
+            {
+                "option_no": 4,
+                "english": "I don't know",
+                "burmese": "မသိပါ",
+                "meaning": "as option 3"
+            }
+        ]
+    }
+]
