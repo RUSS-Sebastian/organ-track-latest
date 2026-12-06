@@ -41,10 +41,12 @@ function OptionRow({ card, option, selected, multiple, lang, onPick }) {
 /** "Not sure" (every card) and "Skip" (optional cards). */
 function SideButtons({ card, entry, lang, onChange }) {
   const sure = entry?.unknown;
-  const ticked = (entry?.optionNos ?? []).length > 0;
+  // Only multiple-choice cards (the warning signs) must keep ticks; on a single-choice card "Not sure" simply replaces the pick.
+  const multiple = card.type === "multiple";
+  const ticked = multiple && (entry?.optionNos ?? []).length > 0;
   return (
     <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" aria-pressed={Boolean(sure)} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(toggleNotSure(entry))}>
+      <button type="button" aria-pressed={Boolean(sure)} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(multiple ? toggleNotSure(entry) : sure ? undefined : { unknown: true })}>
         {t(ciText.notSure, lang)}
       </button>
       {card.skippable && (
