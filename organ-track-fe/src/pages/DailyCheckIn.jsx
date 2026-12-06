@@ -1,0 +1,306 @@
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, Loader2, Send } from "lucide-react";
+import axios from "../api/axios";
+import { useUser } from "../context/UserContext";
+import { LanguageToggle } from "../components/landing/LandingHeader";
+import { btnPrimary, btnSecondary } from "../components/landing/styles";
+import { StatusCard } from "../components/questions/QuestionParts";
+import { ChoiceCard, NumberCard, SweepFlow } from "../components/checkin/CheckInCards";
+import WarningBanner from "../components/checkin/WarningBanner";
+import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import { buildPayload, isAnswered, sweepSummary } from "../components/checkin/checkinLogic";
+import { ciText, t } from "../components/checkin/checkinV3Text";
+
+function localDateString(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+// Answers are kept on this device while the check-in is open. Storage can be
+// blocked, so every access is guarded.
+const draftKey = (userId, date) => `checkin-v3-draft-${userId}-${date}`;
+function loadDraft(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? {};
+  } catch {
+    return {};
+  }
+}
+function saveDraft(key, entries) {
+  try {
+    localStorage.setItem(key, JSON.stringify(entries));
+  } catch {
+    // ignore
+  }
+}
+function clearDraft(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
+const handled = (card, entry) => isAnswered(card, entry) || Boolean(entry?.skipped);
+
+/**
+ * The v3 daily check-in (/questions/daily): an opener, the warning-signs list,
+ * then today's due cards. Cards come from GET /check-in/today.
+ */
+export default function DailyCheckIn() {
+  const { user } = useUser();
+  const navigate = useNavigate();
+  const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
+  const [maskOn, setMaskOn] = usePrivacyMask();
+
+  const [phase, setPhase] = useState("loading"); // loading | error | already | step1 | sweep | cards | empty | done
+  const [plan, setPlan] = useState(null);
+  const [entries, setEntries] = useState({});
+  const [index, setIndex] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [warnings, setWarnings] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const today = localDateString();
+  const key = draftKey(user?.id, today);
+
+  useEffect(() => {
+    let cancelled = false;
+    axios
+      .get("/check-in/today", { params: { today } })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res.data;
+        setPlan(data);
+        setEntries(loadDraft(key));
+        setPhase(data.already_submitted ? "already" : "step1");
+      })
+      .catch(() => {
+        if (!cancelled) setPhase("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [today, key, reloadKey]);
+
+  const change = useCallback(
+    (card, entry) =>
+      setEntries((prev) => {
+        const next = { ...prev };
+        if (entry === undefined) delete next[card.id];
+        else next[card.id] = entry;
+        saveDraft(key, next);
+        return next;
+      }),
+    [key],
+  );
+
+  const cards = plan?.questions ?? [];
+  const sweep = plan?.sweep;
+  const card = cards[index];
+
+  const startCards = () => {
+    setIndex(0);
+    setNotice(null);
+    setPhase(cards.length > 0 ? "cards" : "empty");
+  };
+  const afterSweep = () => (cards.length > 0 ? startCards() : submit());
+  const afterStep1 = (feelsOff) => {
+    if (feelsOff || plan.sweep_due) setPhase("sweep");
+    else startCards();
+  };
+
+  const next = () => {
+    if (!handled(card, entries[card.id])) {
+      setNotice("need");
+      return;
+    }
+    setNotice(null);
+    if (index < cards.length - 1) setIndex(index + 1);
+    else submit();
+  };
+
+  const submit = async () => {
+    const payload = buildPayload([sweep, ...cards], entries, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    if (payload.answers.length === 0) {
+      setNotice("nothing");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await axios.post("/submit-daily", payload);
+      // The progress card (ReportBubble) follows this report.
+      localStorage.setItem("pendingReportId", response.data.health_report_id);
+      window.dispatchEvent(new Event("pendingReportChanged"));
+      clearDraft(key);
+      setWarnings(response.data.warnings ?? []);
+      setPhase("done");
+    } catch (err) {
+      if (err.response?.status === 409) {
+        const { health_report_id, status } = err.response.data ?? {};
+        if (health_report_id && status !== "completed") {
+          localStorage.setItem("pendingReportId", health_report_id);
+          window.dispatchEvent(new Event("pendingReportChanged"));
+        }
+        clearDraft(key);
+        setPhase("already");
+      } else if (err.response?.status === 422) {
+        setNotice("bad");
+      } else {
+        setNotice("error");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const goHome = (
+    <button type="button" onClick={() => navigate("/")} className={btnPrimary}>
+      <House size={20} aria-hidden="true" />
+      {t(ciText.goHome, lang)}
+    </button>
+  );
+
+  const noticeText = {
+    need: ciText.needAnswer,
+    nothing: ciText.nothingToSend,
+    bad: ciText.badAnswer,
+    error: ciText.sendError,
+  }[notice];
+
+  return (
+    <div data-lang={lang} className="mx-auto w-full max-w-[720px] font-display">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={() => navigate(-1)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50">
+          <ArrowLeft size={20} aria-hidden="true" />
+          {t(ciText.back, lang)}
+        </button>
+        <LanguageToggle lang={lang} setLang={setLang} label={t(ciText.language, lang)} />
+      </div>
+
+      <div className="mt-6 flex items-center gap-4">
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-line bg-white shadow-sm">
+          <ClipboardCheck size={30} className="text-brand-700" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{t(ciText.eyebrow, lang)}</p>
+          <h1 className="text-[1.7rem] font-extrabold leading-tight text-ink">{t(ciText.title, lang)}</h1>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <button type="button" aria-pressed={maskOn} onClick={() => setMaskOn(!maskOn)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50">
+          <EyeOff size={20} aria-hidden="true" />
+          {t(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
+        </button>
+        <p className="mt-1 text-sm text-body">{t(ciText.maskNote, lang)}</p>
+      </div>
+
+      <div className="mt-8">
+        {phase === "loading" && (
+          <p role="status" className="flex items-center gap-2 text-lg text-body">
+            <Loader2 className="animate-spin" size={22} aria-hidden="true" />
+            {t(ciText.loading, lang)}
+          </p>
+        )}
+
+        {phase === "error" && (
+          <StatusCard icon={Info} tone="info" title={t(ciText.loadError, lang)} text="">
+            <button type="button" className={btnPrimary} onClick={() => { setPhase("loading"); setReloadKey((k) => k + 1); }}>
+              {t(ciText.retry, lang)}
+            </button>
+          </StatusCard>
+        )}
+
+        {phase === "already" && (
+          <StatusCard icon={Info} tone="info" title={t(ciText.alreadyTitle, lang)} text={t(ciText.alreadyText, lang)}>
+            {goHome}
+          </StatusCard>
+        )}
+
+        {phase === "step1" && (
+          <section className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-extrabold text-ink">{t(ciText.step1Title, lang)}</h2>
+            <p className="mt-2 text-base text-body">{t(ciText.step1Hint, lang)}</p>
+            <div className="mt-6 flex flex-col gap-3">
+              <button type="button" className={btnSecondary} onClick={() => afterStep1(false)}>
+                {t(ciText.step1Calm, lang)}
+              </button>
+              <button type="button" className={btnSecondary} onClick={() => afterStep1(true)}>
+                {t(ciText.step1Off, lang)}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {phase === "sweep" && (
+          <div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
+            <SweepFlow
+              card={sweep}
+              entry={entries[sweep.id]}
+              onChange={(entry) => change(sweep, entry)}
+              onDone={afterSweep}
+              onBack={() => setPhase("step1")}
+              lang={lang}
+              maskOn={maskOn}
+            />
+            {notice && !submitting && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
+          </div>
+        )}
+
+        {phase === "empty" && (
+          <StatusCard icon={Info} tone="info" title={t(ciText.emptyTitle, lang)} text={t(ciText.emptyText, lang)}>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button type="button" className={btnPrimary} onClick={() => setPhase("sweep")}>
+                {t(ciText.checkSigns, lang)}
+              </button>
+              {goHome}
+            </div>
+          </StatusCard>
+        )}
+
+        {phase === "cards" && card && (
+          <section aria-label={t(ciText.title, lang)}>
+            <p className="text-base font-semibold text-brand-700">{t(ciText.questionOf, lang, { n: index + 1, total: cards.length })}</p>
+            <div className="mt-3 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
+              {card.type === "number" ? (
+                <NumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
+              ) : (
+                <ChoiceCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
+              )}
+            </div>
+            {noticeText && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
+            <div className="mt-6 flex flex-wrap justify-between gap-3">
+              <button type="button" className={btnSecondary} onClick={() => (index === 0 ? setPhase("step1") : (setNotice(null), setIndex(index - 1)))}>
+                {t(ciText.back, lang)}
+              </button>
+              <button type="button" className={btnPrimary} onClick={next} disabled={submitting}>
+                {index === cards.length - 1 ? (
+                  <>
+                    <Send size={20} aria-hidden="true" />
+                    {submitting ? t(ciText.sending, lang) : t(ciText.submit, lang)}
+                  </>
+                ) : (
+                  t(ciText.next, lang)
+                )}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {phase === "done" && (
+          <div className="space-y-5">
+            <WarningBanner warnings={warnings} lang={lang} maskOn={maskOn} />
+            {warnings.length === 0 && sweepSummary(sweep, entries[sweep.id]) !== "some" && (
+              <p className="rounded-2xl border border-line bg-white p-4 text-base leading-relaxed text-body">{t(ciText.warnNone, lang)}</p>
+            )}
+            <StatusCard icon={CircleCheck} title={t(ciText.doneTitle, lang)} text={t(ciText.doneText, lang)}>
+              {goHome}
+            </StatusCard>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

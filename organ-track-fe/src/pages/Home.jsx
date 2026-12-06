@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Hourglass, Info, LayoutGrid, RotateCcw, WifiOff, X } from "lucide-react";
+import { EyeOff, Hourglass, Info, LayoutGrid, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { organs as ORGAN_LIST } from "../data/organ";
@@ -14,6 +14,8 @@ import { tr } from "../components/questions/questionsText";
 import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, StatusFilter, SummaryCard } from "../components/home/HomeParts";
 import { formatLongDate, formatShortDate, greetingKey, hText, STATUS_KEY } from "../components/home/homeText";
 import AgeNote from "../components/healthProfile/AgeNote";
+import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import {
   organCounts,
@@ -57,6 +59,7 @@ export default function Home() {
 
   // "loading" | "ready" | "error"
   const [status, setStatus] = useState("loading");
+  const [maskOn, setMaskOn] = usePrivacyMask();
   const [organData, setOrganData] = useState(null);
   const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
   const [filter, setFilter] = useState("all");
@@ -210,6 +213,18 @@ export default function Home() {
           <span className="text-brand-700">{user?.name}</span>
         </h1>
         <p className="mt-2 max-w-2xl text-lg leading-relaxed text-body">{tr(hText.subtitle, lang)}</p>
+        <div className="mt-4">
+          <button
+            type="button"
+            aria-pressed={maskOn}
+            onClick={() => setMaskOn(!maskOn)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+          >
+            <EyeOff size={20} aria-hidden="true" />
+            {ciT(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
+          </button>
+          <p className="mt-1 text-sm text-body">{ciT(ciText.maskNote, lang)}</p>
+        </div>
       </header>
 
       <div className="mt-8">

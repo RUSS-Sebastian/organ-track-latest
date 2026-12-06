@@ -14,6 +14,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import GoogleDone from "./pages/GoogleDone";
 import Questions from "./pages/Questions";
+import DailyCheckIn from "./pages/DailyCheckIn";
 import Thanks from "./pages/Thanks";
 import LandingPage from "./pages/LandingPage";
 import EditProfile from "./pages/EditProfile";
@@ -86,6 +87,14 @@ function App() {
             element={
               <PrivateRoute>
                 <TrackSyms />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/questions/daily"
+            element={
+              <PrivateRoute>
+                <DailyCheckIn />
               </PrivateRoute>
             }
           />
