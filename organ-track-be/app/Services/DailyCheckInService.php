@@ -21,6 +21,7 @@ class DailyCheckInService
         private OrganScoreService $organScores,
         private HealthProfileSummary $profileSummary,
         private CheckInAnswerParser $answers,
+        private OpenSignService $openSigns,
     ) {
     }
 
@@ -31,7 +32,7 @@ class DailyCheckInService
      * @throws DailyCheckInAlreadySubmitted when the user already has a report for today
      * @throws \App\Exceptions\InvalidAnswer when a number answer is not valid
      */
-    public function submit(User $user, array $answers, string $timezone, ?string $today = null): CheckInSubmission
+    public function submit(User $user, array $answers, string $timezone, ?string $today = null, mixed $followUps = []): CheckInSubmission
     {
         $userId = $user->id;
         Log::info('submitDaily: Request started', ['user_id' => $userId]);
@@ -69,11 +70,17 @@ class DailyCheckInService
 
         // Save the answers and the pending HealthReport together, so a
         // rejected submission leaves no answers behind.
+        $stillThere = [];
         try {
-            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot) {
+            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $followUps, &$stillThere) {
                 foreach ($answerRows as $row) {
                     UserAnswer::create($row);
                 }
+
+                // Signs the user ticked stay open; the answers about open signs are applied with the report.
+                $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate);
+                $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
+                $stillThere = $this->openSigns->applyFollowUps($user, $followUps, $reportDate);
 
                 return HealthReport::create([
                     'user_id'     => $userId,
@@ -102,7 +109,7 @@ class DailyCheckInService
 
         Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
-        return new CheckInSubmission($healthReport, $parsed->warnings);
+        return new CheckInSubmission($healthReport, WarningFactory::sort(array_merge($parsed->warnings, $stillThere)));
     }
 
     private function closeToToday(string $today, string $serverDate): bool
