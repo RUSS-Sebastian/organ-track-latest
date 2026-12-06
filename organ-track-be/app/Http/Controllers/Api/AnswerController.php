@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Exceptions\DailyCheckInAlreadySubmitted;
+use App\Exceptions\InvalidAnswer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SubmitAnswersRequest;
 use App\Http\Resources\AiReportResource;
@@ -25,19 +26,26 @@ class AnswerController extends Controller
     public function submitDaily(SubmitAnswersRequest $request, DailyCheckInService $checkIn)
     {
         try {
-            $healthReport = $checkIn->submit(
+            $submission = $checkIn->submit(
                 $request->user(),
                 $request->input('answers'),
                 $request->input('timezone', config('app.timezone')),
             );
         } catch (DailyCheckInAlreadySubmitted $e) {
             return $this->dailyAlreadySubmitted($e->report);
+        } catch (InvalidAnswer $e) {
+            return response()->json([
+                'message'     => $e->getMessage(),
+                'code'        => 'invalid_answer',
+                'question_id' => $e->questionId,
+            ], 422);
         }
 
         return response()->json([
             'message'           => 'Report generation started',
-            'health_report_id'  => $healthReport->id,
+            'health_report_id'  => $submission->report->id,
             'status'            => 'processing',
+            'warnings'          => $submission->warnings,
         ]);
     }
 

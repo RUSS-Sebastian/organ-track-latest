@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Exceptions\DailyCheckInAlreadySubmitted;
 use App\Jobs\GenerateDailyHealthReportJob;
 use App\Models\HealthReport;
-use App\Models\Question;
-use App\Models\QuestionOption;
 use App\Models\User;
 use App\Models\UserAnswer;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -22,6 +20,7 @@ class DailyCheckInService
     public function __construct(
         private OrganScoreService $organScores,
         private HealthProfileSummary $profileSummary,
+        private CheckInAnswerParser $answers,
     ) {
     }
 
@@ -30,8 +29,9 @@ class DailyCheckInService
      *
      * @param  array  $answers  [['question_id' => int, 'option_ids' => int|int[]], ...]
      * @throws DailyCheckInAlreadySubmitted when the user already has a report for today
+     * @throws \App\Exceptions\InvalidAnswer when a number answer is not valid
      */
-    public function submit(User $user, array $answers, string $timezone): HealthReport
+    public function submit(User $user, array $answers, string $timezone): CheckInSubmission
     {
         $userId = $user->id;
         Log::info('submitDaily: Request started', ['user_id' => $userId]);
@@ -47,7 +47,9 @@ class DailyCheckInService
             throw new DailyCheckInAlreadySubmitted($existingReport);
         }
 
-        [$formattedQA, $answerRows] = $this->collectAnswers($userId, $user->gender, $answers, $now);
+        $parsed = $this->answers->parse($answers, $user->gender, $userId, $now);
+        $formattedQA = $parsed->formattedQA();
+        $answerRows = $parsed->rows;
 
         // Determine gender-specific organ
         $genderOrgan = $user->gender === 'male' ? 'Prostate' : 'Uterus';
@@ -92,7 +94,7 @@ class DailyCheckInService
 
         Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
-        return $healthReport;
+        return new CheckInSubmission($healthReport, $parsed->warnings);
     }
 
     /**
@@ -129,75 +131,6 @@ class DailyCheckInService
         return HealthReport::where('user_id', $userId)
             ->where('report_date', $reportDate)
             ->first();
-    }
-
-    /**
-     * Match the submitted ids to real questions and options.
-     *
-     * Returns the Q&A text for the AI and the rows to save as UserAnswers.
-     * Answers are skipped when the question or option does not exist, is
-     * switched off, or the question is meant for the other gender.
-     *
-     * @return array{0: string, 1: array<int, array<string, mixed>>}
-     */
-    private function collectAnswers(int $userId, string $gender, array $answers, string $now): array
-    {
-        $aiFormat = [];
-        $answerRows = [];
-
-        // Every submitted option id, whether a question sends one id or several.
-        $questionIds = collect($answers)->pluck('question_id');
-        $optionIds = collect($answers)
-            ->flatMap(fn ($answer) => (array) ($answer['option_ids'] ?? []))
-            ->unique()
-            ->values();
-
-        $questions = Question::whereIn('id', $questionIds)
-            ->where('is_active', true)
-            ->forGender($gender)
-            ->get()->keyBy('id');
-        $options = QuestionOption::whereIn('id', $optionIds)
-            ->where('is_active', true)
-            ->get()->keyBy('id');
-
-        foreach ($answers as $answer) {
-            $question = $questions[$answer['question_id']] ?? null;
-            if (!$question) {
-                continue;
-            }
-
-            $chosen = collect((array) ($answer['option_ids'] ?? []))
-                ->map(fn ($id) => $options[$id] ?? null)
-                ->filter(fn ($option) => $option && $option->question_id === $question->id);
-
-            if ($chosen->isEmpty()) {
-                continue;
-            }
-
-            $aiFormat[] = [
-                'question_text' => $question->question_text_en,
-                'answer_text' => $chosen->pluck('option_text_en')->implode(', '),
-            ];
-
-            // Saved together with the report: one row per ticked option.
-            foreach ($chosen as $option) {
-                $answerRows[] = [
-                    'user_id' => $userId,
-                    'question_id' => $question->id,
-                    'option_id' => $option->id,
-                    'answered_date' => $now,
-                ];
-            }
-        }
-
-        // Format Q&A for AI
-        $formattedQA = "";
-        foreach ($aiFormat as $index => $qa) {
-            $formattedQA .= "Q" . ($index + 1) . ": {$qa['question_text']}\n";
-            $formattedQA .= "Answer: {$qa['answer_text']}\n\n";
-        }
-
-        return [$formattedQA, $answerRows];
     }
 
     /**

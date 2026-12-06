@@ -109,6 +109,9 @@ class DailyHealthReportPrompt
 
             IMPORTANT
 
+            Never advise drinking more water or fluids. If drinking comes up, say \"follow your doctor's advice on how much to drink\".
+            An answer of \"Not sure\" is missing information: it must not raise a score and must never be described as good or normal.
+            Never say the person has no warning signs.
             Return exactly {$organCount} organs.
             Return JSON only.
             Respond **ONLY** with valid JSON.

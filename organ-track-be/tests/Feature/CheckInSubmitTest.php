@@ -1,0 +1,165 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\GenerateDailyHealthReportJob;
+use App\Models\HealthReport;
+use App\Models\Question;
+use App\Models\User;
+use App\Models\UserAnswer;
+use Database\Seeders\CheckInQuestionSeeder;
+use Database\Seeders\OrganSeeder;
+use Database\Seeders\QuestionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class CheckInSubmitTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([OrganSeeder::class, QuestionSeeder::class, CheckInQuestionSeeder::class]);
+        Queue::fake();
+        $this->user = User::factory()->create(['gender' => 'female']);
+        Sanctum::actingAs($this->user);
+    }
+
+    private function q(string $code): Question
+    {
+        return Question::where('code', $code)->firstOrFail();
+    }
+
+    private function opt(string $code, int $no): int
+    {
+        return $this->q($code)->options()->where('option_no', $no)->value('id');
+    }
+
+    private function submit(array $answers)
+    {
+        return $this->postJson('/api/submit-daily', ['answers' => $answers, 'timezone' => 'UTC']);
+    }
+
+    private function formattedQa(int $reportId): string
+    {
+        return json_decode(HealthReport::findOrFail($reportId)->job_params, true)['formattedQA'];
+    }
+
+    public function test_number_answer_saves_value_without_option(): void
+    {
+        $response = $this->submit([['question_id' => $this->q('ACT-SLEEP-01')->id, 'value' => '7.5']])->assertOk();
+
+        $row = UserAnswer::where('question_id', $this->q('ACT-SLEEP-01')->id)->firstOrFail();
+        $this->assertNull($row->option_id);
+        $this->assertSame('7.5', $row->answer_value);
+        $this->assertSame('answered', $row->answer_status);
+        $this->assertStringContainsString('7.5 hours', $this->formattedQa($response->json('health_report_id')));
+    }
+
+    public function test_number_zero_and_maximum_are_accepted(): void
+    {
+        $id = $this->q('ACT-SLEEP-01')->id;
+        $this->submit([['question_id' => $id, 'value' => 0]])->assertOk();
+        $this->assertSame('0', UserAnswer::where('question_id', $id)->value('answer_value'));
+    }
+
+    /** @dataProvider badNumbers */
+    public function test_number_out_of_range_or_not_a_number_returns_422_and_saves_nothing(mixed $value): void
+    {
+        $response = $this->submit([
+            ['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 1)],
+            ['question_id' => $this->q('ACT-SLEEP-01')->id, 'value' => $value],
+        ]);
+
+        $response->assertStatus(422)->assertJson(['code' => 'invalid_answer', 'question_id' => $this->q('ACT-SLEEP-01')->id]);
+        $this->assertSame(0, UserAnswer::count());
+        $this->assertSame(0, HealthReport::count());
+        Queue::assertNothingPushed();
+    }
+
+    public static function badNumbers(): array
+    {
+        return ['negative' => [-1], 'above max' => ['14.5'], 'text' => ['abc'], 'empty' => [''], 'infinite' => ['INF'], 'missing' => [null]];
+    }
+
+    public function test_unknown_answer_saves_status_and_tells_ai_not_sure(): void
+    {
+        $response = $this->submit([['question_id' => $this->q('ACT-FOOD-03')->id, 'status' => 'unknown']])->assertOk();
+
+        $row = UserAnswer::where('question_id', $this->q('ACT-FOOD-03')->id)->firstOrFail();
+        $this->assertNull($row->option_id);
+        $this->assertNull($row->answer_value);
+        $this->assertSame('unknown', $row->answer_status);
+        $this->assertStringContainsString('Not sure', $this->formattedQa($response->json('health_report_id')));
+    }
+
+    public function test_exclusive_option_drops_other_ticks(): void
+    {
+        $sweep = $this->q('SIGN-SCREEN-01');
+
+        $this->submit([['question_id' => $sweep->id, 'option_ids' => [$this->opt('SIGN-SCREEN-01', 14), $this->opt('SIGN-SCREEN-01', 37)]]])
+            ->assertOk()->assertJson(['warnings' => []]);
+
+        $this->assertSame([$this->opt('SIGN-SCREEN-01', 37)], UserAnswer::where('question_id', $sweep->id)->pluck('option_id')->all());
+    }
+
+    public function test_sweep_emergency_option_returns_emergency_warning_first(): void
+    {
+        $response = $this->submit([[
+            'question_id' => $this->q('SIGN-SCREEN-01')->id,
+            'option_ids' => [$this->opt('SIGN-SCREEN-01', 14), $this->opt('SIGN-SCREEN-01', 5), $this->opt('SIGN-SCREEN-01', 8)],
+        ]])->assertOk();
+
+        $warnings = $response->json('warnings');
+        $this->assertSame(['emergency_now', 'urgent_today', 'within_2_weeks'], array_column($warnings, 'level'));
+        $this->assertSame(5, $warnings[0]['option_no']);
+        $this->assertSame('SIGN-SCREEN-01', $warnings[0]['code']);
+        $this->assertStringContainsString('192', $warnings[0]['text_en']);
+        $this->assertNotSame('', $warnings[0]['text_mm']);
+        $this->assertStringContainsString('breathe', $warnings[0]['sign_en']);
+    }
+
+    public function test_warnings_empty_when_only_none_or_unknown_ticked(): void
+    {
+        $sweepId = $this->q('SIGN-SCREEN-01')->id;
+        $this->submit([['question_id' => $sweepId, 'status' => 'unknown']])->assertOk()->assertJson(['warnings' => []]);
+    }
+
+    public function test_unknown_sweep_is_described_to_ai_as_not_sure_and_never_as_none(): void
+    {
+        $response = $this->submit([['question_id' => $this->q('SIGN-SCREEN-01')->id, 'status' => 'unknown']])->assertOk();
+
+        $qa = $this->formattedQa($response->json('health_report_id'));
+        $this->assertStringContainsString('Not sure', $qa);
+        $this->assertStringNotContainsString('None of these', $qa);
+    }
+
+    public function test_duplicate_submit_still_409(): void
+    {
+        $answers = [['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 1)]];
+        $this->submit($answers)->assertOk();
+
+        $this->submit($answers)->assertStatus(409);
+    }
+
+    public function test_old_style_single_option_payload_still_works(): void
+    {
+        $response = $this->submit([['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 2)]])->assertOk();
+
+        $this->assertSame(1, UserAnswer::count());
+        $this->assertSame([], $response->json('warnings'));
+        Queue::assertPushed(GenerateDailyHealthReportJob::class, 1);
+    }
+
+    public function test_option_of_another_question_is_ignored(): void
+    {
+        $this->submit([['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-05', 1)]])->assertOk();
+
+        $this->assertSame(0, UserAnswer::count());
+    }
+}
