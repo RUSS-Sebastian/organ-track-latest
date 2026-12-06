@@ -37,19 +37,29 @@ class CheckInQuestionSeeder extends Seeder
                 ]
             );
 
-            $levels = $settings['option_levels'] ?? [];
-            foreach ($entry['options'] as $option) {
-                QuestionOption::updateOrCreate(
-                    ['question_id' => $question->id, 'option_no' => $option['option_no']],
+            $this->seedOptions($question, $entry['options'], $settings['option_levels'] ?? []);
+
+            // Two-part questions (A, B ...) become one question per part the overlay lists, e.g. SIGN-FEVER-01A.
+            foreach ($entry['parts'] ?? [] as $letter => $partOptions) {
+                $key = $entry['code'].$letter;
+                if (! isset($overlay[$key])) {
+                    continue;
+                }
+                $part = $overlay[$key];
+                $partQuestion = Question::updateOrCreate(
+                    ['code' => $key],
                     [
-                        'option_text_en' => $option['english'],
-                        'option_text_mm' => $option['burmese'],
-                        'score' => 0,
-                        'is_active' => true,
-                        'warning_level' => $levels[(string) $option['option_no']] ?? null,
-                        'meaning' => $option['meaning'] !== '' ? $option['meaning'] : null,
+                        'category_type' => 'Daily',
+                        'organ_id' => null,
+                        'gender' => $part['gender'] ?? 'common',
+                        'question_text_en' => $part['text_en'] ?? $entry['english'],
+                        'question_text_mm' => $part['text_mm'] ?? $entry['burmese'],
+                        'question_type' => $part['type'] ?? 'single',
+                        'is_active' => (bool) ($part['active'] ?? false),
+                        'config' => $this->config($part, $partOptions),
                     ]
                 );
+                $this->seedOptions($partQuestion, $partOptions, $part['option_levels'] ?? []);
             }
         }
 
@@ -57,12 +67,29 @@ class CheckInQuestionSeeder extends Seeder
         Question::where('category_type', 'Daily')->whereNull('code')->update(['is_active' => false]);
     }
 
+    private function seedOptions(Question $question, array $options, array $levels): void
+    {
+        foreach ($options as $option) {
+            QuestionOption::updateOrCreate(
+                ['question_id' => $question->id, 'option_no' => $option['option_no']],
+                [
+                    'option_text_en' => $option['english'],
+                    'option_text_mm' => $option['burmese'],
+                    'score' => 0,
+                    'is_active' => true,
+                    'warning_level' => $levels[(string) $option['option_no']] ?? null,
+                    'meaning' => $option['meaning'] !== '' ? $option['meaning'] : null,
+                ]
+            );
+        }
+    }
+
     /** The settings the app reads at run time. */
     private function config(array $settings, array $options): ?array
     {
         $keys = [
             'cadence_days', 'priority', 'eligible_if', 'number', 'exclusive', 'private',
-            'sensitive', 'skippable', 'option_gender', 'option_requires', 'no_store', 'note',
+            'sensitive', 'skippable', 'option_gender', 'option_requires', 'no_store', 'follow_up_only', 'note',
         ];
         $config = array_intersect_key($settings, array_flip($keys));
 

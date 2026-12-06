@@ -518,5 +518,48 @@
     "gender": "common",
     "cadence_days": 90,
     "priority": "habit"
+  },
+  "SIGN-FEVER-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 1,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "text_en": "Do you still have the fever, and for how long?",
+    "text_mm": "အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။",
+    "note": "Part A of SIGN-FEVER-01. Burmese sentence split by the builder: needs native check.",
+    "option_levels": {
+      "1": "watch",
+      "2": "urgent_today",
+      "3": "watch",
+      "4": "watch"
+    }
+  },
+  "SIGN-FEVER-01B": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 1,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "exclusive": [
+      11
+    ],
+    "text_en": "Do you have any of these now, or since the fever went down? Tick all that apply.",
+    "text_mm": "အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part B of SIGN-FEVER-01. Burmese sentence split by the builder: needs native check.",
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "emergency_now",
+      "7": "emergency_now",
+      "8": "emergency_now",
+      "9": "see_soon",
+      "10": "urgent_today"
+    }
   }
 }

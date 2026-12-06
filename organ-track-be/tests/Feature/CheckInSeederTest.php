@@ -22,8 +22,8 @@ class CheckInSeederTest extends TestCase
 
     public function test_seed_creates_every_bank_entry_by_code(): void
     {
-        $this->assertSame(68, Question::whereNotNull('code')->count());
-        $this->assertSame(24, Question::where('code', 'like', 'SIGN-%')->count());
+        $this->assertSame(70, Question::whereNotNull('code')->count());
+        $this->assertSame(26, Question::where('code', 'like', 'SIGN-%')->count(), '24 bank entries plus the two fever parts');
         $this->assertSame(37, Question::where('code', 'SIGN-SCREEN-01')->first()->options()->count());
     }
 
@@ -99,5 +99,35 @@ class CheckInSeederTest extends TestCase
         $codes = array_merge(config('check_in.core'), config('check_in.gate_order'));
 
         $this->assertSame(count($codes), Question::whereIn('code', $codes)->where('is_active', true)->count());
+    }
+
+    public function test_fever_parts_are_seeded(): void
+    {
+        $a = Question::where('code', 'SIGN-FEVER-01A')->firstOrFail();
+        $b = Question::where('code', 'SIGN-FEVER-01B')->firstOrFail();
+
+        $this->assertSame('single', $a->question_type);
+        $this->assertStringStartsWith('Do you still have the fever', $a->question_text_en);
+        $this->assertSame([1 => 'watch', 2 => 'urgent_today', 3 => 'watch', 4 => 'watch'], $a->options()->orderBy('option_no')->pluck('warning_level', 'option_no')->all());
+
+        $this->assertSame('multiple', $b->question_type);
+        $this->assertStringStartsWith('Do you have any of these now', $b->question_text_en);
+        $this->assertSame([11], $b->config['exclusive']);
+        $levels = $b->options()->orderBy('option_no')->pluck('warning_level', 'option_no')->all();
+        $this->assertCount(11, $levels);
+        foreach (range(1, 8) as $no) {
+            $this->assertSame('emergency_now', $levels[$no], "B{$no}");
+        }
+        $this->assertSame('see_soon', $levels[9]);
+        $this->assertSame('urgent_today', $levels[10]);
+        $this->assertNull($levels[11]);
+
+        foreach ([$a, $b] as $question) {
+            $this->assertTrue($question->is_active);
+            $this->assertTrue($question->config['follow_up_only']);
+        }
+        $parent = Question::where('code', 'SIGN-FEVER-01')->firstOrFail();
+        $this->assertFalse($parent->is_active);
+        $this->assertSame(0, $parent->options()->count());
     }
 }

@@ -67,7 +67,7 @@ class CheckInScheduleService
 
         // 4. Everything else that is due, most overdue first.
         $others = $questions
-            ->reject(fn (Question $q) => in_array($q->code, $special, true))
+            ->reject(fn (Question $q) => in_array($q->code, $special, true) || ! empty($q->config['follow_up_only']))
             ->filter($isEligible)
             ->filter($isDue)
             ->sortBy([
