@@ -9,7 +9,7 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, NumberCard, PregnancyNotice, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { buildPayload, isAnswered, sweepSummary } from "../components/checkin/checkinLogic";
+import { buildPayload, isAnswered, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -75,7 +75,8 @@ export default function DailyCheckIn() {
   const [recheck, setRecheck] = useState(false);
   const sending = useRef(false);
 
-  const today = localDateString();
+  // Fixed when the page opens: a check-in started at 23:55 stays that day even if sent after midnight.
+  const [today] = useState(() => localDateString());
   const key = draftKey(user?.id, today);
 
   useEffect(() => {
@@ -166,7 +167,8 @@ export default function DailyCheckIn() {
     sending.current = true;
     setSubmitting(true);
     try {
-      const response = await axios.post("/submit-daily", payload);
+      // `today` is the date this check-in was opened, so a late send still files under that day.
+      const response = await axios.post("/submit-daily", { ...payload, today });
       rememberReport(response.data.health_report_id);
       clearDraft(key);
       setWarnings(response.data.warnings ?? []);
@@ -338,8 +340,10 @@ export default function DailyCheckIn() {
         {phase === "done" && (
           <div className="space-y-5">
             <WarningBanner warnings={warnings} lang={lang} maskOn={maskOn} />
-            {warnings.length === 0 && sweepSummary(sweep, entries[sweep.id]) !== "some" && (
-              <p className="rounded-2xl border border-line bg-white p-4 text-base leading-relaxed text-body">{t(ciText.warnNone, lang)}</p>
+            {warnings.length === 0 && sweepResultNote(sweep, entries[sweep.id]) && (
+              <p className="rounded-2xl border border-line bg-white p-4 text-base leading-relaxed text-body">
+                {t(sweepResultNote(sweep, entries[sweep.id]) === "none" ? ciText.warnNone : ciText.warnUnsure, lang)}
+              </p>
             )}
             {pregnant && <PregnancyNotice lang={lang} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>

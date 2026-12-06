@@ -8,6 +8,7 @@ import {
   maskWarning,
   pickText,
   sortWarnings,
+  sweepResultNote,
   sweepSummary,
   toggleNotSure,
   toggleOption,
@@ -135,4 +136,12 @@ test("Not sure toggles on an empty answer and off again", () => {
 test("a sweep with only the private-panel skip is not sent", () => {
   assert.deepEqual(buildPayload([sweep], { 1: { optionNos: [36] } }, "UTC").answers, []);
   assert.equal(buildPayload([sweep], { 1: { optionNos: [36, 5] } }, "UTC").answers.length, 1);
+});
+
+test("sweepResultNote: only an explicit none gets the 'did not tick' note; unsure has its own; skipped or unseen has none", () => {
+  assert.equal(sweepResultNote(sweep, { optionNos: [37] }), "none");
+  assert.equal(sweepResultNote(sweep, { unknown: true }), "unsure");
+  assert.equal(sweepResultNote(sweep, undefined), null);
+  assert.equal(sweepResultNote(sweep, { optionNos: [36] }), null);
+  assert.equal(sweepResultNote(sweep, { optionNos: [5] }), null);
 });

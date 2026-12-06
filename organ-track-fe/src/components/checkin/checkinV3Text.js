@@ -79,6 +79,10 @@ export const ciText = {
     en: "You did not tick any warning sign. This list cannot find every illness. If you feel unwell, see a doctor.",
     mm: "သတိပေး လက္ခဏာ မရွေးထားပါ။ ဤစာရင်းဖြင့် ရောဂါအားလုံး မတွေ့နိုင်ပါ။ နေမကောင်းလျှင် ဆရာဝန်နဲ့ ပြပါ။",
   },
+  warnUnsure: {
+    en: "You were not sure about the warning signs. This list cannot find every illness. If you feel unwell, see a doctor.",
+    mm: "သတိပေး လက္ခဏာများအကြောင်း မသေချာပါ။ ဤစာရင်းဖြင့် ရောဂါအားလုံး မတွေ့နိုင်ပါ။ နေမကောင်းလျှင် ဆရာဝန်နဲ့ ပြပါ။",
+  },
   maskTap: { en: "Needs attention, tap to read", mm: "အာရုံစိုက်ရန် လိုသည်၊ ဖတ်ရန် နှိပ်ပါ" },
   maskShow: { en: "Show the question", mm: "မေးခွန်းကို ပြမည်" },
   maskOn: { en: "Hide private screens", mm: "ကိုယ်ရေးကိုယ်တာ မျက်နှာပြင်များ ဖုံးမည်" },

@@ -85,6 +85,8 @@ npm install
 npm run dev                     # http://localhost:5173
 ```
 
+> **Deploying check-in v3:** run `php artisan migrate`, then `php artisan db:seed --class=CheckInQuestionSeeder`, in that order (back up first; the seeder switches the old daily questions off). Details in [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md).
+>
 > **Database:** `php artisan migrate --seed` creates every table plus the organs and the bilingual question bank. On the existing XAMPP database, `migrate` only records the migrations. See [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md#4-database-setup).
 
 ---

@@ -98,18 +98,31 @@ class CheckInAnswerParser
 
     private function number(Question $question, mixed $raw): string
     {
-        if (! is_int($raw) && ! is_float($raw) && ! (is_string($raw) && is_numeric(trim($raw)))) {
+        $text = match (true) {
+            is_string($raw) => trim($raw),
+            is_int($raw) => (string) $raw,
+            is_float($raw) && is_finite($raw) => rtrim(rtrim(sprintf('%.6F', $raw), '0'), '.'),
+            default => '',
+        };
+        // Plain digits with an optional decimal part: no sign, no exponent, and short enough for the column.
+        if (! preg_match('/^\d+(\.\d+)?$/', $text) || strlen($text) > 12) {
             throw new InvalidAnswer($question->id, 'The answer must be a number');
         }
 
-        $value = (float) $raw;
+        $value = (float) $text;
         $min = $question->config['number']['min'] ?? 0;
         $max = $question->config['number']['max'] ?? 1000000;
-        if (! is_finite($value) || $value < $min || $value > $max) {
+        if ($value < $min || $value > $max) {
             throw new InvalidAnswer($question->id, 'The number is outside the allowed range');
         }
 
-        return is_string($raw) ? trim($raw) : (string) $raw;
+        // "On how many days" takes whole numbers; sleep takes halves.
+        $step = (float) ($question->config['number']['step'] ?? 0);
+        if ($step > 0 && abs($value / $step - round($value / $step)) > 1e-9) {
+            throw new InvalidAnswer($question->id, 'The number must be a multiple of '.$step);
+        }
+
+        return $text;
     }
 
     private function row(int $userId, Question $question, string $now, ?int $optionId, ?string $value, string $status): array

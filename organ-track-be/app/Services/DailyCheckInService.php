@@ -31,7 +31,7 @@ class DailyCheckInService
      * @throws DailyCheckInAlreadySubmitted when the user already has a report for today
      * @throws \App\Exceptions\InvalidAnswer when a number answer is not valid
      */
-    public function submit(User $user, array $answers, string $timezone): CheckInSubmission
+    public function submit(User $user, array $answers, string $timezone, ?string $today = null): CheckInSubmission
     {
         $userId = $user->id;
         Log::info('submitDaily: Request started', ['user_id' => $userId]);
@@ -39,6 +39,14 @@ class DailyCheckInService
         $dt = new \DateTime('now', new \DateTimeZone($timezone));
         $now = $dt->format('Y-m-d H:i:s');
         $reportDate = $dt->format('Y-m-d');
+
+        // File the report under the day the check-in was opened (the device's date), so one
+        // opened at 23:55 and sent at 00:02 does not take the next day. A date more than a
+        // day away from the server's is ignored (wrong device clock).
+        if ($today !== null && $this->closeToToday($today, $reportDate)) {
+            $reportDate = $today;
+            $now = $today.' '.$dt->format('H:i:s');
+        }
 
         // One daily report per user per day: refuse before saving anything.
         $existingReport = $this->reportFor($userId, $reportDate);
@@ -95,6 +103,16 @@ class DailyCheckInService
         Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
         return new CheckInSubmission($healthReport, $parsed->warnings);
+    }
+
+    private function closeToToday(string $today, string $serverDate): bool
+    {
+        $day = \DateTime::createFromFormat('!Y-m-d', $today);
+        if (! $day || $day->format('Y-m-d') !== $today) {
+            return false;
+        }
+
+        return abs((int) $day->diff(new \DateTime($serverDate))->format('%r%a')) <= 1;
     }
 
     /**

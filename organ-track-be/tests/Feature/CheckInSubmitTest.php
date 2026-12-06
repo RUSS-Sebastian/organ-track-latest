@@ -86,7 +86,10 @@ class CheckInSubmitTest extends TestCase
 
     public static function badNumbers(): array
     {
-        return ['negative' => [-1], 'above max' => ['14.5'], 'text' => ['abc'], 'empty' => [''], 'infinite' => ['INF'], 'missing' => [null]];
+        return [
+            'negative' => [-1], 'above max' => ['14.5'], 'text' => ['abc'], 'empty' => [''], 'infinite' => ['INF'], 'missing' => [null],
+            'exponent' => ['1e1'], 'not on the half hour step' => ['7.25'], 'too many digits' => ['0000000000000000000000000000000007'],
+        ];
     }
 
     public function test_unknown_answer_saves_status_and_tells_ai_not_sure(): void
@@ -204,5 +207,46 @@ class CheckInSubmitTest extends TestCase
     public function test_warnings_endpoint_needs_answers(): void
     {
         $this->postJson('/api/check-in/warnings', [])->assertStatus(422);
+    }
+
+    public function test_whole_number_questions_refuse_fractions(): void
+    {
+        $this->submit([['question_id' => $this->q('ACT-MOVE-02')->id, 'value' => '3.5']])
+            ->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+        $this->assertSame(0, UserAnswer::count());
+
+        $this->submit([['question_id' => $this->q('ACT-MOVE-02')->id, 'value' => '3']])->assertOk();
+    }
+
+    public function test_report_is_filed_under_the_date_the_check_in_was_opened(): void
+    {
+        $opened = CarbonImmutable::now('UTC')->subDay()->toDateString();
+
+        $response = $this->postJson('/api/submit-daily', [
+            'answers' => [['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 1)]],
+            'timezone' => 'UTC',
+            'today' => $opened,
+        ])->assertOk();
+
+        $this->assertSame($opened, substr((string) HealthReport::findOrFail($response->json('health_report_id'))->report_date, 0, 10));
+        $this->assertSame($opened, substr((string) UserAnswer::firstOrFail()->answered_date, 0, 10));
+    }
+
+    public function test_a_wild_today_is_ignored(): void
+    {
+        $response = $this->postJson('/api/submit-daily', [
+            'answers' => [['question_id' => $this->q('ACT-FOOD-03')->id, 'option_ids' => $this->opt('ACT-FOOD-03', 1)]],
+            'timezone' => 'UTC',
+            'today' => CarbonImmutable::now('UTC')->addDays(10)->toDateString(),
+        ])->assertOk();
+
+        $this->assertSame(CarbonImmutable::now('UTC')->toDateString(), substr((string) HealthReport::findOrFail($response->json('health_report_id'))->report_date, 0, 10));
+    }
+
+    public function test_today_gives_503_with_a_message_when_the_questions_are_not_seeded(): void
+    {
+        Question::where('code', 'SIGN-SCREEN-01')->delete();
+
+        $this->getJson('/api/check-in/today?today=2027-01-11')->assertStatus(503)->assertJsonStructure(['message']);
     }
 }

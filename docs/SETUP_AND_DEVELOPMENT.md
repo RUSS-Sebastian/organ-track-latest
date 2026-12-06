@@ -4,6 +4,15 @@ A step-by-step onboarding guide. Commands were checked against `composer.json`, 
 
 ---
 
+> **Deploying check-in v3 (do these in this order, every time the branch is deployed).**
+> 1. Back up the `organ_track` database.
+> 2. `php artisan migrate` (adds the check-in columns).
+> 3. `php artisan db:seed --class=CheckInQuestionSeeder` (adds the question bank and **switches the old daily questions off**; safe to run again).
+>
+> Migrating without seeding leaves the new daily check-in with no questions: `GET /check-in/today` answers 503 "The daily check-in is not ready yet" and the log names the seeder command. Seeding without migrating fails on the missing columns.
+
+---
+
 ## 1. Required software
 
 | Software | Required version | Verified locally | Why |

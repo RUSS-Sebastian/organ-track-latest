@@ -86,6 +86,15 @@ export function sweepSummary(card, entry) {
   return real.length > 0 ? "some" : "skipped";
 }
 
+/**
+ * Which note the result screen adds when no warning came back: "none" (the user ticked
+ * "None of these"), "unsure" ("Not sure"), or null (skipped, never shown, or signs ticked).
+ */
+export function sweepResultNote(card, entry) {
+  const summary = sweepSummary(card, entry);
+  return summary === "none" || summary === "unsure" ? summary : null;
+}
+
 /** A neutral heading for a sensitive card while the privacy mask is on, else null. */
 export function maskedTitle(card, maskOn, lang) {
   return maskOn && card.sensitive ? MASKED_TITLE[lang] ?? MASKED_TITLE.en : null;

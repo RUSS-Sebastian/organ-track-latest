@@ -30,6 +30,7 @@ class AnswerController extends Controller
                 $request->user(),
                 $request->input('answers'),
                 $request->input('timezone', config('app.timezone')),
+                is_string($request->input('today')) ? $request->input('today') : null,
             );
         } catch (DailyCheckInAlreadySubmitted $e) {
             return $this->dailyAlreadySubmitted($e->report);

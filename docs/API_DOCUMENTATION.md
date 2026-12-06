@@ -386,9 +386,10 @@ Rule: `answered_today` is true when the user has a health report for `today`, or
 |---|---|
 | `answers` | non-empty array, otherwise 400. Entries are skipped silently (status stays 200) when the question or option does not exist, is switched off, or the question is meant for the other gender (since 2026-11-23). Skipped answers are neither saved nor sent to the AI |
 | `answers[].option_ids` | integer or array; every ticked option is saved as its own row (since 2026-12-07). An exclusive option (e.g. "None of these") keeps only itself. An option that belongs to another question is ignored |
-| `answers[].value` | number questions only: a number inside the question's `min`..`max`, else **422** |
+| `answers[].value` | number questions only: plain digits with an optional decimal part (no sign, no exponent, at most 12 characters), inside the question's `min`..`max` and a multiple of its `step` (whole days, half hours), else **422** |
 | `answers[].status` | `"unknown"` for "Not sure": saved with no option, and told to the AI as missing information |
 | `timezone` | optional IANA name; default `UTC`. An invalid name throws → 500 |
+| `today` | optional `YYYY-MM-DD`: the date the check-in was opened on the device. The report and answers are filed under it, so a check-in opened at 23:55 and sent after midnight keeps its day. Ignored when it is more than a day from the server's date in `timezone` |
 
 **200**
 ```json

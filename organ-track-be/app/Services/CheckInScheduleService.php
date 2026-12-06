@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\CheckInNotSeeded;
 use App\Models\Question;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,7 @@ class CheckInScheduleService
 
         $sweepCode = config('check_in.sweep_code');
         $sweep = $questions->get($sweepCode)
-            ?? throw new \RuntimeException("The warning-signs question {$sweepCode} is not seeded or is switched off.");
+            ?? throw new CheckInNotSeeded($sweepCode);
 
         $latest = $this->latestAnswers($user, $questions->pluck('id', 'code'));
 
