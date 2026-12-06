@@ -180,7 +180,7 @@ export const STEPS = [
         kind: "number",
         integer: true,
         min: 1900,
-        max: new Date().getFullYear(),
+        max: new Date().getFullYear() - 18, // 18+ only
         label: L("Year of birth", "မွေးသော ခုနှစ်"),
         hint: L("For example 1985.", "ဥပမာ 1985။"),
       },

@@ -86,6 +86,13 @@ class HealthProfileApiTest extends TestCase
             ->assertJsonPath('completed_sections', 1);
     }
 
+    public function test_birth_year_exactly_18_years_ago_is_accepted(): void
+    {
+        $this->signIn();
+
+        $this->putSection('body', ['birth_year' => (int) now()->year - 18])->assertOk();
+    }
+
     public function test_saving_a_section_replaces_it_and_keeps_other_sections(): void
     {
         $this->signIn();
@@ -205,6 +212,7 @@ class HealthProfileApiTest extends TestCase
             'waist 201' => ['body', ['waist_cm' => 201]],
             'birth year 1899' => ['body', ['birth_year' => 1899]],
             'birth year next year' => ['body', ['birth_year' => (int) date('Y') + 1]],
+            'birth year under 18' => ['body', ['birth_year' => (int) date('Y') - 17]],
             'pregnancy weeks 0' => ['sex_health', ['pregnancy_weeks' => 0]],
             'pregnancy weeks 43' => ['sex_health', ['pregnancy_weeks' => 43]],
             'menopause age 19' => ['sex_health', ['menopause_age' => 19]],
@@ -226,7 +234,7 @@ class HealthProfileApiTest extends TestCase
         ])->assertOk();
         $this->putSection('readings', ['bp' => ['systolic' => 60, 'diastolic' => 59]])->assertOk();
         $this->putSection('body', ['height_cm' => 250, 'weight_kg' => 10, 'waist_cm' => 40, 'birth_year' => 1900])->assertOk();
-        $this->putSection('body', ['height_cm' => 50, 'weight_kg' => 300, 'waist_cm' => 200, 'birth_year' => (int) now()->year])->assertOk();
+        $this->putSection('body', ['height_cm' => 50, 'weight_kg' => 300, 'waist_cm' => 200, 'birth_year' => (int) now()->year - 18])->assertOk();
         $this->putSection('conditions', ['other' => ['status' => 'yes', 'detail' => str_repeat('a', 120)]])->assertOk();
         $this->putSection('lifestyle', ['alcohol' => ['status' => 'current', 'days_per_week' => 7]])->assertOk();
         $this->putSection('sex_health', ['pregnancy_weeks' => 42, 'menopause_age' => 70])->assertOk();

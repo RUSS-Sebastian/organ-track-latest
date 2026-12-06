@@ -66,7 +66,7 @@ class SaveHealthProfileSectionRequest extends FormRequest
 
         return match ($section) {
             'body' => $this->items($keys, [
-                'birth_year' => ['integer:strict', 'min:1900', 'max:'.now()->year],
+                'birth_year' => ['integer:strict', 'min:1900', 'max:'.(now()->year - 18)],
                 'height_cm' => ['numeric:strict', 'min:50', 'max:250'],
                 'weight_kg' => ['numeric:strict', 'min:10', 'max:300'],
                 'waist_cm' => ['numeric:strict', 'min:40', 'max:200'],
