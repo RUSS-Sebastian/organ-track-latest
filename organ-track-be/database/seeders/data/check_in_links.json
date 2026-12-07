@@ -1,0 +1,1302 @@
+{
+  "_note": "Hand-curated from docs/research/check-in-questions.md. Burmese drafted: needs native check.",
+  "_omitted": [
+    "ACT-SLEEP-02: the bank links these signs to no organ.",
+    "ACT-SLEEP-03: signs of sleep apnoea, not a habit.",
+    "ACT-SLEEP-04: the Uterus link needs the pregnancy week (28+).",
+    "ACT-DRINK-01: the only link (Kidney) is for people who have had kidney stones; the app does not know that.",
+    "ACT-DRINK-02 caffeine thresholds: need milligrams the app does not work out.",
+    "ACT-CAF-01, ACT-FOOD-04: the bank gives no organ link.",
+    "ACT-FOOD-02 brown rice: the question does not ask which rice.",
+    "ACT-MOVE-01 and ACT-MOVE-02 Bone (65 and over): age lives in the health profile, not on the live DB yet.",
+    "ACT-ALC-01 Brain in older adults: age limit.",
+    "ACT-ALC-02: same links as ACT-ALC-01; counting both would count one habit twice.",
+    "ACT-MED-01: links depend on which medicine was missed.",
+    "ACT-PAIN-01 Uterus: only from 20 weeks of pregnancy.",
+    "ACT-PAIN-02 Liver with regular drinking: needs two answers together."
+  ],
+  "ACT-SLEEP-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Sleep under 7 hours",
+    "title_mm": "အိပ်ချိန် ၇ နာရီအောက်",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "max": 6.5
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "max": 6.5
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of high blood pressure and stroke.",
+        "reason_mm": "သွေးတိုးနှင့် လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Brain",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "max": 6.5
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke and depression.",
+        "reason_mm": "လေဖြတ်ခြင်းနှင့် စိတ်ကျရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "max": 6.5
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-DRINK-02": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Sweet drinks",
+    "title_mm": "အချိုရည်များ",
+    "links": [
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Liver",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of fatty liver.",
+        "reason_mm": "အသည်းအဆီဖုံးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Fruit and vegetables, 5 portions or more",
+    "title_mm": "သစ်သီးဝလံ ၅ ပုံနှင့်အထက်",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 5
+        },
+        "condition": null,
+        "reason_en": "Can lower the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 5
+        },
+        "condition": null,
+        "reason_en": "Can lower the risk of blood-vessel disease.",
+        "reason_mm": "သွေးကြောရောဂါနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Intestine",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 5
+        },
+        "condition": null,
+        "reason_en": "Can lower the risk of bowel cancer and constipation.",
+        "reason_mm": "အူမကြီးကင်ဆာနှင့် ဝမ်းချုပ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "helps",
+        "strength": "weak",
+        "options": null,
+        "value": {
+          "min": 5
+        },
+        "condition": null,
+        "reason_en": "Can lower the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချိုဖြစ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-02": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Rice, 3 cups or more",
+    "title_mm": "ထမင်း ၃ ခွက်နှင့်အထက်",
+    "links": [
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-03": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Fried food, 2 times or more",
+    "title_mm": "အကြော် ၂ ကြိမ်နှင့်အထက်",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Gall Bladder",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of gallstones.",
+        "reason_mm": "သည်းခြေကျောက် ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-05": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Salt added at meals",
+    "title_mm": "ထမင်းစားရင်း ဆားထပ်ထည့်ခြင်း",
+    "links": [
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of high blood pressure.",
+        "reason_mm": "သွေးတိုး ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney disease.",
+        "reason_mm": "ကျောက်ကပ်ရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Stomach",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of stomach cancer.",
+        "reason_mm": "အစာအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Bone",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of weak bones (osteoporosis).",
+        "reason_mm": "အရိုးပွရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-06": {
+    "period": "period",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Instant noodles",
+    "title_mm": "အသင့်စားခေါက်ဆွဲ",
+    "links": [
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of high blood pressure.",
+        "reason_mm": "သွေးတိုး ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney disease.",
+        "reason_mm": "ကျောက်ကပ်ရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-FOOD-07": {
+    "period": "period",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Processed meat",
+    "title_mm": "ပြုပြင်ထားသော အသား",
+    "links": [
+      {
+        "organ": "Intestine",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of bowel cancer.",
+        "reason_mm": "အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-MOVE-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Active 30 minutes or more",
+    "title_mm": "မိနစ် ၃၀ နှင့်အထက် လှုပ်ရှားခြင်း",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "helps",
+        "strength": "strong",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of death from heart disease.",
+        "reason_mm": "နှလုံးရောဂါကြောင့် သေဆုံးနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "helps",
+        "strength": "strong",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of high blood pressure.",
+        "reason_mm": "သွေးတိုးနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "helps",
+        "strength": "strong",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချိုဖြစ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Brain",
+        "effect": "helps",
+        "strength": "strong",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can help mood, thinking and sleep.",
+        "reason_mm": "စိတ်အခြေအနေ၊ စဉ်းစားနိုင်စွမ်းနှင့် အိပ်စက်ခြင်းကို ကူညီနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-MOVE-02": {
+    "period": "period",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Muscle exercise 2 days a week or more",
+    "title_mm": "ကြွက်သားလေ့ကျင့်ခန်း တစ်ပတ် ၂ ရက်နှင့်အထက်",
+    "links": [
+      {
+        "organ": "Muscles",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 2
+        },
+        "condition": null,
+        "reason_en": "Can keep your strength for daily tasks.",
+        "reason_mm": "နေ့စဉ်အလုပ်များအတွက် ခွန်အားကို ထိန်းပေးနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-SIT-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Sitting 6 hours or more",
+    "title_mm": "၆ နာရီနှင့်အထက် ထိုင်နေခြင်း",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart and blood-vessel disease.",
+        "reason_mm": "နှလုံးနှင့် သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-TOB-01": {
+    "period": "day",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Smoking",
+    "title_mm": "ဆေးလိပ်သောက်ခြင်း",
+    "links": [
+      {
+        "organ": "Lungs",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of lung disease, lung cancer and TB.",
+        "reason_mm": "အဆုတ်ရောဂါ၊ အဆုတ်ကင်ဆာနှင့် တီဘီ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Brain",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke.",
+        "reason_mm": "လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke.",
+        "reason_mm": "လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Stomach",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stomach cancer.",
+        "reason_mm": "အစာအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Liver",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of liver cancer.",
+        "reason_mm": "အသည်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney cancer.",
+        "reason_mm": "ကျောက်ကပ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Bladder",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of bladder cancer.",
+        "reason_mm": "ဆီးအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Intestine",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of bowel cancer.",
+        "reason_mm": "အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of cervical cancer.",
+        "reason_mm": "သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "GATE-TOB-01": {
+    "period": "period",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": "ACT-TOB-01",
+    "title_en": "Smoking or tobacco",
+    "title_mm": "ဆေးလိပ် သို့မဟုတ် ဆေးရွက်ကြီး သုံးခြင်း",
+    "links": [
+      {
+        "organ": "Lungs",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of lung disease, lung cancer and TB.",
+        "reason_mm": "အဆုတ်ရောဂါ၊ အဆုတ်ကင်ဆာနှင့် တီဘီ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Brain",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke.",
+        "reason_mm": "လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke.",
+        "reason_mm": "လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Stomach",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of stomach cancer.",
+        "reason_mm": "အစာအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Liver",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of liver cancer.",
+        "reason_mm": "အသည်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney cancer.",
+        "reason_mm": "ကျောက်ကပ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Bladder",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of bladder cancer.",
+        "reason_mm": "ဆီးအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Intestine",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of bowel cancer.",
+        "reason_mm": "အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of cervical cancer.",
+        "reason_mm": "သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-TOB-02": {
+    "period": "period",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Vaping",
+    "title_mm": "အီလက်ထရွန်နစ် ဆေးလိပ်",
+    "links": [
+      {
+        "organ": "Lungs",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of lung disorders.",
+        "reason_mm": "အဆုတ်ပြဿနာများ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": "pregnant",
+        "reason_en": "Can raise the risk of harm to the baby during pregnancy.",
+        "reason_mm": "ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-TOB-03": {
+    "period": "period",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Other people's smoke",
+    "title_mm": "သူတစ်ပါး ဆေးလိပ်ငွေ့",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Lungs",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of lung disease and lung cancer.",
+        "reason_mm": "အဆုတ်ရောဂါနှင့် အဆုတ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": "pregnant",
+        "reason_en": "Can raise the risk of harm to the baby during pregnancy.",
+        "reason_mm": "ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-BETEL-01": {
+    "period": "day",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Betel quid",
+    "title_mm": "ကွမ်းယာ",
+    "links": [
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "weak",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of type 2 diabetes.",
+        "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "weak",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "weak",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart and blood-vessel disease.",
+        "reason_mm": "နှလုံးနှင့် သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-ALC-01": {
+    "period": "period",
+    "rule": "any",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Alcohol",
+    "title_mm": "အရက်",
+    "links": [
+      {
+        "organ": "Liver",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of liver disease and liver cancer.",
+        "reason_mm": "အသည်းရောဂါနှင့် အသည်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease.",
+        "reason_mm": "နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of high blood pressure.",
+        "reason_mm": "သွေးတိုး ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Brain",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stroke, depression and anxiety.",
+        "reason_mm": "လေဖြတ်ခြင်း၊ စိတ်ကျခြင်းနှင့် စိုးရိမ်စိတ် ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of swelling of the pancreas (pancreatitis).",
+        "reason_mm": "ပန်ကရိယ ရောင်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Stomach",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of bleeding and reflux.",
+        "reason_mm": "သွေးယိုခြင်းနှင့် လေချဉ်ပြန်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Intestine",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of bowel cancer.",
+        "reason_mm": "အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Lungs",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of TB and pneumonia.",
+        "reason_mm": "တီဘီနှင့် အဆုတ်ရောင်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": "pregnant",
+        "reason_en": "Can raise the risk of harm to the baby during pregnancy.",
+        "reason_mm": "ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-PAIN-01": {
+    "period": "period",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Ibuprofen-type painkillers",
+    "title_mm": "အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေး",
+    "links": [
+      {
+        "organ": "Stomach",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of stomach ulcers and bleeding.",
+        "reason_mm": "အစာအိမ်အနာနှင့် သွေးယိုခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney damage with long use or high doses.",
+        "reason_mm": "ကြာကြာ သို့မဟုတ် များများသုံးလျှင် ကျောက်ကပ်ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-PAIN-02": {
+    "period": "period",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Paracetamol above the limit",
+    "title_mm": "ပါရာစီတမော ကန့်သတ်ချက်ထက် ပိုခြင်း",
+    "links": [
+      {
+        "organ": "Liver",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of liver damage above the daily limit.",
+        "reason_mm": "တစ်နေ့ ကန့်သတ်ပမာဏထက် ပိုလျှင် အသည်းပျက်စီးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-HYG-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Washing hands with soap",
+    "title_mm": "ဆပ်ပြာဖြင့် လက်ဆေးခြင်း",
+    "links": [
+      {
+        "organ": "Intestine",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of diarrhoea infections.",
+        "reason_mm": "ဝမ်းပျက်ရောဂါကူးစက်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Lungs",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of colds and chest infections.",
+        "reason_mm": "အအေးမိခြင်းနှင့် အသက်ရှူလမ်းရောဂါကို လျှော့ချပေးနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-HYG-02": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Brushing teeth less than twice a day",
+    "title_mm": "တစ်နေ့ ၂ ကြိမ်ထက်နည်း သွားတိုက်ခြင်း",
+    "links": [
+      {
+        "organ": "Pancreas",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of diabetes, which gum disease affects.",
+        "reason_mm": "သွားဖုံးရောဂါက သက်ရောက်သော ဆီးချို ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of heart disease linked with gum disease.",
+        "reason_mm": "သွားဖုံးရောဂါနှင့် ဆက်စပ်သော နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Blood Vessels",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of blood-vessel disease linked with gum disease.",
+        "reason_mm": "သွားဖုံးရောဂါနှင့် ဆက်စပ်သော သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-HEAT-01": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "1 hour or more in the heat",
+    "title_mm": "အပူထဲ ၁ နာရီနှင့်အထက် နေခြင်း",
+    "links": [
+      {
+        "organ": "Heart",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of strain from the heat.",
+        "reason_mm": "အပူကြောင့် ဝန်ပိခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Kidney",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of kidney injury from heat.",
+        "reason_mm": "အပူကြောင့် ကျောက်ကပ်ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      }
+    ]
+  },
+  "ACT-HEAT-02": {
+    "period": "day",
+    "rule": "majority",
+    "max_age_days": null,
+    "only_while_inactive": null,
+    "title_en": "Protecting your skin from the sun",
+    "title_mm": "နေရောင်မှ အရေပြားကာကွယ်ခြင်း",
+    "links": [
+      {
+        "organ": "Skin",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can lower the risk of skin cancer.",
+        "reason_mm": "အရေပြားကင်ဆာနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      }
+    ]
+  }
+}
