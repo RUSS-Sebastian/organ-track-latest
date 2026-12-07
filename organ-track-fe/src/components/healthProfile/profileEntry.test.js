@@ -7,8 +7,6 @@ import {
   stepsDone,
   profileAgeNote,
   isRemovedName,
-  organCounts,
-  visibleOrgans,
 } from "./profileEntry.js";
 
 test("the pregnancy reminder opens the women's and men's health step", () => {
@@ -62,29 +60,4 @@ test("isRemovedName matches organ names from the profile", () => {
   assert.equal(isRemovedName(profile, "Kidney"), false);
   assert.equal(isRemovedName(null, "Gall Bladder"), false);
   assert.equal(isRemovedName({ removed_organs: null }, "Gall Bladder"), false);
-});
-
-const tiles = [
-  { key: "heart", statusKey: "good" },
-  { key: "liver", statusKey: "moderate" },
-  { key: "gallBladder", removed: true, statusKey: null },
-  { key: "kidney", statusKey: "attention" },
-  { key: "brain", statusKey: "good" },
-];
-
-test("organCounts leaves removed organs out of the status counts", () => {
-  assert.deepEqual(organCounts(tiles), { good: 2, moderate: 1, attention: 1, all: 5 });
-  assert.deepEqual(organCounts([]), { good: 0, moderate: 0, attention: 0, all: 0 });
-});
-
-test("visibleOrgans shows removed organs only under All", () => {
-  assert.equal(visibleOrgans(tiles, "all").length, 5);
-  assert.deepEqual(
-    visibleOrgans(tiles, "good").map((o) => o.key),
-    ["heart", "brain"],
-  );
-  assert.deepEqual(
-    visibleOrgans(tiles, "attention").map((o) => o.key),
-    ["kidney"],
-  );
 });

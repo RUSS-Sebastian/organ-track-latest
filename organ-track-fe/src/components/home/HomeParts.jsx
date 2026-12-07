@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Baby, ChevronRight, CircleCheckBig, ClipboardCheck, ClipboardPlus, RefreshCw, Scissors, X } from "lucide-react";
-import { formatNumber } from "../landing/content";
-import { statusStyles } from "../landing/styles";
-import { StatusPill } from "../landing/ui";
+import { ArrowRight, Baby, ChevronRight, CircleCheckBig, ClipboardCheck, ClipboardPlus, LayoutGrid, RefreshCw, Scissors, X } from "lucide-react";
+import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
 import { hText } from "./homeText";
 
@@ -50,103 +48,35 @@ export function CheckinCard({ lang, state }) {
   );
 }
 
-/** Counts per status, a proportional bar and a one-line takeaway. */
-export function SummaryCard({ lang, counts, updatedLabel, statusLabels }) {
-  const total = counts.good + counts.moderate + counts.attention;
-  const message =
-    counts.attention > 1
-      ? tr(hText.attentionMany, lang, { n: formatNumber(counts.attention, lang) })
-      : counts.attention === 1
-        ? tr(hText.attentionOne, lang)
-        : counts.moderate > 0
-          ? tr(hText.moderateOnly, lang)
-          : tr(hText.allGood, lang);
-
+/** One line about the whole body. Counts only: no scores and no grades. */
+export function SummaryCard({ lang, text }) {
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-line bg-white p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">{tr(hText.overviewTitle, lang)}</h2>
-        {updatedLabel && <p className="text-sm font-medium text-muted">{updatedLabel}</p>}
-      </div>
-
-      <dl className="mt-4 grid grid-cols-3 gap-2.5">
-        {["good", "moderate", "attention"].map((key) => (
-          <div key={key} className={`rounded-2xl px-3 py-3 ${statusStyles[key].soft}`}>
-            <dd className={`text-2xl font-extrabold text-ink ${lang === "mm" ? "leading-[1.5]" : ""}`}>{formatNumber(counts[key], lang)}</dd>
-            <dt className="mt-0.5 flex items-center gap-1.5 text-[0.8rem] font-semibold leading-tight text-body">
-              <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${statusStyles[key].dot}`} />
-              {statusLabels[key]}
-            </dt>
-          </div>
-        ))}
-      </dl>
-
-      {total > 0 && (
-        <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-          {["attention", "moderate", "good"].map((key) =>
-            counts[key] > 0 ? (
-              <div key={key} className={statusStyles[key].bar} style={{ width: `${(counts[key] / total) * 100}%` }} />
-            ) : null,
-          )}
-        </div>
-      )}
-
-      <p className="mt-4 leading-relaxed text-body">{message}</p>
+    <div className="flex h-full flex-col justify-center rounded-3xl border border-line bg-white p-6">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+        <LayoutGrid size={24} aria-hidden="true" />
+      </span>
+      <h2 className={`mt-4 text-lg font-bold text-ink ${lang === "mm" ? "leading-[1.7]" : "leading-snug"}`}>{tr(hText.overviewTitle, lang)}</h2>
+      <p className={`mt-2 text-body ${lang === "mm" ? "leading-[1.85]" : "leading-relaxed"}`}>{text}</p>
     </div>
   );
 }
 
-/** Segmented filter: All / Needs attention / Moderate / Good, with counts. */
-export function StatusFilter({ lang, value, onChange, counts, statusLabels }) {
-  const options = [
-    ["all", tr(hText.all, lang), counts.all ?? counts.good + counts.moderate + counts.attention],
-    ["attention", statusLabels.attention, counts.attention],
-    ["moderate", statusLabels.moderate, counts.moderate],
-    ["good", statusLabels.good, counts.good],
-  ];
-  return (
-    <div role="group" aria-label={tr(hText.filterLabel, lang)} className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-      {options.map(([key, label, count]) => {
-        const active = value === key;
-        return (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(key)}
-            className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 font-semibold transition-colors duration-200 ${
-              active ? "border-brand-700 bg-brand-700 text-white" : "border-line bg-white text-body hover:border-brand-300 hover:text-ink"
-            }`}
-          >
-            {key !== "all" && (
-              <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${statusStyles[key].dot} ${active ? "ring-2 ring-white/70" : ""}`} />
-            )}
-            {label}
-            <span className={`text-sm ${active ? "text-white/80" : "text-muted"}`}>{formatNumber(count, lang)}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** One organ: picture, name, score, status and a small bar. Opens the organ page. */
-export function OrganCard({ lang, organ, statusLabel }) {
+/** One organ: picture, name and how many habits are building up on it. Opens the organ page. */
+export function OrganCard({ lang, organ }) {
   if (organ.removed) return <RemovedOrganCard lang={lang} organ={organ} />;
-  const style = statusStyles[organ.statusKey];
   const Icon = organ.icon;
-  const hasScore = typeof organ.score === "number";
-  const scoreText = hasScore ? formatNumber(Math.round(organ.score), lang) : "–";
+  const text = tileText(organ, lang);
+  const watching = organ.enough && organ.watch > 0;
 
   return (
     <Link
       data-organ-card
       to={`/each-organ/${organ.id}`}
-      aria-label={tr(hText.organAria, lang, { name: organ.label, status: statusLabel, score: scoreText })}
+      aria-label={tr(hText.organAria, lang, { name: organ.label, status: text })}
       className="group flex h-full flex-col rounded-3xl border border-line bg-white p-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_20px_40px_-28px_rgba(15,45,34,0.5)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl ${style.soft}`}>
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-50">
           {organ.image ? (
             <img src={organ.image} alt="" width="52" height="52" loading="lazy" decoding="async" className="h-[52px] w-[52px] object-contain transition-transform duration-300 group-hover:scale-105" />
           ) : (
@@ -160,19 +90,10 @@ export function OrganCard({ lang, organ, statusLabel }) {
         {organ.label}
       </p>
 
-      <div className="mt-auto pt-3">
-        {/* Badge drops below the score on narrow cards instead of overflowing */}
-        <div className="flex flex-wrap items-end justify-between gap-x-2 gap-y-2">
-          <p className="leading-none">
-            <span className="text-[1.75rem] font-extrabold tabular-nums text-ink">{scoreText}</span>
-            {hasScore && <span className="ml-0.5 text-sm font-semibold text-muted">{tr(hText.outOf, lang)}</span>}
-          </p>
-          <StatusPill status={organ.statusKey}>{statusLabel}</StatusPill>
-        </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
-          <div className={`h-full rounded-full ${style.bar}`} style={{ width: `${hasScore ? Math.max(4, Math.min(100, organ.score)) : 0}%` }} />
-        </div>
-      </div>
+      <p className={`mt-auto flex items-start gap-2 pt-3 text-sm font-semibold text-body ${lang === "mm" ? "leading-[1.8]" : "leading-snug"}`}>
+        {watching && <span aria-hidden="true" className="mt-[0.4em] h-2.5 w-2.5 shrink-0 rounded-full bg-[#C98A00]" />}
+        <span className="min-w-0">{text}</span>
+      </p>
     </Link>
   );
 }
@@ -270,12 +191,7 @@ export function HomeSkeleton() {
         <div className="h-52 rounded-3xl bg-line/70" />
         <div className="h-52 rounded-3xl bg-white" />
       </div>
-      <div className="mt-8 flex gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-11 w-28 rounded-full bg-white" />
-        ))}
-      </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="h-52 rounded-3xl bg-white" />
         ))}

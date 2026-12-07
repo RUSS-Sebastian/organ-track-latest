@@ -42,18 +42,3 @@ export function isRemovedName(profile, name) {
   const list = profile?.removed_organs;
   return Array.isArray(list) && list.includes(name);
 }
-
-/**
- * Counts for Home's summary and filter. Removed organs ({removed: true}) are
- * left out of good / moderate / attention; `all` is every tile shown under All.
- */
-export function organCounts(tiles) {
-  const count = (key) => tiles.filter((o) => !o.removed && o.statusKey === key).length;
-  return { good: count("good"), moderate: count("moderate"), attention: count("attention"), all: tiles.length };
-}
-
-/** Tiles for a status filter. Removed organs have no status, so only "all" shows them. */
-export function visibleOrgans(tiles, filter) {
-  if (filter === "all") return tiles;
-  return tiles.filter((o) => !o.removed && o.statusKey === filter);
-}

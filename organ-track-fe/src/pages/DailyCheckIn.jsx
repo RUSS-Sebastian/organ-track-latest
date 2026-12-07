@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, Loader2, Send } from "lucide-react";
+import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, LayoutGrid, Loader2, Send } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
@@ -9,6 +9,8 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import CheckInResults from "../components/organ/CheckInResults";
+import { oText } from "../components/organ/organText";
 import { buildPayload, followUpPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
@@ -49,17 +51,6 @@ function clearDraft(key) {
   }
 }
 
-// The progress card on Home follows this report. Storage can be blocked, and a failure here
-// must never look like a failed save (the answers and warnings are already sent).
-function rememberReport(id) {
-  try {
-    if (id) localStorage.setItem("pendingReportId", id);
-    window.dispatchEvent(new Event("pendingReportChanged"));
-  } catch {
-    // ignore
-  }
-}
-
 const handled = (card, entry) => isAnswered(card, entry) || Boolean(entry?.skipped);
 
 /**
@@ -81,6 +72,8 @@ export default function DailyCheckIn() {
   const [warnings, setWarnings] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [recheck, setRecheck] = useState(false);
+  // Today's report: its note, and what today's answers touched (unknown after a reload).
+  const [result, setResult] = useState(null);
   const sending = useRef(false);
 
   // Fixed when the page opens: a check-in started at 23:55 stays that day even if sent after midnight.
@@ -96,8 +89,7 @@ export default function DailyCheckIn() {
         const data = res.data;
         setPlan(data);
         clearStaleDrafts(key);
-        // Reloading after today's check-in: the progress card on Home follows its report.
-        if (data.already_submitted && data.report_status !== "completed") rememberReport(data.health_report_id);
+        if (data.already_submitted) setResult({ reportId: data.health_report_id });
         setEntries(loadDraft(key));
         setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : "step1");
       })
@@ -108,6 +100,11 @@ export default function DailyCheckIn() {
       cancelled = true;
     };
   }, [today, key, reloadKey]);
+
+  // The result opens at the top: a warning must be the first thing seen.
+  useEffect(() => {
+    if (phase === "done") window.scrollTo(0, 0);
+  }, [phase]);
 
   const change = useCallback(
     (card, entry) =>
@@ -182,14 +179,13 @@ export default function DailyCheckIn() {
     try {
       // `today` is the date this check-in was opened, so a late send still files under that day.
       const response = await axios.post("/submit-daily", { ...payload, today });
-      rememberReport(response.data.health_report_id);
+      setResult({ reportId: response.data.health_report_id, effects: response.data.today_effects ?? [] });
       clearDraft(key);
       setWarnings(response.data.warnings ?? []);
       setPhase("done");
     } catch (err) {
       if (err.response?.status === 409) {
-        const { health_report_id, status } = err.response.data ?? {};
-        if (health_report_id && status !== "completed") rememberReport(health_report_id);
+        setResult({ reportId: err.response.data?.health_report_id });
         clearDraft(key);
         setPhase("already");
       } else if (err.response?.status === 422) {
@@ -276,6 +272,11 @@ export default function DailyCheckIn() {
               </div>
             </StatusCard>
             {pregnant && <PregnancyNotice lang={lang} />}
+            {result?.reportId && (
+              <div className="mt-5">
+                <CheckInResults reportId={result.reportId} lang={lang} maskOn={maskOn} />
+              </div>
+            )}
           </>
         )}
 
@@ -377,8 +378,16 @@ export default function DailyCheckIn() {
               </p>
             )}
             {pregnant && <PregnancyNotice lang={lang} />}
+            {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
-              {goHome}
+              {recheck ? (
+                goHome
+              ) : (
+                <button type="button" onClick={() => navigate("/")} className={btnPrimary}>
+                  <LayoutGrid size={20} aria-hidden="true" />
+                  {oText.seeOrgans[lang]}
+                </button>
+              )}
             </StatusCard>
           </div>
         )}

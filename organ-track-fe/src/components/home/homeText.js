@@ -1,7 +1,4 @@
-// Text for the Home page. Codes: en / mm. Status words match the rest of the app.
-
-// API status text -> style key used by the shared status colours.
-export const STATUS_KEY = { Good: "good", Moderate: "moderate", "Needs Attention": "attention" };
+// Text for the Home page. Codes: en / mm.
 
 export const hText = {
   googleLinked: {
@@ -21,8 +18,8 @@ export const hText = {
   },
   checkinTitle: { en: "Today's check-in", mm: "ယနေ့ စစ်ဆေးမှု" },
   checkinTodo: {
-    en: "Answer today's questions to update your organ scores.",
-    mm: "သင့်ကိုယ်အင်္ဂါ ရမှတ်များ အပ်ဒိတ်ဖြစ်ရန် ယနေ့ မေးခွန်းများကို ဖြေဆိုပါ။",
+    en: "Answer today's questions to keep your habit picture up to date.",
+    mm: "သင့်အလေ့အထ မှတ်တမ်း အပ်ဒိတ်ဖြစ်ရန် ယနေ့ မေးခွန်းများကို ဖြေဆိုပါ။",
   },
   checkinDone: {
     en: "Done for today. Your next check-in opens at midnight.",
@@ -31,41 +28,9 @@ export const hText = {
   checkinDoneBadge: { en: "Done", mm: "ပြီးပါပြီ" },
   start: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
   openCheckin: { en: "Open check-in", mm: "စစ်ဆေးမှုသို့" },
-  overviewTitle: { en: "Your organ health", mm: "သင့်ကိုယ်တွင်းအင်္ဂါများ၏ ကျန်းမာရေးအခြေအနေ" },
-  updated: { en: "Last updated {date}", mm: "နောက်ဆုံး အပ်ဒိတ် {date}" },
-  updatedToday: { en: "Updated today", mm: "ယနေ့ အပ်ဒိတ်လုပ်ထားသည်" },
-  attentionOne: {
-    en: "1 organ needs attention. Tap it to see what affects it and what you can do.",
-    mm: "ကိုယ်အင်္ဂါ ၁ ခု သတိထားရန် လိုအပ်ပါသည်။ သက်ရောက်စေသည့် အရာများနှင့် လုပ်ဆောင်နိုင်သည်များကို ကြည့်ရန် နှိပ်ပါ။",
-  },
-  attentionMany: {
-    en: "{n} organs need attention. Tap one to see what affects it and what you can do.",
-    mm: "ကိုယ်အင်္ဂါ {n} ခု သတိထားရန် လိုအပ်ပါသည်။ သက်ရောက်စေသည့် အရာများနှင့် လုပ်ဆောင်နိုင်သည်များကို ကြည့်ရန် နှိပ်ပါ။",
-  },
-  moderateOnly: {
-    en: "Some organs are moderate. Small changes to your habits can help.",
-    mm: "ကိုယ်အင်္ဂါအချို့ ပုံမှန်အဆင့်တွင် ရှိပါသည်။ အလေ့အထ အနည်းငယ် ပြောင်းလဲခြင်းက အထောက်အကူ ဖြစ်စေနိုင်ပါသည်။",
-  },
-  allGood: {
-    en: "All your organs are in good shape. Keep up your habits!",
-    mm: "သင့်ကိုယ်အင်္ဂါအားလုံး ကောင်းမွန်ပါသည်။ ကောင်းသော အလေ့အထများကို ဆက်ထိန်းထားပါ!",
-  },
+  overviewTitle: { en: "Your habits and your organs", mm: "သင့်အလေ့အထနှင့် ကိုယ်တွင်းအင်္ဂါများ" },
   allOrgans: { en: "All organs", mm: "ကိုယ်အင်္ဂါအားလုံး" },
-  filterLabel: { en: "Show organs", mm: "ကိုယ်အင်္ဂါများကို စစ်ထုတ်ရန်" },
-  all: { en: "All", mm: "အားလုံး" },
-  filterEmpty: { en: "No organs in this group.", mm: "ဤအုပ်စုတွင် ကိုယ်အင်္ဂါ မရှိပါ။" },
-  outOf: { en: "/100", mm: "/၁၀၀" },
-  organAria: { en: "{name}: {status}, score {score}. Open details.", mm: "{name}: {status}၊ ရမှတ် {score}။ အသေးစိတ် ကြည့်ရန်။" },
-  emptyTitle: { en: "Your organ health will appear here", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေး ဤနေရာတွင် ပေါ်လာပါမည်" },
-  emptyText: {
-    en: "Complete your first daily check-in to see results for your organs.",
-    mm: "သင့်ကိုယ်အင်္ဂါများ၏ ရလဒ်များကို ကြည့်ရန် ပထမဆုံး နေ့စဉ် စစ်ဆေးမှုကို ပြုလုပ်ပါ။",
-  },
-  preparingTitle: { en: "Your first report is being prepared", mm: "သင့်ပထမဆုံး အစီရင်ခံစာကို ပြင်ဆင်နေပါသည်" },
-  preparingText: {
-    en: "You can follow its progress in the small card on your screen. Your results will appear here when it is ready.",
-    mm: "ဖန်သားပြင်ပေါ်ရှိ ကတ်ငယ်တွင် တိုးတက်မှုကို ကြည့်နိုင်ပါသည်။ အဆင်သင့်ဖြစ်သည့်အခါ ရလဒ်များ ဤနေရာတွင် ပေါ်လာပါမည်။",
-  },
+  organAria: { en: "{name}: {status}. Open details.", mm: "{name}: {status}။ အသေးစိတ် ကြည့်ရန်။" },
   errorTitle: { en: "We couldn't load your organ health.", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်၍ မရပါ။" },
   errorText: {
     en: "Please check your internet connection and try again.",
@@ -73,8 +38,8 @@ export const hText = {
   },
   retry: { en: "Try again", mm: "ထပ်မံ ကြိုးစားရန်" },
   disclaimer: {
-    en: "Scores are a wellness guide from your answers, not a medical diagnosis.",
-    mm: "ရမှတ်များသည် သင့်အဖြေများမှ ကျန်းမာရေး လမ်းညွှန်ချက်သာ ဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ ရောဂါအတည်ပြုချက် မဟုတ်ပါ။",
+    en: "This shows your habits from the last 30 days, not a medical test or diagnosis.",
+    mm: "ဤသည်မှာ ပြီးခဲ့သော ရက် ၃၀ အတွင်း သင့်အလေ့အထများကို ပြခြင်းဖြစ်ပြီး ဆေးစစ်ချက် သို့မဟုတ် ရောဂါအတည်ပြုချက် မဟုတ်ပါ။",
   },
   loading: { en: "Loading your organ health…", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်နေသည်…" },
 

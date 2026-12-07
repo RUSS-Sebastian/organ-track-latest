@@ -52,8 +52,8 @@ export const ciText = {
   nothingToSend: { en: "Please answer at least one question.", mm: "မေးခွန်းတစ်ခုခု ဖြေပါ။" },
   doneTitle: { en: "Thank you", mm: "ကျေးဇူးတင်ပါသည်" },
   doneText: {
-    en: "Your answers are saved and your report is being prepared. This is not a medical diagnosis.",
-    mm: "သင့်အဖြေများ သိမ်းပြီးပါပြီ၊ အစီရင်ခံစာ ပြင်ဆင်နေပါသည်။ ဤအရာသည် ရောဂါရှာဖွေခြင်း မဟုတ်ပါ။",
+    en: "Your answers are saved. This is not a medical diagnosis.",
+    mm: "သင့်အဖြေများ သိမ်းပြီးပါပြီ။ ဤအရာသည် ရောဂါရှာဖွေခြင်း မဟုတ်ပါ။",
   },
   alreadyTitle: { en: "Already done today", mm: "ယနေ့ ပြီးပြီ" },
   alreadyText: {

@@ -67,3 +67,18 @@ export function fallbackNote(lang) {
     ? "စစ်ဆေးမှု ပြုလုပ်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်။ သင့်အလေ့အထ မှတ်တမ်းကို အောက်တွင် ကြည့်နိုင်ပါသည်။"
     : "Thanks for checking in. Your habit counts are below.";
 }
+
+/** The shared-phone mask hides private habits (alcohol, tobacco, betel) until tapped. */
+export function isHidden(item, maskOn) {
+  return Boolean(maskOn && item.sensitive);
+}
+
+export function habitTitle(item, hidden, lang) {
+  if (hidden && item.sensitive) return lang === "mm" ? "ကိုယ်ရေးကိုယ်တာ အလေ့အထ" : "A private habit";
+  return lang === "mm" ? item.title_mm : item.title_en;
+}
+
+/** Titles for a plain list; masked private habits collapse into one line. */
+export function habitTitles(items, maskOn, lang) {
+  return [...new Set(items.map((item) => habitTitle(item, maskOn, lang)))];
+}

@@ -2,28 +2,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { EyeOff, Hourglass, Info, LayoutGrid, RotateCcw, WifiOff, X } from "lucide-react";
+import { EyeOff, Info, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { organs as ORGAN_LIST } from "../data/organ";
-import { content } from "../components/landing/content";
 import { FormAlert } from "../components/auth/FormControls";
 import { btnPrimary } from "../components/landing/styles";
-import { organKey, organVisual } from "../components/questions/organVisuals";
+import { organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
-import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, StatusFilter, SummaryCard } from "../components/home/HomeParts";
-import { formatLongDate, formatShortDate, greetingKey, hText, STATUS_KEY } from "../components/home/homeText";
+import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, SummaryCard } from "../components/home/HomeParts";
+import { formatLongDate, greetingKey, hText } from "../components/home/homeText";
+import { overviewText } from "../components/organ/buildUpLogic";
 import AgeNote from "../components/healthProfile/AgeNote";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
-import {
-  organCounts,
-  PREGNANCY_STEP,
-  profileAgeNote,
-  reminderToShow,
-  visibleOrgans,
-} from "../components/healthProfile/profileEntry";
+import { PREGNANCY_STEP, profileAgeNote, reminderToShow } from "../components/healthProfile/profileEntry";
 
 gsap.registerPlugin(useGSAP);
 
@@ -32,14 +26,6 @@ const ALL_ORGANS = [...ORGAN_LIST.common, ...ORGAN_LIST.male, ...ORGAN_LIST.fema
 
 function localDateString(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
-
-/** Result for one organ. The gender organ may come as prostate/uterus or maleOrgan/femaleOrgan. */
-function resultFor(health, key) {
-  if (health[key]) return health[key];
-  if (key === "prostate") return health.maleOrgan ?? null;
-  if (key === "uterus") return health.femaleOrgan ?? null;
-  return null;
 }
 
 export default function Home() {
@@ -60,24 +46,23 @@ export default function Home() {
   // "loading" | "ready" | "error"
   const [status, setStatus] = useState("loading");
   const [maskOn, setMaskOn] = usePrivacyMask();
-  const [organData, setOrganData] = useState(null);
+  const [organData, setOrganData] = useState([]);
   const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
-  const [filter, setFilter] = useState("all");
   const [reloadKey, setReloadKey] = useState(0);
   // Health profile: reminder and under-18 note. A failed request means "no profile".
   const [profile] = useHealthProfile();
   const [reminderHidden, setReminderHidden] = useState(false);
 
-  // Organ results and today's check-in status. Refreshes when a daily
+  // The habit counts per organ and today's check-in status. Refreshes when a
   // report finishes (ReportBubble fires "reportCompleted").
   useEffect(() => {
     let cancelled = false;
     const load = () => {
       axios
-        .get("/latest-organ-status")
+        .get("/organs/build-up", { params: { today: localDateString() } })
         .then((res) => {
           if (cancelled) return;
-          setOrganData(res.data);
+          setOrganData(res.data.organs ?? []);
           setStatus("ready");
         })
         .catch(() => {
@@ -105,38 +90,26 @@ export default function Home() {
     setReloadKey((k) => k + 1);
   };
 
-  const statusLabels = content[isMm ? "mm" : "en"].status;
-
-  // Organs that have a result, in body order. An organ the user says was
-  // removed keeps its place as a "Removed (operation)" tile (no score, no status).
-  const organList = useMemo(() => {
-    const health = organData?.organHealth ?? {};
-    const removed = Array.isArray(organData?.removedOrgans) ? organData.removedOrgans : [];
-    return ALL_ORGANS.map((o) => {
-      const key = organKey(o.name);
-      const visual = organVisual(o.name, lang);
-      const base = { id: o.id, key, label: visual.label, image: visual.image, icon: visual.icon };
-      if (removed.includes(key)) return { ...base, removed: true, score: null, statusKey: null };
-      const result = resultFor(health, key);
-      if (!result?.status) return null;
-      return {
-        ...base,
-        score: typeof result.score === "number" ? result.score : null,
-        statusKey: STATUS_KEY[result.status] ?? "moderate",
-      };
-    }).filter(Boolean);
-  }, [organData, lang]);
-
-  const counts = useMemo(() => organCounts(organList), [organList]);
-
-  const visible = visibleOrgans(organList, filter);
-
-  const reportDate = organData?.reportDate;
-  const updatedLabel = reportDate
-    ? reportDate === localDateString()
-      ? tr(hText.updatedToday, lang)
-      : tr(hText.updated, lang, { date: formatShortDate(reportDate, lang) })
-    : "";
+  // Every organ of the user, in body order. One without enough answers says so.
+  const organList = useMemo(
+    () =>
+      ALL_ORGANS.map((o) => {
+        const row = organData.find((r) => r.organ_id === o.id);
+        if (!row) return null;
+        const visual = organVisual(o.name, lang);
+        return {
+          id: o.id,
+          label: visual.label,
+          image: visual.image,
+          icon: visual.icon,
+          removed: row.removed,
+          enough: row.enough,
+          watch: row.watch,
+          helping: row.helping,
+        };
+      }).filter(Boolean),
+    [organData, lang],
+  );
 
   // Cards fade up once when results arrive (skipped for reduced motion).
   useGSAP(
@@ -158,8 +131,6 @@ export default function Home() {
   );
 
   const greeting = tr(hText.greeting[greetingKey(new Date().getHours())], lang);
-  // Removed tiles alone are not results: the empty state stays until a score exists.
-  const hasResults = organList.some((o) => !o.removed);
 
   const reminder = reminderHidden ? null : reminderToShow(profile.data, user?.gender);
   const reminderTo = reminder === "pregnancy" ? `/health-profile?step=${PREGNANCY_STEP}` : "/health-profile";
@@ -260,57 +231,30 @@ export default function Home() {
             )}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <CheckinCard lang={lang} state={checkin} />
-              {hasResults ? (
-                <SummaryCard lang={lang} counts={counts} updatedLabel={updatedLabel} statusLabels={statusLabels} />
-              ) : (
-                <div className="flex flex-col justify-center rounded-3xl border border-dashed border-brand-300 bg-white p-6">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-                    {checkin === "done" ? <Hourglass size={24} aria-hidden="true" /> : <LayoutGrid size={24} aria-hidden="true" />}
-                  </span>
-                  <h2 className="mt-4 text-lg font-bold text-ink">
-                    {checkin === "done" ? tr(hText.preparingTitle, lang) : tr(hText.emptyTitle, lang)}
-                  </h2>
-                  <p className="mt-2 leading-relaxed text-body">
-                    {checkin === "done" ? tr(hText.preparingText, lang) : tr(hText.emptyText, lang)}
-                  </p>
-                </div>
-              )}
+              <SummaryCard lang={lang} text={overviewText(organList, lang)} />
             </div>
 
-            {hasResults && (
-              <section aria-labelledby="organs-title" className="mt-10">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 id="organs-title" className={`font-bold text-ink ${isMm ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
-                    {tr(hText.allOrgans, lang)}
-                  </h2>
-                </div>
-                <div className="mt-4">
-                  <StatusFilter lang={lang} value={filter} onChange={setFilter} counts={counts} statusLabels={statusLabels} />
-                </div>
+            <section aria-labelledby="organs-title" className="mt-10">
+              <h2 id="organs-title" className={`font-bold text-ink ${isMm ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
+                {tr(hText.allOrgans, lang)}
+              </h2>
 
-                <div ref={gridRef}>
-                  {visible.length > 0 ? (
-                    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                      {visible.map((organ) => (
-                        <li key={organ.key}>
-                          <OrganCard lang={lang} organ={organ} statusLabel={statusLabels[organ.statusKey]} />
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-6 rounded-2xl border border-line bg-white p-6 text-center text-body">
-                      {tr(hText.filterEmpty, lang)}
-                    </p>
-                  )}
-                </div>
+              <div ref={gridRef}>
+                <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                  {organList.map((organ) => (
+                    <li key={organ.id}>
+                      <OrganCard lang={lang} organ={organ} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                <AgeNote lang={lang} note={ageNote} className="mt-6" />
-                <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
-                  <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  {tr(hText.disclaimer, lang)}
-                </p>
-              </section>
-            )}
+              <AgeNote lang={lang} note={ageNote} className="mt-6" />
+              <p className="mt-6 flex items-start gap-2 text-sm leading-relaxed text-muted">
+                <Info size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                {tr(hText.disclaimer, lang)}
+              </p>
+            </section>
           </>
         )}
       </div>

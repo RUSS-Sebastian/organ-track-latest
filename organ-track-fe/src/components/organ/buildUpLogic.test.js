@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackNote, lineCountText, overviewText, tileText } from "./buildUpLogic.js";
+import { fallbackNote, habitTitle, habitTitles, isHidden, lineCountText, overviewText, tileText } from "./buildUpLogic.js";
 
 const tile = (over) => ({ removed: false, enough: true, watch: 0, helping: 0, ...over });
 
@@ -52,4 +52,24 @@ test("overviewText counts organs, never calls them healthy", () => {
 test("fallbackNote is fixed text in both languages", () => {
   assert.equal(fallbackNote("en"), "Thanks for checking in. Your habit counts are below.");
   assert.ok(fallbackNote("mm").length > 10);
+});
+
+test("a private habit gets a neutral title only while the mask is on", () => {
+  const item = { sensitive: true, title_en: "Alcohol", title_mm: "အရက်" };
+  assert.equal(habitTitle(item, false, "en"), "Alcohol");
+  assert.equal(habitTitle(item, true, "en"), "A private habit");
+  assert.equal(habitTitle(item, true, "mm"), "ကိုယ်ရေးကိုယ်တာ အလေ့အထ");
+  assert.equal(habitTitle({ ...item, sensitive: false }, true, "mm"), "အရက်");
+  assert.equal(isHidden(item, true), true);
+  assert.equal(isHidden(item, false), false);
+});
+
+test("masked private habits are listed once", () => {
+  const items = [
+    { sensitive: true, title_en: "Vaping" },
+    { sensitive: false, title_en: "Instant noodles" },
+    { sensitive: true, title_en: "Betel quid" },
+  ];
+  assert.deepEqual(habitTitles(items, true, "en"), ["A private habit", "Instant noodles"]);
+  assert.deepEqual(habitTitles(items, false, "en"), ["Vaping", "Instant noodles", "Betel quid"]);
 });
