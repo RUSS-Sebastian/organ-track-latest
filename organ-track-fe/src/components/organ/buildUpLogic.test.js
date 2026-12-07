@@ -1,0 +1,55 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fallbackNote, lineCountText, overviewText, tileText } from "./buildUpLogic.js";
+
+const tile = (over) => ({ removed: false, enough: true, watch: 0, helping: 0, ...over });
+
+test("tileText says removed before anything else", () => {
+  assert.equal(tileText(tile({ removed: true, watch: 2 }), "en"), "Removed (operation)");
+});
+
+test("tileText never reads as clear without enough answers", () => {
+  assert.equal(tileText(tile({ enough: false }), "en"), "Not enough answers yet");
+  assert.equal(tileText(tile({ enough: false }), "mm"), "အဖြေ မလုံလောက်သေးပါ");
+});
+
+test("tileText counts habits to watch and helping", () => {
+  assert.equal(tileText(tile({}), "en"), "No habits to watch right now");
+  assert.equal(tileText(tile({ helping: 1 }), "en"), "No habits to watch right now · 1 helping");
+  assert.equal(tileText(tile({ watch: 1 }), "en"), "1 habit to watch");
+  assert.equal(tileText(tile({ watch: 2, helping: 3 }), "en"), "2 habits to watch · 3 helping");
+  assert.equal(tileText(tile({ watch: 2, helping: 1 }), "mm"), "သတိထားရန် အလေ့အထ ၂ ခု · အကျိုးပြု ၁ ခု");
+});
+
+test("lineCountText counts the answered days of a daily habit", () => {
+  const line = { period: "day", days: 14, answered: 20 };
+  assert.equal(lineCountText(line, "en"), "14 of the 20 days you answered");
+  assert.equal(lineCountText(line, "mm"), "သင်ဖြေထားသော ၂၀ ရက်အနက် ၁၄ ရက်");
+  assert.equal(lineCountText({ period: "day", days: 1, answered: 1 }, "en"), "1 of the 1 day you answered");
+});
+
+test("lineCountText shows the latest answer of a longer-period habit", () => {
+  const line = { period: "period", answer_en: "4 of the last 7 days", answer_mm: "ပြီးခဲ့တဲ့ ၇ ရက်အတွင်း 4 ရက်", answered_on: "2026-12-02" };
+  assert.equal(lineCountText(line, "en"), "4 of the last 7 days (answered 2 Dec)");
+  assert.equal(lineCountText(line, "mm"), "ပြီးခဲ့တဲ့ ၇ ရက်အတွင်း ၄ ရက် (ဒီဇင်ဘာ ၂ ဖြေထားသည်)");
+  assert.equal(
+    lineCountText({ period: "period", answer_en: "From your health profile", answer_mm: "x", answered_on: null }, "en"),
+    "From your health profile",
+  );
+});
+
+test("overviewText counts organs, never calls them healthy", () => {
+  const organs = [tile({ watch: 2 }), tile({ watch: 1 }), tile({ removed: true, watch: 0 }), tile({ enough: false })];
+  assert.equal(overviewText(organs, "en"), "2 organs have habits to watch. Tap one to see them.");
+  assert.equal(overviewText([tile({ watch: 1 })], "en"), "1 organ has habits to watch. Tap it to see them.");
+  assert.equal(overviewText([tile({})], "en"), "No habits to watch right now. This is not a health check of your organs.");
+  assert.equal(overviewText([tile({ enough: false })], "en"), "Not enough answers yet. Do your daily check-in to build the picture.");
+  for (const lang of ["en", "mm"]) {
+    assert.doesNotMatch(overviewText([tile({})], lang), /healthy|good shape|%/i);
+  }
+});
+
+test("fallbackNote is fixed text in both languages", () => {
+  assert.equal(fallbackNote("en"), "Thanks for checking in. Your habit counts are below.");
+  assert.ok(fallbackNote("mm").length > 10);
+});

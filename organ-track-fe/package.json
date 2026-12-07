@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/components/checkin/"
+    "test": "node --test src/components/checkin/ src/components/organ/"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.2.0",
