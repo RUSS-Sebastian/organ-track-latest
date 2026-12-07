@@ -270,6 +270,7 @@ Indexes: one per FK column. There is no uniqueness, so the same question can be 
 | `report_date` | date | no | | User-local date of submission |
 | `status` | varchar(255) | no | `'pending'` | `pending` → `processing` → `completed` / `failed` (added by migration `2026_07_11_060748`) |
 | `job_params` | JSON | yes | | `{formattedQA, prevScores, genderOrgan}` for retries (rows saved before 2026-11-20 also contain an unused `organMap`) (added by migration `2026_07_11_080258`). Not cast; written with `json_encode` |
+| `note` | JSON | yes | | `{en, mm}`: the short AI note of the daily check-in, null when none (added by migration `2026_12_09_000001`, 2026-12-07). `job_params` also holds `warning`, the most urgent warning level shown, since then |
 | `created_at` / `updated_at` | timestamp | no | `current_timestamp()` | |
 
 **Unique** `unique_user_report (user_id, report_date)`: one daily report per user per day.
@@ -420,6 +421,7 @@ Created by `2026_12_08_000001_create_user_open_signs_table` (skipped if the tabl
 | `2026_11_24_000000_create_health_profiles_table` | not yet run on the dev DB (owner step) | `health_profiles` table and `health_reports.profile_snapshot` |
 | `2026_11_26_000000_add_email_verified_at_to_users_table` | not yet run on the dev DB (owner step) | `users.email_verified_at` + backfills existing rows with `now()` |
 | `2026_11_30_000000_create_password_reset_tokens_table` | not yet run on the dev DB (owner step) | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
+| `2026_12_09_000001_add_note_to_health_reports` | not yet run on the dev DB (owner step) | `health_reports.note` |
 
 **Conventions observed**
 

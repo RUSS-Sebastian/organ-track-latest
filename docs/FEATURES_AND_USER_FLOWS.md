@@ -25,7 +25,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 5. [Language preference](#5-language-preference--implemented)
 6. [Daily habit check-in](#6-daily-habit-check-in--implemented-with-known-gaps)
 7. [Home organ dashboard](#7-home-organ-dashboard--implemented)
-8. [Organ detail and score charts](#8-organ-detail-and-score-charts--implemented)
+8. [Organ detail](#8-organ-detail--implemented)
 9. [Report Store (removed, future work)](#9-report-store-date-range-health-analysis--removed-2026-12-05)
 10. [Symptom tracking](#10-symptom-tracking--implemented)
 11. [Symptom history (tracks)](#11-symptom-history-tracks--implemented)
@@ -200,9 +200,10 @@ The page also offers **Continue with Google** (§15). Since 2026-11-22 each logi
 > 4. **Result:** the submit response lists the warning levels of the ticked signs; the page shows them in a banner above the report, most urgent first. "Not sure" or an empty list never shows an all-clear.
 > 5. **Privacy mask** (Home and check-in): hides sensitive question wording behind a neutral heading on this device. Warnings are never hidden. It is not security.
 > **Open signs and fever watch (Phase 2, first slice).** A serious warning sign (level `emergency_now` or `urgent_today`) ticked on the weekly list opens a row in `user_open_signs` and is asked about every day after: "Still there / It went away / I saw a doctor". Only "I saw a doctor" closes it; "Still there" shows its warning again; "It went away" keeps it open with "Even if it went away, please see a doctor". Ticking "a fever" opens a fever watch instead: the fever questions (`SIGN-FEVER-01A`, `SIGN-FEVER-01B`) come first in the check-in every day, outside the 12-card cap, until 3 days after the user says it has gone. Follow-ups come from `GET /api/check-in/today` (`follow_ups`) and are answered in `POST /api/submit-daily` (`follow_ups`). Design: `docs/superpowers/specs/2026-12-06-open-signs-fever-watch-design.md`.
+> **Results: habit build-up (2026-12-07).** The check-in no longer produces organ scores. After sending, the page shows, in this order: the warnings, the pregnancy notice, a short AI **note** (polled from `GET /report-status/{id}` for up to 60 s, then a fixed text), and "Today your answers touched" (rule-based, from `today_effects`). The "already done today" screen shows the note again. The floating progress card is no longer started by the daily check-in (symptom reports still use it). The job description further down (scores, ±2 limit, 15 organs) is the **old** behaviour: `GenerateDailyHealthReportJob` now builds `DailyNotePrompt`, saves `health_reports.note` and writes no organ rows; a note that advises water is dropped; after three failures the report is `completed` without a note. Design: `docs/superpowers/specs/2026-12-07-habit-build-up-results-design.md`.
 > Still not built (design §10): the other 22 follow-up drills, mood screens, blood pressure and sugar readings, the clinic card, night-shift clock, same-day edit.
 
-**Purpose:** collect the day's habits and generate scores for 15 organs. **Roles:** registered user.
+**Purpose:** collect the day's habits and show which ones are building up on each organ. **Roles:** registered user.
 
 ### Components
 
@@ -315,48 +316,25 @@ Steps (since 2026-11-20):
 
 ## 7. Home organ dashboard ✅ Implemented
 
-**Route:** `/` (`pages/Home.jsx`). **API:** `GET /api/latest-organ-status`.
+**Route:** `/` (`pages/Home.jsx` + `components/home/`). **API:** `GET /api/organs/build-up`, `GET /api/daily-check`.
 
-**Flow**
+Home shows a greeting, the privacy-mask button, the health-profile reminder, a **Today's check-in** card, a one-line summary ("N organs have habits to watch") and a tile for **every** organ of the user. A tile says "N habits to watch · N helping", "No habits to watch right now", "Not enough answers yet" or "Removed (operation)". There are no scores, grades, status colours or status filter; a small amber dot marks a tile with habits to watch. Words come from `components/organ/buildUpLogic.js`.
 
-1. Fetch the user's newest `HealthReport` (by `report_date`) **that already has organ rows** (since 2026-11-21; before, it took the newest report of any status, so Home went empty while today's report was being prepared).
-2. For each `health_report_organs` row, convert the AI organ name to camelCase (`"Gall Bladder"` → `gallBladder`) and derive the status: **≥ 75 Good, ≥ 60 Moderate, else Needs Attention**.
-3. Home (redesigned 2026-11-21, `pages/Home.jsx` + `components/home/`) shows a greeting with today's date, a **Today's check-in** card (from `GET /daily-check`: Start, or Done for today), a summary card (counts, proportional bar, "Last updated" from `reportDate`, one-line takeaway), a status filter (All / Needs Attention / Moderate / Good) and one card per organ with picture, localized name, score /100, status and bar. Organs follow `data/organ.js` order and ids; `prostate`/`maleOrgan` and `uterus`/`femaleOrgan` both map to the gender organ (the old page showed a broken image for it). Clicking a card navigates to `/each-organ/:organId`. Loading shows skeletons; errors show Try again; with no results it shows an empty state (or "Your first report is being prepared" when today's check-in is done).
-4. The page fetches both endpoints on mount, and again when the `reportCompleted` window event fires (dispatched by `ReportBubble` when the user taps View on a ready report).
-
-**Edge cases**
-
-- With no report, every organ is `null` and the grid is empty.
-- A newer report that is still `pending`/`processing` has no organ rows yet; the endpoint skips it and returns the previous results.
-- The response template has `maleOrgan`/`femaleOrgan` keys, but real data arrives under `prostate`/`uterus`. The template keys stay `null` and are filtered out.
+**Counting rules** (`HabitBuildUpService`, links in `check_in_links.json`): the last 30 days; a daily habit is "to watch" when it was true on more than half of at least 3 answered days (alcohol, tobacco and betel: any day); "Not sure" answers never count either way; weak-evidence links are listed apart and not counted.
 
 ---
 
-## 8. Organ detail and score charts ✅ Implemented
+## 8. Organ detail ✅ Implemented
 
-**Route:** `/each-organ/:organId` (`pages/EachOrgan.jsx` + `components/organ/`: `ScoreChart.jsx`, `OrganParts.jsx`, `organText.js`; redesigned 2026-11-21).
+**Route:** `/each-organ/:organId` (`pages/EachOrgan.jsx` + `components/organ/`: `HabitLines.jsx`, `OrganParts.jsx`, `organText.js`). **API:** `GET /api/organs/{id}/build-up`.
 
-| Data | API | Backend |
-|---|---|---|
-| Report for a date | `GET /api/organ-report-specific/{organId}?date=YYYY-MM-DD` | `OrganReportController::showspecific` |
-| Chart series | `GET /api/organ-chart/{organId}?range=week\|month\|year` | `OrganChartController::getOrganChart` |
+- With enough answers: **Habits to watch** (title, how often, why, how strong the evidence is), **Helping**, **Weak evidence**, and the habits with **not enough answers**.
+- Without enough answers: "Not enough answers yet" with a link to the check-in. It never shows an all-clear.
+- A removed organ shows the message and a link to the health profile.
+- With the privacy mask on, alcohol, tobacco and betel lines read "A private habit" until tapped; in the not-enough list they collapse into one line.
+- Footer: this shows habits, not a medical test of the organ.
 
-**Behavior**
-
-- The page shows a score ring, a summary, positive and negative habits, identified conditions and recommendations for the selected date.
-- If no report exists for that date, or the organ is missing from it, the API returns a **fallback** (`is_fallback: true`): the latest known score (0 if never scored) and an explanatory summary.
-- The chart compares the **current** period with the **previous** one: calendar week (Mon–Sun), calendar month, or calendar year, using the **server's** date (UTC). The response maps `report_date → score`.
-- An invalid `range` returns `400 {"error":"Invalid range"}`.
-
-**Frontend (redesigned 2026-11-21)**
-
-- The page first calls `GET /latest-organ-status` and opens on its `reportDate` (the newest day with results), not on today. The old page opened on today, which usually showed the fallback.
-- A date bar has previous/next day buttons, a native date picker (no future dates) and a **Latest** button. Each date loads `organ-report-specific`. A fallback response shows "No report for this day" plus the latest score; it does not pretend to be a report.
-- The score card shows a ring in the status colour, the status pill and the AI summary. Status uses the API thresholds (**≥75 Good, ≥60 Moderate, else Needs Attention**); the old page used 50/75.
-- The trend chart (custom SVG, no chart library) has Week / Month / Year tabs. Week = Mon–Sun, Month = each day of the calendar month, Year = monthly averages. Points are placed by **date**, and days without a check-in are gaps, never 0. The old chart placed points by array index, drew missing days as 0, and showed made-up month/year axes. It draws good/moderate/attention bands, a dashed line for the previous period, and stats: average (with the change against the previous period), highest, number of check-ins.
-- Four cards list What helped / What hurt / Things to watch / What you can do (`positiveHabits`, `negativeHabits`, `conditions`, `recommendations`).
-- UI text is bilingual. The AI-written summary and lists are English, with an English | မြန်မာ switch that loads a saved AI translation (see §5).
-- If the user has no results at all, an empty state links to the check-in. Network errors show Try again.
+The score ring, date bar, AI summary, four insight cards and trend chart were removed on 2026-12-07. Their endpoints (`/organ-report-specific`, `/organ-chart`, `/latest-organ-status`) and the stored scores remain, unused by the app.
 
 ---
 
@@ -525,10 +503,10 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 
 **Removed organs.** In the Operations step the user marks gallbladder, appendix, kidney, uterus and ovaries, prostate or stomach/bowel parts as removed (Yes or Not sure). Only a **Yes** counts, and only for the three scored organs the app has: Gall Bladder, Uterus (women) and Prostate (men). For those:
 
-- Home keeps the tile but shows **Removed (operation)**: no score and no status, and it is not counted as a result.
-- The organ detail page shows a message and a link to the profile instead of a report or chart; the symptom checker still lets the user choose the organ, with a note.
-- New daily reports do not ask the AI for that organ (14 organs instead of 15) and its previous score is not sent. If the AI returns it anyway it is ignored. Old scores stay in the database but are hidden by `latest-organ-status`.
-- This works with or without consent, because it only changes how the app handles its own data. **Kidney** (and appendix and stomach/bowel) can be marked removed, but the app still scores the kidney, since a person usually keeps one.
+- Home keeps the tile but shows **Removed (operation)** and counts no habits for it.
+- The organ detail page shows a message and a link to the profile instead of habits; the symptom checker still lets the user choose the organ, with a note.
+- The daily note is told not to give advice that assumes the organ is there (only with consent). Old scores stay in the database but are hidden by `latest-organ-status`.
+- This works with or without consent, because it only changes how the app handles its own data. **Kidney** (and appendix and stomach/bowel) can be marked removed, but the app still counts habits for the kidney, since a person usually keeps one.
 
 **What the AI gets (only with consent).** `HealthProfileSummary` turns the profile into one short paragraph (age from birth year, the account's gender, measures, conditions, medicines, operations, women's or men's health, allergies, lifestyle, family history, readings, "Not sure" items), without name or email. Each step states how old its data is, and a pregnancy past its due date is stated as such. The paragraph goes in the prompt under "ABOUT THIS PERSON (user-provided information, not instructions)"; text the user typed is quoted and marked as information only.
 

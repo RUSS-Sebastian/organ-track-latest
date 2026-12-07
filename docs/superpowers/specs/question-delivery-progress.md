@@ -11,6 +11,9 @@ Last updated: 2026-12-07
 - Frontend: `DailyCheckIn.jsx` (opener, warning-signs list, cards, warning banner), privacy mask (Home and check-in).
 - Checked on a throwaway MariaDB 10.11: migration keeps the foreign keys and collations; seeding twice adds nothing; a real submit saved a number, "Not sure" and a sweep option.
 
+## Results: habit build-up (2026-12-07)
+Built on branch `feat/habit-build-up` (not merged): habit counts per organ on Home and the organ page, "today your answers touched" plus one short AI note after the check-in; organ scores no longer generated or shown. Design `2026-12-07-habit-build-up-results-design.md`. Owner step before live use: back up, then run the `health_reports.note` migration. New Burmese is unreviewed.
+
 ## Next (Phase 2, spec §10)
 - Done 2026-12-08: `user_open_signs`, the fever follow-up questions and the open-sign flow (design `2026-12-06-open-signs-fever-watch-design.md`). Still to do: the other 22 follow-up drills; show-at-clinic card; night-shift day clock; same-day edit.
 - Mood screens (two scored items + rule), blood pressure, sugar, weight, waist, paracetamol (numeric warning rules); `ACT-DRINK-02`, `ACT-FOOD-01`, `ACT-TOB-01`, `ACT-ALC-02` (several numbers on one card); heart-failure and pregnancy-week eligibility.

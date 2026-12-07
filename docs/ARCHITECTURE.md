@@ -109,8 +109,8 @@ Other runtime dependencies: Font Awesome, lucide-react, react-icons, react-spinn
 | Bootstrap and middleware | `bootstrap/app.php` | Registers `web`, `api`, `console` routes and `/up`; prepends `HandleCors` |
 | Routes | `routes/api.php` (all API), `routes/web.php` (welcome page) | URL → controller mapping. Every authenticated route is inside one `auth:sanctum` group |
 | Controllers | `app/Http/Controllers/Api/*`, `app/Http/Controllers/OrganScoreController.php` | Receive the request, call a service, return the response. Only `AnswerController` has been slimmed down this way; the other controllers still hold their own queries and logic |
-| Job | `app/Jobs/GenerateDailyHealthReportJob.php` | Asynchronous daily AI report: build prompt, call AI, persist results, manage status |
-| Services | `app/Services/*` | `DailyCheckInService` (save a daily check-in, queue the job), `SymptomReportService` (symptom reports), `SymptomHistoryService` (symptom history list for `/tracks`), `AiTranslationService` (on-demand Burmese copy of AI text, saved in `ai_response.mm`), `OrganScoreService` (latest score per organ), `AiReportService` (daily AI call), `OpenRouterClient` (every HTTP call to OpenRouter) |
+| Job | `app/Jobs/GenerateDailyHealthReportJob.php` | Asynchronous daily AI note: build prompt, call AI, save `health_reports.note`, manage status |
+| Services | `app/Services/*` | `DailyCheckInService` (save a daily check-in, queue the job), `HabitLinks` (reads `check_in_links.json`: which habit is linked to which organ), `HabitBuildUpService` (counts habit build-up per organ when asked; nothing stored), `SymptomReportService` (symptom reports), `SymptomHistoryService` (symptom history list for `/tracks`), `AiTranslationService` (on-demand Burmese copy of AI text, saved in `ai_response.mm`), `OrganScoreService` (latest score per organ), `AiReportService` (daily note AI call), `OpenRouterClient` (every HTTP call to OpenRouter) |
 | Models | `app/Models/*` | Eloquent mappings, fillable fields, casts, relationships |
 | Persistence | `database/migrations`, `database/seeders` | Schema (incomplete, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)), organ seed |
 
@@ -138,7 +138,7 @@ Form Requests (`app/Http/Requests/SubmitAnswersRequest`) and API Resources (`app
 | Organ IDs (1–16) | The backend reads them from the `organs` table by name (`GenerateDailyHealthReportJob`). The frontend still hard-codes them in `src/data/organ.js` |
 | AI model, URL, timeouts | `config/services.php` (`openrouter`), defaults overridable with `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT` (240 s), `OPENROUTER_CONNECT_TIMEOUT` (30 s). Symptom reports use 30 s (`SymptomReportService::AI_TIMEOUT`) |
 | Default score 75; status thresholds 75 / 60 | `OrganScoreService` (default score, also used by `GenerateDailyHealthReportJob`), `OrganScoreController` (thresholds) |
-| Prompt texts | `app/Prompts/DailyHealthReportPrompt`, `SymptomReportPrompt` |
+| Prompt texts | `app/Prompts/DailyNotePrompt`, `SymptomReportPrompt` |
 
 ---
 

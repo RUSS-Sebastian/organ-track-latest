@@ -66,6 +66,8 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
 | Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
+| Organ results | GET | [`/organs/build-up`](#get-organsbuild-up) | Bearer |
+| Organ results | GET | [`/organs/{id}/build-up`](#get-organsidbuild-up) | Bearer |
 | Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
 | Organ results | GET | [`/organ-report/{organId}`](#get-organ-reportorganid) | Bearer |
 | Organ results | GET | [`/organ-report-specific/{organId}`](#get-organ-report-specificorganid) | Bearer |
@@ -397,6 +399,8 @@ Rule: `answered_today` is true when the user has a health report for `today`, or
 { "message": "Report generation started", "health_report_id": 21, "status": "processing",
   "warnings": [ { "code": "SIGN-SCREEN-01", "option_no": 5, "level": "emergency_now", "text_en": "Call 192…", "text_mm": "…", "sign_en": "Very hard to breathe now…", "sign_mm": "…" } ] }
 ```
+`today_effects` (since 2026-12-07) lists the habits in today's answers that are linked to organs, worked out by rules: `[{ "code": "ACT-ALC-01", "title_en": "Alcohol", "title_mm": "…", "effect": "harms", "sensitive": true, "organs": ["Liver", "Heart"] }]`.
+
 `warnings` lists the warning-sign options the user ticked, most urgent first (`emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon`, `watch`). It is `[]` when none was ticked, or the answer was "Not sure".
 
 **Errors:** 400 `{"message":"No answers provided"}`. **422** `{"message":"…","code":"invalid_answer","question_id":236}` for a non-numeric, negative or out-of-range number; nothing is saved.
@@ -416,16 +420,14 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 |---|---|
 | `id` | `health_reports.id`; must belong to the caller |
 
-**200 (not completed)** `{"health_report_id":21,"status":"pending"}` (also `processing`, `failed`)
+**200** `{"health_report_id":21,"status":"pending","note":null}` (also `processing`, `failed`)
 
 **200 (completed)**
 ```json
-{ "health_report_id": 21, "status": "completed",
-  "organs": [ { "id": 300, "health_report_id": 21, "organ_id": 1,
-                "ai_response": { "name": "Heart", "score": 76, "summary": "…", "positive_effects": [], "negative_effects": [], "identified_conditions": [], "recommendations": [] },
-                "created_at": "…", "updated_at": "…",
-                "organ": { "id": 1, "name": "Heart", "gender": "common", "created_at": null, "updated_at": null } } ] }
+{ "health_report_id": 21, "status": "completed", "organs": [],
+  "note": { "en": "You were active today. That can help your heart.", "mm": "…" } }
 ```
+`note` (since 2026-12-07) is the short AI note, or `null` when it could not be written; the app then shows a fixed text. A report whose AI call failed three times is `completed` with `note: null`. `organs` is empty for new reports; only reports made before 2026-12-07 have organ rows.
 **404** if not found or owned by another user.
 
 ### POST `/retry-report/{id}`
@@ -437,6 +439,32 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 ---
 
 ## 7. Organ results
+
+Since 2026-12-07 the app shows **habit build-up**, not scores. The two build-up endpoints are what Home and the organ page use; the older score endpoints below still answer from stored data but nothing in the app shows them.
+
+Organ links, counting windows and wording come from `database/seeders/data/check_in_links.json` and are counted when the request is made (`HabitBuildUpService`). Nothing is stored. Both take `?today=YYYY-MM-DD` (the device's date), used only when within one day of the server's date.
+
+### GET `/organs/build-up`
+
+**200**
+```json
+{ "date": "2026-12-07",
+  "organs": [ { "organ_id": 1, "name": "Heart", "removed": false, "watch": 3, "helping": 1, "enough": true } ] }
+```
+One row per organ of the user (15). `enough: false` means there are not enough answers to say anything, which is never the same as an all-clear. `removed: true` organs have no counts.
+
+### GET `/organs/{id}/build-up`
+
+**200**
+```json
+{ "organ_id": 1, "name": "Heart", "removed": false, "enough": true,
+  "watch":   [ { "code": "ACT-FOOD-05", "title_en": "Salt added at meals", "title_mm": "…", "effect": "harms", "strength": "strong", "sensitive": false,
+                 "reason_en": "Can raise the risk of heart disease.", "reason_mm": "…", "period": "day", "days": 5, "answered": 5 } ],
+  "helping": [],
+  "weak":    [],
+  "not_enough": [ { "code": "ACT-SIT-01", "title_en": "Sitting 6 hours or more", "title_mm": "…", "sensitive": false } ] }
+```
+A line for a question about a longer period has `"period": "period"` with `answered_on` (may be null), `answer_en` and `answer_mm` instead of `days`/`answered`. `weak` holds lines with weak evidence, which are not counted in `watch`/`helping`. **404** for an organ the user does not have.
 
 ### GET `/latest-organ-status`
 
