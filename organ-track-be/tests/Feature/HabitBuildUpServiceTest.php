@@ -292,4 +292,30 @@ class HabitBuildUpServiceTest extends TestCase
         $this->assertSame('helps', $effects['ACT-MOVE-01']['effect']);
         $this->assertNotSame('', $effects['ACT-MOVE-01']['title_mm']);
     }
+
+    public function test_private_habits_are_marked_for_the_privacy_mask(): void
+    {
+        $this->answer('ACT-ALC-01', 0, [], '2');
+        foreach ([0, 1, 2] as $day) {
+            $this->answer('ACT-FOOD-05', $day, [4]);
+        }
+
+        $lines = collect($this->detail('Heart')['watch'])->keyBy('code');
+        $this->assertTrue($lines['ACT-ALC-01']['sensitive']);
+        $this->assertFalse($lines['ACT-FOOD-05']['sensitive']);
+        $effects = collect($this->service->todayEffects($this->user, self::TODAY))->keyBy('code');
+        $this->assertTrue($effects['ACT-ALC-01']['sensitive']);
+        $this->assertFalse($effects['ACT-FOOD-05']['sensitive']);
+        $this->assertTrue(collect($this->detail('Liver')['watch'])->first()['sensitive']);
+    }
+
+    public function test_detail_says_whether_there_is_enough_to_go_on(): void
+    {
+        $this->assertFalse($this->detail('Liver')['enough']);
+
+        $this->answer('ACT-ALC-01', 0, [], '0');
+
+        $this->assertTrue($this->detail('Liver')['enough']);
+        $this->assertSame([], $this->detail('Liver')['watch']);
+    }
 }

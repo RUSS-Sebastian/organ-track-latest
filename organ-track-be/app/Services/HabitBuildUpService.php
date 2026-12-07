@@ -73,6 +73,7 @@ class HabitBuildUpService
             'organ_id' => $organ->id,
             'name' => $organ->name,
             'removed' => $removed,
+            'enough' => ! $removed && ($analysis['enough'][$organ->name] ?? false),
             'watch' => $strong->where('effect', 'harms')->values()->all(),
             'helping' => $strong->where('effect', 'helps')->values()->all(),
             'weak' => $weak->values()->all(),
@@ -83,7 +84,7 @@ class HabitBuildUpService
     /**
      * Which organs the answers given on $date touched (strong and moderate links only).
      *
-     * @return list<array{code:string, title_en:string, title_mm:string, effect:string, organs:list<string>}>
+     * @return list<array{code:string, title_en:string, title_mm:string, effect:string, sensitive:bool, organs:list<string>}>
      */
     public function todayEffects(User $user, string $date): array
     {
@@ -104,7 +105,7 @@ class HabitBuildUpService
                 $key = $code.'|'.$link['effect'];
                 $effects[$key] ??= [
                     'code' => $code, 'title_en' => $entry['title_en'], 'title_mm' => $entry['title_mm'],
-                    'effect' => $link['effect'], 'organs' => [],
+                    'effect' => $link['effect'], 'sensitive' => $context['meta'][$code]['sensitive'], 'organs' => [],
                 ];
                 $effects[$key]['organs'][] = $link['organ'];
             }
@@ -141,13 +142,14 @@ class HabitBuildUpService
                 } else {
                     $notEnough[$link['organ']][$code] = [
                         'code' => $code, 'title_en' => $entry['title_en'], 'title_mm' => $entry['title_mm'],
+                        'sensitive' => $context['meta'][$code]['sensitive'],
                     ];
                 }
             }
             foreach ($found as [$link, $counts]) {
                 $lines[$link['organ']][] = [
                     'code' => $code, 'title_en' => $entry['title_en'], 'title_mm' => $entry['title_mm'],
-                    'effect' => $link['effect'], 'strength' => $link['strength'],
+                    'effect' => $link['effect'], 'strength' => $link['strength'], 'sensitive' => $context['meta'][$code]['sensitive'],
                     'reason_en' => $link['reason_en'], 'reason_mm' => $link['reason_mm'],
                 ] + $counts;
             }
@@ -259,7 +261,12 @@ class HabitBuildUpService
         $meta = [];
         foreach ($entries as $code => $entry) {
             $config = $questions->get($code)->config ?? [];
-            $meta[$code] = ['cadence' => (int) ($config['cadence_days'] ?? 1), 'unit' => $config['number']['unit'] ?? null];
+            $meta[$code] = [
+                'cadence' => (int) ($config['cadence_days'] ?? 1),
+                'unit' => $config['number']['unit'] ?? null,
+                // Hidden behind a neutral label while the shared-phone privacy mask is on.
+                'sensitive' => (bool) ($config['sensitive'] ?? false),
+            ];
         }
 
         $answers = $this->answers($user, $today, $entries);
