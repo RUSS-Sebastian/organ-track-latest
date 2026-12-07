@@ -1,20 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeCardsWithFollowUps,
   buildPayload,
   followUpPayload,
   groupOptions,
   isAnswered,
+  isMultiRowNumber,
   maskedTitle,
   maskWarning,
   pickText,
+  setRowCount,
   sortWarnings,
   staleDraftKeys,
+  stepRowCount,
   sweepResultNote,
   sweepSummary,
   toggleNotSure,
   toggleOption,
   validateNumber,
+  validateRowCounts,
 } from "./checkinLogic.js";
 
 const sweep = {
@@ -176,4 +181,100 @@ test("buildPayload adds follow_ups only when there are some", () => {
 
   const withSigns = buildPayload([sleep], { 2: { value: "7" }, "sign-7": { answer: "still_there" } }, "UTC");
   assert.deepEqual(withSigns.follow_ups, [{ id: 7, answer: "still_there" }]);
+});
+
+const foodRows = {
+  id: 30,
+  code: "ACT-FOOD-01",
+  type: "number",
+  skippable: false,
+  number: { unit: "portions", min: 0, max: 20, step: 1, rows: true },
+  options: [
+    { id: 301, option_no: 1, text_en: "Fruit portions" },
+    { id: 302, option_no: 2, text_en: "Vegetable portions" },
+  ],
+};
+
+const alcDay = { id: 40, code: "ACT-ALC-01", type: "number", number: { unit: "days", min: 0, max: 7, step: 1 } };
+const alcFollow = {
+  id: 41,
+  code: "ACT-ALC-02",
+  type: "number",
+  skippable: true,
+  number: { unit: "drinks", min: 0, max: 30, step: 1, rows: true },
+  triggered_by: { code: "ACT-ALC-01", min_value: 1 },
+  options: [{ id: 411, option_no: 1, text_en: "Beer: can" }],
+};
+const heatDay = { id: 50, code: "ACT-HEAT-01", type: "single", options: [{ id: 501, option_no: 1 }, { id: 502, option_no: 3 }] };
+const heatFollow = {
+  id: 51,
+  code: "ACT-HEAT-02",
+  type: "multiple",
+  exclusive: [7, 8],
+  triggered_by: { code: "ACT-HEAT-01", options: [2, 3, 4] },
+  options: [{ id: 511, option_no: 1 }],
+};
+
+test("stepRowCount increments from 0, clamps to min/max, and clears unknown", () => {
+  assert.equal(isMultiRowNumber(foodRows), true);
+  assert.equal(isMultiRowNumber(sleep), false);
+
+  let entry = stepRowCount(foodRows, { unknown: true }, 301, 1);
+  assert.deepEqual(entry, { rowValues: { 301: "1", 302: "0" } });
+
+  entry = stepRowCount(foodRows, entry, 301, -5);
+  assert.equal(entry.rowValues[301], "0");
+
+  entry = stepRowCount(foodRows, entry, 302, 25);
+  assert.equal(entry.rowValues[302], "20");
+});
+
+test("validateRowCounts handles defaults, Myanmar digits, and rejects invalid/fractional counts", () => {
+  assert.deepEqual(validateRowCounts(foodRows, undefined), {
+    ok: true,
+    rows: [{ option_id: 301, value: "0" }, { option_id: 302, value: "0" }],
+  });
+
+  const myanmar = setRowCount(foodRows, undefined, 301, "၂");
+  assert.equal(validateRowCounts(foodRows, myanmar).rows[0].value, "2");
+
+  assert.equal(validateRowCounts(foodRows, setRowCount(foodRows, undefined, 301, "-1")).ok, false);
+  assert.equal(validateRowCounts(foodRows, setRowCount(foodRows, undefined, 301, "1.5")).ok, false);
+  assert.equal(validateRowCounts(foodRows, setRowCount(foodRows, undefined, 301, "21")).ok, false);
+});
+
+test("multi-row buildPayload sends all rows, supports unknown, and omits skipped cards", () => {
+  assert.equal(isAnswered(foodRows, undefined), true);
+  assert.equal(isAnswered(alcFollow, { skipped: true }), false);
+
+  const zeroPayload = buildPayload([foodRows], {}, "UTC");
+  assert.deepEqual(zeroPayload.answers, [{
+    question_id: 30,
+    rows: [{ option_id: 301, value: "0" }, { option_id: 302, value: "0" }],
+  }]);
+
+  const unknownPayload = buildPayload([foodRows], { 30: { unknown: true } }, "UTC");
+  assert.deepEqual(unknownPayload.answers, [{ question_id: 30, status: "unknown" }]);
+
+  const skippedPayload = buildPayload([alcFollow], { 41: { skipped: true } }, "UTC");
+  assert.deepEqual(skippedPayload.answers, []);
+});
+
+test("activeCardsWithFollowUps inserts triggered follow-ups right after parent and hides when untriggered", () => {
+  const base = [alcDay, heatDay];
+  const follows = [alcFollow, heatFollow];
+
+  assert.deepEqual(activeCardsWithFollowUps(base, follows, {}).map((c) => c.code), ["ACT-ALC-01", "ACT-HEAT-01"]);
+
+  const triggered = activeCardsWithFollowUps(base, follows, {
+    40: { value: "2" },
+    50: { optionNos: [3] },
+  });
+  assert.deepEqual(triggered.map((c) => c.code), ["ACT-ALC-01", "ACT-ALC-02", "ACT-HEAT-01", "ACT-HEAT-02"]);
+
+  const untriggered = activeCardsWithFollowUps(base, follows, {
+    40: { value: "0" },
+    50: { optionNos: [1] },
+  });
+  assert.deepEqual(untriggered.map((c) => c.code), ["ACT-ALC-01", "ACT-HEAT-01"]);
 });

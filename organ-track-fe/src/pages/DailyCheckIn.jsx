@@ -6,12 +6,12 @@ import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
-import { ChoiceCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
+import { ChoiceCard, MultiNumberCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
-import { buildPayload, followUpPayload, isAnswered, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
+import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMultiRowNumber, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -118,9 +118,10 @@ export default function DailyCheckIn() {
     [key],
   );
 
-  const cards = plan?.questions ?? [];
+  const cards = activeCardsWithFollowUps(plan?.questions ?? [], plan?.follow_up_cards ?? [], entries);
   const sweep = plan?.sweep;
-  const card = cards[index];
+  const safeIndex = Math.min(index, Math.max(0, cards.length - 1));
+  const card = cards[safeIndex];
 
   const startCards = () => {
     setIndex(0);
@@ -141,7 +142,7 @@ export default function DailyCheckIn() {
       return;
     }
     setNotice(null);
-    if (index < cards.length - 1) setIndex(index + 1);
+    if (safeIndex < cards.length - 1) setIndex(safeIndex + 1);
     else submit();
   };
 
@@ -238,9 +239,9 @@ export default function DailyCheckIn() {
       </div>
 
       <div className="mt-4">
-        <button type="button" aria-pressed={maskOn} onClick={() => setMaskOn(!maskOn)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50">
-          <EyeOff size={20} aria-hidden="true" />
-          {t(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
+        <button type="button" aria-pressed={maskOn} onClick={() => setMaskOn(!maskOn)} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-white px-4 py-2 text-left leading-relaxed font-semibold text-ink hover:bg-brand-50 sm:rounded-full">
+          <EyeOff size={20} className="shrink-0" aria-hidden="true" />
+          <span>{t(maskOn ? ciText.maskOff : ciText.maskOn, lang)}</span>
         </button>
         <p className="mt-1 text-sm text-body">{t(ciText.maskNote, lang)}</p>
       </div>
@@ -342,9 +343,11 @@ export default function DailyCheckIn() {
 
         {phase === "cards" && card && (
           <section aria-label={t(ciText.title, lang)}>
-            <p className="text-base font-semibold text-brand-700">{t(ciText.questionOf, lang, { n: index + 1, total: cards.length })}</p>
+            <p className="text-base font-semibold text-brand-700">{t(ciText.questionOf, lang, { n: safeIndex + 1, total: cards.length })}</p>
             <div className="mt-3 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
-              {card.type === "number" ? (
+              {isMultiRowNumber(card) ? (
+                <MultiNumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
+              ) : card.type === "number" ? (
                 <NumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
               ) : (
                 <ChoiceCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
@@ -352,11 +355,11 @@ export default function DailyCheckIn() {
             </div>
             {noticeText && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
             <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <button type="button" className={btnSecondary} onClick={() => (index === 0 ? setPhase("step1") : (setNotice(null), setIndex(index - 1)))}>
+              <button type="button" className={btnSecondary} onClick={() => (safeIndex === 0 ? setPhase("step1") : (setNotice(null), setIndex(safeIndex - 1)))}>
                 {t(ciText.back, lang)}
               </button>
               <button type="button" className={btnPrimary} onClick={next} disabled={submitting}>
-                {index === cards.length - 1 ? (
+                {safeIndex === cards.length - 1 ? (
                   <>
                     <Send size={20} aria-hidden="true" />
                     {submitting ? t(ciText.sending, lang) : t(ciText.submit, lang)}
