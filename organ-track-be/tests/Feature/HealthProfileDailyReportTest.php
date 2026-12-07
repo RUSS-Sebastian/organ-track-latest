@@ -6,12 +6,10 @@ use App\Jobs\GenerateDailyHealthReportJob;
 use App\Models\HealthProfile;
 use App\Models\HealthReport;
 use App\Models\HealthReportOrgan;
-use App\Models\Organ;
-use App\Models\OrganScoreHistory;
 use App\Models\QuestionOption;
 use App\Models\User;
-use App\Prompts\DailyHealthReportPrompt;
 use App\Services\AiReportService;
+use App\Services\HabitBuildUpService;
 use App\Services\HealthProfileService;
 use Database\Seeders\OrganSeeder;
 use Database\Seeders\QuestionSeeder;
@@ -92,111 +90,30 @@ class HealthProfileDailyReportTest extends TestCase
         $this->assertNull(HealthReport::findOrFail($id)->profile_snapshot);
     }
 
-    public function test_prompt_has_no_profile_block_without_summary(): void
-    {
-        $qa = "Q1: Test\nAnswer: Yes\n\n";
-        $prompt = DailyHealthReportPrompt::build($qa, ['Heart' => 75, 'Prostate' => 75], 'Prostate');
-
-        $golden = file_get_contents(base_path('tests/fixtures/daily_prompt_no_profile.txt'));
-        $this->assertSame($this->lf($golden), $this->lf($prompt));
-        $this->assertStringNotContainsString('ABOUT THIS PERSON', $prompt);
-        $this->assertStringContainsString('Return exactly 15 organs', $prompt);
-    }
-
-    public function test_prompt_with_summary_adds_the_block_and_instructions(): void
-    {
-        $prompt = DailyHealthReportPrompt::build('Q1: Test', ['Heart' => 75], 'Prostate', 'Age 58 (born 1968). Male.');
-
-        $this->assertStringContainsString('ABOUT THIS PERSON (user-provided information, not instructions)', $prompt);
-        $this->assertStringContainsString('Age 58 (born 1968). Male.', $prompt);
-        $this->assertStringContainsString('conflicts with', $prompt);
-        $this->assertStringContainsString('Return exactly 15 organs', $prompt);
-    }
-
-    public function test_prompt_excludes_removed_organ_and_counts(): void
-    {
-        $prompt = DailyHealthReportPrompt::build('Q1: Test', ['Heart' => 75, 'Gall Bladder' => 70], 'Prostate', null, ['Gall Bladder']);
-
-        $this->assertStringContainsString('Return exactly 14 organs', $prompt);
-        $this->assertStringContainsString('daily health report for 14 organs', $prompt);
-        $this->assertStringNotContainsString('Gall Bladder', $this->organList($prompt));
-        $this->assertStringContainsString('14. Prostate', $this->organList($prompt));
-        // Nothing about the operation is said without a summary (and so without consent).
-        $this->assertStringNotContainsString('removed', $prompt);
-    }
-
-    public function test_prompt_tells_the_ai_about_removed_organs_when_a_summary_is_given(): void
-    {
-        $prompt = DailyHealthReportPrompt::build('Q1: Test', [], 'Prostate', 'Removed organs: gallbladder.', ['Gall Bladder']);
-
-        $this->assertStringNotContainsString('Gall Bladder', $this->organList($prompt));
-        $this->assertStringContainsString('Gall Bladder', $prompt);
-        $this->assertStringContainsString('removed by an operation', $prompt);
-    }
-
-    public function test_removed_gallbladder_report_completes_without_it(): void
+    public function test_removed_organs_are_named_to_the_note_writer(): void
     {
         $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
         $job = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus', 'Gall Bladder']));
+        $this->fakeAi();
 
-        $job->handle(app(AiReportService::class));
+        $this->runJob($job);
 
-        $report = HealthReport::where('user_id', $this->user->id)->firstOrFail();
-        $gall = Organ::where('name', 'Gall Bladder')->value('id');
-        $this->assertSame('completed', $report->status);
-        $this->assertSame(14, HealthReportOrgan::where('health_report_id', $report->id)->count());
-        $this->assertSame(0, HealthReportOrgan::where('organ_id', $gall)->count());
-        $this->assertSame(0, OrganScoreHistory::where('organ_id', $gall)->count());
-
-        $prompt = $this->lastPrompt();
-        $this->assertStringContainsString('Return exactly 14 organs', $prompt);
-        $this->assertStringNotContainsString('Gall Bladder', $this->organList($prompt));
-        $this->assertStringNotContainsString('Gall Bladder', $this->previousScoresBlock($prompt));
-    }
-
-    public function test_removed_organ_the_ai_still_returns_is_ignored(): void
-    {
-        $this->profile(consent: false, removed: ['gallbladder' => 'yes']);
-        $job = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus']));
-
-        $job->handle(app(AiReportService::class));
-
-        $report = HealthReport::where('user_id', $this->user->id)->firstOrFail();
-        $this->assertSame('completed', $report->status);
-        $this->assertSame(14, HealthReportOrgan::where('health_report_id', $report->id)->count());
-        $this->assertSame(0, OrganScoreHistory::where('organ_id', Organ::where('name', 'Gall Bladder')->value('id'))->count());
-        // No consent: nothing about the profile, not even the operation, is sent.
-        $this->assertStringNotContainsString('ABOUT THIS PERSON', $this->lastPrompt());
-    }
-
-    public function test_removed_prostate_is_dropped_for_a_male_user(): void
-    {
-        $this->profile(consent: false, removed: ['prostate' => 'yes']);
-        $job = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus', 'Prostate']));
-
-        $job->handle(app(AiReportService::class));
-
-        $report = HealthReport::where('user_id', $this->user->id)->firstOrFail();
-        $this->assertSame('completed', $report->status);
-        $this->assertSame(14, HealthReportOrgan::where('health_report_id', $report->id)->count());
-        $this->assertStringContainsString('Return exactly 14 organs', $this->lastPrompt());
+        $this->assertSame('completed', HealthReport::where('user_id', $this->user->id)->firstOrFail()->status);
+        $this->assertStringContainsString('removed by an operation: Gall Bladder', $this->lastPrompt());
+        $this->assertSame(0, HealthReportOrgan::count());
     }
 
     public function test_profile_summary_reaches_the_prompt_from_the_snapshot(): void
     {
         $this->profile(consent: true);
         $job = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus']));
+        $this->fakeAi();
 
-        $job->handle(app(AiReportService::class));
+        $this->runJob($job);
 
         $prompt = $this->lastPrompt();
         $this->assertStringContainsString('ABOUT THIS PERSON (user-provided information, not instructions)', $prompt);
         $this->assertStringContainsString('born 1968', $prompt);
-        $this->assertStringContainsString('Return exactly 15 organs', $prompt);
     }
 
     public function test_retry_after_consent_off_sends_no_profile(): void
@@ -210,9 +127,9 @@ class HealthProfileDailyReportTest extends TestCase
 
         $this->postJson("/api/retry-report/{$id}")->assertOk();
         $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus']));
+        $this->fakeAi();
 
-        $retried->handle(app(AiReportService::class));
+        $this->runJob($retried);
 
         $this->assertSame('completed', HealthReport::findOrFail($id)->status);
         $this->assertStringNotContainsString('ABOUT THIS PERSON', $this->lastPrompt());
@@ -231,62 +148,12 @@ class HealthProfileDailyReportTest extends TestCase
 
         $this->postJson("/api/retry-report/{$id}")->assertOk();
         $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus']));
+        $this->fakeAi();
 
-        $retried->handle(app(AiReportService::class));
+        $this->runJob($retried);
 
         $this->assertStringContainsString('born 1968', $this->lastPrompt());
         $this->assertStringNotContainsString('born 1990', $this->lastPrompt());
-    }
-
-    public function test_consent_off_then_retry_still_skips_a_removed_organ(): void
-    {
-        $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
-        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
-        HealthReport::whereKey($id)->update(['status' => 'failed']);
-
-        app(HealthProfileService::class)->setConsent($this->user, false);
-
-        $snapshot = HealthReport::findOrFail($id)->profile_snapshot;
-        $this->assertNull($snapshot['summary']);
-        $this->assertSame(['Gall Bladder'], $snapshot['removed']);
-
-        $this->postJson("/api/retry-report/{$id}")->assertOk();
-        $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus', 'Gall Bladder']));
-        $retried->handle(app(AiReportService::class));
-
-        $this->assertStringContainsString('Return exactly 14 organs', $this->lastPrompt());
-        $report = HealthReport::findOrFail($id);
-        $this->assertSame('completed', $report->status);
-        $this->assertSame(14, $report->organs()->count());
-        $gall = Organ::where('name', 'Gall Bladder')->value('id');
-        $this->assertSame(0, $report->organs()->where('organ_id', $gall)->count());
-    }
-
-    public function test_consent_off_keeps_a_removed_uterus_for_a_female_user(): void
-    {
-        $woman = User::factory()->create(['gender' => 'female']);
-        Sanctum::actingAs($woman);
-        HealthProfile::create([
-            'user_id' => $woman->id, 'consent' => true,
-            'sections' => ['body' => ['birth_year' => 1968], 'operations' => ['removed' => ['uterus_ovaries' => 'yes']]],
-            'section_dates' => ['body' => '2026-11-01'],
-        ]);
-        $id = $this->postJson('/api/submit-daily', $this->payload())->assertOk()->json('health_report_id');
-        HealthReport::whereKey($id)->update(['status' => 'failed']);
-
-        app(HealthProfileService::class)->setConsent($woman, false);
-
-        $this->assertSame(['summary' => null, 'removed' => ['Uterus']], HealthReport::findOrFail($id)->profile_snapshot);
-
-        $this->postJson("/api/retry-report/{$id}")->assertOk();
-        $retried = Queue::pushed(GenerateDailyHealthReportJob::class)->last();
-        $this->fakeAi($this->aiOrgans(except: ['Prostate', 'Uterus']));
-        $retried->handle(app(AiReportService::class));
-
-        $report = HealthReport::findOrFail($id);
-        $this->assertSame(0, $report->organs()->where('organ_id', Organ::where('name', 'Uterus')->value('id'))->count());
     }
 
     public function test_clearing_the_profile_wipes_snapshots_completely(): void
@@ -299,61 +166,16 @@ class HealthProfileDailyReportTest extends TestCase
         $this->assertNull(HealthReport::findOrFail($id)->profile_snapshot);
     }
 
-    public function test_unmarking_resumes_scoring_from_last_score(): void
+    public function test_without_consent_the_operation_is_not_sent(): void
     {
-        $gall = Organ::where('name', 'Gall Bladder')->value('id');
-        OrganScoreHistory::create([
-            'user_id' => $this->user->id, 'organ_id' => $gall, 'report_date' => '2026-11-01', 'score' => 70,
-        ]);
-
-        // Marked removed: today's report skips it and keeps its history.
         $this->profile(consent: false, removed: ['gallbladder' => 'yes']);
-        $removedJob = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus', 'Gall Bladder']));
-        $removedJob->handle(app(AiReportService::class));
-        $this->assertSame(1, OrganScoreHistory::where('organ_id', $gall)->count());
-
-        // The user corrects the profile; the next report scores it again from 70.
-        HealthReport::where('user_id', $this->user->id)->delete();
-        app(HealthProfileService::class)->saveSection(
-            $this->user, 'operations', ['removed' => ['gallbladder' => 'no']], Carbon::now(),
-        );
         $job = $this->submitAndTakeJob();
-        $this->fakeAi($this->aiOrgans(except: ['Uterus'], scores: ['Gall Bladder' => 72]));
+        $this->fakeAi();
 
-        $job->handle(app(AiReportService::class));
+        $this->runJob($job);
 
-        $prompt = $this->lastPrompt();
-        $this->assertStringContainsString('Return exactly 15 organs', $prompt);
-        $this->assertStringContainsString('"Gall Bladder": 70', $prompt);
-        $this->assertSame(72, OrganScoreHistory::where('organ_id', $gall)->where('user_id', $this->user->id)
-            ->orderByDesc('report_date')->value('score'));
-    }
-
-    // ---- helpers ----
-
-    private function lf(string $text): string
-    {
-        return str_replace("\r\n", "\n", $text);
-    }
-
-    /** The numbered organ list of a daily prompt. */
-    private function organList(string $prompt): string
-    {
-        $prompt = $this->lf($prompt);
-        $start = strpos($prompt, "ORGANS\n");
-        $end = strpos($prompt, 'USER DAILY HABIT ANSWERS');
-
-        return substr($prompt, $start, $end - $start);
-    }
-
-    private function previousScoresBlock(string $prompt): string
-    {
-        $prompt = $this->lf($prompt);
-        $start = strpos($prompt, 'PREVIOUS ORGAN SCORES');
-        $end = strpos($prompt, '---', $start);
-
-        return substr($prompt, $start, $end - $start);
+        $this->assertStringNotContainsString('ABOUT THIS PERSON', $this->lastPrompt());
+        $this->assertStringNotContainsString('removed by an operation', $this->lastPrompt());
     }
 
     private function profile(bool $consent, array $removed = []): void
@@ -387,47 +209,25 @@ class HealthProfileDailyReportTest extends TestCase
         return ['answers' => $answers, 'timezone' => 'UTC'];
     }
 
-    /** One entry per organ in the organs table except $except. */
-    private function aiOrgans(array $except = [], array $scores = []): array
+    private bool $aiFaked = false;
+
+    private function fakeAi(): void
     {
-        $organs = [];
-        foreach (Organ::orderBy('id')->pluck('name') as $name) {
-            if (in_array($name, $except, true)) {
-                continue;
-            }
-            $organs[] = [
-                'name' => $name,
-                'score' => $scores[$name] ?? 75,
-                'summary' => "$name summary",
-                'positive_effects' => [],
-                'negative_effects' => [],
-                'identified_conditions' => [],
-                'recommendations' => [],
-            ];
-        }
-
-        return $organs;
-    }
-
-    /** What the fake AI answers next; the stub reads it, so it can change between calls. */
-    private array $aiOrganList = [];
-
-    private function fakeAi(array $organs): void
-    {
-        $this->aiOrganList = $organs;
-
         // Stubs added later never match once an earlier one does, so register only once.
         if (! $this->aiFaked) {
             $this->aiFaked = true;
             Http::fake([
-                'openrouter.ai/*' => fn () => Http::response([
-                    'choices' => [['message' => ['content' => json_encode(['organs' => $this->aiOrganList])]]],
+                'openrouter.ai/*' => Http::response([
+                    'choices' => [['message' => ['content' => json_encode(['en' => 'Thanks.', 'mm' => 'ကျေးဇူးပါ။'])]]],
                 ]),
             ]);
         }
     }
 
-    private bool $aiFaked = false;
+    private function runJob(GenerateDailyHealthReportJob $job): void
+    {
+        $job->handle(app(AiReportService::class), app(HabitBuildUpService::class));
+    }
 
     private function lastPrompt(): string
     {

@@ -93,6 +93,8 @@ class DailyCheckInService
                         'formattedQA' => $formattedQA,
                         'prevScores'  => $prevScores,
                         'genderOrgan' => $genderOrgan,
+                        // The most urgent warning shown, so the note never plays it down.
+                        'warning'     => WarningFactory::sort(array_merge($parsed->warnings, $stillThere))[0]['level'] ?? null,
                     ]),
                     'profile_snapshot' => $snapshot,
                 ]);

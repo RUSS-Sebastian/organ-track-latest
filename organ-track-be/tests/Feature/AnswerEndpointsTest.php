@@ -141,7 +141,7 @@ class AnswerEndpointsTest extends TestCase
 
         $this->getJson("/api/report-status/{$report->id}")
             ->assertOk()
-            ->assertExactJson(['health_report_id' => $report->id, 'status' => 'pending']);
+            ->assertExactJson(['health_report_id' => $report->id, 'status' => 'pending', 'note' => null]);
     }
 
     public function test_report_status_of_a_completed_report_lists_its_organs(): void

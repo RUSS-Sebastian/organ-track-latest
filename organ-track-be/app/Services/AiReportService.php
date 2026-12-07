@@ -5,35 +5,35 @@ namespace App\Services;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Daily health report AI call (used by GenerateDailyHealthReportJob).
+ * The AI call of the daily check-in note (used by GenerateDailyHealthReportJob).
  */
 class AiReportService
 {
+    private const MAX_LENGTH = 600;
+
     public function __construct(private OpenRouterClient $client)
     {
     }
 
-    /**
-     * Returns the decoded reply, or null if the call failed or the reply
-     * has no `organs` key. Organ-level checks happen in the job.
-     */
-    public function generateDailyHealthReportAI(string $prompt): ?array
+    /** @return array{en: string, mm: string}|null null if the call failed or the reply is not a note */
+    public function generateDailyNote(string $prompt): ?array
     {
-        $decoded = $this->client->chatJson($prompt, 'Health Report AI');
-
+        $decoded = $this->client->chatJson($prompt, 'Daily Note AI');
         if ($decoded === null) {
             return null;
         }
 
-        if (!isset($decoded['organs'])) {
-            Log::error('Health Report AI: Missing organs key');
-            return null;
+        $note = [];
+        foreach (['en', 'mm'] as $language) {
+            $text = is_string($decoded[$language] ?? null) ? trim($decoded[$language]) : '';
+            if ($text === '' || mb_strlen($text) > self::MAX_LENGTH) {
+                Log::error('Daily Note AI: Reply is not a usable note', ['language' => $language]);
+
+                return null;
+            }
+            $note[$language] = $text;
         }
 
-        Log::info('Health Report AI: Successfully parsed', [
-            'organ_count' => count($decoded['organs']),
-        ]);
-
-        return $decoded;
+        return $note;
     }
 }

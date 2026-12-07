@@ -20,6 +20,7 @@ class HealthReportStatusResource extends JsonResource
         return [
             'health_report_id' => $this->id,
             'status' => $this->status,
+            'note' => $this->note,
             'organs' => $this->when(
                 $this->status === 'completed',
                 fn () => $this->organs()->with('organ')->get()
