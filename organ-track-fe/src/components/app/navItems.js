@@ -72,8 +72,8 @@ export const shellText = {
   openSettings: { en: "Open settings", my: "ဆက်တင်များ ဖွင့်ရန်" },
   checkinTitle: { en: "Today's check-in", my: "ယနေ့ စစ်ဆေးမှု" },
   checkinText: {
-    en: "Answer today's questions to update your organ scores.",
-    my: "သင့်ကိုယ်အင်္ဂါ ရမှတ်များ အပ်ဒိတ်ဖြစ်ရန် ယနေ့ မေးခွန်းများကို ဖြေဆိုပါ။",
+    en: "Answer today's questions to keep your habit picture up to date.",
+    my: "သင့်အလေ့အထ မှတ်တမ်း အပ်ဒိတ်ဖြစ်ရန် ယနေ့ မေးခွန်းများကို ဖြေဆိုပါ။",
   },
   checkinButton: { en: "Start check-in", my: "စစ်ဆေးမှု စတင်ရန်" },
   disclaimer: {

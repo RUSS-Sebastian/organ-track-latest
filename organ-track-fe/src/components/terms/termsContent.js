@@ -5,7 +5,7 @@
 //  - registration collects name, email, gender, password, optional photo.
 // Block types: "p" (paragraph), "list" (bullets), "note" (tone: warning | info).
 
-export const LAST_UPDATED = { en: "21 November 2026", my: "၂၀၂၆ ခုနှစ် နိုဝင်ဘာ ၂၁ ရက်" };
+export const LAST_UPDATED = { en: "7 December 2026", my: "၂၀၂၆ ခုနှစ် ဒီဇင်ဘာ ၇ ရက်" };
 
 export const ui = {
   eyebrow: { en: "Legal", my: "ဥပဒေဆိုင်ရာ" },
@@ -90,8 +90,8 @@ export const sections = [
             my: "သက်ဆိုင်ရာ အင်္ဂါအစိတ်အပိုင်းများနှင့် ဆက်စပ်သော ရောဂါလက္ခဏာများကို စောင့်ကြည့်ပါ",
           },
           {
-            en: "See organ scores, trends and summaries over time",
-            my: "ကျန်းမာရေးဆိုင်ရာ ထိုးထွင်းသိမြင်မှုများ၊ လမ်းကြောင်းများနှင့် အကျဉ်းချုပ်များကို ကြည့်ရှုပါ",
+            en: "See which habits are building up on each organ",
+            my: "ကိုယ်အင်္ဂါတစ်ခုစီအပေါ် စုလာသော အလေ့အထများကို ကြည့်ရှုပါ",
           },
         ],
       },
@@ -159,12 +159,12 @@ export const sections = [
         type: "list",
         items: [
           {
-            en: "The scores, results, suggestions and warnings in OrganTrack are for general information only.",
-            my: "OrganTrack မှပေးသော ကျန်းမာရေးရလဒ်များ၊ အမှတ်များ၊ အကြံပြုချက်များနှင့် သတိပေးချက်များသည် သတင်းအချက်အလက်အတွက်သာဖြစ်သည်။",
+            en: "The results, suggestions and warnings in OrganTrack are for general information only.",
+            my: "OrganTrack မှပေးသော ကျန်းမာရေးရလဒ်များ၊ အကြံပြုချက်များနှင့် သတိပေးချက်များသည် သတင်းအချက်အလက်အတွက်သာဖြစ်သည်။",
           },
           {
-            en: "They are written by an artificial intelligence (AI) model from your answers, and they may be incomplete or wrong.",
-            my: "၎င်းတို့ကို သင့်အဖြေများမှ ဉာဏ်ရည်တု (AI) မော်ဒယ်က ရေးသားထားခြင်း ဖြစ်ပြီး မပြည့်စုံခြင်း သို့မဟုတ် မှားယွင်းခြင်း ရှိနိုင်ပါသည်။",
+            en: "Habit counts and warnings come from fixed rules; notes and symptom reports are written by an artificial intelligence (AI) model. Both may be incomplete or wrong.",
+            my: "အလေ့အထ ရေတွက်ချက်များနှင့် သတိပေးချက်များသည် သတ်မှတ်ထားသော စည်းမျဉ်းများမှ ဖြစ်ပြီး မှတ်ချက်များနှင့် လက္ခဏာ အစီရင်ခံစာများကို ဉာဏ်ရည်တု (AI) မော်ဒယ်က ရေးသားပါသည်။ နှစ်မျိုးစလုံး မပြည့်စုံခြင်း သို့မဟုတ် မှားယွင်းခြင်း ရှိနိုင်ပါသည်။",
           },
           {
             en: "OrganTrack does not guarantee medical accuracy.",
@@ -217,16 +217,16 @@ export const sections = [
       {
         type: "list",
         items: [
-          { en: "Create your health scores and reports", my: "သင့်ကျန်းမာရေး ရမှတ်များနှင့် အစီရင်ခံစာများ ဖန်တီးရန်" },
-          { en: "Show your results, charts and history", my: "ရလဒ်များ၊ ဇယားများနှင့် မှတ်တမ်းများ ပြသရန်" },
+          { en: "Create your habit results and reports", my: "သင့်အလေ့အထ ရလဒ်များနှင့် အစီရင်ခံစာများ ဖန်တီးရန်" },
+          { en: "Show your results and history", my: "ရလဒ်များနှင့် မှတ်တမ်းများ ပြသရန်" },
           { en: "Keep the service working and improve it", my: "စနစ်၏ လုပ်ဆောင်နိုင်စွမ်းကို ထိန်းသိမ်းရန်နှင့် မြှင့်တင်ရန်" },
         ],
       },
       {
         type: "note",
         tone: "info",
-        en: "AI processing: to create your reports, your answers, your previous organ scores and your gender are sent securely to an external AI service. Your name and email are not sent. By accepting these terms you agree to this processing.",
-        my: "AI ဖြင့် လုပ်ဆောင်ခြင်း- သင့်အစီရင်ခံစာများ ဖန်တီးရန် သင့်အဖြေများ၊ ယခင် ကိုယ်အင်္ဂါ ရမှတ်များနှင့် သင့်ကျား/မ ကို ပြင်ပ AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။ သင့်အမည်နှင့် အီးမေးလ်ကို မပို့ပါ။ ဤစည်းမျဉ်းများကို လက်ခံခြင်းဖြင့် ဤလုပ်ဆောင်မှုကို သဘောတူပါသည်။",
+        en: "AI processing: to write your daily note and symptom reports, information from your answers (and from your health profile, if you agreed to that) is sent securely to an external AI service. Your name and email are not sent. By accepting these terms you agree to this processing.",
+        my: "AI ဖြင့် လုပ်ဆောင်ခြင်း- နေ့စဉ် မှတ်ချက်နှင့် လက္ခဏာ အစီရင်ခံစာ ရေးရန် သင့်အဖြေများမှ အချက်အလက် (သင် သဘောတူထားပါက ကျန်းမာရေး မှတ်တမ်းမှ အချက်အလက်ပါ) ကို ပြင်ပ AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။ သင့်အမည်နှင့် အီးမေးလ်ကို မပို့ပါ။ ဤစည်းမျဉ်းများကို လက်ခံခြင်းဖြင့် ဤလုပ်ဆောင်မှုကို သဘောတူပါသည်။",
       },
       {
         type: "p",
