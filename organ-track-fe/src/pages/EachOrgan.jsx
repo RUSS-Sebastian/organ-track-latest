@@ -152,7 +152,7 @@ export default function EachOrgan() {
               {ciT(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
             </button>
 
-            {!data.enough ? (
+            {!data.enough && (
               <div className="mt-6 rounded-3xl border border-dashed border-brand-300 bg-white p-8 text-center">
                 <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-700">
                   <CalendarX size={30} aria-hidden="true" />
@@ -164,13 +164,14 @@ export default function EachOrgan() {
                   <ArrowRight size={19} aria-hidden="true" />
                 </Link>
               </div>
-            ) : (
+            )}
+            {data.enough && (
               <>
                 <p className="mt-4 text-body">{tr(oText.window, lang)}</p>
                 <HabitSection id="watch-title" title={tr(oText.watchTitle, lang)} lines={data.watch} tone="watch" lang={lang} maskOn={maskOn} emptyText={tr(oText.noneWatch, lang)} />
-                <HabitSection id="help-title" title={tr(oText.helpTitle, lang)} lines={data.helping} tone="help" lang={lang} maskOn={maskOn} />
               </>
             )}
+            <HabitSection id="help-title" title={tr(oText.helpTitle, lang)} lines={data.helping} tone="help" lang={lang} maskOn={maskOn} />
             <HabitSection id="weak-title" title={tr(oText.weakTitle, lang)} hint={tr(oText.weakHint, lang)} lines={data.weak} tone="weak" lang={lang} maskOn={maskOn} />
             {notEnoughList}
 

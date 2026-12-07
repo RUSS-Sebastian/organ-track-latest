@@ -322,6 +322,8 @@ Home shows a greeting, the privacy-mask button, the health-profile reminder, a *
 
 **Counting rules** (`HabitBuildUpService`, links in `check_in_links.json`): the last 30 days; a daily habit is "to watch" when it was true on more than half of at least 3 answered days (alcohol, tobacco and betel: any day); "Not sure" answers never count either way; weak-evidence links are listed apart and not counted.
 
+**When "No habits to watch" may appear:** only when every strong or moderate harm habit of that organ has been answered, or ruled out by its gate (for example "I never drink"). Otherwise the tile shows only what helps, or "Not enough answers yet". Organs with no such habit (muscles, gall bladder, prostate, skin) never read as clear. **Not counted yet:** tobacco in a betel quid, because the check-in does not ask that follow-up.
+
 ---
 
 ## 8. Organ detail ✅ Implemented

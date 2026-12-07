@@ -138,6 +138,40 @@ class GenerateDailyHealthReportJobTest extends TestCase
         }
     }
 
+    public function test_other_ways_of_saying_drink_water_are_dropped_too(): void
+    {
+        foreach ([
+            ['en' => 'Take more fluids today.', 'mm' => 'ကောင်းပါတယ်။'],
+            ['en' => 'Stay hydrated.', 'mm' => 'ကောင်းပါတယ်။'],
+            ['en' => 'Keep going.', 'mm' => 'ရေ ပိုသောက်ပါ။'],
+            ['en' => 'Keep going.', 'mm' => 'ရေလုံလောက်အောင် သောက်ပါ။'],
+        ] as $reply) {
+            $this->user = User::factory()->create(['gender' => 'female']);
+            $report = $this->report();
+            $this->fakeAi($reply);
+
+            $this->run_($report);
+
+            $this->assertNull($report->fresh()->note, $reply['en'].' / '.$reply['mm']);
+        }
+    }
+
+    public function test_burmese_words_that_only_look_like_water_are_kept(): void
+    {
+        foreach ([
+            'ကျန်းမာရေးအတွက် အရက်သောက်ခြင်းကို လျှော့ပါ။',
+            'အရေပြားအတွက် ဆေးလိပ်သောက်ခြင်းကို လျှော့ပါ။',
+        ] as $mm) {
+            $this->user = User::factory()->create(['gender' => 'female']);
+            $report = $this->report();
+            $this->fakeAi(['en' => 'Keep going.', 'mm' => $mm]);
+
+            $this->run_($report);
+
+            $this->assertNotNull($report->fresh()->note, $mm);
+        }
+    }
+
     public function test_report_status_includes_the_note(): void
     {
         $report = $this->report();

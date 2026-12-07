@@ -119,7 +119,7 @@ class HabitBuildUpService
     {
         $context = $this->context($user, $today);
         $windowStart = CarbonImmutable::parse($today)->subDays(self::WINDOW_DAYS - 1)->toDateString();
-        $lines = $enough = $notEnough = [];
+        $lines = $harmsKnown = $notEnough = [];
 
         foreach ($context['entries'] as $code => $entry) {
             $links = array_filter($entry['links'], fn ($link) => $this->applies($link, $context['pregnant']));
@@ -136,10 +136,13 @@ class HabitBuildUpService
                 ]], $links)];
             }
 
+            $known = $known || $this->ruledOut($entry, $context['answers']);
+
             foreach ($links as $link) {
-                if ($known) {
-                    $enough[$link['organ']] = true;
-                } else {
+                if ($link['effect'] === 'harms' && in_array($link['strength'], self::COUNTED, true)) {
+                    $harmsKnown[$link['organ']][$code] = $known;
+                }
+                if (! $known) {
                     $notEnough[$link['organ']][$code] = [
                         'code' => $code, 'title_en' => $entry['title_en'], 'title_mm' => $entry['title_mm'],
                         'sensitive' => $context['meta'][$code]['sensitive'],
@@ -155,7 +158,42 @@ class HabitBuildUpService
             }
         }
 
-        return ['lines' => $lines, 'enough' => $enough, 'not_enough' => $notEnough, 'removed' => $context['removed']];
+        return ['lines' => $lines, 'enough' => $this->enough($harmsKnown, $lines), 'not_enough' => $notEnough, 'removed' => $context['removed']];
+    }
+
+    /**
+     * Whether an organ may be described at all as "habits to watch: N", including N = 0.
+     * Zero needs every counted harm habit of the organ to be known, so a missing answer
+     * never reads as clear. An organ with no counted harm habit can therefore never be.
+     */
+    private function enough(array $harmsKnown, array $lines): array
+    {
+        $enough = [];
+        foreach ($harmsKnown as $organ => $codes) {
+            $enough[$organ] = ! in_array(false, $codes, true);
+        }
+        foreach ($lines as $organ => $organLines) {
+            foreach ($organLines as $line) {
+                if ($line['effect'] === 'harms' && in_array($line['strength'], self::COUNTED, true)) {
+                    $enough[$organ] = true;
+                }
+            }
+        }
+
+        return $enough;
+    }
+
+    /** A recent gate answer such as "I never drink" answers the habit question it switches off. */
+    private function ruledOut(array $entry, array $answers): bool
+    {
+        $rule = $entry['ruled_out_by'] ?? null;
+        $gate = $rule ? ($answers[$rule['code']] ?? []) : [];
+        if ($gate === []) {
+            return false;
+        }
+        krsort($gate);
+
+        return array_intersect($rule['options'], reset($gate)['options']) !== [];
     }
 
     /**
@@ -292,13 +330,15 @@ class HabitBuildUpService
         $unbounded = [self::PREGNANCY_GATE, ...array_keys(array_filter($entries, fn ($e) => isset($e['only_while_inactive'])))];
         $from = CarbonImmutable::parse($today)->subDays(90)->toDateString();
 
+        $gates = array_column(array_column($entries, 'ruled_out_by'), 'code');
+
         $rows = DB::table('user_answers as ua')
             ->join('questions as q', 'q.id', '=', 'ua.question_id')
             ->leftJoin('question_options as qo', 'qo.id', '=', 'ua.option_id')
             ->where('ua.user_id', $user->id)
             ->whereNull('ua.ai_report_id')
             ->where('ua.answer_status', 'answered')
-            ->whereIn('q.code', [...array_keys($entries), self::PREGNANCY_GATE])
+            ->whereIn('q.code', [...array_keys($entries), self::PREGNANCY_GATE, ...$gates])
             ->whereDate('ua.answered_date', '<=', $today)
             ->where(fn ($query) => $query->whereDate('ua.answered_date', '>=', $from)->orWhereIn('q.code', $unbounded))
             ->orderBy('ua.id')
@@ -328,10 +368,11 @@ class HabitBuildUpService
         return $answers;
     }
 
-    /** The latest pregnancy gate answer; without one, an in-date "yes" in the health profile. */
+    /** The latest yes or no at the pregnancy gate; without one, an in-date "yes" in the health profile. */
     private function pregnant(array $answers, mixed $profile, string $today): bool
     {
-        $gate = $answers[self::PREGNANCY_GATE] ?? [];
+        // "Not sure" (option 3) is no answer: it must not override the profile.
+        $gate = array_filter($answers[self::PREGNANCY_GATE] ?? [], fn ($answer) => array_intersect([1, 2], $answer['options']) !== []);
         if ($gate !== []) {
             krsort($gate);
 

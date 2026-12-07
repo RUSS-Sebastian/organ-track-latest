@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackNote, habitTitle, habitTitles, isHidden, lineCountText, overviewText, tileText } from "./buildUpLogic.js";
+import { fallbackNote, habitTitle, habitTitles, isHidden, lineCountText, noteIsHidden, overviewText, tileText } from "./buildUpLogic.js";
 
 const tile = (over) => ({ removed: false, enough: true, watch: 0, helping: 0, ...over });
 
@@ -19,6 +19,24 @@ test("tileText counts habits to watch and helping", () => {
   assert.equal(tileText(tile({ watch: 1 }), "en"), "1 habit to watch");
   assert.equal(tileText(tile({ watch: 2, helping: 3 }), "en"), "2 habits to watch · 3 helping");
   assert.equal(tileText(tile({ watch: 2, helping: 1 }), "mm"), "သတိထားရန် အလေ့အထ ၂ ခု · အကျိုးပြု ၁ ခု");
+});
+
+test("tileText shows only what helps when the organ cannot yet read as clear", () => {
+  assert.equal(tileText(tile({ enough: false, helping: 1 }), "en"), "1 helping habit");
+  assert.equal(tileText(tile({ enough: false, helping: 2 }), "en"), "2 helping habits");
+  assert.equal(tileText(tile({ enough: false, helping: 1 }), "mm"), "အကျိုးပြု အလေ့အထ ၁ ခု");
+});
+
+test("overviewText does not clear the whole body while some organs lack answers", () => {
+  const organs = [tile({}), tile({ enough: false })];
+  assert.equal(overviewText(organs, "en"), "No habits to watch where there are enough answers. Other organs still need more.");
+  assert.match(overviewText(organs, "mm"), /လိုအပ်/);
+});
+
+test("the AI note is covered whenever the mask is on, until tapped", () => {
+  assert.equal(noteIsHidden(true, false), true);
+  assert.equal(noteIsHidden(true, true), false);
+  assert.equal(noteIsHidden(false, false), false);
 });
 
 test("lineCountText counts the answered days of a daily habit", () => {

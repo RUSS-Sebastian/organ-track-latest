@@ -13,7 +13,8 @@
     "ACT-ALC-02: same links as ACT-ALC-01; counting both would count one habit twice.",
     "ACT-MED-01: links depend on which medicine was missed.",
     "ACT-PAIN-01 Uterus: only from 20 weeks of pregnancy.",
-    "ACT-PAIN-02 Liver with regular drinking: needs two answers together."
+    "ACT-PAIN-02 Liver with regular drinking: needs two answers together.",
+    "ACT-BETEL-01 tobacco in the quid (tobacco harms nearly every organ): the check-in does not ask the follow-up yet, so tobacco chewed in betel is not counted."
   ],
   "ACT-SLEEP-01": {
     "period": "day",
@@ -942,6 +943,13 @@
     "rule": "any",
     "title_en": "Betel quid",
     "title_mm": "ကွမ်းယာ",
+    "ruled_out_by": {
+      "code": "GATE-BETEL-01",
+      "options": [
+        1,
+        2
+      ]
+    },
     "no_info": [
       4
     ],
@@ -989,6 +997,13 @@
     "rule": "any",
     "title_en": "Alcohol",
     "title_mm": "အရက်",
+    "ruled_out_by": {
+      "code": "GATE-ALC-01",
+      "options": [
+        1,
+        2
+      ]
+    },
     "no_info": [],
     "links": [
       {

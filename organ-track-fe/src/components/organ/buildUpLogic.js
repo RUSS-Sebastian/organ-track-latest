@@ -13,7 +13,11 @@ const REMOVED = { en: "Removed (operation)", mm: "ခွဲထုတ်ထား
 /** One organ tile: never a number or a grade, and never "clear" without enough answers. */
 export function tileText({ removed, enough, watch, helping }, lang) {
   if (removed) return REMOVED[lang];
-  if (!enough) return NOT_ENOUGH[lang];
+  if (!enough && watch === 0) {
+    // Something helping may be shown, but never "no habits to watch".
+    if (helping === 0) return NOT_ENOUGH[lang];
+    return lang === "mm" ? `အကျိုးပြု အလေ့အထ ${num(helping, lang)} ခု` : `${helping} helping ${helping === 1 ? "habit" : "habits"}`;
+  }
   const first =
     watch === 0
       ? NOTHING[lang]
@@ -52,6 +56,11 @@ export function overviewText(organs, lang) {
       : `${watching} organs have habits to watch. Tap one to see them.`;
   }
   if (present.some((o) => o.enough)) {
+    if (!present.every((o) => o.enough)) {
+      return lang === "mm"
+        ? "အဖြေ လုံလောက်သည့် ကိုယ်အင်္ဂါများတွင် သတိထားရန် အလေ့အထ မရှိပါ။ အခြားများအတွက် အဖြေ ထပ်လိုအပ်ပါသည်။"
+        : "No habits to watch where there are enough answers. Other organs still need more.";
+    }
     return lang === "mm"
       ? "ယခု သတိထားရန် အလေ့အထ မရှိပါ။ ဤသည်မှာ ကိုယ်အင်္ဂါ စစ်ဆေးမှု မဟုတ်ပါ။"
       : "No habits to watch right now. This is not a health check of your organs.";
@@ -71,6 +80,11 @@ export function fallbackNote(lang) {
 /** The shared-phone mask hides private habits (alcohol, tobacco, betel) until tapped. */
 export function isHidden(item, maskOn) {
   return Boolean(maskOn && item.sensitive);
+}
+
+/** The AI note may name a private habit from the health profile, so the mask always covers it. */
+export function noteIsHidden(maskOn, revealed) {
+  return Boolean(maskOn && !revealed);
 }
 
 export function habitTitle(item, hidden, lang) {

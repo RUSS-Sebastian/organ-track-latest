@@ -4,7 +4,7 @@ import axios from "../../api/axios";
 import { organs as ORGAN_LIST } from "../../data/organ";
 import { organVisual } from "../questions/organVisuals";
 import { tr } from "../questions/questionsText";
-import { fallbackNote, habitTitle, isHidden } from "./buildUpLogic";
+import { fallbackNote, habitTitle, isHidden, noteIsHidden } from "./buildUpLogic";
 import { oText } from "./organText";
 
 const POLL_MS = 3000;
@@ -49,24 +49,49 @@ function organNames(names, lang) {
   return names.map((name) => (KNOWN.has(name) ? organVisual(name, lang).label : name)).join(lang === "mm" ? "၊ " : ", ");
 }
 
-/** Today's note, then which organs today's answers touched (rules, shown at once). */
-export default function CheckInResults({ reportId, effects, lang, maskOn }) {
-  const note = useNote(reportId);
-  const [revealed, setRevealed] = useState(false);
-  const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
-  // The note may name a private habit, so the mask covers it too. After a reload the
-  // effects are unknown, so the note is covered as well.
-  const noteHidden = maskOn && !revealed && (!effects || effects.some((e) => e.sensitive));
-  const reveal = (
+function RevealButton({ lang, onClick }) {
+  return (
     <button
       type="button"
-      onClick={() => setRevealed(true)}
+      onClick={onClick}
       className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-4 font-semibold text-brand-700"
     >
       <Eye size={18} aria-hidden="true" />
       {tr(oText.tapToSee, lang)}
     </button>
   );
+}
+
+/** One habit from today's answers. Each private one is revealed on its own. */
+function TouchedHabit({ effect, lang, maskOn }) {
+  const [revealed, setRevealed] = useState(false);
+  const hidden = isHidden(effect, maskOn) && !revealed;
+  const harms = effect.effect === "harms";
+  const Arrow = harms ? ArrowDown : ArrowUp;
+  return (
+    <li className="flex gap-3">
+      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white ${harms ? "bg-[#C98A00]" : "bg-brand-600"}`}>
+        <Arrow size={20} aria-hidden="true" />
+      </span>
+      <div className={`min-w-0 ${lang === "mm" ? "leading-[1.85]" : "leading-relaxed"}`}>
+        <p className="font-bold text-ink">{habitTitle(effect, hidden, lang)}</p>
+        {hidden ? (
+          <RevealButton lang={lang} onClick={() => setRevealed(true)} />
+        ) : (
+          <p className="text-body">
+            {tr(harms ? oText.canHarm : oText.canHelp, lang)}: {organNames(effect.organs, lang)}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Today's note, then which organs today's answers touched (rules, shown at once). */
+export default function CheckInResults({ reportId, effects, lang, maskOn }) {
+  const note = useNote(reportId);
+  const [noteRevealed, setNoteRevealed] = useState(false);
+  const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
 
   return (
     <>
@@ -74,8 +99,8 @@ export default function CheckInResults({ reportId, effects, lang, maskOn }) {
         <h2 id="note-title" className="text-lg font-bold text-ink">
           {tr(oText.noteTitle, lang)}
         </h2>
-        {noteHidden ? (
-          reveal
+        {noteIsHidden(maskOn, noteRevealed) ? (
+          <RevealButton lang={lang} onClick={() => setNoteRevealed(true)} />
         ) : (
           <div role="status">
             {note === undefined ? (
@@ -96,26 +121,9 @@ export default function CheckInResults({ reportId, effects, lang, maskOn }) {
             {tr(oText.touchedTitle, lang)}
           </h2>
           <ul className="mt-3 space-y-3">
-            {effects.map((effect) => {
-              const harms = effect.effect === "harms";
-              const hidden = isHidden(effect, maskOn) && !revealed;
-              const Arrow = harms ? ArrowDown : ArrowUp;
-              return (
-                <li key={`${effect.code}-${effect.effect}`} className="flex gap-3">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white ${harms ? "bg-[#C98A00]" : "bg-brand-600"}`}>
-                    <Arrow size={20} aria-hidden="true" />
-                  </span>
-                  <div className={`min-w-0 ${leading}`}>
-                    <p className="font-bold text-ink">{habitTitle(effect, hidden, lang)}</p>
-                    {hidden ? reveal : (
-                      <p className="text-body">
-                        {tr(harms ? oText.canHarm : oText.canHelp, lang)}: {organNames(effect.organs, lang)}
-                      </p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+            {effects.map((effect) => (
+              <TouchedHabit key={`${effect.code}-${effect.effect}`} effect={effect} lang={lang} maskOn={maskOn} />
+            ))}
           </ul>
         </section>
       )}

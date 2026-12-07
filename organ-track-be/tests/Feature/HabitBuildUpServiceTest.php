@@ -92,11 +92,12 @@ class HabitBuildUpServiceTest extends TestCase
         $this->answer('ACT-FOOD-05', 4, [1]);
 
         $this->assertSame(0, $this->summary('Heart')['watch'], '2 of 4 is not more than half');
-        $this->assertTrue($this->summary('Heart')['enough']);
+        $this->assertFalse($this->summary('Heart')['enough'], 'other heart habits are unanswered');
 
         $this->answer('ACT-FOOD-05', 5, [4]);
 
         $this->assertSame(1, $this->summary('Heart')['watch']);
+        $this->assertTrue($this->summary('Heart')['enough'], 'something to watch is always shown');
         $line = $this->detail('Heart')['watch'][0];
         $this->assertSame(['ACT-FOOD-05', 3, 5, 'day'], [$line['code'], $line['days'], $line['answered'], $line['period']]);
         $this->assertSame('strong', $line['strength']);
@@ -150,7 +151,7 @@ class HabitBuildUpServiceTest extends TestCase
     {
         $this->answer('ACT-ALC-01', 1, [], '0');
 
-        $this->assertTrue($this->summary('Liver')['enough']);
+        $this->assertNotContains('ACT-ALC-01', $this->codes($this->detail('Liver')['not_enough']));
         $this->assertSame(0, $this->summary('Liver')['watch']);
     }
 
@@ -173,7 +174,7 @@ class HabitBuildUpServiceTest extends TestCase
         $this->answer('ACT-FOOD-07', 7, [1]);
 
         $this->assertSame(0, $this->summary('Intestine')['watch']);
-        $this->assertTrue($this->summary('Intestine')['enough']);
+        $this->assertNotContains('ACT-FOOD-07', $this->codes($this->detail('Intestine')['not_enough']));
 
         $this->answer('ACT-FOOD-07', 0, [3]);
 
@@ -314,8 +315,65 @@ class HabitBuildUpServiceTest extends TestCase
         $this->assertFalse($this->detail('Liver')['enough']);
 
         $this->answer('ACT-ALC-01', 0, [], '0');
+        $this->answer('GATE-TOB-01', 0, [1]);
 
         $this->assertTrue($this->detail('Liver')['enough']);
         $this->assertSame([], $this->detail('Liver')['watch']);
+    }
+
+    public function test_the_all_clear_needs_every_counted_harm_habit_of_the_organ(): void
+    {
+        $this->answer('GATE-TOB-01', 0, [1]);
+        $this->answer('ACT-ALC-01', 0, [], '0');
+
+        foreach (['Heart', 'Lungs', 'Brain', 'Kidney'] as $organ) {
+            $this->assertFalse($this->summary($organ)['enough'], $organ);
+        }
+
+        $this->answer('ACT-TOB-03', 0, [], '0'); // the last counted harm habit of the lungs
+
+        $this->assertTrue($this->summary('Lungs')['enough']);
+        $this->assertFalse($this->summary('Heart')['enough']);
+    }
+
+    public function test_a_gate_that_rules_a_habit_out_counts_as_answered(): void
+    {
+        $this->answer('GATE-TOB-01', 1, [1]);
+        $this->answer('GATE-ALC-01', 1, [3]); // drinks now: the habit question still has to be answered
+
+        $this->assertFalse($this->summary('Liver')['enough']);
+
+        $this->answer('GATE-ALC-01', 0, [2]); // used to, stopped
+
+        $this->assertTrue($this->summary('Liver')['enough']);
+        $this->assertNotContains('ACT-ALC-01', $this->codes($this->detail('Liver')['not_enough']));
+    }
+
+    public function test_an_old_gate_answer_rules_nothing_out(): void
+    {
+        $this->answer('GATE-TOB-01', 1, [1]);
+        $this->answer('GATE-ALC-01', 91, [1]);
+
+        $this->assertFalse($this->summary('Liver')['enough']);
+    }
+
+    public function test_helps_only_and_weak_only_organs_never_read_as_clear(): void
+    {
+        $this->answer('ACT-MOVE-02', 0, [], '0');
+        foreach ([0, 1, 2] as $day) {
+            $this->answer('ACT-FOOD-03', $day, [4]);
+        }
+
+        $this->assertFalse($this->summary('Muscles')['enough']);
+        $this->assertFalse($this->summary('Gall Bladder')['enough']);
+    }
+
+    public function test_a_not_sure_pregnancy_answer_does_not_override_the_profile(): void
+    {
+        HealthProfile::create(['user_id' => $this->user->id, 'consent' => false, 'sections' => ['sex_health' => ['pregnant' => 'yes']]]);
+        $this->answer('GATE-PREG-01', 1, [3]); // not sure
+        $this->answer('ACT-ALC-01', 1, [], '3');
+
+        $this->assertSame(1, $this->summary('Uterus')['watch']);
     }
 }

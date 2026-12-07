@@ -98,6 +98,23 @@ class HabitLinksTest extends TestCase
         $this->assertStringContainsString('ACT-SLEEP-03', implode(' ', app(HabitLinks::class)->omitted()));
     }
 
+    public function test_gates_that_rule_a_habit_out_exist(): void
+    {
+        foreach (['ACT-ALC-01' => 'GATE-ALC-01', 'ACT-BETEL-01' => 'GATE-BETEL-01'] as $code => $gate) {
+            $rule = $this->entries()[$code]['ruled_out_by'];
+            $this->assertSame($gate, $rule['code']);
+            $numbers = Question::with('options')->where('code', $gate)->firstOrFail()->options->pluck('option_no')->all();
+            foreach ($rule['options'] as $no) {
+                $this->assertContains($no, $numbers, "{$gate} has no option {$no}");
+            }
+        }
+    }
+
+    public function test_tobacco_in_betel_quid_is_recorded_as_not_covered(): void
+    {
+        $this->assertStringContainsString('tobacco in the quid', implode(' ', app(HabitLinks::class)->omitted()));
+    }
+
     public function test_fried_food_links_only_sourced_options(): void
     {
         foreach ($this->entries()['ACT-FOOD-03']['links'] as $link) {

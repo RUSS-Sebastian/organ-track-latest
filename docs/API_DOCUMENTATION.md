@@ -451,7 +451,7 @@ Organ links, counting windows and wording come from `database/seeders/data/check
 { "date": "2026-12-07",
   "organs": [ { "organ_id": 1, "name": "Heart", "removed": false, "watch": 3, "helping": 1, "enough": true } ] }
 ```
-One row per organ of the user (15). `enough: false` means there are not enough answers to say anything, which is never the same as an all-clear. `removed: true` organs have no counts.
+One row per organ of the user (15). `enough: true` means `watch` can be read, including `0`: it needs a habit to watch, or every strong/moderate harm habit of the organ answered or ruled out by its gate. `enough: false` is never the same as an all-clear (`helping` may still be above 0). `removed: true` organs have no counts.
 
 ### GET `/organs/{id}/build-up`
 
