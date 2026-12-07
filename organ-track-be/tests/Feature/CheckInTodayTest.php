@@ -195,4 +195,47 @@ class CheckInTodayTest extends TestCase
         $heatCard = collect($response->json('follow_up_cards'))->firstWhere('code', 'ACT-HEAT-02');
         $this->assertSame(['code' => 'ACT-HEAT-01', 'options' => [2, 3, 4]], $heatCard['triggered_by']);
     }
+
+    public function test_today_includes_context_flags_and_chained_follow_up_cards(): void
+    {
+        $weight = Question::where('code', 'TREND-WEIGHT-01')->firstOrFail();
+        \App\Models\HealthProfile::create([
+            'user_id' => $this->user->id,
+            'consent' => true,
+            'sections' => ['conditions' => ['diabetes' => ['status' => 'yes', 'type' => 'type2'], 'heart_failure' => ['status' => 'yes']]],
+        ]);
+        UserAnswer::create([
+            'user_id' => $this->user->id,
+            'question_id' => $weight->id,
+            'option_id' => null,
+            'answer_value' => '64.5',
+            'answer_status' => 'answered',
+            'answered_date' => '2026-12-01 10:00:00',
+        ]);
+        foreach (Question::whereNotNull('code')->where('is_active', true)->where('config->follow_up_only', null)->get() as $q) {
+            if (! in_array($q->code, ['TREND-BP-01A', 'TREND-SUGAR-01A', 'TREND-WEIGHT-01'], true)) {
+                $opt = $q->options()->orderBy('option_no')->first();
+                UserAnswer::create([
+                    'user_id' => $this->user->id,
+                    'question_id' => $q->id,
+                    'option_id' => $q->question_type === 'number' ? null : $opt?->id,
+                    'answer_value' => $q->question_type === 'number' ? '1' : null,
+                    'answer_status' => 'answered',
+                    'answered_date' => '2027-01-10 10:00:00',
+                ]);
+            }
+        }
+
+        Sanctum::actingAs($this->user);
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $this->assertTrue($response->json('context.heart_failure'));
+        $this->assertSame(64.5, (float) $response->json('context.previous_weight_kg'));
+        $this->assertTrue($response->json('context.bp_standing_risk'));
+
+        $followCodes = array_column($response->json('follow_up_cards') ?? [], 'code');
+        foreach (['TREND-BP-01B', 'TREND-BP-01C', 'TREND-BP-01D', 'TREND-SUGAR-01B', 'TREND-SUGAR-01R', 'TREND-SUGAR-01C', 'TREND-WEIGHT-01B'] as $code) {
+            $this->assertContains($code, $followCodes, $code);
+        }
+    }
 }

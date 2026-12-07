@@ -13,16 +13,28 @@ final class WarningFactory
     /** @return array{code: ?string, option_no: ?int, level: ?string, text_en: string, text_mm: string, sign_en: string, sign_mm: ?string} */
     public static function make(?string $code, QuestionOption $option): array
     {
-        $level = config("check_in.levels.{$option->warning_level}", []);
+        return self::custom(
+            (string) $code,
+            (int) $option->option_no,
+            (string) $option->warning_level,
+            $option->option_text_en,
+            $option->option_text_mm,
+        );
+    }
+
+    /** @return array{code: string, option_no: int, level: string, text_en: string, text_mm: string, sign_en: string, sign_mm: ?string} */
+    public static function custom(string $code, int $optionNo, string $level, string $signEn, ?string $signMm = null): array
+    {
+        $levels = config("check_in.levels.{$level}", []);
 
         return [
             'code' => $code,
-            'option_no' => $option->option_no,
-            'level' => $option->warning_level,
-            'text_en' => $level['en'] ?? '',
-            'text_mm' => $level['mm'] ?? '',
-            'sign_en' => $option->option_text_en,
-            'sign_mm' => $option->option_text_mm,
+            'option_no' => $optionNo,
+            'level' => $level,
+            'text_en' => $levels['en'] ?? '',
+            'text_mm' => $levels['mm'] ?? '',
+            'sign_en' => $signEn,
+            'sign_mm' => $signMm,
         ];
     }
 

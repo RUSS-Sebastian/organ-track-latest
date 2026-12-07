@@ -9,6 +9,7 @@ use App\Exceptions\InvalidAnswer;
 use App\Models\HealthReport;
 use App\Services\CheckInAnswerParser;
 use App\Services\CheckInScheduleService;
+use App\Services\NumericWarningService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -51,6 +52,7 @@ class CheckInController extends Controller
             'follow_up_cards' => $report
                 ? []
                 : $plan->followUpCards->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+            'context' => $report ? (object) [] : $plan->context,
         ]);
     }
 
@@ -58,22 +60,27 @@ class CheckInController extends Controller
      * The warnings for ticked warning signs, without saving anything. The
      * "already done today" screen uses it so the signs stay reachable all day.
      */
-    public function warnings(Request $request, CheckInAnswerParser $parser)
+    public function warnings(Request $request, CheckInAnswerParser $parser, NumericWarningService $numericWarnings)
     {
         $data = $request->validate([
             'answers' => ['required', 'array', 'min:1'],
             'answers.*.question_id' => ['required', 'integer'],
             'answers.*.option_ids' => ['nullable'],
+            'answers.*.value' => ['nullable'],
+            'answers.*.rows' => ['nullable', 'array'],
             'answers.*.status' => ['nullable', 'string'],
         ]);
 
         $user = $request->user();
+        $now = now()->toDateTimeString();
         try {
-            $parsed = $parser->parse($data['answers'], (string) $user->gender, $user->id, now()->toDateTimeString());
+            $parsed = $parser->parse($data['answers'], (string) $user->gender, $user->id, $now);
         } catch (InvalidAnswer $e) {
             return response()->json(['code' => 'invalid_answer', 'question_id' => $e->questionId], 422);
         }
 
-        return response()->json(['warnings' => $parsed->warnings]);
+        $numeric = $numericWarnings->evaluate($user, $parsed->rows, substr($now, 0, 10));
+
+        return response()->json(['warnings' => \App\Services\WarningFactory::sort(array_merge($parsed->warnings, $numeric))]);
     }
 }

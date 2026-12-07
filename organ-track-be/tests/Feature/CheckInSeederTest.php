@@ -23,7 +23,7 @@ class CheckInSeederTest extends TestCase
 
     public function test_seed_creates_every_bank_entry_by_code(): void
     {
-        $this->assertSame(70, Question::whereNotNull('code')->count());
+        $this->assertSame(81, Question::whereNotNull('code')->count());
         $this->assertSame(26, Question::where('code', 'like', 'SIGN-%')->count(), '24 bank entries plus the two fever parts');
         $this->assertSame(37, Question::where('code', 'SIGN-SCREEN-01')->first()->options()->count());
     }
@@ -73,11 +73,58 @@ class CheckInSeederTest extends TestCase
         $this->assertSame([37], Question::where('code', 'SIGN-SCREEN-01')->first()->config['exclusive']);
     }
 
-    public function test_no_active_question_has_a_numeric_warning_rule(): void
+    public function test_six_numeric_warning_entries_and_parts_are_seeded_cleanly(): void
     {
-        foreach (['TREND-BP-01', 'TREND-SUGAR-01', 'TREND-SUGAR-02', 'TREND-WEIGHT-01', 'TREND-WAIST-01', 'ACT-PAIN-02'] as $code) {
-            $this->assertFalse(Question::where('code', $code)->first()->is_active, $code);
-        }
+        $pain = Question::with('options')->where('code', 'ACT-PAIN-02')->firstOrFail();
+        $this->assertTrue($pain->is_active);
+        $this->assertSame('urgent_today', $pain->options->firstWhere('option_no', 3)->warning_level);
+        $painB = Question::with('options')->where('code', 'ACT-PAIN-02B')->firstOrFail();
+        $this->assertTrue($painB->is_active);
+        $this->assertTrue($painB->config['follow_up_only'] ?? false);
+        $this->assertSame('urgent_today', $painB->options->firstWhere('option_no', 2)->warning_level);
+
+        $weight = Question::where('code', 'TREND-WEIGHT-01')->firstOrFail();
+        $this->assertTrue($weight->is_active);
+        $this->assertSame('kg', $weight->config['number']['unit'] ?? null);
+        $this->assertSame('lb', $weight->config['number']['alt_units'][0]['unit'] ?? null);
+        $weightB = Question::with('options')->where('code', 'TREND-WEIGHT-01B')->firstOrFail();
+        $this->assertTrue($weightB->is_active);
+        $this->assertSame('urgent_today', $weightB->options->firstWhere('option_no', 1)->warning_level);
+
+        $waist = Question::where('code', 'TREND-WAIST-01')->firstOrFail();
+        $this->assertTrue($waist->is_active);
+        $this->assertSame('cm', $waist->config['number']['unit'] ?? null);
+        $this->assertSame('in', $waist->config['number']['default_unit'] ?? null);
+
+        $bpParent = Question::where('code', 'TREND-BP-01')->firstOrFail();
+        $this->assertFalse($bpParent->is_active);
+        $bpA = Question::where('code', 'TREND-BP-01A')->firstOrFail();
+        $bpB = Question::with('options')->where('code', 'TREND-BP-01B')->firstOrFail();
+        $bpC = Question::with('options')->where('code', 'TREND-BP-01C')->firstOrFail();
+        $bpD = Question::with('options')->where('code', 'TREND-BP-01D')->firstOrFail();
+        $this->assertTrue($bpA->is_active);
+        $this->assertCount(4, $bpB->options);
+        $this->assertTrue($bpB->config['number']['pair'] ?? false);
+        $this->assertSame('emergency_now', $bpC->options->firstWhere('option_no', 1)->warning_level);
+        $this->assertSame('see_soon', $bpD->options->firstWhere('option_no', 2)->warning_level);
+
+        $sugarParent = Question::where('code', 'TREND-SUGAR-01')->firstOrFail();
+        $this->assertFalse($sugarParent->is_active);
+        $sugarA = Question::where('code', 'TREND-SUGAR-01A')->firstOrFail();
+        $sugarB = Question::where('code', 'TREND-SUGAR-01B')->firstOrFail();
+        $sugarR = Question::where('code', 'TREND-SUGAR-01R')->firstOrFail();
+        $sugarC = Question::with('options')->where('code', 'TREND-SUGAR-01C')->firstOrFail();
+        $this->assertTrue($sugarA->is_active);
+        $this->assertSame('GATE-DIAB-01', $sugarA->config['eligible_if']['requires'][0]['code'] ?? null);
+        $this->assertTrue($sugarB->is_active);
+        $this->assertSame('mg/dL', $sugarR->config['number']['unit'] ?? null);
+        $this->assertSame('mmol/L', $sugarR->config['number']['alt_units'][0]['unit'] ?? null);
+        $this->assertSame('emergency_now', $sugarC->options->firstWhere('option_no', 1)->warning_level);
+
+        $hba1c = Question::where('code', 'TREND-SUGAR-02')->firstOrFail();
+        $hba1cB = Question::where('code', 'TREND-SUGAR-02B')->firstOrFail();
+        $this->assertTrue($hba1c->is_active);
+        $this->assertSame('%', $hba1cB->config['number']['unit'] ?? null);
     }
 
     public function test_every_active_question_has_cadence_and_both_languages(): void
