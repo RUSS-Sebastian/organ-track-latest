@@ -52,7 +52,7 @@ class CheckInScheduleServiceTest extends TestCase
         $codes = $this->codes(User::factory()->create(['gender' => 'male']));
 
         $this->assertSame(['GATE-MED-01', 'GATE-DIAB-01', 'GATE-TOB-01'], array_slice($codes, 0, 3));
-        $this->assertSame(config('check_in.core'), array_slice($codes, 3, 5));
+        $this->assertSame(config('check_in.core'), array_slice($codes, 3, count(config('check_in.core'))));
         $this->assertCount(12, $codes);
     }
 
@@ -166,7 +166,7 @@ class CheckInScheduleServiceTest extends TestCase
 
         $codes = $this->codes($user);
 
-        $this->assertSame(['MOOD-PHQ-01', 'MOOD-GAD-01'], array_slice($codes, 5, 2));
+        $this->assertSame(['MOOD-PHQ-01', 'MOOD-GAD-01'], array_slice($codes, count(config('check_in.core')), 2));
     }
 
     public function test_most_overdue_comes_first(): void
@@ -267,6 +267,36 @@ class CheckInScheduleServiceTest extends TestCase
         $plan = $this->service->planFor($user, $this->today);
 
         $this->assertSame(['SIGN-SCREEN-01#14'], $plan->signFollowUps->pluck('sign_code')->all());
+    }
+
+    public function test_conditional_follow_up_cards_included_only_when_parent_is_due(): void
+    {
+        $user = User::factory()->create(['gender' => 'male']);
+        foreach (config('check_in.gate_order') as $gate) {
+            if ($gate !== 'GATE-PREG-01') {
+                $this->answer($user, $gate, $this->today->subDay(), $gate === 'GATE-ALC-01' ? 3 : 1);
+            }
+        }
+        // Make ACT-HEAT-01 and ACT-ALC-01 clearly most overdue.
+        foreach (Question::whereNotNull('code')->where('is_active', true)->where('config->follow_up_only', null)->get() as $q) {
+            if (! in_array($q->code, ['ACT-HEAT-01', 'ACT-ALC-01', ...config('check_in.gate_order')], true)) {
+                $this->answer($user, $q->code, $this->today->subDay(), $q->question_type === 'number' ? '1' : 1);
+            }
+        }
+
+        $plan = $this->service->planFor($user, $this->today);
+        $followUpCodes = $plan->followUpCards->pluck('code')->all();
+
+        $this->assertContains('ACT-HEAT-02', $followUpCodes);
+        $this->assertContains('ACT-ALC-02', $followUpCodes);
+        $this->assertNotContains('SIGN-FEVER-01A', $followUpCodes);
+
+        // Once parents are answered today (no longer due), follow_up_cards clears them.
+        $this->answer($user, 'ACT-HEAT-01', $this->today, 1);
+        $this->answer($user, 'ACT-ALC-01', $this->today, '0');
+        $after = $this->service->planFor($user, $this->today)->followUpCards->pluck('code')->all();
+        $this->assertNotContains('ACT-HEAT-02', $after);
+        $this->assertNotContains('ACT-ALC-02', $after);
     }
 
     private function activateMood(): void

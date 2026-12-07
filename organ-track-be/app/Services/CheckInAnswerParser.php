@@ -52,6 +52,12 @@ class CheckInAnswerParser
                 continue;
             }
 
+            if ($question->question_type === 'number' && ! empty($question->config['number']['rows'])) {
+                $this->parseNumberRows($question, $answer['rows'] ?? null, $userId, $now, $rows, $qa);
+
+                continue;
+            }
+
             if ($question->question_type === 'number') {
                 $value = $this->number($question, $answer['value'] ?? null);
                 $unit = $question->config['number']['unit'] ?? '';
@@ -79,6 +85,49 @@ class CheckInAnswerParser
         }
 
         return new ParsedAnswers($rows, $qa, WarningFactory::sort($warnings), $chosenNos);
+    }
+
+    /**
+     * Parses a multi-row number question (`rows: [{option_id, value}]`), saving one row per valid option.
+     *
+     * @throws InvalidAnswer
+     */
+    private function parseNumberRows(Question $question, mixed $submittedRows, int $userId, string $now, array &$rows, array &$qa): void
+    {
+        if (! is_array($submittedRows) || $submittedRows === []) {
+            throw new InvalidAnswer($question->id, 'The answer must be a number');
+        }
+
+        $optionsById = $question->options->keyBy('id');
+        $unit = $question->config['number']['unit'] ?? '';
+        $valuesByOption = [];
+
+        foreach ($submittedRows as $item) {
+            if (! is_array($item)) {
+                throw new InvalidAnswer($question->id, 'The answer must be a number');
+            }
+            $optionId = isset($item['option_id']) ? (int) $item['option_id'] : 0;
+            $option = $optionsById->get($optionId);
+            if (! $option) {
+                continue;
+            }
+            $valuesByOption[$option->id] = [
+                'option' => $option,
+                'value' => $this->number($question, $item['value'] ?? null),
+            ];
+        }
+
+        $parts = [];
+        foreach ($valuesByOption as ['option' => $option, 'value' => $value]) {
+            $rows[] = $this->row($userId, $question, $now, $option->id, $value, 'answered');
+            if ((float) $value > 0) {
+                $parts[] = trim("{$option->option_text_en}: {$value} {$unit}");
+            }
+        }
+
+        if ($valuesByOption !== []) {
+            $qa[] = $this->pair($question, $parts === [] ? trim("0 {$unit} (none)") : implode(', ', $parts));
+        }
     }
 
     /** @return \Illuminate\Support\Collection<int, QuestionOption> */

@@ -16,10 +16,9 @@ return [
         'GATE-TOB-01', 'GATE-BETEL-01', 'GATE-ALC-01', 'GATE-BPDEV-01',
     ],
 
-    // Asked on every check-in. ACT-DRINK-02 and ACT-FOOD-01 (several numbers
-    // on one card) move into this list in Phase 2.
+    // Asked on every check-in.
     'core' => [
-        'ACT-SLEEP-01', 'ACT-DRINK-01', 'ACT-FOOD-03', 'ACT-FOOD-05', 'ACT-MOVE-01',
+        'ACT-SLEEP-01', 'ACT-DRINK-01', 'ACT-DRINK-02', 'ACT-FOOD-01', 'ACT-FOOD-03', 'ACT-FOOD-05', 'ACT-MOVE-01',
     ],
 
     // Reserved slot: both questions, together, when due (inactive until Phase 2).

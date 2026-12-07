@@ -56,6 +56,23 @@ class HabitBuildUpServiceTest extends TestCase
         }
     }
 
+    /** Multi-row number answer: [option_no => value]. */
+    private function answerRows(string $code, int $daysAgo, array $rowsByOptionNo, ?User $user = null): void
+    {
+        $question = Question::with('options')->where('code', $code)->firstOrFail();
+        foreach ($rowsByOptionNo as $optionNo => $value) {
+            $option = $question->options->firstWhere('option_no', $optionNo);
+            UserAnswer::create([
+                'user_id' => ($user ?? $this->user)->id,
+                'question_id' => $question->id,
+                'option_id' => $option->id,
+                'answered_date' => $this->daysAgo($daysAgo),
+                'answer_value' => (string) $value,
+                'answer_status' => 'answered',
+            ]);
+        }
+    }
+
     private function summary(string $organ, ?User $user = null): array
     {
         return collect($this->service->summaries($user ?? $this->user, self::TODAY))->firstWhere('name', $organ);
@@ -216,6 +233,7 @@ class HabitBuildUpServiceTest extends TestCase
 
     public function test_tobacco_gate_counts_while_the_cigarette_question_is_off(): void
     {
+        Question::where('code', 'ACT-TOB-01')->update(['is_active' => false]);
         $this->answer('GATE-TOB-01', 29, [3]);
 
         $this->assertSame(1, $this->summary('Lungs')['watch']);
@@ -228,6 +246,7 @@ class HabitBuildUpServiceTest extends TestCase
 
     public function test_tobacco_gate_answer_does_not_expire(): void
     {
+        Question::where('code', 'ACT-TOB-01')->update(['is_active' => false]);
         $this->answer('GATE-TOB-01', 80, [3]);
 
         $this->assertSame(1, $this->summary('Lungs')['watch']);
@@ -235,6 +254,7 @@ class HabitBuildUpServiceTest extends TestCase
 
     public function test_profile_smoker_counts_until_the_gate_says_otherwise(): void
     {
+        Question::where('code', 'ACT-TOB-01')->update(['is_active' => false]);
         HealthProfile::create(['user_id' => $this->user->id, 'consent' => false, 'sections' => ['lifestyle' => ['smoking' => ['status' => 'current']]]]);
 
         $this->assertSame(1, $this->summary('Lungs')['watch']);
@@ -375,5 +395,40 @@ class HabitBuildUpServiceTest extends TestCase
         $this->answer('ACT-ALC-01', 1, [], '3');
 
         $this->assertSame(1, $this->summary('Uterus')['watch']);
+    }
+
+    public function test_multi_row_fruit_and_veg_sums_portions_to_help_when_five_or_more(): void
+    {
+        foreach ([0, 1] as $day) {
+            $this->answerRows('ACT-FOOD-01', $day, [1 => 2, 2 => 3]); // 5 portions
+        }
+        $this->answerRows('ACT-FOOD-01', 2, [1 => 1, 2 => 2]); // 3 portions
+
+        $this->assertSame(1, $this->summary('Heart')['helping']);
+        $this->assertContains('ACT-FOOD-01', $this->codes($this->detail('Heart')['helping']));
+    }
+
+    public function test_multi_row_zero_values_do_not_match_sweet_drinks_or_smoking(): void
+    {
+        foreach ([0, 1, 2] as $day) {
+            $this->answerRows('ACT-DRINK-02', $day, [1 => 0, 3 => 2]); // 0 milk tea, 2 plain tea
+        }
+        $this->answerRows('ACT-TOB-01', 0, [1 => 0, 2 => 0, 3 => 0, 4 => 0]);
+
+        $this->assertSame(0, $this->summary('Pancreas')['watch']);
+        $this->assertSame(0, $this->summary('Lungs')['watch']);
+    }
+
+    public function test_multi_row_positive_sweet_drinks_tobacco_and_sun_protection_count(): void
+    {
+        foreach ([0, 1, 2] as $day) {
+            $this->answerRows('ACT-DRINK-02', $day, [1 => 0, 6 => 1]); // energy drink
+            $this->answer('ACT-HEAT-02', $day, [3]); // hat or umbrella
+        }
+        $this->answerRows('ACT-TOB-01', 0, [1 => 0, 2 => 2]); // 2 cheroots
+
+        $this->assertContains('ACT-DRINK-02', $this->codes($this->detail('Pancreas')['watch']));
+        $this->assertContains('ACT-TOB-01', $this->codes($this->detail('Lungs')['watch']));
+        $this->assertContains('ACT-HEAT-02', $this->codes($this->detail('Skin')['helping']));
     }
 }

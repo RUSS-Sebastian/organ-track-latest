@@ -96,13 +96,25 @@ class CheckInScheduleService
         foreach ($cards as $card) {
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
+
+        $cardCodes = $cards->pluck('code')->all();
+        $followUpCards = $questions
+            ->filter(fn (Question $q) => ! empty($q->config['follow_up_only'])
+                && ! empty($q->config['triggered_by']['code'])
+                && in_array($q->config['triggered_by']['code'], $cardCodes, true))
+            ->filter($isEligible)
+            ->values();
+        foreach ($followUpCards as $card) {
+            $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
+        }
+
         $sweep->setRelation('options', $this->emergencyAreasFirst($sweep, $this->visibleOptions($sweep, $user, $latest)));
 
         $sweepDue = $this->daysSince($latest[$sweepCode]['date'] ?? null, $today) >= (int) config('check_in.sweep_cadence_days');
 
         $pregnant = in_array(1, $latest['GATE-PREG-01']['options'] ?? [], true);
 
-        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs']);
+        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs'], $followUpCards);
     }
 
     /**

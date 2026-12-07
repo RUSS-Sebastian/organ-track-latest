@@ -170,4 +170,29 @@ class CheckInTodayTest extends TestCase
 
         $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk()->assertJsonPath('follow_ups', []);
     }
+
+    public function test_today_includes_eligible_follow_up_cards_when_parent_is_due(): void
+    {
+        Sanctum::actingAs($this->user);
+        foreach (Question::whereNotNull('code')->where('is_active', true)->where('config->follow_up_only', null)->get() as $q) {
+            if ($q->code !== 'ACT-HEAT-01') {
+                $opt = $q->options()->orderBy('option_no')->first();
+                UserAnswer::create([
+                    'user_id' => $this->user->id,
+                    'question_id' => $q->id,
+                    'option_id' => $q->question_type === 'number' ? null : $opt?->id,
+                    'answer_value' => $q->question_type === 'number' ? '1' : null,
+                    'answer_status' => 'answered',
+                    'answered_date' => '2027-01-10 10:00:00',
+                ]);
+            }
+        }
+
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $followUpCodes = array_column($response->json('follow_up_cards') ?? [], 'code');
+        $this->assertContains('ACT-HEAT-02', $followUpCodes);
+        $heatCard = collect($response->json('follow_up_cards'))->firstWhere('code', 'ACT-HEAT-02');
+        $this->assertSame(['code' => 'ACT-HEAT-01', 'options' => [2, 3, 4]], $heatCard['triggered_by']);
+    }
 }
