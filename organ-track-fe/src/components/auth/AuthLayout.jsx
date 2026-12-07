@@ -5,9 +5,8 @@ import { useGSAP } from "@gsap/react";
 import { ArrowLeft, CircleCheck, Info } from "lucide-react";
 import AnimatedLogo from "../landing/AnimatedLogo";
 import { LanguageToggle } from "../landing/LandingHeader";
-import { content, formatNumber } from "../landing/content";
-import { statusStyles } from "../landing/styles";
-import { StatusPill } from "../landing/ui";
+import { content } from "../landing/content";
+import { tileText } from "../organ/buildUpLogic";
 import heartImg from "../../assets/landing/heart.png";
 import kidneyImg from "../../assets/landing/kidney.png";
 import liverImg from "../../assets/landing/liver.png";
@@ -15,11 +14,11 @@ import { common } from "./authText";
 
 gsap.registerPlugin(useGSAP);
 
-// Example rows only, same style as the landing page preview.
+// Example rows only, same words as the app's organ tiles.
 const PREVIEW = [
-  { key: "heart", img: heartImg, score: 82, status: "good" },
-  { key: "kidney", img: kidneyImg, score: 78, status: "good" },
-  { key: "liver", img: liverImg, score: 66, status: "moderate" },
+  { key: "heart", img: heartImg, enough: true, watch: 2, helping: 1 },
+  { key: "kidney", img: kidneyImg, enough: true, watch: 1, helping: 0 },
+  { key: "liver", img: liverImg, enough: false, watch: 0, helping: 0 },
 ];
 
 /**
@@ -37,14 +36,6 @@ export default function AuthLayout({ lang, setLang, asideTitle, asidePoints, chi
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-auth-form]", { y: 24, autoAlpha: 0, duration: 0.6, ease: "power2.out", delay: 0.1 });
         gsap.from("[data-auth-aside-item]", { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.1, ease: "power2.out", delay: 0.2 });
-        gsap.from("[data-auth-bar]", {
-          scaleX: 0,
-          transformOrigin: "0% 50%",
-          duration: 0.9,
-          stagger: 0.1,
-          ease: "power2.out",
-          delay: 0.7,
-        });
       });
     },
     { scope: rootRef },
@@ -107,20 +98,8 @@ export default function AuthLayout({ lang, setLang, asideTitle, asidePoints, chi
                       <img src={row.img} alt="" width="32" height="32" className="h-8 w-8 object-contain" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-semibold text-ink">{landingT.organs.names[row.key]}</span>
-                        <StatusPill status={row.status}>{landingT.status[row.status]}</StatusPill>
-                      </div>
-                      <div className="mt-1.5 flex items-center gap-2.5">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                          <div
-                            data-auth-bar
-                            className={`h-full rounded-full ${statusStyles[row.status].bar}`}
-                            style={{ width: `${row.score}%` }}
-                          />
-                        </div>
-                        <span className="w-7 text-right text-sm font-bold text-ink">{formatNumber(row.score, isMy ? "mm" : "en")}</span>
-                      </div>
+                      <p className="font-semibold text-ink">{landingT.organs.names[row.key]}</p>
+                      <p className={`text-sm text-body ${isMy ? "leading-[1.8]" : "leading-snug"}`}>{tileText(row, isMy ? "mm" : "en")}</p>
                     </div>
                   </li>
                 ))}

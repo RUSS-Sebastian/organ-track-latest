@@ -1,6 +1,6 @@
 // All landing page text, in English (en) and Burmese (mm).
 // Every claim here matches what the app really does; keep it that way.
-// Status words match the app (Home.jsx): Good / Moderate / Needs Attention.
+// No scores or grades anywhere: the app shows habit counts (see organ/buildUpLogic.js).
 
 export const content = {
   en: {
@@ -24,7 +24,7 @@ export const content = {
       titleHighlight: "your organs",
       titleAfter: "",
       subtitle:
-        "Answer simple questions about your food, sleep and lifestyle. OrganTrack turns your answers into clear scores and practical advice for 15 organs, in English or Burmese.",
+        "Answer simple questions about your food, sleep and lifestyle. OrganTrack shows which habits are building up on each of your organs, in English or Burmese.",
       primary: "Create free account",
       secondary: "Log in",
       points: ["Free to use", "English & မြန်မာ", "Private to your account"],
@@ -33,16 +33,11 @@ export const content = {
       label: "Example of the OrganTrack dashboard",
       greeting: "Good morning",
       checkin: "Today's check-in complete",
-      statusTitle: "Today's organ status",
-      chartTitle: "Liver score · last 7 days",
-      chartChange: "+4 this week",
-      tipLabel: "AI suggestion",
-      tip: "Drink 2 more glasses of water today.",
-    },
-    status: {
-      good: "Good",
-      moderate: "Moderate",
-      attention: "Needs Attention",
+      summary: "2 organs have habits to watch",
+      statusTitle: "Your organs",
+      habit: "Salt added at meals",
+      noteLabel: "Today's note",
+      note: "You were active today. That can help your heart.",
     },
     how: {
       eyebrow: "How it works",
@@ -52,22 +47,22 @@ export const content = {
       steps: [
         {
           title: "Answer today's questions",
-          text: "About 60 tap-to-answer questions on meals, sleep, water, stress and activity. Stop anytime: your answers are saved and you can continue later.",
+          text: "Tap-to-answer questions about your day: food, sleep, activity and more. The app asks only what is due today.",
         },
         {
-          title: "Get your organ report",
-          text: "AI reviews your answers and gives each of your 15 organs a score from 0 to 100, with a short explanation and advice.",
+          title: "See your habits by organ",
+          text: "Each organ shows the habits that can harm or help it, counted from your last 30 days, with how strong the evidence is.",
         },
         {
-          title: "Follow your progress",
-          text: "Scores change gradually from day to day, so your weekly, monthly and yearly charts show real trends, not one-day surprises.",
+          title: "Keep checking in",
+          text: "Small habits build up over years. A few days of answers show the picture, and it changes as your habits change.",
         },
       ],
     },
     features: {
       eyebrow: "Features",
       title: "Everything you need to look after your organs",
-      subtitle: "From today's habits to long-term trends, all in one place.",
+      subtitle: "From today's habits to warning signs, all in one place.",
       items: [
         {
           title: "Daily check-in",
@@ -75,15 +70,15 @@ export const content = {
         },
         {
           title: "Organ dashboard",
-          text: "See every organ at a glance as Good, Moderate or Needs Attention.",
+          text: "For every organ, see how many habits to watch and how many are helping.",
         },
         {
           title: "Symptom checker",
           text: "Pick an organ and answer questions about how you feel. Get a risk level, what to do now, and when to see a doctor.",
         },
         {
-          title: "Progress charts",
-          text: "Compare this week, month or year with the one before.",
+          title: "Warning signs",
+          text: "The check-in asks about warning signs and tells you how soon to get help.",
         },
         {
           title: "English and Burmese",
@@ -124,22 +119,16 @@ export const content = {
     results: {
       eyebrow: "Easy-to-read results",
       title: "Know where to focus at a glance",
-      subtitle:
-        "Every organ gets a score from 0 to 100 and a colour, so you never have to guess what your results mean.",
+      subtitle: "No scores or grades. Each organ shows what your own answers add up to.",
       items: [
-        { key: "good", range: "75–100", text: "Keep up your current habits." },
-        { key: "moderate", range: "60–74", text: "Some habits need a little attention." },
-        {
-          key: "attention",
-          range: "0–59",
-          text: "Change your habits, and talk to a doctor if you have symptoms.",
-        },
+        { key: "watch", title: "Habits to watch", enough: true, watch: 2, helping: 0, text: "These habits can raise health risks. Open the organ to see which and why." },
+        { key: "help", title: "Helping", enough: true, watch: 0, helping: 2, text: "Habits that can protect this organ. Keep them up." },
+        { key: "unknown", title: "Not enough answers", enough: false, watch: 0, helping: 0, text: "The app never gives an all-clear without enough answers." },
       ],
-      scoreLabel: "Score",
     },
     safety: {
       title: "A health guide, not a doctor",
-      text: "OrganTrack gives general wellness guidance created by AI from your answers. It does not diagnose illness or replace medical care. If you feel unwell, please see a doctor.",
+      text: "OrganTrack gives general wellness guidance from your answers, with a short note written by AI. It does not diagnose illness or replace medical care. If you feel unwell, please see a doctor.",
       emergency: "In an emergency, call your local emergency number immediately.",
     },
     faq: {
@@ -153,23 +142,23 @@ export const content = {
         },
         {
           q: "Do I need an account?",
-          a: "Yes. Your account keeps your reports and charts safe, so you can follow your progress over time.",
+          a: "Yes. Your account keeps your answers and reports safe, so your habit picture can build up over time.",
         },
         {
           q: "How long does the daily check-in take?",
-          a: "It has about 60 multiple-choice questions. You can stop halfway and continue later without losing your answers.",
+          a: "Not long. It asks only the questions due that day, and your answers stay on your device if you stop halfway.",
         },
         {
           q: "Is this a medical diagnosis?",
           a: "No. OrganTrack's results are general wellness guidance. If you have symptoms or feel unwell, please see a doctor.",
         },
         {
-          q: "Why does my score change only a little each day?",
-          a: "A score can move by at most 2 points per day, so one unusual day doesn't swing your results. Real change shows over weeks.",
+          q: "Why is there no score?",
+          a: "Questions about habits cannot measure an organ. So the app counts your habits and links them to organs, and says how strong the evidence is.",
         },
         {
           q: "Who can see my health information?",
-          a: "Only you, when signed in. To create your report, your answers are sent securely to an AI service. Your name and email are not included.",
+          a: "Only you, when signed in. To write your daily note and symptom reports, information from your answers is sent securely to an AI service. Your name and email are not included.",
         },
         {
           q: "Can I use it on my phone?",
@@ -217,7 +206,7 @@ export const content = {
       titleHighlight: "ကိုယ်အင်္ဂါများ",
       titleAfter: "ကို မည်သို့ သက်ရောက်သည်ကို သိရှိလိုက်ပါ",
       subtitle:
-        "အစားအသောက်၊ အိပ်စက်မှုနှင့် နေထိုင်မှုပုံစံဆိုင်ရာ ရိုးရှင်းသော မေးခွန်းများကို ဖြေဆိုပါ။ OrganTrack က သင့်အဖြေများကို ကိုယ်အင်္ဂါ ၁၅ ခုအတွက် နားလည်လွယ်သော ရမှတ်များနှင့် လက်တွေ့ကျသော အကြံပြုချက်များအဖြစ် အင်္ဂလိပ် သို့မဟုတ် မြန်မာဘာသာဖြင့် ပြောင်းလဲပေးပါသည်။",
+        "အစားအသောက်၊ အိပ်စက်မှုနှင့် နေထိုင်မှုပုံစံဆိုင်ရာ ရိုးရှင်းသော မေးခွန်းများကို ဖြေဆိုပါ။ OrganTrack က သင့်အဖြေများကို ကိုယ်အင်္ဂါတစ်ခုစီအပေါ် မည်သည့်အလေ့အထများ စုလာနေသည်ကို အင်္ဂလိပ် သို့မဟုတ် မြန်မာဘာသာဖြင့် ပြသပေးပါသည်။",
       primary: "အခမဲ့ အကောင့်ဖွင့်ရန်",
       secondary: "အကောင့်ဝင်ရန်",
       points: ["အခမဲ့ အသုံးပြုနိုင်သည်", "English နှင့် မြန်မာ", "သင့်အကောင့်တွင်သာ သီးသန့်"],
@@ -226,16 +215,11 @@ export const content = {
       label: "OrganTrack မျက်နှာပြင် နမူနာ",
       greeting: "မင်္ဂလာနံနက်ခင်းပါ",
       checkin: "ယနေ့ စစ်ဆေးမှု ပြီးဆုံးပါပြီ",
-      statusTitle: "ယနေ့ ကိုယ်အင်္ဂါ အခြေအနေ",
-      chartTitle: "အသည်း ရမှတ် · နောက်ဆုံး ၇ ရက်",
-      chartChange: "ဤအပတ် +၄",
-      tipLabel: "AI အကြံပြုချက်",
-      tip: "ယနေ့ ရေ နောက်ထပ် ၂ ခွက် သောက်ပါ။",
-    },
-    status: {
-      good: "ကောင်းမွန်",
-      moderate: "ပုံမှန်",
-      attention: "သတိထားရန်လိုအပ်",
+      summary: "ကိုယ်အင်္ဂါ ၂ ခုတွင် သတိထားရန် အလေ့အထ ရှိပါသည်",
+      statusTitle: "သင့်ကိုယ်အင်္ဂါများ",
+      habit: "ထမင်းစားရင်း ဆားထပ်ထည့်ခြင်း",
+      noteLabel: "ယနေ့ မှတ်ချက်",
+      note: "ယနေ့ သင် လှုပ်ရှားမှု ပြုလုပ်ခဲ့ပါသည်။ သင့်နှလုံးကို အကျိုးပြုနိုင်ပါသည်။",
     },
     how: {
       eyebrow: "အသုံးပြုပုံ",
@@ -245,22 +229,22 @@ export const content = {
       steps: [
         {
           title: "ယနေ့ မေးခွန်းများကို ဖြေဆိုပါ",
-          text: "အစားအစာ၊ အိပ်စက်မှု၊ ရေသောက်မှု၊ စိတ်ဖိစီးမှုနှင့် လှုပ်ရှားမှုဆိုင်ရာ နှိပ်ရုံဖြင့် ဖြေနိုင်သော မေးခွန်း ၆၀ ခန့်။ အချိန်မရွေး ရပ်နားနိုင်ပြီး သင့်အဖြေများကို သိမ်းထားပေးသဖြင့် နောက်မှ ဆက်ဖြေနိုင်ပါသည်။",
+          text: "အစားအစာ၊ အိပ်စက်မှု၊ လှုပ်ရှားမှု စသည့် သင့်နေ့ရက်အကြောင်း နှိပ်ရုံဖြင့် ဖြေနိုင်သော မေးခွန်းများ။ ယနေ့ မေးရန်ရှိသည်ကိုသာ မေးပါသည်။",
         },
         {
-          title: "ကိုယ်အင်္ဂါ အစီရင်ခံစာ ရယူပါ",
-          text: "AI က သင့်အဖြေများကို သုံးသပ်ပြီး ကိုယ်အင်္ဂါ ၁၅ ခုစီကို ၀ မှ ၁၀၀ အထိ ရမှတ်ပေးကာ အကျဉ်းချုပ် ရှင်းလင်းချက်နှင့် အကြံပြုချက်များကို ပေးပါသည်။",
+          title: "ကိုယ်အင်္ဂါအလိုက် အလေ့အထများ ကြည့်ပါ",
+          text: "ကိုယ်အင်္ဂါတစ်ခုစီတွင် ထိခိုက်နိုင်သော သို့မဟုတ် အကျိုးပြုနိုင်သော အလေ့အထများကို ပြီးခဲ့သော ရက် ၃၀ မှ ရေတွက်ပြီး အထောက်အထား ခိုင်မာမှုနှင့်အတူ ပြပါသည်။",
         },
         {
-          title: "တိုးတက်မှုကို စောင့်ကြည့်ပါ",
-          text: "ရမှတ်များသည် နေ့စဉ် တဖြည်းဖြည်းသာ ပြောင်းလဲသောကြောင့် အပတ်၊ လ၊ နှစ် အလိုက် ဇယားများက တစ်ရက်တည်း၏ အပြောင်းအလဲမဟုတ်ဘဲ အမှန်တကယ် ပြောင်းလဲမှုကို ပြသပေးပါသည်။",
+          title: "ဆက်လက် စစ်ဆေးပါ",
+          text: "အလေ့အထ အသေးလေးများသည် နှစ်နှင့်ချီ၍ စုလာတတ်ပါသည်။ ရက်အနည်းငယ် ဖြေပြီးလျှင် ပုံရိပ် ပေါ်လာပြီး သင့်အလေ့အထ ပြောင်းသည်နှင့်အမျှ ပြောင်းလဲပါမည်။",
         },
       ],
     },
     features: {
       eyebrow: "လုပ်ဆောင်ချက်များ",
       title: "ကိုယ်အင်္ဂါများကို ဂရုစိုက်ရန် လိုအပ်သမျှ",
-      subtitle: "ယနေ့ အလေ့အထမှသည် ရေရှည် ပြောင်းလဲမှုအထိ တစ်နေရာတည်းတွင်။",
+      subtitle: "ယနေ့ အလေ့အထမှသည် သတိပေး လက္ခဏာများအထိ တစ်နေရာတည်းတွင်။",
       items: [
         {
           title: "နေ့စဉ် စစ်ဆေးမှတ်တမ်း",
@@ -268,15 +252,15 @@ export const content = {
         },
         {
           title: "ကိုယ်အင်္ဂါ အခြေအနေ မျက်နှာပြင်",
-          text: "ကိုယ်အင်္ဂါတိုင်းကို ကောင်းမွန်၊ ပုံမှန်၊ သတိထားရန်လိုအပ် ဟူ၍ တစ်ချက်တည်းဖြင့် မြင်နိုင်ပါသည်။",
+          text: "ကိုယ်အင်္ဂါတိုင်းအတွက် သတိထားရန် အလေ့အထ မည်မျှနှင့် အကျိုးပြု အလေ့အထ မည်မျှ ရှိသည်ကို မြင်နိုင်ပါသည်။",
         },
         {
           title: "ရောဂါလက္ခဏာ စစ်ဆေးခြင်း",
           text: "ကိုယ်အင်္ဂါတစ်ခုကို ရွေးပြီး ခံစားရသည်များကို ဖြေဆိုပါ။ အန္တရာယ်အဆင့်၊ ယခု လုပ်ဆောင်သင့်သည်များနှင့် ဆရာဝန်နှင့် ပြသသင့်သည့်အချိန်ကို သိရှိရပါမည်။",
         },
         {
-          title: "တိုးတက်မှု ဇယားများ",
-          text: "ဤအပတ်၊ ဤလ သို့မဟုတ် ဤနှစ်ကို ယခင်နှင့် နှိုင်းယှဉ်ကြည့်နိုင်ပါသည်။",
+          title: "သတိပေး လက္ခဏာများ",
+          text: "စစ်ဆေးမှုက သတိပေး လက္ခဏာများကို မေးပြီး မည်မျှ မြန်မြန် အကူအညီ ယူသင့်သည်ကို ပြောပြပါသည်။",
         },
         {
           title: "အင်္ဂလိပ်နှင့် မြန်မာ",
@@ -317,22 +301,16 @@ export const content = {
     results: {
       eyebrow: "နားလည်လွယ်သော ရလဒ်များ",
       title: "ဂရုစိုက်ရမည့်နေရာကို တစ်ချက်တည်းဖြင့် သိနိုင်ပါသည်",
-      subtitle:
-        "ကိုယ်အင်္ဂါတိုင်းအတွက် ၀ မှ ၁၀၀ အထိ ရမှတ်နှင့် အရောင်ကို ပြသပေးသောကြောင့် ရလဒ်၏ အဓိပ္ပာယ်ကို ခန့်မှန်းနေစရာ မလိုပါ။",
+      subtitle: "ရမှတ်၊ အဆင့်သတ်မှတ်ချက် မရှိပါ။ ကိုယ်အင်္ဂါတစ်ခုစီတွင် သင့်အဖြေများ ပေါင်းရလဒ်ကို ပြပါသည်။",
       items: [
-        { key: "good", range: "၇၅–၁၀၀", text: "လက်ရှိ အလေ့အထများကို ဆက်ထိန်းထားပါ။" },
-        { key: "moderate", range: "၆၀–၇၄", text: "အလေ့အထ အချို့ကို အနည်းငယ် ဂရုစိုက်ရန် လိုအပ်ပါသည်။" },
-        {
-          key: "attention",
-          range: "၀–၅၉",
-          text: "အလေ့အထများကို ပြောင်းလဲပါ။ ရောဂါလက္ခဏာ ရှိပါက ဆရာဝန်နှင့် တိုင်ပင်ပါ။",
-        },
+        { key: "watch", title: "သတိထားရန် အလေ့အထ", enough: true, watch: 2, helping: 0, text: "ဤအလေ့အထများသည် ကျန်းမာရေး အန္တရာယ် တိုးစေနိုင်ပါသည်။ မည်သည်တို့နှင့် အကြောင်းရင်းကို ကြည့်ရန် ကိုယ်အင်္ဂါကို ဖွင့်ပါ။" },
+        { key: "help", title: "အကျိုးပြုနေသည်များ", enough: true, watch: 0, helping: 2, text: "ဤကိုယ်အင်္ဂါကို ကာကွယ်ပေးနိုင်သော အလေ့အထများ ဖြစ်ပါသည်။ ဆက်ထိန်းထားပါ။" },
+        { key: "unknown", title: "အဖြေ မလုံလောက်ပါ", enough: false, watch: 0, helping: 0, text: "အဖြေ မလုံလောက်ဘဲ စိတ်ချရသည်ဟု မည်သည့်အခါမျှ မပြပါ။" },
       ],
-      scoreLabel: "ရမှတ်",
     },
     safety: {
       title: "ကျန်းမာရေး လမ်းညွှန်တစ်ခုသာ ဖြစ်ပြီး ဆရာဝန် မဟုတ်ပါ",
-      text: "OrganTrack သည် သင့်အဖြေများမှ AI ဖြင့် ဖန်တီးထားသော ယေဘုယျ ကျန်းမာရေး လမ်းညွှန်ချက်များကို ပေးပါသည်။ ရောဂါကို အတည်ပြုခြင်း သို့မဟုတ် ဆေးကုသမှုကို အစားထိုးခြင်း မပြုပါ။ နေမကောင်းပါက ဆရာဝန်နှင့် ပြသပါ။",
+      text: "OrganTrack သည် သင့်အဖြေများမှ ယေဘုယျ ကျန်းမာရေး လမ်းညွှန်ချက်များကို ပေးပြီး AI ရေးသားသော မှတ်ချက်တို တစ်ခု ပါဝင်ပါသည်။ ရောဂါကို အတည်ပြုခြင်း သို့မဟုတ် ဆေးကုသမှုကို အစားထိုးခြင်း မပြုပါ။ နေမကောင်းပါက ဆရာဝန်နှင့် ပြသပါ။",
       emergency: "အရေးပေါ် အခြေအနေတွင် အရေးပေါ်ဖုန်းနံပါတ်သို့ ချက်ချင်း ဆက်သွယ်ပါ။",
     },
     faq: {
@@ -346,23 +324,23 @@ export const content = {
         },
         {
           q: "အကောင့်ဖွင့်ရန် လိုအပ်ပါသလား။",
-          a: "ဟုတ်ကဲ့။ အကောင့်ရှိမှသာ သင့်အစီရင်ခံစာများနှင့် ဇယားများကို သိမ်းဆည်းထားပြီး အချိန်နှင့်အမျှ တိုးတက်မှုကို ကြည့်ရှုနိုင်မည် ဖြစ်ပါသည်။",
+          a: "ဟုတ်ကဲ့။ အကောင့်ရှိမှသာ သင့်အဖြေများနှင့် အစီရင်ခံစာများကို သိမ်းဆည်းထားပြီး အလေ့အထ ပုံရိပ်ကို အချိန်နှင့်အမျှ တည်ဆောက်နိုင်ပါမည်။",
         },
         {
           q: "နေ့စဉ် စစ်ဆေးမှုက အချိန် ဘယ်လောက် ကြာပါသလဲ။",
-          a: "ရွေးချယ်ဖြေဆိုရသော မေးခွန်း ၆၀ ခန့် ပါဝင်ပါသည်။ တစ်ဝက်တွင် ရပ်ပြီး နောက်မှ ဆက်ဖြေနိုင်ပြီး ဖြေထားသော အဖြေများ မပျောက်ပါ။",
+          a: "မကြာပါ။ ထိုနေ့ မေးရန်ရှိသည်ကိုသာ မေးပြီး တစ်ဝက်တွင် ရပ်ပါက အဖြေများ သင့်ကိရိယာတွင် ကျန်ရှိပါမည်။",
         },
         {
           q: "ဒါက ဆေးဘက်ဆိုင်ရာ ရောဂါအတည်ပြုချက်လား။",
           a: "မဟုတ်ပါ။ OrganTrack ၏ ရလဒ်များသည် ယေဘုယျ ကျန်းမာရေး လမ်းညွှန်ချက်များသာ ဖြစ်ပါသည်။ ရောဂါလက္ခဏာ ရှိပါက သို့မဟုတ် နေမကောင်းပါက ဆရာဝန်နှင့် ပြသပါ။",
         },
         {
-          q: "ရမှတ်က နေ့စဉ် အနည်းငယ်သာ ဘာကြောင့် ပြောင်းလဲတာလဲ။",
-          a: "ရမှတ်တစ်ခုသည် တစ်နေ့လျှင် အများဆုံး ၂ မှတ်သာ ပြောင်းလဲနိုင်သောကြောင့် ထူးခြားသော နေ့တစ်နေ့က ရလဒ်ကို ရုတ်တရက် မပြောင်းလဲစေပါ။ အမှန်တကယ် ပြောင်းလဲမှုကို အပတ်များအတွင်း မြင်ရပါမည်။",
+          q: "ရမှတ် ဘာကြောင့် မရှိတာလဲ။",
+          a: "အလေ့အထ မေးခွန်းများဖြင့် ကိုယ်အင်္ဂါကို မတိုင်းတာနိုင်ပါ။ ထို့ကြောင့် အက်ပ်က သင့်အလေ့အထများကို ရေတွက်ကာ ကိုယ်အင်္ဂါများနှင့် ဆက်စပ်ပြပြီး အထောက်အထား ခိုင်မာမှုကို ဖော်ပြပါသည်။",
         },
         {
           q: "ကျွန်ုပ်၏ ကျန်းမာရေး အချက်အလက်များကို ဘယ်သူ ကြည့်နိုင်ပါသလဲ။",
-          a: "အကောင့်ဝင်ထားသော သင်တစ်ဦးတည်းသာ ကြည့်နိုင်ပါသည်။ အစီရင်ခံစာ ဖန်တီးရန် သင့်အဖြေများကို AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။ သင့်အမည်နှင့် အီးမေးလ်ကို ထည့်သွင်း မပို့ပါ။",
+          a: "အကောင့်ဝင်ထားသော သင်တစ်ဦးတည်းသာ ကြည့်နိုင်ပါသည်။ နေ့စဉ် မှတ်ချက်နှင့် လက္ခဏာ အစီရင်ခံစာ ရေးရန် သင့်အဖြေများမှ အချက်အလက်ကို AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။ သင့်အမည်နှင့် အီးမေးလ်ကို ထည့်သွင်း မပို့ပါ။",
         },
         {
           q: "ဖုန်းဖြင့် အသုံးပြုနိုင်ပါသလား။",

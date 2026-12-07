@@ -1,35 +1,23 @@
-import { CircleCheck, Lightbulb, TrendingUp } from "lucide-react";
+import { CircleCheck, Lightbulb } from "lucide-react";
 import heartImg from "../../assets/landing/heart.png";
 import kidneyImg from "../../assets/landing/kidney.png";
 import liverImg from "../../assets/landing/liver.png";
 import stomachImg from "../../assets/landing/stomach.png";
-import { formatNumber } from "./content";
-import { statusStyles } from "./styles";
-import { StatusPill } from "./ui";
+import { lineCountText, tileText } from "../organ/buildUpLogic";
 
-// Example data only. Scores follow the app's real rules: 0–100, and a
-// change of at most 2 points per day (see the liver trend below).
+// Example data only, in the same words the app uses.
 const ROWS = [
-  { key: "heart", img: heartImg, score: 82, status: "good" },
-  { key: "kidney", img: kidneyImg, score: 78, status: "good" },
-  { key: "liver", img: liverImg, score: 66, status: "moderate" },
-  { key: "stomach", img: stomachImg, score: 57, status: "attention" },
+  { key: "heart", img: heartImg, enough: true, watch: 2, helping: 1 },
+  { key: "kidney", img: kidneyImg, enough: true, watch: 1, helping: 0 },
+  { key: "liver", img: liverImg, enough: true, watch: 0, helping: 1 },
+  { key: "stomach", img: stomachImg, enough: false, watch: 0, helping: 0 },
 ];
-const COUNTS = { good: 11, moderate: 3, attention: 1 };
-const LIVER_WEEK = [62, 63, 63, 64, 65, 65, 66];
+const EXAMPLE_LINE = { period: "day", days: 5, answered: 7 };
 
-const CHART_W = 220;
-const CHART_H = 72;
-const points = LIVER_WEEK.map((value, i) => [
-  (i * CHART_W) / (LIVER_WEEK.length - 1),
-  CHART_H - 10 - (value - 60) * 8,
-]);
-const linePath = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-const areaPath = `${linePath} L${CHART_W} ${CHART_H} L0 ${CHART_H} Z`;
-const lastPoint = points[points.length - 1];
+const FLOAT_CARD = "rounded-3xl border border-line bg-white p-4 shadow-[0_24px_48px_-28px_rgba(15,45,34,0.5)]";
 
 export default function DashboardPreview({ t, lang }) {
-  const n = (value) => formatNumber(value, lang);
+  const leading = lang === "mm" ? "leading-[1.8]" : "leading-snug";
 
   return (
     <div data-hero-preview role="img" aria-label={t.preview.label} className="relative mx-auto w-full max-w-[460px] lg:max-w-[500px]">
@@ -46,17 +34,7 @@ export default function DashboardPreview({ t, lang }) {
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          {Object.entries(COUNTS).map(([status, count]) => (
-            <div key={status} className={`rounded-2xl px-3 py-2.5 ${statusStyles[status].soft}`}>
-              <p className="text-xl font-extrabold text-ink">{n(count)}</p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[0.7rem] font-semibold leading-tight text-body sm:text-xs">
-                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${statusStyles[status].dot}`} />
-                {t.status[status]}
-              </p>
-            </div>
-          ))}
-        </div>
+        <p className={`mt-5 rounded-2xl bg-brand-50 px-4 py-3 font-semibold text-ink ${leading}`}>{t.preview.summary}</p>
 
         <p className="mt-5 text-sm font-bold text-ink">{t.preview.statusTitle}</p>
         <ul className="mt-3 space-y-3">
@@ -66,20 +44,11 @@ export default function DashboardPreview({ t, lang }) {
                 <img src={row.img} alt="" width="36" height="36" className="h-9 w-9 object-contain" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold text-ink">{t.organs.names[row.key]}</span>
-                  <StatusPill status={row.status}>{t.status[row.status]}</StatusPill>
-                </div>
-                <div className="mt-1.5 flex items-center gap-2.5">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-line">
-                    <div
-                      data-score-bar
-                      className={`h-full rounded-full ${statusStyles[row.status].bar}`}
-                      style={{ width: `${row.score}%` }}
-                    />
-                  </div>
-                  <span className="w-7 text-right text-sm font-bold text-ink">{n(row.score)}</span>
-                </div>
+                <p className="font-semibold text-ink">{t.organs.names[row.key]}</p>
+                <p className={`flex items-start gap-2 text-sm text-body ${leading}`}>
+                  {row.watch > 0 && <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 shrink-0 rounded-full bg-[#C98A00]" />}
+                  <span className="min-w-0">{tileText(row, lang)}</span>
+                </p>
               </div>
             </li>
           ))}
@@ -88,51 +57,20 @@ export default function DashboardPreview({ t, lang }) {
 
       {/* Two small cards that overlap only the dashboard's bottom padding */}
       <div className="relative z-10 -mt-4 grid gap-3 px-2 sm:grid-cols-2 sm:px-4">
-        <div
-          data-float-card
-          className="rounded-3xl border border-line bg-white p-4 shadow-[0_24px_48px_-28px_rgba(15,45,34,0.5)]"
-        >
-          <p className="text-sm font-semibold text-ink">{t.preview.chartTitle}</p>
-          <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-800">
-            <TrendingUp size={13} aria-hidden="true" />
-            {t.preview.chartChange}
-          </p>
-          <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} className="mt-3 h-[72px] w-full overflow-visible" aria-hidden="true">
-            <defs>
-              <linearGradient id="lp-chart-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#14ae5c" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#14ae5c" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path data-chart-area d={areaPath} fill="url(#lp-chart-fill)" />
-            <path
-              data-chart-line
-              d={linePath}
-              fill="none"
-              stroke="#0b7a3e"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pathLength="1"
-              strokeDasharray="1"
-              strokeDashoffset="0"
-            />
-            <circle data-chart-dot cx={lastPoint[0]} cy={lastPoint[1]} r="5" fill="#fff" stroke="#0b7a3e" strokeWidth="3" />
-          </svg>
+        <div data-float-card className={FLOAT_CARD}>
+          <p className={`font-semibold text-ink ${leading}`}>{t.preview.habit}</p>
+          <p className={`mt-2 text-sm text-body ${leading}`}>{lineCountText(EXAMPLE_LINE, lang)}</p>
         </div>
 
-        {/* AI suggestion card: hidden on the smallest screens to keep the page short */}
-        <div
-          data-float-card
-          className="hidden rounded-3xl border border-line bg-white p-4 shadow-[0_24px_48px_-28px_rgba(15,45,34,0.5)] sm:block"
-        >
+        {/* Note card: hidden on the smallest screens to keep the page short */}
+        <div data-float-card className={`hidden sm:block ${FLOAT_CARD}`}>
           <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-brand">
             <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#e8f1fa]">
               <Lightbulb size={15} aria-hidden="true" />
             </span>
-            {t.preview.tipLabel}
+            {t.preview.noteLabel}
           </p>
-          <p className="mt-3 text-[0.95rem] font-semibold leading-snug text-ink">{t.preview.tip}</p>
+          <p className={`mt-3 text-[0.95rem] font-semibold text-ink ${leading}`}>{t.preview.note}</p>
         </div>
       </div>
     </div>

@@ -77,24 +77,7 @@ export default function LandingPage() {
             0.45,
           )
           .from(q("[data-hero-preview]"), { y: 36, autoAlpha: 0, duration: 0.9 }, 0.25)
-          .from(
-            q("[data-score-bar]"),
-            { scaleX: 0, transformOrigin: "0% 50%", duration: 0.9, stagger: 0.1, ease: "power2.out" },
-            0.8,
-          )
-          .from(q("[data-float-card]"), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, 1.0)
-          .fromTo(
-            q("[data-chart-line]"),
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 1.3, ease: "power1.inOut" },
-            1.15,
-          )
-          .from(q("[data-chart-area]"), { autoAlpha: 0, duration: 0.8 }, 1.8)
-          .from(
-            q("[data-chart-dot]"),
-            { scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(2)" },
-            2.3,
-          );
+          .from(q("[data-float-card]"), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, 1.0);
 
         // Sections fade up once as they come into view.
         q("[data-reveal]").forEach((el) => {
@@ -115,17 +98,6 @@ export default function LandingPage() {
             ease: "power2.out",
             stagger: Number(group.dataset.stagger || 0.08),
             scrollTrigger: { trigger: group, start: "top 85%", once: true },
-          });
-        });
-
-        // Example score bars fill once, showing what a score looks like.
-        q("[data-result-bar]").forEach((bar) => {
-          gsap.from(bar, {
-            scaleX: 0,
-            transformOrigin: "0% 50%",
-            duration: 1.1,
-            ease: "power2.out",
-            scrollTrigger: { trigger: bar, start: "top 92%", once: true },
           });
         });
       });

@@ -56,7 +56,7 @@ export const common = {
     en: "OrganTrack is a wellness guide, not a medical diagnosis.",
     my: "OrganTrack သည် ကျန်းမာရေး လမ်းညွှန်တစ်ခုသာ ဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ ရောဂါအတည်ပြုချက် မဟုတ်ပါ။",
   },
-  previewTitle: { en: "Today's organ status", my: "ယနေ့ ကိုယ်အင်္ဂါ အခြေအနေ" },
+  previewTitle: { en: "Your organs", my: "သင့်ကိုယ်အင်္ဂါများ" },
 };
 
 export const loginText = {
@@ -109,8 +109,8 @@ export const loginText = {
     my: "သင့်နေ့စဉ် ကိုယ်အင်္ဂါ စစ်ဆေးမှုကို တစ်နေရာတည်းတွင်",
   },
   asidePoints: [
-    { en: "See today's status for 15 organs", my: "ကိုယ်အင်္ဂါ ၁၅ ခု၏ ယနေ့ အခြေအနေကို ကြည့်ရှုပါ" },
-    { en: "Follow your scores week by week", my: "သင့်ရမှတ်များကို အပတ်စဉ် စောင့်ကြည့်ပါ" },
+    { en: "Daily habits linked to 15 organs", my: "ကိုယ်အင်္ဂါ ၁၅ ခုနှင့် ဆက်စပ်သော နေ့စဉ် အလေ့အထများ" },
+    { en: "See which habits build up on each organ", my: "ကိုယ်အင်္ဂါတစ်ခုစီအပေါ် စုလာသော အလေ့အထများကို ကြည့်ပါ" },
     { en: "Use it in English or Burmese", my: "အင်္ဂလိပ် သို့မဟုတ် မြန်မာဘာသာဖြင့် အသုံးပြုပါ" },
   ],
 };

@@ -1,10 +1,13 @@
-import { Stethoscope, TriangleAlert } from "lucide-react";
-import { formatNumber } from "./content";
-import { container, statusStyles } from "./styles";
-import { SectionHeading, StatusPill } from "./ui";
+import { CircleDashed, Eye, Sprout, Stethoscope, TriangleAlert } from "lucide-react";
+import { container } from "./styles";
+import { SectionHeading } from "./ui";
+import { tileText } from "../organ/buildUpLogic";
 
-// Example score shown on each card's bar (inside that status's range).
-const EXAMPLE_SCORE = { good: 84, moderate: 67, attention: 48 };
+const LOOK = {
+  watch: { icon: Eye, card: "bg-[#FFFAEB]", badge: "bg-[#C98A00]" },
+  help: { icon: Sprout, card: "bg-brand-50", badge: "bg-brand-600" },
+  unknown: { icon: CircleDashed, card: "bg-[#F4F7F5]", badge: "bg-muted" },
+};
 
 export default function Results({ t, lang }) {
   const isMm = lang === "mm";
@@ -22,28 +25,18 @@ export default function Results({ t, lang }) {
 
         <ul data-reveal-group className="mt-14 grid gap-5 md:grid-cols-3">
           {t.results.items.map((item) => {
-            const style = statusStyles[item.key];
-            const score = EXAMPLE_SCORE[item.key];
+            const { icon: Icon, card, badge } = LOOK[item.key];
             return (
-              <li key={item.key} data-reveal-child className={`rounded-3xl border border-line p-6 sm:p-7 ${style.soft}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <StatusPill status={item.key} size="md">
-                    {t.status[item.key]}
-                  </StatusPill>
-                  <span className="text-lg font-extrabold text-ink">{item.range}</span>
-                </div>
-
-                <div className="mt-6" aria-hidden="true">
-                  <div className="flex items-baseline justify-between text-sm text-muted">
-                    <span>{t.results.scoreLabel}</span>
-                    <span className="text-2xl font-extrabold text-ink">{formatNumber(score, lang)}</span>
-                  </div>
-                  <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
-                    <div data-result-bar className={`h-full rounded-full ${style.bar}`} style={{ width: `${score}%` }} />
-                  </div>
-                </div>
-
-                <p className="mt-5 font-medium leading-relaxed text-ink">{item.text}</p>
+              <li key={item.key} data-reveal-child className={`rounded-3xl border border-line p-6 sm:p-7 ${card}`}>
+                <h3 className="flex items-center gap-3 text-lg font-bold text-ink">
+                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white ${badge}`}>
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">{item.title}</span>
+                </h3>
+                {/* The same words an organ tile shows in the app */}
+                <p className="mt-5 rounded-2xl bg-white px-4 py-3 font-bold text-ink">{tileText(item, lang)}</p>
+                <p className="mt-4 font-medium leading-relaxed text-ink">{item.text}</p>
               </li>
             );
           })}

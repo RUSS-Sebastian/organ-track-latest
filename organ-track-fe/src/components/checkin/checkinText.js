@@ -5,8 +5,8 @@ export const cText = {
   eyebrow: { en: "Daily check-in", mm: "နေ့စဉ် စစ်ဆေးမှု" },
   readyTitle: { en: "Ready for today's check-in?", mm: "ယနေ့ စစ်ဆေးမှုအတွက် အသင့်ဖြစ်ပြီလား?" },
   readyText: {
-    en: "Answer {n} quick questions about your day. Your answers update your organ scores.",
-    mm: "သင့်နေ့ရက်အကြောင်း မေးခွန်း {n} ခုကို ဖြေဆိုပါ။ သင့်အဖြေများက ကိုယ်အင်္ဂါ ရမှတ်များကို အပ်ဒိတ်လုပ်ပေးပါသည်။",
+    en: "Answer {n} quick questions about your day. Your answers show which habits are building up on your organs.",
+    mm: "သင့်နေ့ရက်အကြောင်း မေးခွန်း {n} ခုကို ဖြေဆိုပါ။ သင့်အဖြေများက ကိုယ်အင်္ဂါများအပေါ် စုလာသော အလေ့အထများကို ပြပေးပါသည်။",
   },
   statQuestions: { en: "{n} questions", mm: "မေးခွန်း {n} ခု" },
   statSaved: { en: "Saved as you go", mm: "အလိုအလျောက် သိမ်းဆည်း" },

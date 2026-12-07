@@ -1,8 +1,8 @@
-import { CalendarCheck, ChartLine, Languages, LayoutGrid, ShieldCheck, Stethoscope } from "lucide-react";
+import { CalendarCheck, Languages, LayoutGrid, ShieldCheck, Stethoscope, TriangleAlert } from "lucide-react";
 import { container } from "./styles";
 import { SectionHeading } from "./ui";
 
-const ICONS = [CalendarCheck, LayoutGrid, Stethoscope, ChartLine, Languages, ShieldCheck];
+const ICONS = [CalendarCheck, LayoutGrid, Stethoscope, TriangleAlert, Languages, ShieldCheck];
 
 export default function Features({ t, lang }) {
   const isMm = lang === "mm";
