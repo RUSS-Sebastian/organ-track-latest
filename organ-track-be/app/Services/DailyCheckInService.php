@@ -22,6 +22,7 @@ class DailyCheckInService
         private HealthProfileSummary $profileSummary,
         private CheckInAnswerParser $answers,
         private OpenSignService $openSigns,
+        private HabitBuildUpService $buildUp,
     ) {
     }
 
@@ -44,7 +45,7 @@ class DailyCheckInService
         // File the report under the day the check-in was opened (the device's date), so one
         // opened at 23:55 and sent at 00:02 does not take the next day. A date more than a
         // day away from the server's is ignored (wrong device clock).
-        if ($today !== null && $this->closeToToday($today, $reportDate)) {
+        if ($today !== null && self::closeToToday($today, $reportDate)) {
             $reportDate = $today;
             $now = $today.' '.$dt->format('H:i:s');
         }
@@ -117,10 +118,23 @@ class DailyCheckInService
             $warnings[($warning['code'] ?? '').'#'.$warning['option_no']] ??= $warning;
         }
 
-        return new CheckInSubmission($healthReport, WarningFactory::sort(array_values($warnings)));
+        return new CheckInSubmission($healthReport, WarningFactory::sort(array_values($warnings)), $this->todayEffects($user, $reportDate));
     }
 
-    private function closeToToday(string $today, string $serverDate): bool
+    /** The answers are already saved: a failure here must not turn the submit into an error. */
+    private function todayEffects(User $user, string $date): array
+    {
+        try {
+            return $this->buildUp->todayEffects($user, $date);
+        } catch (\Throwable $e) {
+            Log::warning('submitDaily: today effects skipped', ['user_id' => $user->id, 'error' => get_class($e)]);
+
+            return [];
+        }
+    }
+
+    /** Whether $today is a real date at most one day away from $serverDate. */
+    public static function closeToToday(string $today, string $serverDate): bool
     {
         $day = \DateTime::createFromFormat('!Y-m-d', $today);
         if (! $day || $day->format('Y-m-d') !== $today) {

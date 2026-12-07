@@ -10,6 +10,7 @@ final class CheckInSubmission
     public function __construct(
         public readonly HealthReport $report,
         public readonly array $warnings,
+        public readonly array $todayEffects = [],
     ) {
     }
 }

@@ -48,6 +48,7 @@ class AnswerController extends Controller
             'health_report_id'  => $submission->report->id,
             'status'            => 'processing',
             'warnings'          => $submission->warnings,
+            'today_effects'     => $submission->todayEffects,
         ]);
     }
 

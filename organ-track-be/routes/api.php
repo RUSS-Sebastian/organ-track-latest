@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\MeController;
 use App\Http\Controllers\Api\OrganController;
 use App\Http\Controllers\Api\TrackController;
 use App\Http\Controllers\Api\AnswerController;
+use App\Http\Controllers\Api\BuildUpController;
 use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\OrganScoreController;
 use App\Http\Controllers\Api\OrganReportController;
@@ -42,6 +43,8 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/profile/image', [AuthController::class, 'updateImage']);
 
     Route::get('/organs', [OrganController::class, 'index']);
+    Route::get('/organs/build-up', [BuildUpController::class, 'index']);
+    Route::get('/organs/{organId}/build-up', [BuildUpController::class, 'show'])->whereNumber('organId');
     Route::get('/organs/{id}', [OrganController::class, 'showOrganQuestions']);
     Route::get('/daily-questions', [OrganController::class, 'showDailyQuestions']);
     Route::get('/check-in/today', [CheckInController::class, 'today']);
