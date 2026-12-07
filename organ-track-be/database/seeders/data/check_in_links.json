@@ -18,10 +18,9 @@
   "ACT-SLEEP-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Sleep under 7 hours",
     "title_mm": "အိပ်ချိန် ၇ နာရီအောက်",
+    "no_info": [],
     "links": [
       {
         "organ": "Heart",
@@ -76,10 +75,9 @@
   "ACT-DRINK-02": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Sweet drinks",
     "title_mm": "အချိုရည်များ",
+    "no_info": [],
     "links": [
       {
         "organ": "Pancreas",
@@ -134,10 +132,9 @@
   "ACT-FOOD-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Fruit and vegetables, 5 portions or more",
     "title_mm": "သစ်သီးဝလံ ၅ ပုံနှင့်အထက်",
+    "no_info": [],
     "links": [
       {
         "organ": "Heart",
@@ -192,10 +189,11 @@
   "ACT-FOOD-02": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Rice, 3 cups or more",
     "title_mm": "ထမင်း ၃ ခွက်နှင့်အထက်",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Pancreas",
@@ -214,10 +212,11 @@
   "ACT-FOOD-03": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Fried food, 2 times or more",
     "title_mm": "အကြော် ၂ ကြိမ်နှင့်အထက်",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Heart",
@@ -250,10 +249,11 @@
   "ACT-FOOD-05": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Salt added at meals",
     "title_mm": "ထမင်းစားရင်း ဆားထပ်ထည့်ခြင်း",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Blood Vessels",
@@ -344,10 +344,11 @@
   "ACT-FOOD-06": {
     "period": "period",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Instant noodles",
     "title_mm": "အသင့်စားခေါက်ဆွဲ",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Blood Vessels",
@@ -396,10 +397,11 @@
   "ACT-FOOD-07": {
     "period": "period",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Processed meat",
     "title_mm": "ပြုပြင်ထားသော အသား",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Intestine",
@@ -420,10 +422,11 @@
   "ACT-MOVE-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Active 30 minutes or more",
     "title_mm": "မိနစ် ၃၀ နှင့်အထက် လှုပ်ရှားခြင်း",
+    "no_info": [
+      6
+    ],
     "links": [
       {
         "organ": "Heart",
@@ -482,10 +485,9 @@
   "ACT-MOVE-02": {
     "period": "period",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Muscle exercise 2 days a week or more",
     "title_mm": "ကြွက်သားလေ့ကျင့်ခန်း တစ်ပတ် ၂ ရက်နှင့်အထက်",
+    "no_info": [],
     "links": [
       {
         "organ": "Muscles",
@@ -504,10 +506,11 @@
   "ACT-SIT-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Sitting 6 hours or more",
     "title_mm": "၆ နာရီနှင့်အထက် ထိုင်နေခြင်း",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Heart",
@@ -553,10 +556,9 @@
   "ACT-TOB-01": {
     "period": "day",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Smoking",
     "title_mm": "ဆေးလိပ်သောက်ခြင်း",
+    "no_info": [],
     "links": [
       {
         "organ": "Lungs",
@@ -695,10 +697,11 @@
   "GATE-TOB-01": {
     "period": "period",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": "ACT-TOB-01",
     "title_en": "Smoking or tobacco",
     "title_mm": "ဆေးလိပ် သို့မဟုတ် ဆေးရွက်ကြီး သုံးခြင်း",
+    "no_info": [
+      4
+    ],
     "links": [
       {
         "organ": "Lungs",
@@ -832,15 +835,18 @@
         "reason_en": "Can raise the risk of cervical cancer.",
         "reason_mm": "သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
       }
-    ]
+    ],
+    "only_while_inactive": "ACT-TOB-01",
+    "max_age_days": null
   },
   "ACT-TOB-02": {
     "period": "period",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Vaping",
     "title_mm": "အီလက်ထရွန်နစ် ဆေးလိပ်",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Lungs",
@@ -889,10 +895,9 @@
   "ACT-TOB-03": {
     "period": "period",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Other people's smoke",
     "title_mm": "သူတစ်ပါး ဆေးလိပ်ငွေ့",
+    "no_info": [],
     "links": [
       {
         "organ": "Heart",
@@ -935,10 +940,11 @@
   "ACT-BETEL-01": {
     "period": "day",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Betel quid",
     "title_mm": "ကွမ်းယာ",
+    "no_info": [
+      4
+    ],
     "links": [
       {
         "organ": "Pancreas",
@@ -981,10 +987,9 @@
   "ACT-ALC-01": {
     "period": "period",
     "rule": "any",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Alcohol",
     "title_mm": "အရက်",
+    "no_info": [],
     "links": [
       {
         "organ": "Liver",
@@ -1099,10 +1104,9 @@
   "ACT-PAIN-01": {
     "period": "period",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Ibuprofen-type painkillers",
     "title_mm": "အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေး",
+    "no_info": [],
     "links": [
       {
         "organ": "Stomach",
@@ -1133,10 +1137,11 @@
   "ACT-PAIN-02": {
     "period": "period",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Paracetamol above the limit",
     "title_mm": "ပါရာစီတမော ကန့်သတ်ချက်ထက် ပိုခြင်း",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Liver",
@@ -1155,10 +1160,11 @@
   "ACT-HYG-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Washing hands with soap",
     "title_mm": "ဆပ်ပြာဖြင့် လက်ဆေးခြင်း",
+    "no_info": [
+      6
+    ],
     "links": [
       {
         "organ": "Intestine",
@@ -1191,10 +1197,12 @@
   "ACT-HYG-02": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Brushing teeth less than twice a day",
     "title_mm": "တစ်နေ့ ၂ ကြိမ်ထက်နည်း သွားတိုက်ခြင်း",
+    "no_info": [
+      4,
+      5
+    ],
     "links": [
       {
         "organ": "Pancreas",
@@ -1240,10 +1248,11 @@
   "ACT-HEAT-01": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "1 hour or more in the heat",
     "title_mm": "အပူထဲ ၁ နာရီနှင့်အထက် နေခြင်း",
+    "no_info": [
+      5
+    ],
     "links": [
       {
         "organ": "Heart",
@@ -1276,10 +1285,12 @@
   "ACT-HEAT-02": {
     "period": "day",
     "rule": "majority",
-    "max_age_days": null,
-    "only_while_inactive": null,
     "title_en": "Protecting your skin from the sun",
     "title_mm": "နေရောင်မှ အရေပြားကာကွယ်ခြင်း",
+    "no_info": [
+      6,
+      8
+    ],
     "links": [
       {
         "organ": "Skin",

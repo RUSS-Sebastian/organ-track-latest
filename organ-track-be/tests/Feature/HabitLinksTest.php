@@ -82,6 +82,16 @@ class HabitLinksTest extends TestCase
         $this->assertSame('any', $this->entries()['ACT-ALC-01']['rule']);
     }
 
+    public function test_not_sure_options_are_marked_and_never_linked(): void
+    {
+        $this->assertContains(5, $this->entries()['ACT-FOOD-05']['no_info']);
+        foreach ($this->entries() as $code => $entry) {
+            foreach ($entry['links'] as $link) {
+                $this->assertSame([], array_values(array_intersect($entry['no_info'], $link['options'] ?? [])), $code);
+            }
+        }
+    }
+
     public function test_sleep_apnoea_signs_are_not_linked(): void
     {
         $this->assertArrayNotHasKey('ACT-SLEEP-03', $this->entries());
