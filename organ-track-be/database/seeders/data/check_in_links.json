@@ -559,6 +559,13 @@
     "rule": "any",
     "title_en": "Smoking",
     "title_mm": "ဆေးလိပ်သောက်ခြင်း",
+    "ruled_out_by": {
+      "code": "GATE-TOB-01",
+      "options": [
+        1,
+        2
+      ]
+    },
     "no_info": [],
     "links": [
       {

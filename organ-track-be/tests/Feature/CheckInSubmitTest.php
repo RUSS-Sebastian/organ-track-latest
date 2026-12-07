@@ -270,4 +270,61 @@ class CheckInSubmitTest extends TestCase
 
         $this->assertSame('3', UserAnswer::where('question_id', $id)->value('answer_value'));
     }
+
+    public function test_multi_row_number_question_saves_all_rows_including_zero_and_formats_qa(): void
+    {
+        $food = $this->q('ACT-FOOD-01');
+        $fruitId = $this->opt('ACT-FOOD-01', 1);
+        $vegId = $this->opt('ACT-FOOD-01', 2);
+
+        $response = $this->submit([[
+            'question_id' => $food->id,
+            'rows' => [
+                ['option_id' => $fruitId, 'value' => '2'],
+                ['option_id' => $vegId, 'value' => '0'],
+            ],
+        ]])->assertOk();
+
+        $saved = UserAnswer::where('question_id', $food->id)->orderBy('option_id')->get();
+        $this->assertCount(2, $saved);
+        $this->assertSame(['2', '0'], $saved->pluck('answer_value')->all());
+        $this->assertSame(['answered', 'answered'], $saved->pluck('answer_status')->all());
+        $qa = $this->formattedQa($response->json('health_report_id'));
+        $this->assertStringContainsString('Fruit portions: 2 portions', $qa);
+        $this->assertStringNotContainsString('Vegetable portions: 0', $qa);
+    }
+
+    public function test_multi_row_number_rejects_invalid_or_negative_counts_with_422(): void
+    {
+        $food = $this->q('ACT-FOOD-01');
+        $fruitId = $this->opt('ACT-FOOD-01', 1);
+
+        $this->submit([[
+            'question_id' => $food->id,
+            'rows' => [['option_id' => $fruitId, 'value' => '-1']],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        $this->submit([[
+            'question_id' => $food->id,
+            'rows' => [],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        $this->assertSame(0, UserAnswer::count());
+    }
+
+    public function test_multi_row_not_sure_saves_unknown_without_rows(): void
+    {
+        $drink = $this->q('ACT-DRINK-02');
+
+        $this->submit([[
+            'question_id' => $drink->id,
+            'status' => 'unknown',
+            'rows' => [['option_id' => $this->opt('ACT-DRINK-02', 1), 'value' => '2']],
+        ]])->assertOk();
+
+        $saved = UserAnswer::where('question_id', $drink->id)->get();
+        $this->assertCount(1, $saved);
+        $this->assertNull($saved[0]->option_id);
+        $this->assertSame('unknown', $saved[0]->answer_status);
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Resources\CheckInCardResource;
 use App\Models\Question;
 use App\Models\QuestionOption;
 use Database\Seeders\CheckInQuestionSeeder;
@@ -129,5 +130,53 @@ class CheckInSeederTest extends TestCase
         $parent = Question::where('code', 'SIGN-FEVER-01')->firstOrFail();
         $this->assertFalse($parent->is_active);
         $this->assertSame(0, $parent->options()->count());
+    }
+
+    public function test_five_lifestyle_habits_are_active_and_serialized_with_rows_and_triggers(): void
+    {
+        $food = Question::with('options')->where('code', 'ACT-FOOD-01')->firstOrFail();
+        $this->assertTrue($food->is_active);
+        $this->assertSame('number', $food->question_type);
+        $this->assertTrue($food->config['number']['rows'] ?? false);
+        $this->assertCount(2, $food->options);
+        $this->assertSame([1, 2], $food->options->sortBy('option_no')->pluck('option_no')->values()->all());
+        $foodCard = CheckInCardResource::make($food)->resolve();
+        $this->assertCount(2, $foodCard['options']);
+
+        $drink = Question::with('options')->where('code', 'ACT-DRINK-02')->firstOrFail();
+        $this->assertTrue($drink->is_active);
+        $this->assertTrue($drink->config['number']['rows'] ?? false);
+        $this->assertCount(8, $drink->options);
+        $this->assertCount(8, CheckInCardResource::make($drink)->resolve()['options']);
+
+        $tob = Question::with('options')->where('code', 'ACT-TOB-01')->firstOrFail();
+        $this->assertTrue($tob->is_active);
+        $this->assertTrue($tob->config['sensitive'] ?? false);
+        $this->assertSame('GATE-TOB-01', $tob->config['eligible_if']['requires'][0]['code'] ?? null);
+        $this->assertTrue($tob->config['number']['rows'] ?? false);
+        $this->assertCount(4, CheckInCardResource::make($tob)->resolve()['options']);
+
+        $alc = Question::with('options')->where('code', 'ACT-ALC-02')->firstOrFail();
+        $this->assertTrue($alc->is_active);
+        $this->assertTrue($alc->config['follow_up_only'] ?? false);
+        $this->assertTrue($alc->config['sensitive'] ?? false);
+        $this->assertTrue($alc->config['skippable'] ?? false);
+        $this->assertSame(['code' => 'ACT-ALC-01', 'min_value' => 1], $alc->config['triggered_by'] ?? null);
+        $alcCard = CheckInCardResource::make($alc)->resolve();
+        $this->assertCount(6, $alcCard['options']);
+        $this->assertSame(['code' => 'ACT-ALC-01', 'min_value' => 1], $alcCard['triggered_by']);
+
+        $heat = Question::with('options')->where('code', 'ACT-HEAT-02')->firstOrFail();
+        $this->assertTrue($heat->is_active);
+        $this->assertSame('multiple', $heat->question_type);
+        $this->assertTrue($heat->config['follow_up_only'] ?? false);
+        $this->assertSame([7, 8], $heat->config['exclusive'] ?? null);
+        $this->assertSame(['code' => 'ACT-HEAT-01', 'options' => [2, 3, 4]], $heat->config['triggered_by'] ?? null);
+        $heatCard = CheckInCardResource::make($heat)->resolve();
+        $this->assertCount(8, $heatCard['options']);
+        $this->assertSame(['code' => 'ACT-HEAT-01', 'options' => [2, 3, 4]], $heatCard['triggered_by']);
+
+        $this->assertContains('ACT-FOOD-01', config('check_in.core'));
+        $this->assertContains('ACT-DRINK-02', config('check_in.core'));
     }
 }

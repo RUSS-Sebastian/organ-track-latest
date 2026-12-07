@@ -43,6 +43,11 @@ export const ciText = {
   typeNumber: { en: "Type a number", mm: "ကိန်းဂဏန်း ရိုက်ထည့်ပါ" },
   numberRange: { en: "Between {min} and {max}", mm: "{min} မှ {max} ကြား" },
   numberBad: { en: "Please type a number between {min} and {max}.", mm: "{min} မှ {max} ကြား ကိန်းဂဏန်း ရိုက်ထည့်ပါ။" },
+  // Drafted Burmese below needs native check
+  counterHint: { en: "Tap − or + to count (0 to {max}).", mm: "− သို့မဟုတ် + ကို နှိပ်၍ ရေတွက်ပါ (၀ မှ {max} အထိ)။" },
+  counterMinus: { en: "Decrease {label}", mm: "{label} လျှော့မည်" },
+  counterPlus: { en: "Increase {label}", mm: "{label} တိုးမည်" },
+  counterValue: { en: "Count for {label}", mm: "{label} အရေအတွက်" },
   questionOf: { en: "Question {n} of {total}", mm: "မေးခွန်း {n} / {total}" },
   needAnswer: { en: "Choose an answer, or tap \"Not sure\".", mm: "အဖြေ ရွေးပါ၊ ဒါမှမဟုတ် \"မသေချာပါ\" ကို နှိပ်ပါ။" },
   submit: { en: "Finish and send", mm: "ပြီးဆုံးပြီး ပို့မည်" },
@@ -105,6 +110,10 @@ export const unitText = {
   glasses: { en: "glasses", mm: "ခွက်" },
   days: { en: "days", mm: "ရက်" },
   quids: { en: "quids", mm: "ယာ" },
+  // Drafted Burmese units below need native check
+  portions: { en: "portions", mm: "ပုံ" },
+  drinks: { en: "drinks", mm: "ခွက် / ဘူး" },
+  items: { en: "items", mm: "လိပ် / ကြိမ်" },
 };
 
 // Body areas used by the warning-signs list (the bank gives them in English only).

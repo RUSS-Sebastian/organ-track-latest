@@ -20,6 +20,8 @@ class CheckInCardResource extends JsonResource
         $config = $this->config ?? [];
         $areas = $config['option_areas'] ?? [];
 
+        $showOptions = $this->question_type !== 'number' || ! empty($config['number']['rows']);
+
         return [
             'id' => $this->id,
             'code' => $this->code,
@@ -29,16 +31,17 @@ class CheckInCardResource extends JsonResource
             'sensitive' => (bool) ($config['sensitive'] ?? false),
             'skippable' => (bool) ($config['skippable'] ?? false),
             'number' => $config['number'] ?? null,
+            'triggered_by' => $config['triggered_by'] ?? null,
             'exclusive' => $config['exclusive'] ?? [],
             'private' => $config['private'] ?? [],
-            // A number card has no choices (the bank's follow-up options belong to other cards).
-            'options' => $this->question_type === 'number' ? collect() : $this->options->map(fn ($option) => [
+            // Plain number cards have no choices; multi-row number cards expose their rows as options.
+            'options' => $showOptions ? $this->options->sortBy('option_no')->map(fn ($option) => [
                 'id' => $option->id,
                 'option_no' => $option->option_no,
                 'text_en' => $option->option_text_en,
                 'text_mm' => $option->option_text_mm,
                 'area' => $areas[(string) $option->option_no] ?? null,
-            ])->values(),
+            ])->values() : collect(),
         ];
     }
 }

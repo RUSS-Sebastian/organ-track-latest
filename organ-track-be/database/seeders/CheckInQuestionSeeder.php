@@ -22,6 +22,7 @@ class CheckInQuestionSeeder extends Seeder
 
         foreach ($bank as $entry) {
             $settings = $overlay[$entry['code']] ?? ['active' => false];
+            $options = $entry['options'] !== [] ? $entry['options'] : ($settings['custom_options'] ?? []);
 
             $question = Question::updateOrCreate(
                 ['code' => $entry['code']],
@@ -33,11 +34,11 @@ class CheckInQuestionSeeder extends Seeder
                     'question_text_mm' => $entry['burmese'],
                     'question_type' => $entry['answer_type'],
                     'is_active' => (bool) ($settings['active'] ?? false),
-                    'config' => $this->config($settings, $entry['options']),
+                    'config' => $this->config($settings, $options),
                 ]
             );
 
-            $this->seedOptions($question, $entry['options'], $settings['option_levels'] ?? []);
+            $this->seedOptions($question, $options, $settings['option_levels'] ?? []);
 
             // Two-part questions (A, B ...) become one question per part the overlay lists, e.g. SIGN-FEVER-01A.
             foreach ($entry['parts'] ?? [] as $letter => $partOptions) {
@@ -78,7 +79,7 @@ class CheckInQuestionSeeder extends Seeder
                     'score' => 0,
                     'is_active' => true,
                     'warning_level' => $levels[(string) $option['option_no']] ?? null,
-                    'meaning' => $option['meaning'] !== '' ? $option['meaning'] : null,
+                    'meaning' => ($option['meaning'] ?? '') !== '' ? $option['meaning'] : null,
                 ]
             );
         }
@@ -88,7 +89,7 @@ class CheckInQuestionSeeder extends Seeder
     private function config(array $settings, array $options): ?array
     {
         $keys = [
-            'cadence_days', 'priority', 'eligible_if', 'number', 'exclusive', 'private',
+            'cadence_days', 'priority', 'eligible_if', 'triggered_by', 'number', 'exclusive', 'private',
             'sensitive', 'skippable', 'option_gender', 'option_requires', 'no_store', 'follow_up_only', 'note',
         ];
         $config = array_intersect_key($settings, array_flip($keys));

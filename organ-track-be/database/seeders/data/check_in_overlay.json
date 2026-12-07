@@ -49,9 +49,17 @@
     }
   },
   "ACT-DRINK-02": {
-    "active": false,
-    "phase": 2,
-    "note": "one number per drink row"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit",
+    "number": {
+      "unit": "drinks",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "rows": true
+    }
   },
   "ACT-CAF-01": {
     "active": true,
@@ -60,9 +68,32 @@
     "priority": "habit"
   },
   "ACT-FOOD-01": {
-    "active": false,
-    "phase": 2,
-    "note": "two numbers (fruit and vegetables)"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit",
+    "number": {
+      "unit": "portions",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "rows": true
+    },
+    "custom_options": [
+      {
+        "option_no": 1,
+        "english": "Fruit portions",
+        "burmese": "သစ်သီး ပုံအရေအတွက်",
+        "meaning": "fruit portions eaten today"
+      },
+      {
+        "option_no": 2,
+        "english": "Vegetable portions",
+        "burmese": "ဟင်းသီးဟင်းရွက် ပုံအရေအတွက်",
+        "meaning": "vegetable portions eaten today"
+      }
+    ],
+    "note": "two numbers (fruit and vegetables); custom_options Burmese needs native check"
   },
   "ACT-FOOD-02": {
     "active": true,
@@ -125,9 +156,28 @@
     "priority": "habit"
   },
   "ACT-TOB-01": {
-    "active": false,
-    "phase": 2,
-    "note": "one number per tobacco row"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 1,
+    "priority": "habit",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-TOB-01",
+          "options": [
+            3
+          ]
+        }
+      ]
+    },
+    "number": {
+      "unit": "items",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "rows": true
+    },
+    "sensitive": true
   },
   "ACT-TOB-02": {
     "active": true,
@@ -197,9 +247,24 @@
     "sensitive": true
   },
   "ACT-ALC-02": {
-    "active": false,
-    "phase": 2,
-    "note": "one number per row"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "ACT-ALC-01",
+      "min_value": 1
+    },
+    "number": {
+      "unit": "drinks",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "rows": true
+    },
+    "sensitive": true,
+    "skippable": true
   },
   "ACT-MED-01": {
     "active": true,
@@ -253,9 +318,23 @@
     "priority": "habit"
   },
   "ACT-HEAT-02": {
-    "active": false,
-    "phase": 2,
-    "note": "follows ACT-HEAT-01 on hot days"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "habit",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "ACT-HEAT-01",
+      "options": [
+        2,
+        3,
+        4
+      ]
+    },
+    "exclusive": [
+      7,
+      8
+    ]
   },
   "MOOD-PHQ-01": {
     "active": false,

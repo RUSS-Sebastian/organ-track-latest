@@ -48,6 +48,9 @@ class CheckInController extends Controller
             'questions' => $report
                 ? []
                 : $plan->questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+            'follow_up_cards' => $report
+                ? []
+                : $plan->followUpCards->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
         ]);
     }
 

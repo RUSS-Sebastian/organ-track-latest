@@ -23,15 +23,55 @@ export function toggleOption(card, current, optionNo) {
   return withoutExclusive.includes(optionNo) ? withoutExclusive.filter((n) => n !== optionNo) : [...withoutExclusive, optionNo];
 }
 
+export function isMultiRowNumber(card) {
+  return card?.type === "number" && Boolean(card?.number?.rows);
+}
+
 /** A typed number: digits with an optional decimal point, inside the card's range. */
 export function validateNumber(card, raw) {
   if (typeof raw !== "string" && typeof raw !== "number") return { ok: false };
   const text = String(raw).trim().replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040));
   if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false };
   const value = Number(text);
-  const { min = 0, max = Infinity } = card.number ?? {};
+  const { min = 0, max = Infinity, step = 0 } = card.number ?? {};
   if (!Number.isFinite(value) || value < min || value > max) return { ok: false };
+  if (step > 0 && Math.abs(value / step - Math.round(value / step)) > 1e-9) return { ok: false };
   return { ok: true, value: text };
+}
+
+export function rowValuesOf(card, entry) {
+  const minText = String(card?.number?.min ?? 0);
+  const out = {};
+  for (const option of card?.options ?? []) {
+    const raw = entry?.rowValues?.[option.id];
+    out[option.id] = raw !== undefined ? String(raw) : minText;
+  }
+  return out;
+}
+
+export function setRowCount(card, entry, optionId, raw) {
+  return { rowValues: { ...rowValuesOf(card, entry), [optionId]: String(raw) } };
+}
+
+export function stepRowCount(card, entry, optionId, delta) {
+  const { min = 0, max = Infinity, step = 1 } = card.number ?? {};
+  const current = rowValuesOf(card, entry)[optionId];
+  const parsed = validateNumber(card, current);
+  const base = parsed.ok ? Number(parsed.value) : min;
+  const clamped = Math.min(max, Math.max(min, base + step * delta));
+  return setRowCount(card, entry, optionId, String(clamped));
+}
+
+export function validateRowCounts(card, entry) {
+  const values = rowValuesOf(card, entry);
+  const rows = [];
+  const badOptionIds = [];
+  for (const option of card?.options ?? []) {
+    const check = validateNumber(card, values[option.id]);
+    if (!check.ok) badOptionIds.push(option.id);
+    else rows.push({ option_id: option.id, value: check.value });
+  }
+  return badOptionIds.length === 0 ? { ok: true, rows } : { ok: false, badOptionIds };
 }
 
 /**
@@ -45,10 +85,44 @@ export function toggleNotSure(entry) {
 }
 
 export function isAnswered(card, entry) {
+  if (entry?.skipped) return false;
+  if (isMultiRowNumber(card)) return Boolean(entry?.unknown) || validateRowCounts(card, entry).ok;
   if (!entry) return false;
   if (entry.unknown) return true;
   if (card.type === "number") return validateNumber(card, entry.value).ok;
   return Array.isArray(entry.optionNos) && entry.optionNos.length > 0;
+}
+
+export function isFollowUpTriggered(followUpCard, parentCard, parentEntry) {
+  const trigger = followUpCard?.triggered_by;
+  if (!trigger || !parentCard || !parentEntry || parentEntry.unknown || parentEntry.skipped) return false;
+  if (Array.isArray(trigger.options)) {
+    return Array.isArray(parentEntry.optionNos) && trigger.options.some((n) => parentEntry.optionNos.includes(n));
+  }
+  if (typeof trigger.min_value === "number") {
+    const check = validateNumber(parentCard, parentEntry.value);
+    return check.ok && Number(check.value) >= trigger.min_value;
+  }
+  return false;
+}
+
+/** Inserts triggered conditional follow-up cards immediately after their parent card. */
+export function activeCardsWithFollowUps(baseCards, followUpCards, entries) {
+  const byParent = new Map();
+  for (const followUp of followUpCards ?? []) {
+    const parentCode = followUp?.triggered_by?.code;
+    if (!parentCode) continue;
+    if (!byParent.has(parentCode)) byParent.set(parentCode, []);
+    byParent.get(parentCode).push(followUp);
+  }
+  const active = [];
+  for (const card of baseCards ?? []) {
+    active.push(card);
+    for (const followUp of byParent.get(card.code) ?? []) {
+      if (isFollowUpTriggered(followUp, card, entries?.[card.id])) active.push(followUp);
+    }
+  }
+  return active;
 }
 
 export const SIGN_ANSWERS = ["still_there", "went_away", "saw_doctor"];
@@ -68,8 +142,10 @@ export function buildPayload(cards, entries, timezone) {
     if (!isAnswered(card, entry)) continue;
     // Only "prefer not to answer" on the private panel is not an answer: the weekly list stays due.
     if ((card.private ?? []).length > 0 && sweepSummary(card, entry) === "skipped") continue;
-    if (entry.unknown) {
+    if (entry?.unknown) {
       answers.push({ question_id: card.id, status: "unknown" });
+    } else if (isMultiRowNumber(card)) {
+      answers.push({ question_id: card.id, rows: validateRowCounts(card, entry).rows });
     } else if (card.type === "number") {
       answers.push({ question_id: card.id, value: validateNumber(card, entry.value).value });
     } else {

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
-import { groupOptions, maskedTitle, pickText, sweepSummary, toggleNotSure, toggleOption, validateNumber } from "./checkinLogic";
+import { groupOptions, maskedTitle, pickText, rowValuesOf, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, validateNumber } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
 
 const optionClass = (selected) =>
@@ -40,17 +40,18 @@ function OptionRow({ card, option, selected, multiple, lang, onPick }) {
 
 /** "Not sure" (every card) and "Skip" (optional cards). */
 function SideButtons({ card, entry, lang, onChange }) {
-  const sure = entry?.unknown;
+  const sure = Boolean(entry?.unknown);
+  const skipped = Boolean(entry?.skipped);
   // Only multiple-choice cards (the warning signs) must keep ticks; on a single-choice card "Not sure" simply replaces the pick.
   const multiple = card.type === "multiple";
   const ticked = multiple && (entry?.optionNos ?? []).length > 0;
   return (
     <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" aria-pressed={Boolean(sure)} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(multiple ? toggleNotSure(entry) : sure ? undefined : { unknown: true })}>
+      <button type="button" aria-pressed={sure} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(multiple ? toggleNotSure(entry) : sure ? undefined : { unknown: true })}>
         {t(ciText.notSure, lang)}
       </button>
       {card.skippable && (
-        <button type="button" className={`${btnSecondary} !min-h-12`} onClick={() => onChange({ skipped: true })}>
+        <button type="button" aria-pressed={skipped} className={`${btnSecondary} !min-h-12 ${skipped ? "!border-brand-600 !bg-brand-50" : ""}`} onClick={() => onChange(skipped ? undefined : { skipped: true })}>
           {t(ciText.skip, lang)}
         </button>
       )}
@@ -59,20 +60,22 @@ function SideButtons({ card, entry, lang, onChange }) {
 }
 
 /** The question text, or a neutral heading while the privacy mask hides a sensitive card. */
-function Heading({ card, lang, maskOn }) {
+function Heading({ card, lang, maskOn, revealed, onReveal }) {
   const [shown, setShown] = useState(false);
-  const neutral = !shown ? maskedTitle(card, maskOn, lang) : null;
+  const isShown = revealed ?? shown;
+  const reveal = onReveal ?? (() => setShown(true));
+  const neutral = !isShown ? maskedTitle(card, maskOn, lang) : null;
   if (neutral) {
     return (
       <div>
-        <h2 className="text-xl font-bold text-ink">{neutral}</h2>
-        <button type="button" className={`${btnSecondary} mt-3 !min-h-12`} onClick={() => setShown(true)}>
+        <h2 className="text-xl font-bold leading-relaxed text-ink">{neutral}</h2>
+        <button type="button" className={`${btnSecondary} mt-3 !min-h-12`} onClick={reveal}>
           {t(ciText.maskShow, lang)}
         </button>
       </div>
     );
   }
-  return <h2 className="text-xl font-bold leading-snug text-ink sm:text-2xl">{pickText(card, lang)}</h2>;
+  return <h2 className="text-xl font-bold leading-relaxed text-ink sm:text-2xl">{pickText(card, lang)}</h2>;
 }
 
 export function PregnancyNotice({ lang }) {
@@ -139,6 +142,100 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
         <p id={`${id}-error`} role="alert" className="mt-2 text-base font-semibold text-red-700">
           {t(ciText.numberBad, lang, { min, max })}
         </p>
+      )}
+      <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
+    </div>
+  );
+}
+
+/** A multi-row counter card with 48px+ −/+ tap buttons and direct number entry per row. */
+export function MultiNumberCard({ card, entry, onChange, lang, maskOn }) {
+  const [revealed, setRevealed] = useState(false);
+  const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
+  const { min = 0, max = 60, step = 1, unit = "" } = card.number ?? {};
+  const values = rowValuesOf(card, entry);
+  const unitLabel = unit ? t(unitText[unit] ?? { en: unit }, lang) : "";
+  const muted = Boolean(entry?.unknown || entry?.skipped);
+
+  return (
+    <div>
+      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={() => setRevealed(true)} />
+      {!hiddenByMask && (
+        <>
+          <p className="mt-2 text-base leading-relaxed text-body">
+            {t(ciText.counterHint, lang, { max })}{unitLabel ? ` (${unitLabel})` : ""}
+          </p>
+          <div className={`mt-5 space-y-3 transition-opacity ${muted ? "opacity-60" : ""}`}>
+            {card.options.map((option) => {
+              const raw = values[option.id] ?? String(min);
+              const check = validateNumber(card, raw);
+              const bad = !muted && !check.ok;
+              const num = check.ok ? Number(check.value) : null;
+              const active = !muted && num !== null && num > min;
+              const label = pickText(option, lang);
+              const inputId = `row-${card.id}-${option.id}`;
+              const errId = `${inputId}-error`;
+
+              return (
+                <div
+                  key={option.id}
+                  className={`rounded-2xl border-2 px-4 py-3.5 transition-colors ${
+                    bad
+                      ? "border-red-500 bg-red-50/40"
+                      : active
+                        ? "border-brand-600 bg-brand-50/40"
+                        : "border-line bg-white"
+                  }`}
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <label htmlFor={inputId} className="min-w-0 flex-1 text-[1.0625rem] font-medium leading-relaxed text-ink">
+                      {label}
+                    </label>
+                    <div className="flex shrink-0 items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        aria-label={t(ciText.counterMinus, lang, { label })}
+                        disabled={!muted && num !== null && num <= min}
+                        onClick={() => onChange(stepRowCount(card, entry, option.id, -1))}
+                        className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-line bg-white text-ink transition-colors hover:border-brand-600 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus size={20} strokeWidth={2.5} aria-hidden="true" />
+                      </button>
+                      <input
+                        id={inputId}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        aria-label={t(ciText.counterValue, lang, { label })}
+                        aria-invalid={bad}
+                        aria-describedby={bad ? errId : undefined}
+                        value={raw}
+                        onChange={(event) => onChange(setRowCount(card, entry, option.id, event.target.value))}
+                        className={`min-h-12 w-16 rounded-xl border-2 bg-white px-2 text-center text-xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${
+                          bad ? "border-red-500" : "border-line focus:border-brand-600"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        aria-label={t(ciText.counterPlus, lang, { label })}
+                        disabled={!muted && num !== null && num + step > max}
+                        onClick={() => onChange(stepRowCount(card, entry, option.id, 1))}
+                        className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl border-2 border-line bg-white text-ink transition-colors hover:border-brand-600 hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  {bad && (
+                    <p id={errId} role="alert" className="mt-2 text-base font-semibold text-red-700">
+                      {t(ciText.numberBad, lang, { min, max })}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </>
       )}
       <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
     </div>

@@ -100,7 +100,7 @@ class HabitLinksTest extends TestCase
 
     public function test_gates_that_rule_a_habit_out_exist(): void
     {
-        foreach (['ACT-ALC-01' => 'GATE-ALC-01', 'ACT-BETEL-01' => 'GATE-BETEL-01'] as $code => $gate) {
+        foreach (['ACT-ALC-01' => 'GATE-ALC-01', 'ACT-BETEL-01' => 'GATE-BETEL-01', 'ACT-TOB-01' => 'GATE-TOB-01'] as $code => $gate) {
             $rule = $this->entries()[$code]['ruled_out_by'];
             $this->assertSame($gate, $rule['code']);
             $numbers = Question::with('options')->where('code', $gate)->firstOrFail()->options->pluck('option_no')->all();

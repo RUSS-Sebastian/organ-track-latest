@@ -354,11 +354,16 @@ class HabitBuildUpService
                 continue;
             }
             $date = substr($row->answered_date, 0, 10);
-            $answers[$row->code][$date] ??= ['options' => [], 'value' => null, 'text_en' => [], 'text_mm' => []];
+            $answers[$row->code][$date] ??= ['options' => [], 'value' => null, 'row_values' => [], 'text_en' => [], 'text_mm' => []];
             if ($row->answer_value !== null) {
-                $answers[$row->code][$date]['value'] = $row->answer_value;
+                if ($number !== null) {
+                    $answers[$row->code][$date]['row_values'][$number] = (float) $row->answer_value;
+                    $answers[$row->code][$date]['value'] = (string) array_sum($answers[$row->code][$date]['row_values']);
+                } else {
+                    $answers[$row->code][$date]['value'] = $row->answer_value;
+                }
             }
-            if ($number !== null) {
+            if ($number !== null && ($row->answer_value === null || (float) $row->answer_value > 0)) {
                 $answers[$row->code][$date]['options'][] = $number;
                 $answers[$row->code][$date]['text_en'][] = $row->option_text_en;
                 $answers[$row->code][$date]['text_mm'][] = $row->option_text_mm ?? $row->option_text_en;
