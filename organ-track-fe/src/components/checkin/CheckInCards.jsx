@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
-import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
+import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setMoodItem, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
 
 const optionClass = (selected) =>
@@ -39,7 +39,7 @@ function OptionRow({ card, option, selected, multiple, lang, onPick }) {
 }
 
 /** "Not sure" (every card) and "Skip" (optional cards). */
-function SideButtons({ card, entry, lang, onChange }) {
+function SideButtons({ card, entry, lang, onChange, skipLabel = ciText.skip }) {
   const sure = Boolean(entry?.unknown);
   const skipped = Boolean(entry?.skipped);
   // Only multiple-choice cards (the warning signs) must keep ticks; on a single-choice card "Not sure" simply replaces the pick.
@@ -52,7 +52,7 @@ function SideButtons({ card, entry, lang, onChange }) {
       </button>
       {card.skippable && (
         <button type="button" aria-pressed={skipped} className={`${btnSecondary} !min-h-12 ${skipped ? "!border-brand-600 !bg-brand-50" : ""}`} onClick={() => onChange(skipped ? undefined : { skipped: true })}>
-          {t(ciText.skip, lang)}
+          {t(skipLabel, lang)}
         </button>
       )}
     </div>
@@ -83,6 +83,69 @@ export function PregnancyNotice({ lang }) {
     <p role="note" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 leading-relaxed text-amber-950">
       {t(ciText.pregnancyNotice, lang)}
     </p>
+  );
+}
+
+/** Calm, non-diagnostic support note shown on mood screening cards and on the done screen when mood was asked. */
+export function MoodSupportNote({ lang }) {
+  return (
+    <p role="note" className="mt-4 rounded-2xl border border-line bg-brand-50/40 p-4 text-base leading-relaxed text-ink">
+      {t(ciText.moodSupportNote, lang)}
+    </p>
+  );
+}
+
+/** A 2-item validated mood screening card (PHQ-2 / GAD-2) with Privacy Mask and "Prefer not to answer". */
+export function MoodCard({ card, entry, onChange, lang, maskOn }) {
+  const [revealed, setRevealed] = useState(false);
+  const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
+  const muted = Boolean(entry?.unknown || entry?.skipped);
+  const pickedItems = entry?.items ?? {};
+
+  return (
+    <div>
+      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={() => setRevealed(true)} />
+      {!hiddenByMask && (
+        <>
+          <p className="mt-2 text-base leading-relaxed text-body">{t(ciText.moodHint, lang)}</p>
+          <div className={`mt-5 space-y-5 transition-opacity ${muted ? "opacity-60" : ""}`}>
+            {(card.items ?? []).map((item) => {
+              const selectedNo = pickedItems[item.item_no] ?? pickedItems[String(item.item_no)];
+              return (
+                <fieldset key={item.item_no} className="rounded-2xl border-2 border-line bg-white p-4">
+                  <legend className="px-1 text-[1.0625rem] font-bold leading-relaxed text-ink">
+                    {item.item_no}. {pickText(item, lang)}
+                  </legend>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {(card.options ?? []).map((option) => {
+                      const selected = !muted && Number(selectedNo) === option.option_no;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => onChange(setMoodItem(entry, item.item_no, option.option_no))}
+                          className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-2.5 text-left text-base leading-relaxed transition-[border-color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 ${
+                            selected
+                              ? "border-brand-600 bg-brand-50 font-semibold text-brand-900"
+                              : "border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50/40"
+                          }`}
+                        >
+                          <Tick multiple={false} selected={selected} />
+                          <span>{pickText(option, lang)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              );
+            })}
+          </div>
+          <MoodSupportNote lang={lang} />
+        </>
+      )}
+      <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} skipLabel={ciText.preferNotToAnswer} />
+    </div>
   );
 }
 

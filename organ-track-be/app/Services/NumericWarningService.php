@@ -41,6 +41,7 @@ class NumericWarningService
         $this->evaluateBloodPressure($submitted, $history, $sections, $pregnant, $age, $date, $warnings);
         $this->evaluateBloodSugar($submitted, $history, $pregnant, $warnings);
         $this->evaluateHba1c($submitted, $sections, $pregnant, $warnings);
+        $this->evaluateMood($submitted, $sections, $warnings);
 
         return WarningFactory::sort($warnings);
     }
@@ -64,7 +65,7 @@ class NumericWarningService
                 continue;
             }
             $code = $question->code;
-            $indexed[$code] ??= ['options' => [], 'value' => null, 'rows' => []];
+            $indexed[$code] ??= ['options' => [], 'value' => null, 'rows' => [], 'item_options' => []];
             $optNo = $row['option_id'] ? $question->options->firstWhere('id', (int) $row['option_id'])?->option_no : null;
             if ($optNo !== null) {
                 $indexed[$code]['options'][] = (int) $optNo;
@@ -73,6 +74,7 @@ class NumericWarningService
                 $num = (float) $row['answer_value'];
                 if ($optNo !== null) {
                     $indexed[$code]['rows'][(int) $optNo] = $num;
+                    $indexed[$code]['item_options'][(int) $row['answer_value']] = (int) $optNo;
                 } else {
                     $indexed[$code]['value'] = $num;
                 }
@@ -426,6 +428,34 @@ class NumericWarningService
                 sprintf('HbA1c result is %.1f%% — confirm your personal target with your doctor.%s', $hba1c, $caveatEn),
                 sprintf('HbA1c အဖြေ %.1f%% ဖြစ်ပါသည် — သင့်အတွက် သတ်မှတ်ထားသော ပမာဏကို ဆရာဝန်နှင့် အတည်ပြုပါ။%s', $hba1c, $caveatMm)
             );
+        }
+    }
+
+    private function evaluateMood(array $sub, array $sections, array &$warnings): void
+    {
+        $screens = [
+            'MOOD-PHQ-01' => ['condition' => 'depression', 'en' => 'low mood (PHQ-2)', 'mm' => 'စိတ်ဓာတ်ကျခြင်း (PHQ-2)'],
+            'MOOD-GAD-01' => ['condition' => 'anxiety', 'en' => 'anxiety (GAD-2)', 'mm' => 'စိုးရိမ်ပူပန်ခြင်း (GAD-2)'],
+        ];
+
+        foreach ($screens as $code => $meta) {
+            $itemOpts = $sub[$code]['item_options'] ?? [];
+            if (count($itemOpts) < 2) {
+                continue;
+            }
+            $score = array_sum(array_map(fn ($no) => max(0, ((int) $no) - 1), $itemOpts));
+            if ($score < 3) {
+                continue;
+            }
+            $known = ($sections['conditions'][$meta['condition']]['status'] ?? null) === 'yes';
+            $en = $known
+                ? "Over the last 2 weeks, your {$meta['en']} score was {$score}/6 — tell the doctor or health worker who looks after you how you have been feeling."
+                : "Over the last 2 weeks, your {$meta['en']} score was {$score}/6 — it may help to talk about how you have been feeling with a doctor or health worker.";
+            $mm = $known
+                ? "လွန်ခဲ့သော ၂ ပတ်အတွင်း သင့် {$meta['mm']} ရမှတ်မှာ {$score}/6 ဖြစ်ပါသည် — သင့်ကို ကုသပေးနေသော ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းအား သင်ခံစားနေရပုံကို ပြောပြပါ။"
+                : "လွန်ခဲ့သော ၂ ပတ်အတွင်း သင့် {$meta['mm']} ရမှတ်မှာ {$score}/6 ဖြစ်ပါသည် — သင်ခံစားနေရပုံကို ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းနှင့် ဆွေးနွေးကြည့်ပါက အထောက်အကူ ဖြစ်နိုင်ပါသည်။";
+
+            $warnings[] = WarningFactory::custom($code, 901, 'see_soon', $en, $mm);
         }
     }
 

@@ -391,14 +391,46 @@
     ]
   },
   "MOOD-PHQ-01": {
-    "active": false,
-    "phase": 2,
-    "note": "two scored items and a see-a-doctor rule"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 14,
+    "priority": "clinical",
+    "sensitive": true,
+    "skippable": true,
+    "items": [
+      {
+        "item_no": 1,
+        "text_en": "Little interest or pleasure in doing things",
+        "text_mm": "ဘာလုပ်လုပ် စိတ်မဝင်စားတာ ဒါမှမဟုတ် ဘာလုပ်ရလည်း မပျော်တာ"
+      },
+      {
+        "item_no": 2,
+        "text_en": "Feeling down, depressed, or hopeless",
+        "text_mm": "စိတ်ဓာတ်ကျတာ၊ စိတ်ညစ်တာ ဒါမှမဟုတ် မျှော်လင့်ချက် မရှိသလို ခံစားရတာ"
+      }
+    ],
+    "note": "PHQ-2 two-item screen (0-6, >=3 see_soon); Burmese needs native check"
   },
   "MOOD-GAD-01": {
-    "active": false,
-    "phase": 2,
-    "note": "two scored items and a see-a-doctor rule"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 14,
+    "priority": "clinical",
+    "sensitive": true,
+    "skippable": true,
+    "items": [
+      {
+        "item_no": 1,
+        "text_en": "Feeling nervous, anxious or on edge",
+        "text_mm": "စိတ်ပူပြီး ရင်တုန်တာ၊ စိုးရိမ်ပူပန်တာ ဒါမှမဟုတ် စိတ်မတည်မငြိမ် ဖြစ်တာ"
+      },
+      {
+        "item_no": 2,
+        "text_en": "Not being able to stop or control worrying",
+        "text_mm": "စိုးရိမ်ပူပန်တာကို ရပ်လို့ မရတာ ဒါမှမဟုတ် ထိန်းလို့ မရတာ"
+      }
+    ],
+    "note": "GAD-2 two-item screen (0-6, >=3 see_soon); Burmese needs native check"
   },
   "SIGN-SCREEN-01": {
     "active": true,

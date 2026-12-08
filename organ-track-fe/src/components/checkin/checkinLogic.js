@@ -31,6 +31,29 @@ export function isPairNumberCard(card) {
   return card?.type === "number" && Boolean(card?.number?.pair);
 }
 
+export function isMoodCard(card) {
+  return Array.isArray(card?.items) && card.items.length > 0;
+}
+
+export function setMoodItem(entry, itemNo, optionNo) {
+  return { items: { ...(entry?.items ?? {}), [itemNo]: optionNo } };
+}
+
+export function validateMoodEntry(card, entry) {
+  const items = card?.items ?? [];
+  if (items.length === 0) return { ok: false, items: [] };
+  const picked = entry?.items ?? {};
+  const byNo = new Map((card?.options ?? []).map((o) => [o.option_no, o]));
+  const out = [];
+  for (const item of items) {
+    const optNo = picked[item.item_no] ?? picked[String(item.item_no)];
+    const opt = byNo.get(Number(optNo));
+    if (!opt) return { ok: false, items: [] };
+    out.push({ item_no: item.item_no, option_id: opt.id });
+  }
+  return { ok: true, items: out };
+}
+
 /** A typed number: digits with an optional decimal point, inside the card's range. */
 export function validateNumber(card, raw, bounds = null) {
   if (typeof raw !== "string" && typeof raw !== "number") return { ok: false };
@@ -182,6 +205,7 @@ export function toggleNotSure(entry) {
 
 export function isAnswered(card, entry) {
   if (entry?.skipped) return false;
+  if (isMoodCard(card)) return Boolean(entry?.unknown) || validateMoodEntry(card, entry).ok;
   if (isPairNumberCard(card)) return Boolean(entry?.unknown) || validatePairCounts(card, entry).ok;
   if (isMultiRowNumber(card)) return Boolean(entry?.unknown) || validateRowCounts(card, entry).ok;
   if (!entry) return false;
@@ -293,6 +317,8 @@ export function buildPayload(cards, entries, timezone) {
     if ((card.private ?? []).length > 0 && sweepSummary(card, entry) === "skipped") continue;
     if (entry?.unknown) {
       answers.push({ question_id: card.id, status: "unknown" });
+    } else if (isMoodCard(card)) {
+      answers.push({ question_id: card.id, items: validateMoodEntry(card, entry).items });
     } else if (isPairNumberCard(card)) {
       answers.push({ question_id: card.id, rows: validatePairCounts(card, entry).rows });
     } else if (isMultiRowNumber(card)) {

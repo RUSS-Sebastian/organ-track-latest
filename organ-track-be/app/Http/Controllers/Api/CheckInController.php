@@ -68,6 +68,7 @@ class CheckInController extends Controller
             'answers.*.option_ids' => ['nullable'],
             'answers.*.value' => ['nullable'],
             'answers.*.rows' => ['nullable', 'array'],
+            'answers.*.items' => ['nullable', 'array'],
             'answers.*.status' => ['nullable', 'string'],
         ]);
 

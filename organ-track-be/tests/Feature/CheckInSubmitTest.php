@@ -386,4 +386,35 @@ class CheckInSubmitTest extends TestCase
 
         $this->assertSame(0, UserAnswer::count());
     }
+
+    public function test_mood_card_saves_two_item_rows_formats_qa_and_rejects_partial_items(): void
+    {
+        $phq = $this->q('MOOD-PHQ-01');
+        $opt2 = $this->opt('MOOD-PHQ-01', 2); // 1 pt
+        $opt3 = $this->opt('MOOD-PHQ-01', 3); // 2 pts
+
+        // Missing item 2 -> 422
+        $this->submit([[
+            'question_id' => $phq->id,
+            'items' => [['item_no' => 1, 'option_id' => $opt2]],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+        $this->assertSame(0, UserAnswer::count());
+
+        // Both items -> 200 OK, 2 rows saved, score 3/6 triggers see_soon warning
+        $response = $this->submit([[
+            'question_id' => $phq->id,
+            'items' => [
+                ['item_no' => 1, 'option_id' => $opt2],
+                ['item_no' => 2, 'option_id' => $opt3],
+            ],
+        ]])->assertOk();
+
+        $saved = UserAnswer::where('question_id', $phq->id)->orderBy('answer_value')->get();
+        $this->assertCount(2, $saved);
+        $this->assertSame(['1', '2'], $saved->pluck('answer_value')->all());
+        $this->assertSame([$opt2, $opt3], $saved->pluck('option_id')->all());
+        $qa = $this->formattedQa($response->json('health_report_id'));
+        $this->assertStringContainsString('score: 3/6', $qa);
+        $this->assertSame('see_soon', $response->json('warnings.0.level'));
+    }
 }

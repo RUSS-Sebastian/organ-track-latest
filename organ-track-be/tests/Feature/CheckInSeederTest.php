@@ -226,4 +226,21 @@ class CheckInSeederTest extends TestCase
         $this->assertContains('ACT-FOOD-01', config('check_in.core'));
         $this->assertContains('ACT-DRINK-02', config('check_in.core'));
     }
+
+    public function test_mood_phq2_and_gad2_are_active_with_two_items_and_four_options(): void
+    {
+        foreach (['MOOD-PHQ-01', 'MOOD-GAD-01'] as $code) {
+            $question = Question::with('options')->where('code', $code)->firstOrFail();
+            $this->assertTrue($question->is_active, $code);
+            $this->assertSame(14, $question->config['cadence_days'] ?? null, $code);
+            $this->assertTrue($question->config['sensitive'] ?? false, $code);
+            $this->assertTrue($question->config['skippable'] ?? false, $code);
+            $this->assertCount(2, $question->config['items'] ?? [], $code);
+            $this->assertCount(4, $question->options, $code);
+
+            $card = CheckInCardResource::make($question)->resolve();
+            $this->assertCount(2, $card['items'] ?? [], $code);
+            $this->assertCount(4, $card['options'], $code);
+        }
+    }
 }
