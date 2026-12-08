@@ -18,6 +18,7 @@ import {
   sortWarnings,
   staleDraftKeys,
   stepRowCount,
+  sweepFollowUpCards,
   sweepResultNote,
   sweepSummary,
   toggleNotSure,
@@ -518,4 +519,142 @@ test("GATE-PREG-01B inserts right after GATE-PREG-01 only when Yes is picked, va
   assert.deepEqual(buildPayload([pregWeeksCard], { 96: { unknown: true } }, "UTC").answers, [
     { question_id: 96, status: "unknown" },
   ]);
+});
+
+test("sweepFollowUpCards expands single drills, A->B chains, pregnant SIGN-PREG-01B shortcut, and omits skipped drills", () => {
+  const sweepFull = {
+    id: 100,
+    code: "SIGN-SCREEN-01",
+    type: "multiple",
+    exclusive: [37],
+    private: [30, 36],
+    options: [
+      { id: 1001, option_no: 1, text_en: "Face droop" },
+      { id: 1004, option_no: 4, text_en: "Chest pain" },
+      { id: 1029, option_no: 29, text_en: "Pregnancy danger sign" },
+      { id: 1030, option_no: 30, text_en: "Bleeding" },
+      { id: 1037, option_no: 37, text_en: "None of these" },
+    ],
+  };
+  const strokeDrill = {
+    id: 101,
+    code: "SIGN-STROKE-01",
+    type: "multiple",
+    triggered_by: { code: "SIGN-SCREEN-01", options: [1, 2, 3] },
+    options: [{ id: 1101, option_no: 1, text_en: "Yes, started suddenly" }],
+  };
+  const chestA = {
+    id: 102,
+    code: "SIGN-CHEST-01A",
+    type: "single",
+    triggered_by: { code: "SIGN-SCREEN-01", options: [4] },
+    options: [
+      { id: 1201, option_no: 1, text_en: "Today or right now" },
+      { id: 1202, option_no: 2, text_en: "Earlier this week" },
+    ],
+  };
+  const chestB = {
+    id: 103,
+    code: "SIGN-CHEST-01B",
+    type: "multiple",
+    triggered_by: { code: "SIGN-CHEST-01A", options: [1] },
+    options: [{ id: 1301, option_no: 1, text_en: "Tightness or pressure" }],
+  };
+  const pregA = {
+    id: 104,
+    code: "SIGN-PREG-01A",
+    type: "single",
+    triggered_by: { code: "SIGN-SCREEN-01", options: [29] },
+    options: [
+      { id: 1401, option_no: 1, text_en: "Pregnant now" },
+      { id: 1404, option_no: 4, text_en: "Prefer not to answer" },
+    ],
+  };
+  const pregB = {
+    id: 105,
+    code: "SIGN-PREG-01B",
+    type: "multiple",
+    triggered_by: {
+      code: "SIGN-PREG-01A",
+      options: [1, 2, 4],
+      or_pregnant_parent: { code: "SIGN-SCREEN-01", options: [29] },
+    },
+    options: [{ id: 1501, option_no: 1, text_en: "Severe headache" }],
+  };
+  const womenDrill = {
+    id: 106,
+    code: "SIGN-WOMEN-01",
+    type: "multiple",
+    sensitive: true,
+    skippable: true,
+    triggered_by: { code: "SIGN-SCREEN-01", options: [30] },
+    options: [
+      { id: 1601, option_no: 1, text_en: "Heavy bleeding" },
+      { id: 1607, option_no: 7, text_en: "Prefer not to answer" },
+    ],
+  };
+
+  // Single drill triggered by sweep option
+  assert.deepEqual(
+    sweepFollowUpCards(sweepFull, [strokeDrill, chestA, chestB], { 100: { optionNos: [1] } }).map((c) => c.code),
+    ["SIGN-STROKE-01"],
+  );
+
+  // Chained 2-part drill (SIGN-SCREEN-01 option 4 -> SIGN-CHEST-01A -> option 1 -> SIGN-CHEST-01B)
+  const chestOnlyA = sweepFollowUpCards(sweepFull, [strokeDrill, chestA, chestB], {
+    100: { optionNos: [4] },
+    102: { optionNos: [2] },
+  });
+  assert.deepEqual(chestOnlyA.map((c) => c.code), ["SIGN-CHEST-01A"]);
+
+  const chestChain = sweepFollowUpCards(sweepFull, [strokeDrill, chestA, chestB], {
+    100: { optionNos: [4] },
+    102: { optionNos: [1] },
+  });
+  assert.deepEqual(chestChain.map((c) => c.code), ["SIGN-CHEST-01A", "SIGN-CHEST-01B"]);
+
+  // Pregnant shortcut (SIGN-SCREEN-01 option 29 + pregnant: true -> SIGN-PREG-01B directly without SIGN-PREG-01A)
+  assert.deepEqual(
+    sweepFollowUpCards(sweepFull, [pregB], { 100: { optionNos: [29] } }, { pregnant: true }).map((c) => c.code),
+    ["SIGN-PREG-01B"],
+  );
+  // Not triggered when sweep is unknown or skipped
+  assert.deepEqual(
+    sweepFollowUpCards(sweepFull, [pregB], { 100: { unknown: true } }, { pregnant: true }),
+    [],
+  );
+  assert.deepEqual(
+    sweepFollowUpCards(sweepFull, [pregB], { 100: { skipped: true } }, { pregnant: true }),
+    [],
+  );
+  // Non-pregnant path goes through SIGN-PREG-01A -> SIGN-PREG-01B
+  assert.deepEqual(
+    sweepFollowUpCards(sweepFull, [pregA, pregB], {
+      100: { optionNos: [29] },
+      104: { optionNos: [1] },
+    }, { pregnant: false }).map((c) => c.code),
+    ["SIGN-PREG-01A", "SIGN-PREG-01B"],
+  );
+
+  // Skipping a sensitive drill omits it from buildPayload while keeping sweep and non-skipped choices
+  const drills = sweepFollowUpCards(sweepFull, [strokeDrill, womenDrill], {
+    100: { optionNos: [1, 30] },
+    101: { optionNos: [1] },
+    106: { skipped: true },
+  });
+  assert.deepEqual(drills.map((c) => c.code), ["SIGN-STROKE-01", "SIGN-WOMEN-01"]);
+
+  const payload = buildPayload([sweepFull, ...drills], {
+    100: { optionNos: [1, 30] },
+    101: { optionNos: [1] },
+    106: { skipped: true },
+  }, "UTC");
+  assert.deepEqual(payload.answers, [
+    { question_id: 100, option_ids: [1001, 1030] },
+    { question_id: 101, option_ids: [1101] },
+  ]);
+
+  // Picking a no_store choice option sends its option_id normally (backend ignores storage)
+  const noStorePayload = buildPayload([womenDrill], { 106: { optionNos: [7] } }, "UTC");
+  assert.deepEqual(noStorePayload.answers, [{ question_id: 106, option_ids: [1607] }]);
 });

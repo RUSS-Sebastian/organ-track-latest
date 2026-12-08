@@ -37,6 +37,8 @@ class CheckInController extends Controller
             ->where('report_date', $today->toDateString())
             ->first();
 
+        $signFollowUps = $plan->followUpCards->filter(fn ($q) => str_starts_with((string) $q->code, 'SIGN-'))->values();
+
         return response()->json([
             'date' => $today->toDateString(),
             'already_submitted' => $report !== null,
@@ -49,10 +51,9 @@ class CheckInController extends Controller
             'questions' => $report
                 ? []
                 : $plan->questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
-            'follow_up_cards' => $report
-                ? []
-                : $plan->followUpCards->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
-            'context' => $report ? (object) [] : $plan->context,
+            'follow_up_cards' => ($report ? $signFollowUps : $plan->followUpCards)
+                ->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+            'context' => $report ? ['pregnant' => $plan->pregnant] : $plan->context,
         ]);
     }
 
