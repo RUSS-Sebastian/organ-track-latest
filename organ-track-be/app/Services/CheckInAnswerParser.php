@@ -52,6 +52,12 @@ class CheckInAnswerParser
                 continue;
             }
 
+            if (! empty($question->config['items'])) {
+                $this->parseScoredItems($question, $answer['items'] ?? null, $userId, $now, $rows, $qa);
+
+                continue;
+            }
+
             if ($question->question_type === 'number' && ! empty($question->config['number']['rows'])) {
                 $this->parseNumberRows($question, $answer['rows'] ?? null, $userId, $now, $rows, $qa);
 
@@ -85,6 +91,51 @@ class CheckInAnswerParser
         }
 
         return new ParsedAnswers($rows, $qa, WarningFactory::sort($warnings), $chosenNos);
+    }
+
+    /**
+     * Parses a multi-item scored card (e.g. PHQ-2 / GAD-2: `items: [{item_no, option_id}]`).
+     *
+     * @throws InvalidAnswer
+     */
+    private function parseScoredItems(Question $question, mixed $submittedItems, int $userId, string $now, array &$rows, array &$qa): void
+    {
+        if (! is_array($submittedItems) || $submittedItems === []) {
+            throw new InvalidAnswer($question->id, 'Please answer every item');
+        }
+
+        $configured = collect($question->config['items'] ?? [])->keyBy('item_no');
+        $optionsById = $question->options->keyBy('id');
+        $picked = [];
+
+        foreach ($submittedItems as $entry) {
+            if (! is_array($entry)) {
+                throw new InvalidAnswer($question->id, 'Invalid item answer');
+            }
+            $itemNo = isset($entry['item_no']) ? (int) $entry['item_no'] : 0;
+            $option = $optionsById->get(isset($entry['option_id']) ? (int) $entry['option_id'] : 0);
+            if (! $configured->has($itemNo) || ! $option) {
+                throw new InvalidAnswer($question->id, 'Invalid item option');
+            }
+            $picked[$itemNo] = $option;
+        }
+
+        if (count($picked) !== $configured->count()) {
+            throw new InvalidAnswer($question->id, 'Please answer every item');
+        }
+
+        ksort($picked);
+        $parts = [];
+        $score = 0;
+        foreach ($picked as $itemNo => $option) {
+            $rows[] = $this->row($userId, $question, $now, $option->id, (string) $itemNo, 'answered');
+            $score += max(0, ((int) $option->option_no) - 1);
+            $label = $configured[$itemNo]['text_en'] ?? "Item {$itemNo}";
+            $parts[] = "{$itemNo}. {$label}: {$option->option_text_en}";
+        }
+
+        $maxScore = $configured->count() * 3;
+        $qa[] = $this->pair($question, implode('; ', $parts)." (score: {$score}/{$maxScore})");
     }
 
     /**

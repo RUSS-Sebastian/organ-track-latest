@@ -31,6 +31,7 @@ class CheckInCardResource extends JsonResource
             'sensitive' => (bool) ($config['sensitive'] ?? false),
             'skippable' => (bool) ($config['skippable'] ?? false),
             'number' => $config['number'] ?? null,
+            'items' => $config['items'] ?? [],
             'triggered_by' => $config['triggered_by'] ?? null,
             'exclusive' => $config['exclusive'] ?? [],
             'private' => $config['private'] ?? [],

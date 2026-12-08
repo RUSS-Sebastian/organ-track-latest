@@ -6,12 +6,12 @@ import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
-import { ChoiceCard, MultiNumberCard, NumberCard, PairNumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
+import { ChoiceCard, MoodCard, MoodSupportNote, MultiNumberCard, NumberCard, PairNumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
-import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
+import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -205,6 +205,7 @@ export default function DailyCheckIn() {
   const pregnancyCard = cards.find((c) => c.code === "GATE-PREG-01");
   const pregnancyEntry = pregnancyCard ? entries[pregnancyCard.id] : undefined;
   const pregnant = pregnancyEntry?.optionNos ? pregnancyEntry.optionNos.includes(1) : Boolean(plan?.pregnant);
+  const hadMoodCard = cards.some(isMoodCard);
 
   const goHome = (
     <button type="button" onClick={() => navigate("/")} className={btnPrimary}>
@@ -347,7 +348,9 @@ export default function DailyCheckIn() {
           <section aria-label={t(ciText.title, lang)}>
             <p className="text-base font-semibold text-brand-700">{t(ciText.questionOf, lang, { n: safeIndex + 1, total: cards.length })}</p>
             <div className="mt-3 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
-              {isPairNumberCard(card) ? (
+              {isMoodCard(card) ? (
+                <MoodCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
+              ) : isPairNumberCard(card) ? (
                 <PairNumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
               ) : isMultiRowNumber(card) ? (
                 <MultiNumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
@@ -385,6 +388,7 @@ export default function DailyCheckIn() {
               </p>
             )}
             {pregnant && <PregnancyNotice lang={lang} />}
+            {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
             {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
               {recheck ? (

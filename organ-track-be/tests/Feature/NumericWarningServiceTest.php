@@ -226,4 +226,40 @@ class NumericWarningServiceTest extends TestCase
         $dizzy = collect($response->json('warnings'))->firstWhere('code', 'TREND-BP-01D');
         $this->assertStringContainsString('dizzy', strtolower($dizzy['sign_en']));
     }
+
+    public function test_mood_phq2_and_gad2_scoring_thresholds_and_profile_wording(): void
+    {
+        // Score 2/6 (1 + 1) -> no warning
+        $low = $this->evaluator->evaluate($this->user, [
+            $this->row('MOOD-PHQ-01', 2, '1'),
+            $this->row('MOOD-PHQ-01', 2, '2'),
+        ], self::TODAY);
+        $this->assertSame([], $low);
+
+        // PHQ-2 3/6 (1 + 2) and GAD-2 4/6 (2 + 2) -> both see_soon, calm non-diagnostic copy
+        $elevated = $this->evaluator->evaluate($this->user, [
+            $this->row('MOOD-PHQ-01', 2, '1'),
+            $this->row('MOOD-PHQ-01', 3, '2'),
+            $this->row('MOOD-GAD-01', 3, '1'),
+            $this->row('MOOD-GAD-01', 3, '2'),
+        ], self::TODAY);
+        $this->assertCount(2, $elevated);
+        $this->assertSame(['see_soon', 'see_soon'], array_column($elevated, 'level'));
+        $joined = strtolower(implode(' ', array_column($elevated, 'sign_en')));
+        $this->assertStringNotContainsString('you have depression', $joined);
+        $this->assertStringNotContainsString('you have an anxiety disorder', $joined);
+        $this->assertStringContainsString('it may help to talk', $joined);
+
+        // Existing depression/anxiety in profile uses "tell the doctor or health worker who looks after you"
+        HealthProfile::create([
+            'user_id' => $this->user->id,
+            'consent' => true,
+            'sections' => ['conditions' => ['depression' => ['status' => 'yes'], 'anxiety' => ['status' => 'yes']]],
+        ]);
+        $known = $this->evaluator->evaluate($this->user, [
+            $this->row('MOOD-PHQ-01', 4, '1'),
+            $this->row('MOOD-PHQ-01', 1, '2'),
+        ], self::TODAY);
+        $this->assertStringContainsString('who looks after you', strtolower($known[0]['sign_en']));
+    }
 }

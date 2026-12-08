@@ -7,11 +7,13 @@ import {
   followUpPayload,
   groupOptions,
   isAnswered,
+  isMoodCard,
   isMultiRowNumber,
   isPairNumberCard,
   maskedTitle,
   maskWarning,
   pickText,
+  setMoodItem,
   setRowCount,
   sortWarnings,
   staleDraftKeys,
@@ -20,6 +22,7 @@ import {
   sweepSummary,
   toggleNotSure,
   toggleOption,
+  validateMoodEntry,
   validateNumber,
   validatePairCounts,
   validateRowCounts,
@@ -426,4 +429,42 @@ test("chained activeCardsWithFollowUps expands BP crisis, low BP / standing risk
     60: { raw: "67", unit: "kg" },
   }, { heart_failure: true, previous_weight_kg: 64.5 });
   assert.deepEqual(hfWeightUp.map((c) => c.code), ["TREND-WEIGHT-01", "TREND-WEIGHT-01B"]);
+});
+
+const moodPhq = {
+  id: 90,
+  code: "MOOD-PHQ-01",
+  type: "single",
+  sensitive: true,
+  skippable: true,
+  items: [
+    { item_no: 1, text_en: "Little interest or pleasure in doing things", text_mm: "" },
+    { item_no: 2, text_en: "Feeling down, depressed, or hopeless", text_mm: "" },
+  ],
+  options: [
+    { id: 901, option_no: 1, text_en: "Not at all" },
+    { id: 902, option_no: 2, text_en: "Several days" },
+    { id: 903, option_no: 3, text_en: "More than half the days" },
+    { id: 904, option_no: 4, text_en: "Nearly every day" },
+  ],
+};
+
+test("mood card validates both items, builds items payload, and handles unknown and skip", () => {
+  assert.equal(isMoodCard(moodPhq), true);
+  assert.equal(isMoodCard(food), false);
+  assert.equal(isAnswered(moodPhq, undefined), false);
+
+  const partial = setMoodItem({ unknown: true }, 1, 2);
+  assert.equal(isAnswered(moodPhq, partial), false);
+  assert.equal(validateMoodEntry(moodPhq, partial).ok, false);
+
+  const full = setMoodItem(partial, 2, 3);
+  assert.equal(isAnswered(moodPhq, full), true);
+  assert.deepEqual(buildPayload([moodPhq], { 90: full }, "UTC").answers, [{
+    question_id: 90,
+    items: [{ item_no: 1, option_id: 902 }, { item_no: 2, option_id: 903 }],
+  }]);
+
+  assert.deepEqual(buildPayload([moodPhq], { 90: { unknown: true } }, "UTC").answers, [{ question_id: 90, status: "unknown" }]);
+  assert.deepEqual(buildPayload([moodPhq], { 90: { skipped: true } }, "UTC").answers, []);
 });
