@@ -433,4 +433,19 @@ class HabitBuildUpServiceTest extends TestCase
         $this->assertContains('ACT-TOB-01', $this->codes($this->detail('Lungs')['watch']));
         $this->assertContains('ACT-HEAT-02', $this->codes($this->detail('Skin')['helping']));
     }
+
+    public function test_uterus_links_side_sleep_from_28_weeks_and_nsaids_from_20_weeks(): void
+    {
+        $this->answer('GATE-PREG-01', 1, [1]);
+        $this->answer('GATE-PREG-01B', 1, [], '16');
+        $this->answer('ACT-SLEEP-04', 0, [2]); // on back, but < 28w
+        $this->answer('ACT-PAIN-01', 0, [], '2'); // NSAIDs, but < 20w
+
+        $this->assertSame(0, $this->summary('Uterus')['watch'], '16 weeks: neither 20w NSAID nor 28w back-sleeping link applies');
+
+        $this->answer('GATE-PREG-01B', 0, [], '30'); // now 30 weeks (>= 20 and >= 28)
+
+        $this->assertSame(2, $this->summary('Uterus')['watch']);
+        $this->assertEqualsCanonicalizing(['ACT-SLEEP-04', 'ACT-PAIN-01'], $this->codes($this->detail('Uterus')['watch']));
+    }
 }

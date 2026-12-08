@@ -61,6 +61,57 @@ class NumericWarningServiceTest extends TestCase
         UserAnswer::create($row);
     }
 
+    /** @return list<array<string, mixed>> warnings for one code */
+    private function warningsFor(string $code, array $rows, ?User $user = null): array
+    {
+        $warnings = $this->evaluator->evaluate($user ?? $this->user, $rows, self::TODAY);
+
+        return array_values(array_filter($warnings, fn ($w) => $w['code'] === $code));
+    }
+
+    public function test_nsaid_pregnancy_weeks_profile_and_unknown_pregnancy_rules(): void
+    {
+        $late = $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 1), $this->row('GATE-PREG-01B', null, '22'), $this->row('ACT-PAIN-01', null, '2')]);
+        $this->assertSame(['see_soon'], array_column($late, 'level'));
+        $this->assertStringContainsString('20 weeks', $late[0]['sign_en']);
+        $this->assertStringContainsString('Paracetamol', $late[0]['sign_en']);
+
+        $early = $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 1), $this->row('GATE-PREG-01B', null, '12'), $this->row('ACT-PAIN-01', null, '2')]);
+        $this->assertSame(['watch'], array_column($early, 'level'));
+
+        $weeksUnknown = $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 1), $this->row('ACT-PAIN-01', null, '1')]);
+        $this->assertSame(['see_soon'], array_column($weeksUnknown, 'level'), 'pregnant with unknown weeks uses the from-20-weeks rule');
+
+        $this->assertSame([], $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 1), $this->row('ACT-PAIN-01', null, '0')]), 'no days, no warning');
+        $this->assertSame([], $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 2), $this->row('ACT-PAIN-01', null, '1')]), 'not pregnant, no risk');
+
+        $unknownStatus = $this->warningsFor('ACT-PAIN-01', [$this->row('ACT-PAIN-01', null, '1')]);
+        $this->assertSame(['watch'], array_column($unknownStatus, 'level'));
+        $this->assertStringContainsString('If you are pregnant', $unknownStatus[0]['sign_en']);
+
+        $notSure = $this->warningsFor('ACT-PAIN-01', [$this->row('GATE-PREG-01', 3), $this->row('ACT-PAIN-01', null, '1')]);
+        $this->assertSame(['watch'], array_column($notSure, 'level'), '"Not sure" is never read as not pregnant');
+
+        $man = User::factory()->create(['gender' => 'male']);
+        HealthProfile::create(['user_id' => $man->id, 'consent' => true, 'sections' => ['conditions' => ['kidney_disease' => ['status' => 'yes']]]]);
+        $row = $this->row('ACT-PAIN-01', null, '3');
+        $row['user_id'] = $man->id;
+        $risk = $this->warningsFor('ACT-PAIN-01', [$row], $man);
+        $this->assertSame(['watch'], array_column($risk, 'level'));
+        $this->assertStringContainsString('doctor or pharmacist', $risk[0]['sign_en']);
+        $this->assertStringNotContainsString('pregnant', strtolower($risk[0]['sign_en']));
+    }
+
+    public function test_side_sleep_tip_for_back_or_not_remembered(): void
+    {
+        $back = $this->warningsFor('ACT-SLEEP-04', [$this->row('ACT-SLEEP-04', 2)]);
+        $this->assertSame(['watch'], array_column($back, 'level'));
+        $this->assertStringContainsString('on your side', $back[0]['sign_en']);
+
+        $this->assertSame(['watch'], array_column($this->warningsFor('ACT-SLEEP-04', [$this->row('ACT-SLEEP-04', 3)]), 'level'));
+        $this->assertSame([], $this->warningsFor('ACT-SLEEP-04', [$this->row('ACT-SLEEP-04', 1)]));
+    }
+
     public function test_paracetamol_follow_up_and_profile_cautions(): void
     {
         HealthProfile::create([

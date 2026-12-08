@@ -78,10 +78,11 @@ function Heading({ card, lang, maskOn, revealed, onReveal }) {
   return <h2 className="text-xl font-bold leading-relaxed text-ink sm:text-2xl">{pickText(card, lang)}</h2>;
 }
 
-export function PregnancyNotice({ lang }) {
+export function PregnancyNotice({ lang, showSideSleepTip = false }) {
   return (
     <p role="note" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 leading-relaxed text-amber-950">
       {t(ciText.pregnancyNotice, lang)}
+      {showSideSleepTip && <span className="mt-2 block font-medium">{t(ciText.pregnancySideSleepTip, lang)}</span>}
     </p>
   );
 }
@@ -233,6 +234,7 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
           {t(ciText.numberBad, lang, { min, max })}
         </p>
       )}
+      {card.code === "GATE-PREG-01B" && Boolean(entry?.unknown) && <PregnancyNotice lang={lang} showSideSleepTip />}
       <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
     </div>
   );

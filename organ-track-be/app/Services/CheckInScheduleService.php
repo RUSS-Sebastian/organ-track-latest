@@ -51,6 +51,12 @@ class CheckInScheduleService
             if ($pregnant && ! empty($q->config['exclude_if_pregnant'])) {
                 return false;
             }
+            // Late-pregnancy questions (ACT-SLEEP-04): only with a known week at or past the limit,
+            // from the check-in answer or the profile's due date. Unknown weeks never ask.
+            if (isset($q->config['min_pregnancy_weeks'])) {
+                return $pregnant && $facts['pregnancy_weeks'] !== null
+                    && $facts['pregnancy_weeks'] >= (int) $q->config['min_pregnancy_weeks'];
+            }
             if ($q->code === 'TREND-SUGAR-02' && $facts['recent_hba1c']) {
                 return false;
             }
@@ -128,6 +134,7 @@ class CheckInScheduleService
             'heart_failure' => $facts['heart_failure'],
             'previous_weight_kg' => $facts['previous_weight_kg'],
             'bp_standing_risk' => $facts['bp_standing_risk'],
+            'pregnancy_weeks' => $facts['pregnancy_weeks'],
         ]);
     }
 
@@ -172,11 +179,12 @@ class CheckInScheduleService
     /**
      * Safe clinical/demographic flags from the optional health profile + latest answers.
      *
-     * @return array{has_diabetes:bool, pregnant:bool, heart_failure:bool, bp_standing_risk:bool, recent_hba1c:bool, previous_weight_kg:?float}
+     * @return array{has_diabetes:bool, pregnant:bool, pregnancy_weeks:?int, heart_failure:bool, bp_standing_risk:bool, recent_hba1c:bool, previous_weight_kg:?float}
      */
     private function profileFacts(User $user, array $latest, CarbonImmutable $today): array
     {
-        $sections = $this->safeProfile($user)?->sections ?? [];
+        $profile = $this->safeProfile($user);
+        $sections = $profile?->sections ?? [];
         $conditions = $sections['conditions'] ?? [];
         $medicines = $sections['medicines'] ?? [];
         $sex = $sections['sex_health'] ?? [];
@@ -207,6 +215,12 @@ class CheckInScheduleService
         return [
             'has_diabetes' => $hasDiabetes,
             'pregnant' => $pregnant,
+            'pregnancy_weeks' => $pregnant ? PregnancyWeeks::current(
+                $latest['GATE-PREG-01B'] ?? null,
+                $sections,
+                $profile?->section_dates['sex_health'] ?? null,
+                $today->toDateString(),
+            ) : null,
             'heart_failure' => $heartFailure,
             'bp_standing_risk' => $bpStandingRisk,
             'recent_hba1c' => $recentHba1c,

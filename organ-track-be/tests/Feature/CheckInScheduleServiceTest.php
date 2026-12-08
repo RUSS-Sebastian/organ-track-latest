@@ -391,4 +391,54 @@ class CheckInScheduleServiceTest extends TestCase
         $this->assertContains('TREND-SUGAR-01A', $codes, 'profile diabetes unlocks home sugar');
         $this->assertNotContains('TREND-SUGAR-02', $codes, 'recent HbA1c in profile skips prompt');
     }
+
+    public function test_side_sleep_only_from_28_known_weeks_and_weeks_follow_up_offered(): void
+    {
+        config(['check_in.max_cards' => 60]);
+        $yesterday = $this->today->subDay();
+        $woman = fn () => User::factory()->create(['gender' => 'female']);
+
+        $late = $woman();
+        $this->answer($late, 'GATE-PREG-01', $yesterday, 1);
+        $this->answer($late, 'GATE-PREG-01B', $yesterday->subDays(14), '28'); // 28 + 2 weeks = 30
+        $plan = $this->service->planFor($late, $this->today);
+        $this->assertContains('ACT-SLEEP-04', $plan->questions->pluck('code')->all());
+        $this->assertSame(30, $plan->context['pregnancy_weeks']);
+
+        $early = $woman();
+        $this->answer($early, 'GATE-PREG-01', $yesterday, 1);
+        $this->answer($early, 'GATE-PREG-01B', $yesterday, '20');
+        $plan = $this->service->planFor($early, $this->today);
+        $this->assertNotContains('ACT-SLEEP-04', $plan->questions->pluck('code')->all(), 'under 28 weeks');
+        $this->assertSame(20, $plan->context['pregnancy_weeks']);
+
+        $unknown = $woman();
+        $this->answer($unknown, 'GATE-PREG-01', $yesterday, 1);
+        $this->answer($unknown, 'GATE-PREG-01B', $yesterday, null, 'unknown');
+        $plan = $this->service->planFor($unknown, $this->today);
+        $this->assertNotContains('ACT-SLEEP-04', $plan->questions->pluck('code')->all(), 'weeks unknown: never asked');
+        $this->assertNull($plan->context['pregnancy_weeks']);
+
+        $profile = $woman();
+        \App\Models\HealthProfile::create([
+            'user_id' => $profile->id,
+            'consent' => true,
+            'sections' => ['sex_health' => ['pregnant' => 'yes', 'due_date' => $this->today->addDays(70)->toDateString()]],
+        ]);
+        $plan = $this->service->planFor($profile, $this->today);
+        $this->assertContains('ACT-SLEEP-04', $plan->questions->pluck('code')->all(), 'profile due date in 10 weeks = 30 weeks');
+        $this->assertSame(30, $plan->context['pregnancy_weeks']);
+
+        $notPregnant = $woman();
+        $this->answer($notPregnant, 'GATE-PREG-01', $yesterday, 2);
+        $this->answer($notPregnant, 'GATE-PREG-01B', $yesterday->subDays(200), '30');
+        $plan = $this->service->planFor($notPregnant, $this->today);
+        $this->assertNotContains('ACT-SLEEP-04', $plan->questions->pluck('code')->all());
+        $this->assertNull($plan->context['pregnancy_weeks']);
+
+        $newWoman = $woman();
+        $plan = $this->service->planFor($newWoman, $this->today);
+        $this->assertContains('GATE-PREG-01', $plan->questions->pluck('code')->all());
+        $this->assertContains('GATE-PREG-01B', $plan->followUpCards->pluck('code')->all(), 'weeks asked inline after Yes');
+    }
 }

@@ -46,7 +46,7 @@ class HabitLinksTest extends TestCase
                 $this->assertContains($link['organ'], $organs, "{$code} {$link['organ']}");
                 $this->assertContains($link['effect'], ['harms', 'helps'], $code);
                 $this->assertContains($link['strength'], ['strong', 'moderate', 'weak'], $code);
-                $this->assertContains($link['condition'] ?? null, [null, 'pregnant'], $code);
+                $this->assertContains($link['condition'] ?? null, [null, 'pregnant', 'pregnant_20w', 'pregnant_28w'], $code);
                 $this->assertNotSame('', $link['reason_en'], $code);
                 $this->assertNotSame('', $link['reason_mm'], $code);
                 $hasOptions = ! empty($link['options']);

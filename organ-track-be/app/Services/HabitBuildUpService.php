@@ -26,6 +26,8 @@ class HabitBuildUpService
 
     private const PREGNANCY_GATE = 'GATE-PREG-01';
 
+    private const PREGNANCY_WEEKS = 'GATE-PREG-01B';
+
     public function __construct(
         private HabitLinks $links,
         private HealthProfileService $profiles,
@@ -99,7 +101,7 @@ class HabitBuildUpService
             }
             foreach ($entry['links'] as $link) {
                 if (! in_array($link['organ'], $visible, true) || ! in_array($link['strength'], self::COUNTED, true)
-                    || ! $this->applies($link, $context['pregnant']) || ! $this->matches($link, $answer)) {
+                    || ! $this->applies($link, $context['pregnant'], $context['pregnancy_weeks']) || ! $this->matches($link, $answer)) {
                     continue;
                 }
                 $key = $code.'|'.$link['effect'];
@@ -122,7 +124,7 @@ class HabitBuildUpService
         $lines = $harmsKnown = $notEnough = [];
 
         foreach ($context['entries'] as $code => $entry) {
-            $links = array_filter($entry['links'], fn ($link) => $this->applies($link, $context['pregnant']));
+            $links = array_filter($entry['links'], fn ($link) => $this->applies($link, $context['pregnant'], $context['pregnancy_weeks']));
             $answers = $context['answers'][$code] ?? [];
 
             [$known, $found] = $entry['period'] === 'day'
@@ -277,9 +279,15 @@ class HabitBuildUpService
         return array_intersect($link['options'], $answer['options']) !== [];
     }
 
-    private function applies(array $link, bool $pregnant): bool
+    private function applies(array $link, bool $pregnant, ?int $pregnancyWeeks = null): bool
     {
-        return ($link['condition'] ?? null) !== 'pregnant' || $pregnant;
+        return match ($link['condition'] ?? null) {
+            null => true,
+            'pregnant' => $pregnant,
+            'pregnant_20w' => $pregnant && ($pregnancyWeeks === null || $pregnancyWeeks >= 20),
+            'pregnant_28w' => $pregnant && $pregnancyWeeks !== null && $pregnancyWeeks >= 28,
+            default => false,
+        };
     }
 
     /** Everything both views need: the entries in use, the user's informative answers and profile facts. */
@@ -310,12 +318,14 @@ class HabitBuildUpService
         $answers = $this->answers($user, $today, $entries);
         $profile = $this->profile($user);
         $gender = (string) $user->gender;
+        $pregnant = $this->pregnant($answers, $profile, $today);
 
         return [
             'entries' => $entries,
             'meta' => $meta,
             'answers' => $answers,
-            'pregnant' => $this->pregnant($answers, $profile, $today),
+            'pregnant' => $pregnant,
+            'pregnancy_weeks' => $pregnant ? $this->pregnancyWeeks($answers, $profile, $today) : null,
             'profile_smoker' => ($profile?->sections['lifestyle']['smoking']['status'] ?? null) === 'current',
             'removed' => $profile ? $this->profiles->removedScoredOrgans($profile, $gender) : [],
         ];
@@ -327,7 +337,7 @@ class HabitBuildUpService
      */
     private function answers(User $user, string $today, array $entries): array
     {
-        $unbounded = [self::PREGNANCY_GATE, ...array_keys(array_filter($entries, fn ($e) => isset($e['only_while_inactive'])))];
+        $unbounded = [self::PREGNANCY_GATE, self::PREGNANCY_WEEKS, ...array_keys(array_filter($entries, fn ($e) => isset($e['only_while_inactive'])))];
         $from = CarbonImmutable::parse($today)->subDays(90)->toDateString();
 
         $gates = array_column(array_column($entries, 'ruled_out_by'), 'code');
@@ -338,7 +348,7 @@ class HabitBuildUpService
             ->where('ua.user_id', $user->id)
             ->whereNull('ua.ai_report_id')
             ->where('ua.answer_status', 'answered')
-            ->whereIn('q.code', [...array_keys($entries), self::PREGNANCY_GATE, ...$gates])
+            ->whereIn('q.code', [...array_keys($entries), self::PREGNANCY_GATE, self::PREGNANCY_WEEKS, ...$gates])
             ->whereDate('ua.answered_date', '<=', $today)
             ->where(fn ($query) => $query->whereDate('ua.answered_date', '>=', $from)->orWhereIn('q.code', $unbounded))
             ->orderBy('ua.id')
@@ -387,6 +397,19 @@ class HabitBuildUpService
         $due = $health['due_date'] ?? null;
 
         return ($health['pregnant'] ?? null) === 'yes' && (! is_string($due) || $due >= $today);
+    }
+
+    private function pregnancyWeeks(array $answers, mixed $profile, string $today): ?int
+    {
+        $weeksAnswers = $answers[self::PREGNANCY_WEEKS] ?? [];
+        $gate = null;
+        if ($weeksAnswers !== []) {
+            krsort($weeksAnswers);
+            $date = array_key_first($weeksAnswers);
+            $gate = ['date' => $date, 'value' => $weeksAnswers[$date]['value']];
+        }
+
+        return PregnancyWeeks::current($gate, $profile?->sections ?? [], $profile?->section_dates['sex_health'] ?? null, $today);
     }
 
     /** The health profile is optional: if it cannot be read, the counts go on without it. */

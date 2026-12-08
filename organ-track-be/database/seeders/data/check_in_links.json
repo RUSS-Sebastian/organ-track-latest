@@ -3,7 +3,6 @@
   "_omitted": [
     "ACT-SLEEP-02: the bank links these signs to no organ.",
     "ACT-SLEEP-03: signs of sleep apnoea, not a habit.",
-    "ACT-SLEEP-04: the Uterus link needs the pregnancy week (28+).",
     "ACT-DRINK-01: the only link (Kidney) is for people who have had kidney stones; the app does not know that.",
     "ACT-DRINK-02 caffeine thresholds: need milligrams the app does not work out.",
     "ACT-CAF-01, ACT-FOOD-04: the bank gives no organ link.",
@@ -12,10 +11,32 @@
     "ACT-ALC-01 Brain in older adults: age limit.",
     "ACT-ALC-02: same links as ACT-ALC-01; counting both would count one habit twice.",
     "ACT-MED-01: links depend on which medicine was missed.",
-    "ACT-PAIN-01 Uterus: only from 20 weeks of pregnancy.",
     "ACT-PAIN-02 Liver with regular drinking: needs two answers together.",
     "ACT-BETEL-01 tobacco in the quid (tobacco harms nearly every organ): the check-in does not ask the follow-up yet, so tobacco chewed in betel is not counted."
   ],
+  "ACT-SLEEP-04": {
+    "period": "period",
+    "rule": "majority",
+    "title_en": "Falling asleep on the back in late pregnancy",
+    "title_mm": "ကိုယ်ဝန် နှောင်းပိုင်းတွင် ပက်လက် အိပ်ပျော်ခြင်း",
+    "no_info": [
+      3
+    ],
+    "links": [
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          2
+        ],
+        "value": null,
+        "condition": "pregnant_28w",
+        "reason_en": "Research suggests falling asleep on the back after 28 weeks of pregnancy raises stillbirth risk; side-sleeping is safest.",
+        "reason_mm": "ကိုယ်ဝန် ၂၈ ပတ်နောက်ပိုင်း ပက်လက် အိပ်ပျော်ခြင်းက အန္တရာယ် ရှိနိုင်သဖြင့် ဘေးတစ်စောင်း အိပ်ခြင်းက အလုံခြုံဆုံး ဖြစ်ပါတယ်။"
+      }
+    ]
+  },
   "ACT-SLEEP-01": {
     "period": "day",
     "rule": "majority",
@@ -1153,6 +1174,18 @@
         "condition": null,
         "reason_en": "Can raise the risk of kidney damage with long use or high doses.",
         "reason_mm": "ကြာကြာ သို့မဟုတ် များများသုံးလျှင် ကျောက်ကပ်ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Uterus",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": "pregnant_20w",
+        "reason_en": "From 20 weeks of pregnancy, ibuprofen-type painkillers can cause rare but serious kidney problems in the unborn baby.",
+        "reason_mm": "ကိုယ်ဝန် ၂၀ ပတ်မှစ၍ အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေးများသည် ဗိုက်ထဲက ကလေး၏ ကျောက်ကပ်ကို ထိခိုက်စေနိုင်ပါတယ်။"
       }
     ]
   },

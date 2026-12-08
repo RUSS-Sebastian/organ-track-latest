@@ -11,7 +11,7 @@ import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
-import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
+import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote, validateUnitEntry } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -205,6 +205,16 @@ export default function DailyCheckIn() {
   const pregnancyCard = cards.find((c) => c.code === "GATE-PREG-01");
   const pregnancyEntry = pregnancyCard ? entries[pregnancyCard.id] : undefined;
   const pregnant = pregnancyEntry?.optionNos ? pregnancyEntry.optionNos.includes(1) : Boolean(plan?.pregnant);
+  const weeksCard = cards.find((c) => c.code === "GATE-PREG-01B");
+  const weeksEntry = weeksCard ? entries[weeksCard.id] : undefined;
+  const weeksCheck = weeksCard && weeksEntry && !weeksEntry.unknown ? validateUnitEntry(weeksCard, weeksEntry) : null;
+  const pregnancyWeeks = weeksCard && weeksEntry
+    ? weeksEntry.unknown
+      ? null
+      : weeksCheck?.ok
+        ? Number(weeksCheck.canonicalValue)
+        : (plan?.context?.pregnancy_weeks ?? null)
+    : (plan?.context?.pregnancy_weeks ?? null);
   const hadMoodCard = cards.some(isMoodCard);
 
   const goHome = (
@@ -275,7 +285,7 @@ export default function DailyCheckIn() {
                 {goHome}
               </div>
             </StatusCard>
-            {pregnant && <PregnancyNotice lang={lang} />}
+            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
             {result?.reportId && (
               <div className="mt-5">
                 <CheckInResults reportId={result.reportId} lang={lang} maskOn={maskOn} />
@@ -387,7 +397,7 @@ export default function DailyCheckIn() {
                 {t(sweepResultNote(sweep, entries[sweep.id]) === "none" ? ciText.warnNone : ciText.warnUnsure, lang)}
               </p>
             )}
-            {pregnant && <PregnancyNotice lang={lang} />}
+            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
             {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
             {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
