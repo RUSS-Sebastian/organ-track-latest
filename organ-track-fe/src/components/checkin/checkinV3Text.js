@@ -99,6 +99,11 @@ export const ciText = {
     en: "This app only checks for pre-eclampsia danger signs. It cannot check bleeding, the baby's movement, diabetes or the weeks after birth. See your midwife or doctor for those.",
     mm: "ဤအက်ပ်သည် ကိုယ်ဝန်ဆိပ်ပြင်း (pre-eclampsia) အန္တရာယ်လက္ခဏာများကိုသာ စစ်ပါသည်။ သွေးထွက်ခြင်း၊ ကလေးလှုပ်ခြင်း၊ ဆီးချို၊ မွေးပြီးနောက် ရက်သတ္တပတ်များကို မစစ်နိုင်ပါ။ ယင်းတို့အတွက် သားဖွားဆရာမ သို့မဟုတ် ဆရာဝန်နဲ့ ပြပါ။",
   },
+  // needs native check
+  pregnancySideSleepTip: {
+    en: "From 28 weeks of pregnancy, the safest way to fall asleep is on your side (left or right). If you wake up on your back, do not worry: just turn onto your side before sleeping again.",
+    mm: "ကိုယ်ဝန် ၂၈ ပတ်မှစ၍ ဘေးတစ်စောင်း (ဘယ် သို့မဟုတ် ညာ) အိပ်ပျော်ခြင်းက အလုံခြုံဆုံး ဖြစ်ပါသည်။ ပက်လက် နိုးလာပါက စိတ်မပူပါနှင့် — ပြန်မအိပ်မီ ဘေးတစ်စောင်း လှည့်လိုက်ပါ။",
+  },
   warnTitle: { en: "Please read this", mm: "ဤအချက်ကို ဖတ်ပါ" },
   warnOther: { en: "Also keep in mind", mm: "ထပ်မံ သတိပြုရန်" },
   warnNone: {
@@ -125,6 +130,7 @@ export const unitText = {
   days: { en: "days", mm: "ရက်" },
   quids: { en: "quids", mm: "ယာ" },
   // Drafted Burmese units below need native check
+  weeks: { en: "weeks", mm: "ပတ်" },
   portions: { en: "portions", mm: "ပုံ" },
   drinks: { en: "drinks", mm: "ခွက် / ဘူး" },
   items: { en: "items", mm: "လိပ် / ကြိမ်" },

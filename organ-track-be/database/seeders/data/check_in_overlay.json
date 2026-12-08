@@ -32,9 +32,22 @@
     ]
   },
   "ACT-SLEEP-04": {
-    "active": false,
-    "phase": 2,
-    "note": "needs the pregnancy week"
+    "active": true,
+    "gender": "female",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-PREG-01",
+          "options": [
+            1
+          ]
+        }
+      ]
+    },
+    "min_pregnancy_weeks": 28,
+    "note": "asked only while pregnant with 28+ known weeks (GATE-PREG-01B or profile due date); unknown weeks get the side-sleeping tip without asking [S007]"
   },
   "ACT-DRINK-01": {
     "active": true,
@@ -997,7 +1010,32 @@
     "active": true,
     "gender": "female",
     "cadence_days": 90,
-    "priority": "clinical"
+    "priority": "clinical",
+    "custom_parts": {
+      "B": {
+        "active": true,
+        "gender": "female",
+        "type": "number",
+        "cadence_days": 90,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "triggered_by": {
+          "code": "GATE-PREG-01",
+          "options": [
+            1
+          ]
+        },
+        "text_en": "How many weeks pregnant are you?",
+        "text_mm": "ကိုယ်ဝန် ဘယ်နှပတ် ရှိပြီလဲ။",
+        "number": {
+          "unit": "weeks",
+          "min": 1,
+          "max": 42,
+          "step": 1
+        },
+        "note": "pregnancy weeks (1-42, as in the profile); \"Not sure\" = unknown weeks; Burmese needs native check"
+      }
+    }
   },
   "GATE-TOB-01": {
     "active": true,

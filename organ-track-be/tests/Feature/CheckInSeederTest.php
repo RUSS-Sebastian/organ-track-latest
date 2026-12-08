@@ -23,7 +23,7 @@ class CheckInSeederTest extends TestCase
 
     public function test_seed_creates_every_bank_entry_by_code(): void
     {
-        $this->assertSame(81, Question::whereNotNull('code')->count());
+        $this->assertSame(82, Question::whereNotNull('code')->count());
         $this->assertSame(26, Question::where('code', 'like', 'SIGN-%')->count(), '24 bank entries plus the two fever parts');
         $this->assertSame(37, Question::where('code', 'SIGN-SCREEN-01')->first()->options()->count());
     }
@@ -242,5 +242,23 @@ class CheckInSeederTest extends TestCase
             $this->assertCount(2, $card['items'] ?? [], $code);
             $this->assertCount(4, $card['options'], $code);
         }
+    }
+
+    public function test_pregnancy_weeks_follow_up_and_side_sleep_are_active(): void
+    {
+        $weeks = Question::where('code', 'GATE-PREG-01B')->firstOrFail();
+        $this->assertTrue($weeks->is_active);
+        $this->assertSame('female', $weeks->gender);
+        $this->assertSame('number', $weeks->question_type);
+        $this->assertTrue($weeks->config['follow_up_only'] ?? false);
+        $this->assertSame(['code' => 'GATE-PREG-01', 'options' => [1]], $weeks->config['triggered_by'] ?? null);
+        $this->assertSame(['unit' => 'weeks', 'min' => 1, 'max' => 42, 'step' => 1], $weeks->config['number'] ?? null);
+
+        $sleep = Question::with('options')->where('code', 'ACT-SLEEP-04')->firstOrFail();
+        $this->assertTrue($sleep->is_active);
+        $this->assertSame('female', $sleep->gender);
+        $this->assertSame(7, $sleep->config['cadence_days'] ?? null);
+        $this->assertSame(28, $sleep->config['min_pregnancy_weeks'] ?? null);
+        $this->assertCount(3, $sleep->options);
     }
 }

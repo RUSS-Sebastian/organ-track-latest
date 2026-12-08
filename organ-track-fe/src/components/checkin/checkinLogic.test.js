@@ -468,3 +468,54 @@ test("mood card validates both items, builds items payload, and handles unknown 
   assert.deepEqual(buildPayload([moodPhq], { 90: { unknown: true } }, "UTC").answers, [{ question_id: 90, status: "unknown" }]);
   assert.deepEqual(buildPayload([moodPhq], { 90: { skipped: true } }, "UTC").answers, []);
 });
+
+const pregGateCard = {
+  id: 95,
+  code: "GATE-PREG-01",
+  type: "single",
+  options: [
+    { id: 951, option_no: 1, text_en: "Yes" },
+    { id: 952, option_no: 2, text_en: "No" },
+    { id: 953, option_no: 3, text_en: "Not sure" },
+  ],
+};
+
+const pregWeeksCard = {
+  id: 96,
+  code: "GATE-PREG-01B",
+  type: "number",
+  triggered_by: { code: "GATE-PREG-01", options: [1] },
+  number: { unit: "weeks", min: 1, max: 42, step: 1 },
+  options: [],
+};
+
+test("GATE-PREG-01B inserts right after GATE-PREG-01 only when Yes is picked, validates 1..42 weeks (including Myanmar digits), and sends unknown", () => {
+  assert.deepEqual(
+    activeCardsWithFollowUps([pregGateCard, food], [pregWeeksCard], { 95: { optionNos: [1] } }).map((c) => c.code),
+    ["GATE-PREG-01", "GATE-PREG-01B", "ACT-FOOD-03"],
+  );
+  assert.deepEqual(
+    activeCardsWithFollowUps([pregGateCard, food], [pregWeeksCard], { 95: { optionNos: [2] } }).map((c) => c.code),
+    ["GATE-PREG-01", "ACT-FOOD-03"],
+  );
+  assert.deepEqual(
+    activeCardsWithFollowUps([pregGateCard, food], [pregWeeksCard], { 95: { optionNos: [3] } }).map((c) => c.code),
+    ["GATE-PREG-01", "ACT-FOOD-03"],
+  );
+
+  assert.equal(isAnswered(pregWeeksCard, { raw: "0", unit: "weeks" }), false);
+  assert.equal(isAnswered(pregWeeksCard, { raw: "43", unit: "weeks" }), false);
+  assert.equal(isAnswered(pregWeeksCard, { raw: "1", unit: "weeks" }), true);
+  assert.equal(isAnswered(pregWeeksCard, { raw: "42", unit: "weeks" }), true);
+  assert.equal(isAnswered(pregWeeksCard, { raw: "၂၈", unit: "weeks" }), true);
+  assert.equal(isAnswered(pregWeeksCard, { unknown: true }), true);
+
+  assert.deepEqual(buildPayload([pregWeeksCard], { 96: { raw: "0", unit: "weeks" } }, "UTC").answers, []);
+  assert.deepEqual(buildPayload([pregWeeksCard], { 96: { raw: "43", unit: "weeks" } }, "UTC").answers, []);
+  assert.deepEqual(buildPayload([pregWeeksCard], { 96: { raw: "၂၈", unit: "weeks" } }, "UTC").answers, [
+    { question_id: 96, value: "28" },
+  ]);
+  assert.deepEqual(buildPayload([pregWeeksCard], { 96: { unknown: true } }, "UTC").answers, [
+    { question_id: 96, status: "unknown" },
+  ]);
+});

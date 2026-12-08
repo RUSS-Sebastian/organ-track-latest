@@ -30,13 +30,18 @@ class NumericWarningService
             return [];
         }
 
-        $sections = $this->safeProfile($user)?->sections ?? [];
+        $profile = $this->safeProfile($user);
+        $sections = $profile?->sections ?? [];
         $history = $this->loadHistory($user, $date);
         $pregnant = $this->isPregnant($submitted, $history, $sections, $date);
         $age = $this->ageYears($sections, $date);
+        $weeks = $pregnant ? $this->pregnancyWeeks($submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date) : null;
+        $pregnancyStatus = $pregnant ? 'yes' : $this->pregnancyUnknownOrNo($user, $submitted, $history, $sections);
 
         $warnings = [];
         $this->evaluateParacetamol($submitted, $history, $sections, $warnings);
+        $this->evaluateNsaid($submitted, $sections, $pregnancyStatus, $weeks, $warnings);
+        $this->evaluateSideSleep($submitted, $warnings);
         $this->evaluateWeightAndWaist($submitted, $history, $sections, $pregnant, $date, $warnings);
         $this->evaluateBloodPressure($submitted, $history, $sections, $pregnant, $age, $date, $warnings);
         $this->evaluateBloodSugar($submitted, $history, $pregnant, $warnings);
@@ -89,7 +94,7 @@ class NumericWarningService
     {
         $codes = [
             'TREND-WEIGHT-01', 'TREND-WAIST-01', 'TREND-BP-01A', 'TREND-BP-01B',
-            'TREND-SUGAR-01B', 'TREND-SUGAR-01R', 'GATE-PREG-01', 'ACT-ALC-01', 'ACT-ALC-02',
+            'TREND-SUGAR-01B', 'TREND-SUGAR-01R', 'GATE-PREG-01', 'GATE-PREG-01B', 'ACT-ALC-01', 'ACT-ALC-02',
         ];
         $from = CarbonImmutable::parse($date)->subDays(180)->toDateString();
 
@@ -429,6 +434,103 @@ class NumericWarningService
                 sprintf('HbA1c အဖြေ %.1f%% ဖြစ်ပါသည် — သင့်အတွက် သတ်မှတ်ထားသော ပမာဏကို ဆရာဝန်နှင့် အတည်ပြုပါ။%s', $hba1c, $caveatMm)
             );
         }
+    }
+
+    /**
+     * Ibuprofen-type painkillers (bank ACT-PAIN-01): pregnancy by week, profile conditions,
+     * and the "pregnancy unknown" note for women. Unknown weeks use the from-20-weeks rule [S078].
+     */
+    private function evaluateNsaid(array $sub, array $sections, string $pregnancyStatus, ?int $weeks, array &$warnings): void
+    {
+        $days = $sub['ACT-PAIN-01']['value'] ?? null;
+        if ($days === null || $days <= 0) {
+            return;
+        }
+
+        if ($pregnancyStatus === 'yes' && ($weeks === null || $weeks >= 20)) {
+            $warnings[] = WarningFactory::custom(
+                'ACT-PAIN-01', 901, 'see_soon',
+                'In pregnancy from 20 weeks (or if you do not know how many weeks), avoid ibuprofen-type painkillers: they can cause rare but serious kidney problems in the unborn baby. Paracetamol is usually the best painkiller in pregnancy. Take low-dose aspirin only if a health worker told you to. Talk to your midwife, doctor or pharmacist.',
+                'ကိုယ်ဝန် ၂၀ ပတ်နှင့်အထက် (သို့မဟုတ် ပတ်အရေအတွက် မသိပါက) အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေးများကို ရှောင်ပါ — ဗိုက်ထဲက ကလေး၏ ကျောက်ကပ်ကို ထိခိုက်နိုင်ပါသည်။ ကိုယ်ဝန်ဆောင်ချိန်တွင် ပါရာစီတမောက များသောအားဖြင့် အသင့်တော်ဆုံး ဖြစ်ပါသည်။ ပမာဏနည်း အက်စ်ပရင်ကို ကျန်းမာရေးဝန်ထမ်းက ညွှန်ကြားမှသာ သောက်ပါ။ သားဖွားဆရာမ၊ ဆရာဝန် သို့မဟုတ် ဆေးဝါးကျွမ်းကျင်သူနှင့် တိုင်ပင်ပါ။'
+            );
+        } elseif ($pregnancyStatus === 'yes') {
+            $warnings[] = WarningFactory::custom(
+                'ACT-PAIN-01', 902, 'watch',
+                'In pregnancy, avoid ibuprofen unless a doctor or pharmacist advises it. Paracetamol is usually the best painkiller in pregnancy.',
+                'ကိုယ်ဝန်ဆောင်ချိန်တွင် ဆရာဝန် သို့မဟုတ် ဆေးဝါးကျွမ်းကျင်သူက မညွှန်ကြားလျှင် အိုင်ဗျူပရိုဖင်ကို ရှောင်ပါ။ ပါရာစီတမောက များသောအားဖြင့် အသင့်တော်ဆုံး ဖြစ်ပါသည်။'
+            );
+        } elseif ($pregnancyStatus === 'unknown') {
+            $warnings[] = WarningFactory::custom(
+                'ACT-PAIN-01', 904, 'watch',
+                'If you are pregnant, talk to a health worker before taking these painkillers. Paracetamol is usually the best painkiller in pregnancy.',
+                'ကိုယ်ဝန်ရှိနေပါက ဤအကိုက်အခဲပျောက်ဆေးများ မသောက်မီ ကျန်းမာရေးဝန်ထမ်းနှင့် တိုင်ပင်ပါ။ ကိုယ်ဝန်ဆောင်ချိန်တွင် ပါရာစီတမောက များသောအားဖြင့် အသင့်တော်ဆုံး ဖြစ်ပါသည်။'
+            );
+        }
+
+        $conditions = $sections['conditions'] ?? [];
+        $risky = ['gastritis_ulcer', 'heart_attack', 'heart_failure', 'irregular_heartbeat', 'high_bp', 'stroke',
+            'fatty_liver', 'cirrhosis', 'hepatitis_b', 'hepatitis_c', 'kidney_disease', 'bleeding', 'asthma'];
+        foreach ($risky as $key) {
+            if (($conditions[$key]['status'] ?? null) === 'yes') {
+                $warnings[] = WarningFactory::custom(
+                    'ACT-PAIN-01', 903, 'watch',
+                    'With your health condition, these painkillers may not be suitable. Ask your doctor or pharmacist whether this painkiller is right for you.',
+                    'သင့်ကျန်းမာရေး အခြေအနေကြောင့် ဤအကိုက်အခဲပျောက်ဆေးများ မသင့်တော်နိုင်ပါ — သင့်အတွက် သင့်တော်မသင့်တော် ဆရာဝန် သို့မဟုတ် ဆေးဝါးကျွမ်းကျင်သူကို မေးပါ။'
+                );
+                break;
+            }
+        }
+    }
+
+    /** Late-pregnancy sleep position (bank ACT-SLEEP-04): a calm tip, not a warning sign [S007]. */
+    private function evaluateSideSleep(array $sub, array &$warnings): void
+    {
+        $options = $sub['ACT-SLEEP-04']['options'] ?? [];
+        $optionNo = in_array(2, $options, true) ? 901 : (in_array(3, $options, true) ? 902 : null);
+        if ($optionNo === null) {
+            return;
+        }
+
+        $warnings[] = WarningFactory::custom(
+            'ACT-SLEEP-04', $optionNo, 'watch',
+            'From 28 weeks of pregnancy, the safest way to fall asleep is on your side (left or right). If you wake up on your back, do not worry: just turn onto your side before sleeping again.',
+            'ကိုယ်ဝန် ၂၈ ပတ်မှစ၍ ဘေးတစ်စောင်း (ဘယ် သို့မဟုတ် ညာ) အိပ်ပျော်ခြင်းက အလုံခြုံဆုံး ဖြစ်ပါသည်။ ပက်လက် နိုးလာပါက စိတ်မပူပါနှင့် — ပြန်မအိပ်မီ ဘေးတစ်စောင်း လှည့်လိုက်ပါ။'
+        );
+    }
+
+    /** The current week of pregnancy from today's answer, an earlier answer, or the profile's due date. */
+    private function pregnancyWeeks(array $sub, array $history, array $sections, ?string $profileSavedOn, string $today): ?int
+    {
+        $gate = null;
+        if (isset($sub['GATE-PREG-01B']['value'])) {
+            $gate = ['date' => $today, 'value' => $sub['GATE-PREG-01B']['value']];
+        } elseif (! empty($history['GATE-PREG-01B'])) {
+            $day = array_key_first($history['GATE-PREG-01B']);
+            $gate = ['date' => $day, 'value' => $history['GATE-PREG-01B'][$day]['value']];
+        }
+
+        return PregnancyWeeks::current($gate, $sections, $profileSavedOn, $today);
+    }
+
+    /**
+     * "no" or "unknown" for a user not known to be pregnant. Only women can be "unknown":
+     * no gate or profile answer, a "Not sure" / "Prefer not to answer", or a profile pregnancy
+     * past its due date. "Not sure" is never read as not pregnant.
+     */
+    private function pregnancyUnknownOrNo(User $user, array $sub, array $history, array $sections): string
+    {
+        if ($user->gender !== 'female') {
+            return 'no';
+        }
+        $gate = $sub['GATE-PREG-01']['options'] ?? [];
+        if ($gate === [] && ! empty($history['GATE-PREG-01'])) {
+            $gate = reset($history['GATE-PREG-01'])['options'];
+        }
+        if ($gate !== []) {
+            return in_array(2, $gate, true) ? 'no' : 'unknown';
+        }
+
+        return ($sections['sex_health']['pregnant'] ?? null) === 'no' ? 'no' : 'unknown';
     }
 
     private function evaluateMood(array $sub, array $sections, array &$warnings): void
