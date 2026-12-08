@@ -43,29 +43,38 @@ class CheckInQuestionSeeder extends Seeder
             // Two-part questions (A, B ...) become one question per part the overlay lists, e.g. SIGN-FEVER-01A.
             foreach ($entry['parts'] ?? [] as $letter => $partOptions) {
                 $key = $entry['code'].$letter;
-                if (! isset($overlay[$key])) {
-                    continue;
+                if (isset($overlay[$key])) {
+                    $this->seedPart($key, $entry, $overlay[$key], $partOptions);
                 }
-                $part = $overlay[$key];
-                $partQuestion = Question::updateOrCreate(
-                    ['code' => $key],
-                    [
-                        'category_type' => 'Daily',
-                        'organ_id' => null,
-                        'gender' => $part['gender'] ?? 'common',
-                        'question_text_en' => $part['text_en'] ?? $entry['english'],
-                        'question_text_mm' => $part['text_mm'] ?? $entry['burmese'],
-                        'question_type' => $part['type'] ?? 'single',
-                        'is_active' => (bool) ($part['active'] ?? false),
-                        'config' => $this->config($part, $partOptions),
-                    ]
-                );
-                $this->seedOptions($partQuestion, $partOptions, $part['option_levels'] ?? []);
+            }
+
+            foreach ($settings['custom_parts'] ?? [] as $suffix => $part) {
+                $key = $entry['code'].$suffix;
+                $this->seedPart($key, $entry, $part, $part['custom_options'] ?? []);
             }
         }
 
         // Switched off, not deleted: past answers point to these rows.
         Question::where('category_type', 'Daily')->whereNull('code')->update(['is_active' => false]);
+    }
+
+    private function seedPart(string $key, array $entry, array $part, array $defaultOptions): void
+    {
+        $partOptions = $defaultOptions !== [] ? $defaultOptions : ($part['custom_options'] ?? []);
+        $partQuestion = Question::updateOrCreate(
+            ['code' => $key],
+            [
+                'category_type' => 'Daily',
+                'organ_id' => null,
+                'gender' => $part['gender'] ?? 'common',
+                'question_text_en' => $part['text_en'] ?? $entry['english'],
+                'question_text_mm' => $part['text_mm'] ?? $entry['burmese'],
+                'question_type' => $part['type'] ?? 'single',
+                'is_active' => (bool) ($part['active'] ?? false),
+                'config' => $this->config($part, $partOptions),
+            ]
+        );
+        $this->seedOptions($partQuestion, $partOptions, $part['option_levels'] ?? []);
     }
 
     private function seedOptions(Question $question, array $options, array $levels): void
@@ -89,8 +98,9 @@ class CheckInQuestionSeeder extends Seeder
     private function config(array $settings, array $options): ?array
     {
         $keys = [
-            'cadence_days', 'priority', 'eligible_if', 'triggered_by', 'number', 'exclusive', 'private',
-            'sensitive', 'skippable', 'option_gender', 'option_requires', 'no_store', 'follow_up_only', 'note',
+            'cadence_days', 'device_cadence_days', 'priority', 'eligible_if', 'exclude_if_pregnant', 'triggered_by',
+            'number', 'exclusive', 'private', 'sensitive', 'skippable', 'option_gender', 'option_requires',
+            'no_store', 'follow_up_only', 'note',
         ];
         $config = array_intersect_key($settings, array_flip($keys));
 

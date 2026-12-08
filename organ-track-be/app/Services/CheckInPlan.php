@@ -23,6 +23,8 @@ final class CheckInPlan
         public readonly Collection $signFollowUps = new Collection(),
         /** @var Collection<int, Question> conditional follow-up cards keyed to today's parents */
         public readonly Collection $followUpCards = new Collection(),
+        /** @var array<string, mixed> non-sensitive profile/trend flags for inline client rules */
+        public readonly array $context = [],
     ) {
     }
 }

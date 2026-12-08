@@ -17,8 +17,11 @@ use Illuminate\Support\Facades\Log;
  */
 class CheckInScheduleService
 {
-    public function __construct(private OpenSignService $openSigns)
+    private HealthProfileService $profiles;
+
+    public function __construct(private OpenSignService $openSigns, ?HealthProfileService $profiles = null)
     {
+        $this->profiles = $profiles ?? app(HealthProfileService::class);
     }
 
     public function planFor(User $user, CarbonImmutable $today): CheckInPlan
@@ -37,9 +40,24 @@ class CheckInScheduleService
             ?? throw new CheckInNotSeeded($sweepCode);
 
         $latest = $this->latestAnswers($user, $questions->pluck('id', 'code'));
+        $facts = $this->profileFacts($user, $latest, $today);
+        if ($facts['has_diabetes'] && empty($latest['GATE-DIAB-01']['options'])) {
+            $latest['GATE-DIAB-01'] = ['date' => $today->toDateString(), 'options' => [1], 'value' => null];
+        }
 
-        $isEligible = fn (Question $q) => $this->eligible($q->config['eligible_if'] ?? [], $latest);
-        $isDue = fn (Question $q) => $this->daysSince($latest[$q->code]['date'] ?? null, $today) >= (int) ($q->config['cadence_days'] ?? 1);
+        $pregnant = $facts['pregnant'];
+
+        $isEligible = function (Question $q) use ($latest, $pregnant, $facts) {
+            if ($pregnant && ! empty($q->config['exclude_if_pregnant'])) {
+                return false;
+            }
+            if ($q->code === 'TREND-SUGAR-02' && $facts['recent_hba1c']) {
+                return false;
+            }
+
+            return $this->eligible($q->config['eligible_if'] ?? [], $latest);
+        };
+        $isDue = fn (Question $q) => $this->daysSince($latest[$q->code]['date'] ?? null, $today) >= $this->effectiveCadence($q, $latest);
 
         $gateCodes = config('check_in.gate_order');
         $coreCodes = config('check_in.core');
@@ -97,13 +115,7 @@ class CheckInScheduleService
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
 
-        $cardCodes = $cards->pluck('code')->all();
-        $followUpCards = $questions
-            ->filter(fn (Question $q) => ! empty($q->config['follow_up_only'])
-                && ! empty($q->config['triggered_by']['code'])
-                && in_array($q->config['triggered_by']['code'], $cardCodes, true))
-            ->filter($isEligible)
-            ->values();
+        $followUpCards = $this->collectFollowUpCards($questions, $cards, $isEligible, $facts);
         foreach ($followUpCards as $card) {
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
@@ -112,9 +124,105 @@ class CheckInScheduleService
 
         $sweepDue = $this->daysSince($latest[$sweepCode]['date'] ?? null, $today) >= (int) config('check_in.sweep_cadence_days');
 
-        $pregnant = in_array(1, $latest['GATE-PREG-01']['options'] ?? [], true);
+        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs'], $followUpCards, [
+            'heart_failure' => $facts['heart_failure'],
+            'previous_weight_kg' => $facts['previous_weight_kg'],
+            'bp_standing_risk' => $facts['bp_standing_risk'],
+        ]);
+    }
 
-        return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs'], $followUpCards);
+    /** Multi-hop closure of conditional follow-ups reachable from today's cards. */
+    private function collectFollowUpCards(Collection $questions, Collection $cards, callable $isEligible, array $facts): Collection
+    {
+        $reachable = $cards->pluck('code')->flip()->all();
+        $selected = collect();
+        $candidates = $questions->filter(fn (Question $q) => ! empty($q->config['follow_up_only']) && ! empty($q->config['triggered_by']['code']));
+
+        do {
+            $added = false;
+            foreach ($candidates as $q) {
+                if (isset($reachable[$q->code]) || ! $isEligible($q)) {
+                    continue;
+                }
+                $trigger = $q->config['triggered_by'];
+                if (($trigger['condition'] ?? null) === 'heart_failure_gain'
+                    && (! $facts['heart_failure'] || $facts['previous_weight_kg'] === null)) {
+                    continue;
+                }
+                if (isset($reachable[$trigger['code']])) {
+                    $selected->push($q);
+                    $reachable[$q->code] = true;
+                    $added = true;
+                }
+            }
+        } while ($added);
+
+        return $selected->values();
+    }
+
+    private function effectiveCadence(Question $q, array $latest): int
+    {
+        if (isset($q->config['device_cadence_days']) && in_array(1, $latest['GATE-BPDEV-01']['options'] ?? [], true)) {
+            return (int) $q->config['device_cadence_days'];
+        }
+
+        return (int) ($q->config['cadence_days'] ?? 1);
+    }
+
+    /**
+     * Safe clinical/demographic flags from the optional health profile + latest answers.
+     *
+     * @return array{has_diabetes:bool, pregnant:bool, heart_failure:bool, bp_standing_risk:bool, recent_hba1c:bool, previous_weight_kg:?float}
+     */
+    private function profileFacts(User $user, array $latest, CarbonImmutable $today): array
+    {
+        $sections = $this->safeProfile($user)?->sections ?? [];
+        $conditions = $sections['conditions'] ?? [];
+        $medicines = $sections['medicines'] ?? [];
+        $sex = $sections['sex_health'] ?? [];
+
+        $hasDiabetes = ($conditions['diabetes']['status'] ?? null) === 'yes'
+            || ($medicines['diabetes_tablets']['status'] ?? null) === 'yes'
+            || ($medicines['insulin']['status'] ?? null) === 'yes';
+
+        $pregnantGate = $latest['GATE-PREG-01']['options'] ?? [];
+        $due = $sex['due_date'] ?? null;
+        $pregnant = $pregnantGate !== []
+            ? in_array(1, $pregnantGate, true)
+            : (($sex['pregnant'] ?? null) === 'yes' && (! is_string($due) || $due >= $today->toDateString()));
+
+        $heartFailure = ($conditions['heart_failure']['status'] ?? null) === 'yes';
+
+        $birthYear = $sections['body']['birth_year'] ?? null;
+        $age = is_numeric($birthYear) ? ($today->year - (int) $birthYear) : null;
+        $bpStandingRisk = ($age !== null && $age >= 80)
+            || ($hasDiabetes && (($conditions['diabetes']['type'] ?? null) === 'type2'));
+
+        $hba1cDate = $sections['readings']['sugar']['date'] ?? null;
+        $recentHba1c = isset($sections['readings']['sugar']['hba1c']) && is_string($hba1cDate)
+            && $this->daysSince($hba1cDate, $today) < 180;
+
+        $prevWeight = $latest['TREND-WEIGHT-01']['value'] ?? ($sections['body']['weight_kg'] ?? null);
+
+        return [
+            'has_diabetes' => $hasDiabetes,
+            'pregnant' => $pregnant,
+            'heart_failure' => $heartFailure,
+            'bp_standing_risk' => $bpStandingRisk,
+            'recent_hba1c' => $recentHba1c,
+            'previous_weight_kg' => is_numeric($prevWeight) ? (float) $prevWeight : null,
+        ];
+    }
+
+    private function safeProfile(User $user): mixed
+    {
+        try {
+            return $this->profiles->get($user);
+        } catch (\Throwable $e) {
+            Log::warning('check-in schedule: profile skipped', ['user_id' => $user->id, 'error' => get_class($e)]);
+
+            return null;
+        }
     }
 
     /**
@@ -133,17 +241,22 @@ class CheckInScheduleService
             ->where('ua.user_id', $user->id)
             ->whereNull('ua.ai_report_id')
             ->whereIn('ua.question_id', $ids->values())
-            ->get(['ua.question_id', 'ua.answered_date', 'qo.option_no']);
+            ->get(['ua.question_id', 'ua.answered_date', 'ua.answer_value', 'qo.option_no']);
 
         $latest = [];
         foreach ($rows as $row) {
             $code = $codeById[$row->question_id];
             $date = substr($row->answered_date, 0, 10);
             if (! isset($latest[$code]) || $date > $latest[$code]['date']) {
-                $latest[$code] = ['date' => $date, 'options' => []];
+                $latest[$code] = ['date' => $date, 'options' => [], 'value' => null];
             }
-            if ($date === $latest[$code]['date'] && $row->option_no !== null) {
-                $latest[$code]['options'][] = (int) $row->option_no;
+            if ($date === $latest[$code]['date']) {
+                if ($row->option_no !== null) {
+                    $latest[$code]['options'][] = (int) $row->option_no;
+                }
+                if ($row->answer_value !== null) {
+                    $latest[$code]['value'] = $row->answer_value;
+                }
             }
         }
 
@@ -162,7 +275,7 @@ class CheckInScheduleService
 
     private function overdue(Question $q, array $latest, CarbonImmutable $today): float
     {
-        return $this->daysSince($latest[$q->code]['date'] ?? null, $today) / max(1, (int) ($q->config['cadence_days'] ?? 1));
+        return $this->daysSince($latest[$q->code]['date'] ?? null, $today) / max(1, $this->effectiveCadence($q, $latest));
     }
 
     private function priorityRank(Question $q): int

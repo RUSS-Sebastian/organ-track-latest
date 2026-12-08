@@ -48,6 +48,13 @@ export const ciText = {
   counterMinus: { en: "Decrease {label}", mm: "{label} လျှော့မည်" },
   counterPlus: { en: "Increase {label}", mm: "{label} တိုးမည်" },
   counterValue: { en: "Count for {label}", mm: "{label} အရေအတွက်" },
+  bpReading1: { en: "First reading", mm: "ပထမအကြိမ် တိုင်းတာချက်" },
+  bpReading2: { en: "Second reading (optional)", mm: "ဒုတိယအကြိမ် တိုင်းတာချက် (ထည့်လိုက)" },
+  bpAddReading2: { en: "Add second reading (1–2 min apart)", mm: "ဒုတိယအကြိမ် တိုင်းတာချက် ထည့်မည် (၁-၂ မိနစ်ခြား)" },
+  bpHideReading2: { en: "Remove second reading", mm: "ဒုတိယအကြိမ် တိုင်းတာချက် ဖယ်မည်" },
+  bpTop: { en: "Top number (systolic)", mm: "အပေါ်သွေး (systolic)" },
+  bpBottom: { en: "Bottom number (diastolic)", mm: "အောက်သွေး (diastolic)" },
+  bpOrderBad: { en: "Top number must be higher than bottom number.", mm: "အပေါ်သွေးသည် အောက်သွေးထက် မြင့်ရပါမည်။" },
   questionOf: { en: "Question {n} of {total}", mm: "မေးခွန်း {n} / {total}" },
   needAnswer: { en: "Choose an answer, or tap \"Not sure\".", mm: "အဖြေ ရွေးပါ၊ ဒါမှမဟုတ် \"မသေချာပါ\" ကို နှိပ်ပါ။" },
   submit: { en: "Finish and send", mm: "ပြီးဆုံးပြီး ပို့မည်" },
@@ -114,6 +121,14 @@ export const unitText = {
   portions: { en: "portions", mm: "ပုံ" },
   drinks: { en: "drinks", mm: "ခွက် / ဘူး" },
   items: { en: "items", mm: "လိပ် / ကြိမ်" },
+  kg: { en: "kg", mm: "ကီလို (kg)" },
+  lb: { en: "lb", mm: "ပေါင် (lb)" },
+  cm: { en: "cm", mm: "စင်တီမီတာ (cm)" },
+  in: { en: "inches", mm: "လက်မ (in)" },
+  "mg/dL": { en: "mg/dL", mm: "mg/dL" },
+  "mmol/L": { en: "mmol/L", mm: "mmol/L" },
+  mmHg: { en: "mmHg", mm: "mmHg" },
+  "%": { en: "%", mm: "%" },
 };
 
 // Body areas used by the warning-signs list (the bank gives them in English only).

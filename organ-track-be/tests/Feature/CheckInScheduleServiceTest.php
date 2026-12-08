@@ -342,7 +342,9 @@ class CheckInScheduleServiceTest extends TestCase
         }
 
         $expected = Question::whereNotNull('code')->where('is_active', true)->whereIn('gender', ['common', $gender])
-            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && empty($q->config['follow_up_only']) && $q->code !== 'SIGN-SCREEN-01' && ! array_key_exists($q->code, $gates))->pluck('code')->all();
+            ->get()->filter(fn ($q) => empty($q->config['eligible_if']) && empty($q->config['follow_up_only'])
+                && ! (($gates['GATE-PREG-01'] ?? null) === 1 && ! empty($q->config['exclude_if_pregnant']))
+                && $q->code !== 'SIGN-SCREEN-01' && ! array_key_exists($q->code, $gates))->pluck('code')->all();
         $this->assertSame([], array_values(array_diff($expected, array_keys($asked))), "$label: never asked");
 
         $this->assertNotEmpty($moodDays, "$label: mood never asked");
@@ -364,5 +366,29 @@ class CheckInScheduleServiceTest extends TestCase
         $this->assertNotContains('SIGN-FEVER-01A', $this->codes($user));
 
         \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($message) => str_contains($message, 'fever questions are not seeded'));
+    }
+
+    public function test_bp_weekly_cadence_pregnancy_waist_exclusion_and_profile_diabetes_rules(): void
+    {
+        config(['check_in.max_cards' => 60]);
+        $woman = User::factory()->create(['gender' => 'female']);
+        \App\Models\HealthProfile::create([
+            'user_id' => $woman->id,
+            'consent' => true,
+            'sections' => [
+                'conditions' => ['diabetes' => ['status' => 'yes', 'type' => 'type2']],
+                'readings' => ['sugar' => ['hba1c' => 6.8, 'date' => $this->today->subDays(30)->toDateString()]],
+            ],
+        ]);
+        $this->answer($woman, 'GATE-PREG-01', $this->today->subDay(), 1); // pregnant
+        $this->answer($woman, 'GATE-BPDEV-01', $this->today->subDay(), 1); // has home BP machine
+        $this->answer($woman, 'TREND-BP-01A', $this->today->subDays(7), 1); // due at 7 days for device owners
+
+        $codes = $this->codes($woman);
+
+        $this->assertContains('TREND-BP-01A', $codes);
+        $this->assertNotContains('TREND-WAIST-01', $codes, 'waist skipped in pregnancy');
+        $this->assertContains('TREND-SUGAR-01A', $codes, 'profile diabetes unlocks home sugar');
+        $this->assertNotContains('TREND-SUGAR-02', $codes, 'recent HbA1c in profile skips prompt');
     }
 }

@@ -6,12 +6,12 @@ import { useUser } from "../context/UserContext";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
-import { ChoiceCard, MultiNumberCard, NumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
+import { ChoiceCard, MultiNumberCard, NumberCard, PairNumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
-import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMultiRowNumber, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
+import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -118,7 +118,7 @@ export default function DailyCheckIn() {
     [key],
   );
 
-  const cards = activeCardsWithFollowUps(plan?.questions ?? [], plan?.follow_up_cards ?? [], entries);
+  const cards = activeCardsWithFollowUps(plan?.questions ?? [], plan?.follow_up_cards ?? [], entries, plan?.context ?? {});
   const sweep = plan?.sweep;
   const safeIndex = Math.min(index, Math.max(0, cards.length - 1));
   const card = cards[safeIndex];
@@ -138,7 +138,9 @@ export default function DailyCheckIn() {
 
   const next = () => {
     if (!handled(card, entries[card.id])) {
-      setNotice("need");
+      const entry = entries[card.id];
+      const hasInput = Boolean(entry?.raw || entry?.value || Object.values(entry?.rowValues ?? {}).some((v) => String(v ?? "").trim() !== ""));
+      setNotice(card.type === "number" && hasInput ? "bad" : "need");
       return;
     }
     setNotice(null);
@@ -345,7 +347,9 @@ export default function DailyCheckIn() {
           <section aria-label={t(ciText.title, lang)}>
             <p className="text-base font-semibold text-brand-700">{t(ciText.questionOf, lang, { n: safeIndex + 1, total: cards.length })}</p>
             <div className="mt-3 rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-8">
-              {isMultiRowNumber(card) ? (
+              {isPairNumberCard(card) ? (
+                <PairNumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
+              ) : isMultiRowNumber(card) ? (
                 <MultiNumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />
               ) : card.type === "number" ? (
                 <NumberCard key={card.id} card={card} entry={entries[card.id]} onChange={(e) => change(card, e)} lang={lang} maskOn={maskOn} />

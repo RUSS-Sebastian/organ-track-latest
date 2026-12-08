@@ -327,4 +327,63 @@ class CheckInSubmitTest extends TestCase
         $this->assertNull($saved[0]->option_id);
         $this->assertSame('unknown', $saved[0]->answer_status);
     }
+
+    public function test_blood_pressure_pair_accepts_one_or_two_readings_and_formats_qa(): void
+    {
+        $bp = $this->q('TREND-BP-01B');
+
+        $response = $this->submit([[
+            'question_id' => $bp->id,
+            'rows' => [
+                ['option_id' => $this->opt('TREND-BP-01B', 1), 'value' => '132'],
+                ['option_id' => $this->opt('TREND-BP-01B', 2), 'value' => '84'],
+                ['option_id' => $this->opt('TREND-BP-01B', 3), 'value' => '128'],
+                ['option_id' => $this->opt('TREND-BP-01B', 4), 'value' => '80'],
+            ],
+        ]])->assertOk();
+
+        $saved = UserAnswer::where('question_id', $bp->id)->orderBy('option_id')->pluck('answer_value')->all();
+        $this->assertSame(['132', '84', '128', '80'], $saved);
+        $qa = $this->formattedQa($response->json('health_report_id'));
+        $this->assertStringContainsString('Reading 1: 132/84 mmHg', $qa);
+        $this->assertStringContainsString('Reading 2: 128/80 mmHg', $qa);
+    }
+
+    public function test_blood_pressure_pair_rejects_inverted_half_or_out_of_range_readings(): void
+    {
+        $bp = $this->q('TREND-BP-01B');
+        $o1 = $this->opt('TREND-BP-01B', 1);
+        $o2 = $this->opt('TREND-BP-01B', 2);
+        $o3 = $this->opt('TREND-BP-01B', 3);
+
+        // Diastolic higher than systolic
+        $this->submit([[
+            'question_id' => $bp->id,
+            'rows' => [['option_id' => $o1, 'value' => '90'], ['option_id' => $o2, 'value' => '100']],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        // Diastolic above 160 limit
+        $this->submit([[
+            'question_id' => $bp->id,
+            'rows' => [['option_id' => $o1, 'value' => '190'], ['option_id' => $o2, 'value' => '170']],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        // Partial reading 2 (only top without bottom)
+        $this->submit([[
+            'question_id' => $bp->id,
+            'rows' => [
+                ['option_id' => $o1, 'value' => '120'],
+                ['option_id' => $o2, 'value' => '80'],
+                ['option_id' => $o3, 'value' => '122'],
+            ],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        // Missing reading 1
+        $this->submit([[
+            'question_id' => $bp->id,
+            'rows' => [['option_id' => $o1, 'value' => '120']],
+        ]])->assertStatus(422)->assertJson(['code' => 'invalid_answer']);
+
+        $this->assertSame(0, UserAnswer::count());
+    }
 }

@@ -336,6 +336,7 @@ class HabitBuildUpServiceTest extends TestCase
 
         $this->answer('ACT-ALC-01', 0, [], '0');
         $this->answer('GATE-TOB-01', 0, [1]);
+        $this->answer('ACT-PAIN-02', 0, [1]);
 
         $this->assertTrue($this->detail('Liver')['enough']);
         $this->assertSame([], $this->detail('Liver')['watch']);
@@ -359,6 +360,7 @@ class HabitBuildUpServiceTest extends TestCase
     public function test_a_gate_that_rules_a_habit_out_counts_as_answered(): void
     {
         $this->answer('GATE-TOB-01', 1, [1]);
+        $this->answer('ACT-PAIN-02', 1, [1]);
         $this->answer('GATE-ALC-01', 1, [3]); // drinks now: the habit question still has to be answered
 
         $this->assertFalse($this->summary('Liver')['enough']);

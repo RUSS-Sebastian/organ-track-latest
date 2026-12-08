@@ -295,9 +295,63 @@
     }
   },
   "ACT-PAIN-02": {
-    "active": false,
-    "phase": 2,
-    "note": "numeric warning rule (paracetamol limit)"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "option_levels": {
+      "3": "urgent_today"
+    },
+    "custom_parts": {
+      "B": {
+        "active": true,
+        "gender": "common",
+        "type": "single",
+        "cadence_days": 7,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "triggered_by": {
+          "code": "ACT-PAIN-02",
+          "options": [
+            2,
+            3,
+            4
+          ]
+        },
+        "text_en": "That day, did you take more than 2 tablets at once, take doses less than 4 hours apart, or also take another cold/flu medicine containing paracetamol?",
+        "text_mm": "အဲဒီနေ့က တစ်ကြိမ်တည်း ၂ ပြားထက် ပိုသောက်တာ၊ ၄ နာရီမပြည့်ဘဲ ထပ်သောက်တာ ဒါမှမဟုတ် ပါရာစီတမော ပါတဲ့ အအေးမိ၊ တုပ်ကွေး ဆေး ထပ်သောက်တာ ရှိခဲ့ပါသလား။",
+        "option_levels": {
+          "2": "urgent_today"
+        },
+        "custom_options": [
+          {
+            "option_no": 1,
+            "english": "No — at most 2 tablets at a time, 4+ hours apart, and no other paracetamol",
+            "burmese": "မရှိပါ — တစ်ကြိမ် ၂ ပြားအထိသာ၊ ၄ နာရီခြားပြီး တခြား ပါရာစီတမော မပါပါ",
+            "meaning": "within single-dose and spacing limits"
+          },
+          {
+            "option_no": 2,
+            "english": "Yes — took more than 2 tablets at once, or took doses less than 4 hours apart",
+            "burmese": "ဟုတ်ကဲ့ — တစ်ကြိမ် ၂ ပြားထက် ပိုသောက်ခဲ့တာ သို့မဟုတ် ၄ နာရီအောက် ခြားပြီး သောက်ခဲ့ပါတယ်",
+            "meaning": "over dose or interval limit: urgent_today [S077]"
+          },
+          {
+            "option_no": 3,
+            "english": "Yes — also took another cold, flu or pain medicine that may contain paracetamol",
+            "burmese": "ဟုတ်ကဲ့ — ပါရာစီတမော ပါနိုင်တဲ့ တခြား အအေးမိ၊ တုပ်ကွေး သို့မဟုတ် အကိုက်အခဲပျောက်ဆေး သောက်ခဲ့ပါတယ်",
+            "meaning": "possible double paracetamol exposure [S077]"
+          },
+          {
+            "option_no": 4,
+            "english": "I don't know",
+            "burmese": "မသိပါ",
+            "meaning": "no information"
+          }
+        ],
+        "note": "paracetamol dose/spacing & cold-flu overlap check; Burmese needs native check"
+      }
+    }
   },
   "ACT-HYG-01": {
     "active": true,
@@ -529,29 +583,383 @@
     "note": "follow-up drill or later phase"
   },
   "TREND-WEIGHT-01": {
-    "active": false,
-    "phase": 2,
-    "note": "numeric warning rule"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 30,
+    "priority": "clinical",
+    "skippable": true,
+    "number": {
+      "unit": "kg",
+      "min": 10,
+      "max": 300,
+      "step": 0.1,
+      "alt_units": [
+        {
+          "unit": "lb",
+          "factor": 0.45359237,
+          "min": 22,
+          "max": 660,
+          "step": 0.5
+        }
+      ]
+    },
+    "custom_parts": {
+      "B": {
+        "active": true,
+        "gender": "common",
+        "type": "single",
+        "cadence_days": 30,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "triggered_by": {
+          "code": "TREND-WEIGHT-01",
+          "condition": "heart_failure_gain"
+        },
+        "text_en": "Did this weight gain come on suddenly, over a few days?",
+        "text_mm": "ဒီကိုယ်အလေးချိန်က ရက်အနည်းငယ်အတွင်း ရုတ်တရက် တက်လာတာလား။",
+        "option_levels": {
+          "1": "urgent_today"
+        },
+        "custom_options": [
+          {
+            "option_no": 1,
+            "english": "Yes",
+            "burmese": "ဟုတ်ကဲ့",
+            "meaning": "sudden weight gain in heart failure: urgent_today [S106]"
+          },
+          {
+            "option_no": 2,
+            "english": "No",
+            "burmese": "မဟုတ်ပါ",
+            "meaning": "not sudden"
+          },
+          {
+            "option_no": 3,
+            "english": "I don't know",
+            "burmese": "မသိပါ",
+            "meaning": "no information"
+          }
+        ],
+        "note": "heart failure sudden weight-gain follow-up"
+      }
+    }
   },
   "TREND-WAIST-01": {
-    "active": false,
-    "phase": 2,
-    "note": "numeric warning rule"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 90,
+    "priority": "habit",
+    "skippable": true,
+    "exclude_if_pregnant": true,
+    "number": {
+      "unit": "cm",
+      "min": 40,
+      "max": 200,
+      "step": 0.5,
+      "default_unit": "in",
+      "alt_units": [
+        {
+          "unit": "in",
+          "factor": 2.54,
+          "min": 16,
+          "max": 78.5,
+          "step": 0.5
+        }
+      ]
+    }
   },
   "TREND-BP-01": {
     "active": false,
-    "phase": 2,
-    "note": "numeric warning rule"
+    "note": "split into TREND-BP-01A/B/C/D parts",
+    "custom_parts": {
+      "B": {
+        "active": true,
+        "gender": "common",
+        "type": "number",
+        "cadence_days": 30,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "skippable": true,
+        "triggered_by": {
+          "code": "TREND-BP-01A",
+          "options": [
+            1,
+            2
+          ]
+        },
+        "text_en": "Write your blood pressure numbers (mmHg). If you measured twice 1–2 minutes apart, you can add the second reading too.",
+        "text_mm": "သင့် သွေးပေါင်ချိန် ကိန်းဂဏန်းများ (mmHg) ကို ရိုက်ထည့်ပါ။ ၁-၂ မိနစ်ခြားပြီး နှစ်ကြိမ် တိုင်းထားပါက ဒုတိယအကြိမ် တိုင်းတာချက်ကိုပါ ထည့်နိုင်ပါသည်။",
+        "number": {
+          "unit": "mmHg",
+          "min": 30,
+          "max": 260,
+          "step": 1,
+          "rows": true,
+          "pair": true,
+          "per_option": {
+            "opt_1": {
+              "min": 60,
+              "max": 260,
+              "optional": false
+            },
+            "opt_2": {
+              "min": 30,
+              "max": 160,
+              "optional": false
+            },
+            "opt_3": {
+              "min": 60,
+              "max": 260,
+              "optional": true
+            },
+            "opt_4": {
+              "min": 30,
+              "max": 160,
+              "optional": true
+            }
+          }
+        },
+        "custom_options": [
+          {
+            "option_no": 1,
+            "english": "Reading 1 — Top number (systolic)",
+            "burmese": "ပထမအကြိမ် — အပေါ်သွေး (systolic)",
+            "meaning": "systolic mmHg [S147, S149]"
+          },
+          {
+            "option_no": 2,
+            "english": "Reading 1 — Bottom number (diastolic)",
+            "burmese": "ပထမအကြိမ် — အောက်သွေး (diastolic)",
+            "meaning": "diastolic mmHg [S147, S149]"
+          },
+          {
+            "option_no": 3,
+            "english": "Reading 2 — Top number (optional)",
+            "burmese": "ဒုတိယအကြိမ် — အပေါ်သွေး (ထည့်လိုက ထည့်ရန်)",
+            "meaning": "optional second systolic reading [S149, S152]"
+          },
+          {
+            "option_no": 4,
+            "english": "Reading 2 — Bottom number (optional)",
+            "burmese": "ဒုတိယအကြိမ် — အောက်သွေး (ထည့်လိုက ထည့်ရန်)",
+            "meaning": "optional second diastolic reading [S149, S152]"
+          }
+        ],
+        "note": "systolic/diastolic dual-pair entry; Burmese needs native check"
+      }
+    }
+  },
+  "TREND-BP-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 30,
+    "device_cadence_days": 7,
+    "priority": "clinical",
+    "note": "weekly when GATE-BPDEV-01 is 1"
+  },
+  "TREND-BP-01C": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 30,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "exclusive": [
+      12
+    ],
+    "triggered_by": {
+      "code": "TREND-BP-01B",
+      "any_row_min": {
+        "opt_1": 180,
+        "opt_2": 120,
+        "opt_3": 180,
+        "opt_4": 120
+      }
+    },
+    "text_en": "Your reading is 180/120 or higher. Do you have any of these now? Tick all that apply.",
+    "text_mm": "သင့် သွေးပေါင်ချိန်က ၁၈၀/၁၂၀ သို့မဟုတ် အဲဒီထက် မြင့်နေပါတယ်။ အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။",
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "emergency_now",
+      "7": "emergency_now",
+      "8": "emergency_now",
+      "9": "emergency_now",
+      "10": "emergency_now",
+      "11": "emergency_now"
+    },
+    "note": "WHO red-flag checklist when BP >= 180/120"
+  },
+  "TREND-BP-01D": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 30,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "TREND-BP-01B",
+      "any_row_lt": {
+        "opt_1": 90,
+        "opt_2": 60,
+        "opt_3": 90,
+        "opt_4": 60
+      },
+      "or_profile": "bp_standing_risk"
+    },
+    "text_en": "In the past month, did you feel dizzy, or fall, when you stood up?",
+    "text_mm": "လွန်ခဲ့တဲ့ တစ်လအတွင်း ထိုင်ရာ ဒါမှမဟုတ် လှဲရာက ထရပ်လိုက်တဲ့အခါ မူးတာ ဒါမှမဟုတ် လဲကျတာ ဖြစ်ခဲ့ပါသလား။",
+    "option_levels": {
+      "2": "see_soon"
+    },
+    "note": "standing dizziness check for low BP, age 80+, or T2DM"
   },
   "TREND-SUGAR-01": {
     "active": false,
-    "phase": 2,
-    "note": "numeric warning rule"
+    "note": "split into TREND-SUGAR-01A/B/R/C parts",
+    "custom_parts": {
+      "R": {
+        "active": true,
+        "gender": "common",
+        "type": "number",
+        "cadence_days": 7,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "skippable": true,
+        "triggered_by": {
+          "code": "TREND-SUGAR-01B",
+          "options": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "text_en": "Write your blood sugar reading (you can switch between mg/dL and mmol/L).",
+        "text_mm": "သင့် သွေးချို တိုင်းတာချက် ကိန်းဂဏန်းကို ရိုက်ထည့်ပါ (mg/dL နှင့် mmol/L ပြောင်း၍ ရွေးနိုင်ပါသည်)။",
+        "number": {
+          "unit": "mg/dL",
+          "min": 20,
+          "max": 900,
+          "step": 0.1,
+          "alt_units": [
+            {
+              "unit": "mmol/L",
+              "factor": 18,
+              "min": 1.1,
+              "max": 50,
+              "step": 0.1
+            }
+          ]
+        },
+        "note": "blood sugar reading; Burmese needs native check"
+      }
+    }
+  },
+  "TREND-SUGAR-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-DIAB-01",
+          "options": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "TREND-SUGAR-01B": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "TREND-SUGAR-01A",
+      "options": [
+        1
+      ]
+    },
+    "text_en": "When was your blood sugar reading taken?",
+    "text_mm": "သွေးချို ဘယ်အချိန်မှာ တိုင်းခဲ့ပါသလဲ။",
+    "note": "timing for TREND-SUGAR-01R target; Burmese needs native check"
+  },
+  "TREND-SUGAR-01C": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "exclusive": [
+      6
+    ],
+    "triggered_by": {
+      "code": "TREND-SUGAR-01R",
+      "sugar_above_target_ref": "TREND-SUGAR-01B"
+    },
+    "text_en": "Your reading is above target. Do you have any of these now? Tick all that apply.",
+    "text_mm": "သင့် သွေးချိုက သတ်မှတ်ပမာဏထက် များနေပါတယ်။ အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။",
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now"
+    },
+    "note": "high blood sugar emergency signs; Burmese needs native check"
   },
   "TREND-SUGAR-02": {
-    "active": false,
-    "phase": 2,
-    "note": "numeric warning rule"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 180,
+    "priority": "clinical",
+    "eligible_if": {
+      "requires": [
+        {
+          "code": "GATE-DIAB-01",
+          "options": [
+            1
+          ]
+        }
+      ]
+    },
+    "custom_parts": {
+      "B": {
+        "active": true,
+        "gender": "common",
+        "type": "number",
+        "cadence_days": 180,
+        "priority": "clinical",
+        "follow_up_only": true,
+        "skippable": true,
+        "triggered_by": {
+          "code": "TREND-SUGAR-02",
+          "options": [
+            1
+          ]
+        },
+        "text_en": "What was your HbA1c result (%)?",
+        "text_mm": "HbA1c စစ်ဆေးချက် အဖြေ ဘယ်လောက် (%) ရခဲ့ပါသလဲ။",
+        "number": {
+          "unit": "%",
+          "min": 3,
+          "max": 20,
+          "step": 0.1
+        },
+        "note": "HbA1c percent result; Burmese needs native check"
+      }
+    }
   },
   "GATE-PREG-01": {
     "active": true,

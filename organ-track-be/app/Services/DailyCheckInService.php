@@ -17,13 +17,17 @@ use Illuminate\Support\Facades\Log;
  */
 class DailyCheckInService
 {
+    private NumericWarningService $numericWarnings;
+
     public function __construct(
         private OrganScoreService $organScores,
         private HealthProfileSummary $profileSummary,
         private CheckInAnswerParser $answers,
         private OpenSignService $openSigns,
         private HabitBuildUpService $buildUp,
+        ?NumericWarningService $numericWarnings = null,
     ) {
+        $this->numericWarnings = $numericWarnings ?? app(NumericWarningService::class);
     }
 
     /**
@@ -58,6 +62,8 @@ class DailyCheckInService
         }
 
         $parsed = $this->answers->parse($answers, $user->gender, $userId, $now);
+        $numericWarnings = $this->numericWarnings->evaluate($user, $parsed->rows, $reportDate);
+        $combinedWarnings = WarningFactory::sort(array_merge($parsed->warnings, $numericWarnings));
         $formattedQA = $parsed->formattedQA();
         $answerRows = $parsed->rows;
 
@@ -73,7 +79,7 @@ class DailyCheckInService
         // rejected submission leaves no answers behind.
         $stillThere = [];
         try {
-            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $followUps, &$stillThere) {
+            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $combinedWarnings, $followUps, &$stillThere) {
                 foreach ($answerRows as $row) {
                     UserAnswer::create($row);
                 }
@@ -94,7 +100,7 @@ class DailyCheckInService
                         'prevScores'  => $prevScores,
                         'genderOrgan' => $genderOrgan,
                         // The most urgent warning shown, so the note never plays it down.
-                        'warning'     => WarningFactory::sort(array_merge($parsed->warnings, $stillThere))[0]['level'] ?? null,
+                        'warning'     => WarningFactory::sort(array_merge($combinedWarnings, $stillThere))[0]['level'] ?? null,
                     ]),
                     'profile_snapshot' => $snapshot,
                 ]);
@@ -116,7 +122,7 @@ class DailyCheckInService
 
         // One warning per sign: a sign that is both still there and ticked again is listed once.
         $warnings = [];
-        foreach (array_merge($parsed->warnings, $stillThere) as $warning) {
+        foreach (array_merge($combinedWarnings, $stillThere) as $warning) {
             $warnings[($warning['code'] ?? '').'#'.$warning['option_no']] ??= $warning;
         }
 

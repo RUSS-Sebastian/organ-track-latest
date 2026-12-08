@@ -24,19 +24,115 @@ export function toggleOption(card, current, optionNo) {
 }
 
 export function isMultiRowNumber(card) {
-  return card?.type === "number" && Boolean(card?.number?.rows);
+  return card?.type === "number" && Boolean(card?.number?.rows) && !card?.number?.pair;
+}
+
+export function isPairNumberCard(card) {
+  return card?.type === "number" && Boolean(card?.number?.pair);
 }
 
 /** A typed number: digits with an optional decimal point, inside the card's range. */
-export function validateNumber(card, raw) {
+export function validateNumber(card, raw, bounds = null) {
   if (typeof raw !== "string" && typeof raw !== "number") return { ok: false };
   const text = String(raw).trim().replace(/[၀-၉]/g, (d) => String(d.charCodeAt(0) - 0x1040));
   if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false };
   const value = Number(text);
-  const { min = 0, max = Infinity, step = 0 } = card.number ?? {};
+  const { min = 0, max = Infinity, step = 0 } = bounds ?? card.number ?? {};
   if (!Number.isFinite(value) || value < min || value > max) return { ok: false };
   if (step > 0 && Math.abs(value / step - Math.round(value / step)) > 1e-9) return { ok: false };
   return { ok: true, value: text };
+}
+
+export function defaultUnitFor(card) {
+  return card?.number?.default_unit ?? card?.number?.unit ?? "";
+}
+
+export function unitSpecFor(card, unitName) {
+  const num = card?.number ?? {};
+  if (!unitName || unitName === num.unit) return { ...num, factor: 1 };
+  const alt = (num.alt_units ?? []).find((u) => u.unit === unitName);
+  return alt ?? { ...num, factor: 1 };
+}
+
+function roundToStep(num, step) {
+  if (!step || step <= 0) return String(Math.round(num * 100) / 100);
+  const rounded = Math.round(num / step) * step;
+  const decimals = (String(step).split(".")[1] || "").length;
+  return decimals > 0 ? String(Number(rounded.toFixed(decimals))) : String(Math.round(rounded));
+}
+
+export function convertUnitValue(card, raw, fromUnit, toUnit) {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return "";
+  const fromSpec = unitSpecFor(card, fromUnit);
+  const check = validateNumber(card, raw, fromSpec);
+  if (!check.ok) return String(raw);
+  if (fromUnit === toUnit) return check.value;
+  const toSpec = unitSpecFor(card, toUnit);
+  const canonical = Number(check.value) * (fromSpec.factor ?? 1);
+  const converted = canonical / (toSpec.factor ?? 1);
+  return roundToStep(converted, toSpec.step ?? card?.number?.step ?? 0);
+}
+
+export function validateUnitEntry(card, entry) {
+  const canonicalUnit = card?.number?.unit ?? "";
+  const activeUnit = entry?.unit ?? (entry?.value !== undefined ? canonicalUnit : defaultUnitFor(card));
+  const raw = entry?.raw ?? entry?.value ?? "";
+  const activeSpec = unitSpecFor(card, activeUnit);
+  const check = validateNumber(card, raw, activeSpec);
+  if (!check.ok) return { ok: false, unit: activeUnit };
+  let canonicalValue = check.value;
+  if (activeUnit && activeUnit !== canonicalUnit) {
+    const canonicalNum = Number(check.value) * (activeSpec.factor ?? 1);
+    const clamped = Math.min(card.number?.max ?? Infinity, Math.max(card.number?.min ?? 0, canonicalNum));
+    canonicalValue = roundToStep(clamped, card.number?.step ?? 0);
+  }
+  return { ok: true, value: check.value, canonicalValue, unit: activeUnit };
+}
+
+export function optionBoundFor(card, optionNo) {
+  const perOption = card?.number?.per_option ?? {};
+  return perOption[`opt_${optionNo}`] ?? perOption[String(optionNo)] ?? perOption[optionNo] ?? card?.number;
+}
+
+export function validatePairCounts(card, entry) {
+  const rawMap = entry?.rowValues ?? {};
+  const optionsByNo = new Map((card?.options ?? []).map((o) => [o.option_no, o]));
+  const parsedByNo = {};
+  const badOptionIds = [];
+  const pairErrors = {};
+
+  for (const [no, opt] of optionsByNo.entries()) {
+    const bounds = optionBoundFor(card, no);
+    const raw = rawMap[opt.id];
+    const isEmpty = raw === undefined || raw === null || String(raw).trim() === "";
+    if (isEmpty) {
+      if (!bounds?.optional) badOptionIds.push(opt.id);
+      continue;
+    }
+    const check = validateNumber(card, raw, bounds);
+    if (!check.ok) badOptionIds.push(opt.id);
+    else parsedByNo[no] = { option: opt, value: check.value };
+  }
+
+  if (parsedByNo[1] && parsedByNo[2] && Number(parsedByNo[2].value) >= Number(parsedByNo[1].value)) {
+    pairErrors.r1 = true;
+    badOptionIds.push(parsedByNo[1].option.id, parsedByNo[2].option.id);
+  }
+  const has3 = optionsByNo.has(3) && rawMap[optionsByNo.get(3).id] !== undefined && String(rawMap[optionsByNo.get(3).id]).trim() !== "";
+  const has4 = optionsByNo.has(4) && rawMap[optionsByNo.get(4).id] !== undefined && String(rawMap[optionsByNo.get(4).id]).trim() !== "";
+  if (has3 !== has4) {
+    pairErrors.r2 = true;
+    if (optionsByNo.has(3)) badOptionIds.push(optionsByNo.get(3).id);
+    if (optionsByNo.has(4)) badOptionIds.push(optionsByNo.get(4).id);
+  } else if (parsedByNo[3] && parsedByNo[4] && Number(parsedByNo[4].value) >= Number(parsedByNo[3].value)) {
+    pairErrors.r2 = true;
+    badOptionIds.push(parsedByNo[3].option.id, parsedByNo[4].option.id);
+  }
+
+  const rows = [1, 2, 3, 4].filter((no) => parsedByNo[no]).map((no) => ({ option_id: parsedByNo[no].option.id, value: parsedByNo[no].value }));
+  return badOptionIds.length === 0 && !pairErrors.r1 && !pairErrors.r2
+    ? { ok: true, rows }
+    : { ok: false, badOptionIds: [...new Set(badOptionIds)], pairErrors };
 }
 
 export function rowValuesOf(card, entry) {
@@ -86,41 +182,94 @@ export function toggleNotSure(entry) {
 
 export function isAnswered(card, entry) {
   if (entry?.skipped) return false;
+  if (isPairNumberCard(card)) return Boolean(entry?.unknown) || validatePairCounts(card, entry).ok;
   if (isMultiRowNumber(card)) return Boolean(entry?.unknown) || validateRowCounts(card, entry).ok;
   if (!entry) return false;
   if (entry.unknown) return true;
-  if (card.type === "number") return validateNumber(card, entry.value).ok;
+  if (card.type === "number") return validateUnitEntry(card, entry).ok;
   return Array.isArray(entry.optionNos) && entry.optionNos.length > 0;
 }
 
-export function isFollowUpTriggered(followUpCard, parentCard, parentEntry) {
+export function isFollowUpTriggered(followUpCard, parentCard, parentEntry, allCards = [], entries = {}, context = {}) {
   const trigger = followUpCard?.triggered_by;
   if (!trigger || !parentCard || !parentEntry || parentEntry.unknown || parentEntry.skipped) return false;
   if (Array.isArray(trigger.options)) {
     return Array.isArray(parentEntry.optionNos) && trigger.options.some((n) => parentEntry.optionNos.includes(n));
   }
   if (typeof trigger.min_value === "number") {
-    const check = validateNumber(parentCard, parentEntry.value);
-    return check.ok && Number(check.value) >= trigger.min_value;
+    const check = validateUnitEntry(parentCard, parentEntry);
+    return check.ok && Number(check.canonicalValue) >= trigger.min_value;
+  }
+  if (trigger.condition === "heart_failure_gain") {
+    if (!context?.heart_failure || typeof context?.previous_weight_kg !== "number") return false;
+    const check = validateUnitEntry(parentCard, parentEntry);
+    return check.ok && Number(check.canonicalValue) > context.previous_weight_kg;
+  }
+  if (trigger.any_row_min || trigger.any_row_lt) {
+    if (trigger.or_profile && context?.[trigger.or_profile]) return true;
+    const pairCheck = validatePairCounts(parentCard, parentEntry);
+    if (!pairCheck.ok) return false;
+    const byNo = new Map();
+    for (const row of pairCheck.rows) {
+      const opt = parentCard.options.find((o) => o.id === row.option_id);
+      if (opt) byNo.set(opt.option_no, Number(row.value));
+    }
+    if (trigger.any_row_min) {
+      return Object.entries(trigger.any_row_min).some(([key, minVal]) => {
+        const no = Number(String(key).replace(/^opt_/, ""));
+        return byNo.has(no) && byNo.get(no) >= Number(minVal);
+      });
+    }
+    if (trigger.any_row_lt) {
+      return Object.entries(trigger.any_row_lt).some(([key, maxVal]) => {
+        const no = Number(String(key).replace(/^opt_/, ""));
+        return byNo.has(no) && byNo.get(no) < Number(maxVal);
+      });
+    }
+  }
+  if (trigger.sugar_above_target_ref) {
+    const sugarCheck = validateUnitEntry(parentCard, parentEntry);
+    if (!sugarCheck.ok) return false;
+    const timingCard = allCards.find((c) => c.code === trigger.sugar_above_target_ref);
+    const timingNo = timingCard ? entries?.[timingCard.id]?.optionNos?.[0] : null;
+    const mgDl = Number(sugarCheck.canonicalValue);
+    return timingNo === 1 ? mgDl > 130 : mgDl >= 180;
   }
   return false;
 }
 
-/** Inserts triggered conditional follow-up cards immediately after their parent card. */
-export function activeCardsWithFollowUps(baseCards, followUpCards, entries) {
-  const byParent = new Map();
-  for (const followUp of followUpCards ?? []) {
-    const parentCode = followUp?.triggered_by?.code;
-    if (!parentCode) continue;
-    if (!byParent.has(parentCode)) byParent.set(parentCode, []);
-    byParent.get(parentCode).push(followUp);
-  }
-  const active = [];
-  for (const card of baseCards ?? []) {
-    active.push(card);
-    for (const followUp of byParent.get(card.code) ?? []) {
-      if (isFollowUpTriggered(followUp, card, entries?.[card.id])) active.push(followUp);
+/** Expands triggered conditional follow-up cards immediately after their parents (supports chains). */
+export function activeCardsWithFollowUps(baseCards, followUpCards, entries, context = {}) {
+  let active = [...(baseCards ?? [])];
+  const remaining = [...(followUpCards ?? [])];
+  let progress = true;
+  while (progress && remaining.length > 0) {
+    progress = false;
+    const next = [];
+    for (const card of active) {
+      next.push(card);
+      for (let i = 0; i < remaining.length; i++) {
+        const followUp = remaining[i];
+        const trigger = followUp?.triggered_by;
+        if (!trigger) continue;
+        const directParent = trigger.code === card.code;
+        const standingFallback =
+          trigger.or_profile === "bp_standing_risk" &&
+          context?.bp_standing_risk &&
+          card.code === "TREND-BP-01A" &&
+          Array.isArray(entries?.[card.id]?.optionNos) &&
+          [3, 4].some((n) => entries[card.id].optionNos.includes(n));
+        if (!directParent && !standingFallback) continue;
+        const triggered = standingFallback || isFollowUpTriggered(followUp, card, entries?.[card.id], active, entries, context);
+        if (triggered) {
+          next.push(followUp);
+          remaining.splice(i, 1);
+          i--;
+          progress = true;
+        }
+      }
     }
+    active = next;
   }
   return active;
 }
@@ -144,10 +293,12 @@ export function buildPayload(cards, entries, timezone) {
     if ((card.private ?? []).length > 0 && sweepSummary(card, entry) === "skipped") continue;
     if (entry?.unknown) {
       answers.push({ question_id: card.id, status: "unknown" });
+    } else if (isPairNumberCard(card)) {
+      answers.push({ question_id: card.id, rows: validatePairCounts(card, entry).rows });
     } else if (isMultiRowNumber(card)) {
       answers.push({ question_id: card.id, rows: validateRowCounts(card, entry).rows });
     } else if (card.type === "number") {
-      answers.push({ question_id: card.id, value: validateNumber(card, entry.value).value });
+      answers.push({ question_id: card.id, value: validateUnitEntry(card, entry).canonicalValue });
     } else {
       const ids = card.options.filter((o) => entry.optionNos.includes(o.option_no)).map((o) => o.id);
       answers.push({ question_id: card.id, option_ids: ids });

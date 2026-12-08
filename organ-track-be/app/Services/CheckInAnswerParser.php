@@ -99,7 +99,9 @@ class CheckInAnswerParser
         }
 
         $optionsById = $question->options->keyBy('id');
-        $unit = $question->config['number']['unit'] ?? '';
+        $numberConfig = $question->config['number'] ?? [];
+        $unit = $numberConfig['unit'] ?? '';
+        $perOption = $numberConfig['per_option'] ?? [];
         $valuesByOption = [];
 
         foreach ($submittedRows as $item) {
@@ -111,10 +113,33 @@ class CheckInAnswerParser
             if (! $option) {
                 continue;
             }
+            $bounds = $perOption["opt_{$option->option_no}"] ?? $perOption[(string) $option->option_no] ?? [];
+            $raw = $item['value'] ?? null;
+            if (! empty($bounds['optional']) && ($raw === null || (is_string($raw) && trim($raw) === ''))) {
+                continue;
+            }
             $valuesByOption[$option->id] = [
                 'option' => $option,
-                'value' => $this->number($question, $item['value'] ?? null),
+                'value' => $this->number($question, $raw, $bounds),
             ];
+        }
+
+        if ($perOption !== []) {
+            foreach ($optionsById as $option) {
+                $bounds = $perOption["opt_{$option->option_no}"] ?? $perOption[(string) $option->option_no] ?? [];
+                if (empty($bounds['optional']) && ! isset($valuesByOption[$option->id])) {
+                    throw new InvalidAnswer($question->id, 'Please enter the required values');
+                }
+            }
+        }
+
+        $byNo = [];
+        foreach ($valuesByOption as ['option' => $option, 'value' => $value]) {
+            $byNo[$option->option_no] = $value;
+        }
+
+        if (! empty($numberConfig['pair'])) {
+            $this->validateBpPairs($question, $byNo);
         }
 
         $parts = [];
@@ -126,8 +151,34 @@ class CheckInAnswerParser
         }
 
         if ($valuesByOption !== []) {
-            $qa[] = $this->pair($question, $parts === [] ? trim("0 {$unit} (none)") : implode(', ', $parts));
+            $summary = ! empty($numberConfig['pair'])
+                ? $this->formatBpPairSummary($byNo, $unit)
+                : ($parts === [] ? trim("0 {$unit} (none)") : implode(', ', $parts));
+            $qa[] = $this->pair($question, $summary);
         }
+    }
+
+    /** @throws InvalidAnswer */
+    private function validateBpPairs(Question $question, array $byNo): void
+    {
+        if (! isset($byNo[1], $byNo[2]) || (float) $byNo[2] >= (float) $byNo[1]) {
+            throw new InvalidAnswer($question->id, 'Top blood pressure must be higher than bottom blood pressure');
+        }
+        $has2Top = isset($byNo[3]);
+        $has2Bot = isset($byNo[4]);
+        if ($has2Top !== $has2Bot || ($has2Top && (float) $byNo[4] >= (float) $byNo[3])) {
+            throw new InvalidAnswer($question->id, 'Second reading must have both top and bottom numbers with top higher than bottom');
+        }
+    }
+
+    private function formatBpPairSummary(array $byNo, string $unit): string
+    {
+        $parts = [trim("Reading 1: {$byNo[1]}/{$byNo[2]} {$unit}")];
+        if (isset($byNo[3], $byNo[4])) {
+            $parts[] = trim("Reading 2: {$byNo[3]}/{$byNo[4]} {$unit}");
+        }
+
+        return implode(', ', $parts);
     }
 
     /** @return \Illuminate\Support\Collection<int, QuestionOption> */
@@ -153,7 +204,7 @@ class CheckInAnswerParser
         return $chosen->reject(fn ($option) => in_array($option->option_no, $noStore, true))->values();
     }
 
-    private function number(Question $question, mixed $raw): string
+    private function number(Question $question, mixed $raw, array $bounds = []): string
     {
         $text = match (true) {
             // Myanmar digits (၀-၉) are read as 0-9.
@@ -168,14 +219,14 @@ class CheckInAnswerParser
         }
 
         $value = (float) $text;
-        $min = $question->config['number']['min'] ?? 0;
-        $max = $question->config['number']['max'] ?? 1000000;
+        $min = $bounds['min'] ?? $question->config['number']['min'] ?? 0;
+        $max = $bounds['max'] ?? $question->config['number']['max'] ?? 1000000;
         if ($value < $min || $value > $max) {
             throw new InvalidAnswer($question->id, 'The number is outside the allowed range');
         }
 
         // "On how many days" takes whole numbers; sleep takes halves.
-        $step = (float) ($question->config['number']['step'] ?? 0);
+        $step = (float) ($bounds['step'] ?? $question->config['number']['step'] ?? 0);
         if ($step > 0 && abs($value / $step - round($value / $step)) > 1e-9) {
             throw new InvalidAnswer($question->id, 'The number must be a multiple of '.$step);
         }
