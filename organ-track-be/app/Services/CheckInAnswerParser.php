@@ -113,7 +113,7 @@ class CheckInAnswerParser
             if (! $option) {
                 continue;
             }
-            $bounds = $perOption[(string) $option->option_no] ?? [];
+            $bounds = $perOption["opt_{$option->option_no}"] ?? $perOption[(string) $option->option_no] ?? [];
             $raw = $item['value'] ?? null;
             if (! empty($bounds['optional']) && ($raw === null || (is_string($raw) && trim($raw) === ''))) {
                 continue;
@@ -126,7 +126,7 @@ class CheckInAnswerParser
 
         if ($perOption !== []) {
             foreach ($optionsById as $option) {
-                $bounds = $perOption[(string) $option->option_no] ?? [];
+                $bounds = $perOption["opt_{$option->option_no}"] ?? $perOption[(string) $option->option_no] ?? [];
                 if (empty($bounds['optional']) && ! isset($valuesByOption[$option->id])) {
                     throw new InvalidAnswer($question->id, 'Please enter the required values');
                 }

@@ -204,6 +204,7 @@ class NumericWarningServiceTest extends TestCase
         $bpA = $this->q('TREND-BP-01A');
         $bpB = $this->q('TREND-BP-01B');
         $bpC = $this->q('TREND-BP-01C');
+        $bpD = $this->q('TREND-BP-01D');
 
         $response = $this->postJson('/api/submit-daily', [
             'timezone' => 'UTC',
@@ -217,9 +218,12 @@ class NumericWarningServiceTest extends TestCase
                     ],
                 ],
                 ['question_id' => $bpC->id, 'option_ids' => [$bpC->options->firstWhere('option_no', 2)->id]], // chest pain
+                ['question_id' => $bpD->id, 'option_ids' => [$bpD->options->firstWhere('option_no', 2)->id]], // dizzy standing
             ],
         ])->assertOk();
 
         $this->assertSame('emergency_now', $response->json('warnings.0.level'));
+        $dizzy = collect($response->json('warnings'))->firstWhere('code', 'TREND-BP-01D');
+        $this->assertStringContainsString('dizzy', strtolower($dizzy['sign_en']));
     }
 }

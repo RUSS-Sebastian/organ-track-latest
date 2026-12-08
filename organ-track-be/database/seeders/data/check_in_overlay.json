@@ -697,22 +697,22 @@
           "rows": true,
           "pair": true,
           "per_option": {
-            "1": {
+            "opt_1": {
               "min": 60,
               "max": 260,
               "optional": false
             },
-            "2": {
+            "opt_2": {
               "min": 30,
               "max": 160,
               "optional": false
             },
-            "3": {
+            "opt_3": {
               "min": 60,
               "max": 260,
               "optional": true
             },
-            "4": {
+            "opt_4": {
               "min": 30,
               "max": 160,
               "optional": true
@@ -771,10 +771,10 @@
     "triggered_by": {
       "code": "TREND-BP-01B",
       "any_row_min": {
-        "1": 180,
-        "2": 120,
-        "3": 180,
-        "4": 120
+        "opt_1": 180,
+        "opt_2": 120,
+        "opt_3": 180,
+        "opt_4": 120
       }
     },
     "text_en": "Your reading is 180/120 or higher. Do you have any of these now? Tick all that apply.",
@@ -804,10 +804,10 @@
     "triggered_by": {
       "code": "TREND-BP-01B",
       "any_row_lt": {
-        "1": 90,
-        "2": 60,
-        "3": 90,
-        "4": 60
+        "opt_1": 90,
+        "opt_2": 60,
+        "opt_3": 90,
+        "opt_4": 60
       },
       "or_profile": "bp_standing_risk"
     },

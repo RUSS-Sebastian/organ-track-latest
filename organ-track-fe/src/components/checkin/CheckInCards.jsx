@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
-import { groupOptions, maskedTitle, pickText, rowValuesOf, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, validateNumber } from "./checkinLogic";
+import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
 
 const optionClass = (selected) =>
@@ -109,40 +109,168 @@ export function ChoiceCard({ card, entry, onChange, lang, maskOn }) {
   );
 }
 
-/** A number card: a numeric keypad field, no steppers and no pre-filled value. */
+/** A number card: numeric input supporting optional unit switching (kg/lb, in/cm, mg/dL/mmol/L). */
 export function NumberCard({ card, entry, onChange, lang, maskOn }) {
-  const { min, max, unit } = card.number;
-  const value = entry?.value ?? "";
-  const bad = value !== "" && !validateNumber(card, value).ok;
+  const units = [card.number.unit, ...(card.number.alt_units ?? []).map((u) => u.unit)].filter(Boolean);
+  const activeUnit = entry?.unit ?? (entry?.value !== undefined ? card.number.unit : defaultUnitFor(card));
+  const spec = unitSpecFor(card, activeUnit);
+  const { min, max } = spec;
+  const raw = entry?.raw ?? entry?.value ?? "";
+  const check = validateUnitEntry(card, { ...entry, unit: activeUnit, raw });
+  const bad = raw !== "" && !entry?.unknown && !entry?.skipped && !check.ok;
   const id = `number-${card.id}`;
   // While the privacy mask hides a sensitive card, the unit would give the topic away.
   const hideUnit = Boolean(maskedTitle(card, maskOn, lang));
 
+  const switchUnit = (nextUnit) => {
+    if (nextUnit === activeUnit) return;
+    const converted = convertUnitValue(card, raw, activeUnit, nextUnit);
+    onChange(converted !== "" ? { raw: converted, unit: nextUnit } : { raw: "", unit: nextUnit });
+  };
+
   return (
     <div>
       <Heading card={card} lang={lang} maskOn={maskOn} />
+      {units.length > 1 && !hideUnit && (
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Unit">
+          {units.map((u) => (
+            <button
+              key={u}
+              type="button"
+              aria-pressed={activeUnit === u}
+              onClick={() => switchUnit(u)}
+              className={`min-h-12 rounded-xl border-2 px-4 font-semibold transition-colors ${
+                activeUnit === u ? "border-brand-600 bg-brand-50 text-brand-900" : "border-line bg-white text-ink hover:border-brand-300"
+              }`}
+            >
+              {t(unitText[u] ?? { en: u }, lang)}
+            </button>
+          ))}
+        </div>
+      )}
       <label htmlFor={id} className="mt-5 block text-base text-body">
         {t(ciText.typeNumber, lang)} ({t(ciText.numberRange, lang, { min, max })})
       </label>
-      <div className="mt-2 flex items-center gap-3">
+      <div className="mt-2 flex flex-wrap items-center gap-3">
         <input
           id={id}
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          value={value}
+          value={raw}
           aria-invalid={bad}
           aria-describedby={bad ? `${id}-error` : undefined}
-          onChange={(event) => onChange({ value: event.target.value })}
+          onChange={(event) => onChange({ raw: event.target.value, unit: activeUnit })}
           className={`min-h-14 w-40 rounded-2xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${bad ? "border-red-500" : "border-line focus:border-brand-600"}`}
         />
-        {!hideUnit && <span className="text-lg text-body">{t(unitText[unit] ?? { en: unit }, lang)}</span>}
+        {!hideUnit && <span className="text-lg text-body">{t(unitText[activeUnit] ?? { en: activeUnit }, lang)}</span>}
       </div>
       {bad && (
         <p id={`${id}-error`} role="alert" className="mt-2 text-base font-semibold text-red-700">
           {t(ciText.numberBad, lang, { min, max })}
         </p>
       )}
+      <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
+    </div>
+  );
+}
+
+/** A systolic/diastolic blood-pressure pair card (Reading 1 required, Reading 2 optional). */
+export function PairNumberCard({ card, entry, onChange, lang, maskOn }) {
+  const [showSecond, setShowSecond] = useState(() => {
+    const opts = card.options ?? [];
+    const r2Ids = opts.filter((o) => o.option_no >= 3).map((o) => o.id);
+    return r2Ids.some((id) => entry?.rowValues?.[id]);
+  });
+  const muted = Boolean(entry?.unknown || entry?.skipped);
+  const rowMap = entry?.rowValues ?? {};
+  const optByNo = new Map((card.options ?? []).map((o) => [o.option_no, o]));
+  const pairValidation = validatePairCounts(card, entry);
+
+  const setVal = (optId, raw) => {
+    onChange({ rowValues: { ...rowMap, [optId]: raw } });
+  };
+
+  const toggleSecond = () => {
+    if (showSecond) {
+      const nextMap = { ...rowMap };
+      for (const no of [3, 4]) {
+        if (optByNo.has(no)) delete nextMap[optByNo.get(no).id];
+      }
+      onChange({ rowValues: nextMap });
+      setShowSecond(false);
+    } else {
+      setShowSecond(true);
+    }
+  };
+
+  const renderPair = (title, topNo, botNo, orderBad) => {
+    const topOpt = optByNo.get(topNo);
+    const botOpt = optByNo.get(botNo);
+    if (!topOpt || !botOpt) return null;
+    const topSpec = optionBoundFor(card, topNo);
+    const botSpec = optionBoundFor(card, botNo);
+    const topRaw = rowMap[topOpt.id] ?? "";
+    const botRaw = rowMap[botOpt.id] ?? "";
+    const topBad = !muted && topRaw !== "" && !validateNumber(card, topRaw, topSpec).ok;
+    const botBad = !muted && botRaw !== "" && !validateNumber(card, botRaw, botSpec).ok;
+
+    return (
+      <div className="rounded-2xl border-2 border-line bg-white p-4">
+        <p className="text-base font-bold text-ink">{title}</p>
+        <div className={`mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 ${muted ? "opacity-60" : ""}`}>
+          <div>
+            <label htmlFor={`bp-${card.id}-${topOpt.id}`} className="block text-sm font-semibold text-body">
+              {t(ciText.bpTop, lang)} ({topSpec.min}–{topSpec.max})
+            </label>
+            <input
+              id={`bp-${card.id}-${topOpt.id}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={topRaw}
+              onChange={(e) => setVal(topOpt.id, e.target.value)}
+              className={`mt-1 min-h-14 w-full rounded-xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${
+                topBad || orderBad ? "border-red-500" : "border-line focus:border-brand-600"
+              }`}
+            />
+            {topBad && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{t(ciText.numberBad, lang, { min: topSpec.min, max: topSpec.max })}</p>}
+          </div>
+          <div>
+            <label htmlFor={`bp-${card.id}-${botOpt.id}`} className="block text-sm font-semibold text-body">
+              {t(ciText.bpBottom, lang)} ({botSpec.min}–{botSpec.max})
+            </label>
+            <input
+              id={`bp-${card.id}-${botOpt.id}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={botRaw}
+              onChange={(e) => setVal(botOpt.id, e.target.value)}
+              className={`mt-1 min-h-14 w-full rounded-xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${
+                botBad || orderBad ? "border-red-500" : "border-line focus:border-brand-600"
+              }`}
+            />
+            {botBad && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{t(ciText.numberBad, lang, { min: botSpec.min, max: botSpec.max })}</p>}
+          </div>
+        </div>
+        {!muted && orderBad && (
+          <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{t(ciText.bpOrderBad, lang)}</p>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <Heading card={card} lang={lang} maskOn={maskOn} />
+      <div className="mt-5 space-y-4">
+        {renderPair(t(ciText.bpReading1, lang), 1, 2, Boolean(pairValidation.pairErrors?.r1))}
+        {showSecond && renderPair(t(ciText.bpReading2, lang), 3, 4, Boolean(pairValidation.pairErrors?.r2))}
+        <button type="button" onClick={toggleSecond} className={`${btnSecondary} !min-h-12`}>
+          {t(showSecond ? ciText.bpHideReading2 : ciText.bpAddReading2, lang)}
+        </button>
+      </div>
       <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
     </div>
   );

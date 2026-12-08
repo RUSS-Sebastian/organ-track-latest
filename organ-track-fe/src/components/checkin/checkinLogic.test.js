@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import {
   activeCardsWithFollowUps,
   buildPayload,
+  convertUnitValue,
   followUpPayload,
   groupOptions,
   isAnswered,
   isMultiRowNumber,
+  isPairNumberCard,
   maskedTitle,
   maskWarning,
   pickText,
@@ -19,7 +21,9 @@ import {
   toggleNotSure,
   toggleOption,
   validateNumber,
+  validatePairCounts,
   validateRowCounts,
+  validateUnitEntry,
 } from "./checkinLogic.js";
 
 const sweep = {
@@ -277,4 +281,149 @@ test("activeCardsWithFollowUps inserts triggered follow-ups right after parent a
     50: { optionNos: [1] },
   });
   assert.deepEqual(untriggered.map((c) => c.code), ["ACT-ALC-01", "ACT-HEAT-01"]);
+});
+
+const weightCard = {
+  id: 60,
+  code: "TREND-WEIGHT-01",
+  type: "number",
+  skippable: true,
+  number: {
+    unit: "kg",
+    min: 10,
+    max: 300,
+    step: 0.1,
+    alt_units: [{ unit: "lb", factor: 0.45359237, min: 22, max: 660, step: 0.5 }],
+  },
+};
+const weightGainCard = {
+  id: 61,
+  code: "TREND-WEIGHT-01B",
+  type: "single",
+  triggered_by: { code: "TREND-WEIGHT-01", condition: "heart_failure_gain" },
+  options: [{ id: 611, option_no: 1, text_en: "Yes" }],
+};
+
+const bpACard = { id: 70, code: "TREND-BP-01A", type: "single", options: [{ id: 701, option_no: 1 }, { id: 702, option_no: 3 }] };
+const bpBCard = {
+  id: 71,
+  code: "TREND-BP-01B",
+  type: "number",
+  skippable: true,
+  triggered_by: { code: "TREND-BP-01A", options: [1, 2] },
+  number: {
+    unit: "mmHg",
+    min: 30,
+    max: 260,
+    step: 1,
+    rows: true,
+    pair: true,
+    per_option: {
+      opt_1: { min: 60, max: 260, optional: false },
+      opt_2: { min: 30, max: 160, optional: false },
+      opt_3: { min: 60, max: 260, optional: true },
+      opt_4: { min: 30, max: 160, optional: true },
+    },
+  },
+  options: [
+    { id: 711, option_no: 1, text_en: "Reading 1 top" },
+    { id: 712, option_no: 2, text_en: "Reading 1 bottom" },
+    { id: 713, option_no: 3, text_en: "Reading 2 top" },
+    { id: 714, option_no: 4, text_en: "Reading 2 bottom" },
+  ],
+};
+const bpCCard = {
+  id: 72,
+  code: "TREND-BP-01C",
+  type: "multiple",
+  triggered_by: { code: "TREND-BP-01B", any_row_min: { opt_1: 180, opt_2: 120, opt_3: 180, opt_4: 120 } },
+  options: [{ id: 721, option_no: 1 }],
+};
+const bpDCard = {
+  id: 73,
+  code: "TREND-BP-01D",
+  type: "single",
+  triggered_by: { code: "TREND-BP-01B", any_row_lt: { opt_1: 90, opt_2: 60, opt_3: 90, opt_4: 60 }, or_profile: "bp_standing_risk" },
+  options: [{ id: 731, option_no: 2 }],
+};
+const sugarTimingCard = { id: 80, code: "TREND-SUGAR-01B", type: "single", options: [{ id: 801, option_no: 1 }, { id: 802, option_no: 2 }] };
+const sugarReadCard = {
+  id: 81,
+  code: "TREND-SUGAR-01R",
+  type: "number",
+  triggered_by: { code: "TREND-SUGAR-01B", options: [1, 2] },
+  number: { unit: "mg/dL", min: 20, max: 900, step: 0.1, alt_units: [{ unit: "mmol/L", factor: 18, min: 1.1, max: 50, step: 0.1 }] },
+};
+const sugarCrisisCard = {
+  id: 82,
+  code: "TREND-SUGAR-01C",
+  type: "multiple",
+  triggered_by: { code: "TREND-SUGAR-01R", sugar_above_target_ref: "TREND-SUGAR-01B" },
+  options: [{ id: 821, option_no: 1 }],
+};
+
+test("validateUnitEntry converts lb/mmolL cleanly to canonical units for submit", () => {
+  const lbEntry = { raw: "110", unit: "lb" };
+  const res = validateUnitEntry(weightCard, lbEntry);
+  assert.equal(res.ok, true);
+  assert.equal(Number(res.canonicalValue) >= 49.8 && Number(res.canonicalValue) <= 50.0, true);
+  assert.equal(convertUnitValue(weightCard, "50", "kg", "lb"), "110");
+
+  const payload = buildPayload([weightCard], { 60: lbEntry }, "UTC");
+  assert.equal(payload.answers[0].question_id, 60);
+  assert.equal(Number(payload.answers[0].value), Number(res.canonicalValue));
+
+  assert.equal(validateUnitEntry(weightCard, { raw: "10", unit: "lb" }).ok, false);
+});
+
+test("validatePairCounts enforces systolic > diastolic, optional reading 2, and builds rows payload", () => {
+  assert.equal(isPairNumberCard(bpBCard), true);
+  assert.equal(isMultiRowNumber(bpBCard), false);
+
+  assert.equal(validatePairCounts(bpBCard, undefined).ok, false);
+  assert.equal(validatePairCounts(bpBCard, { rowValues: { 711: "80", 712: "90" } }).ok, false);
+  assert.equal(validatePairCounts(bpBCard, { rowValues: { 711: "120", 712: "80", 713: "122" } }).ok, false);
+
+  const okOne = validatePairCounts(bpBCard, { rowValues: { 711: "120", 712: "80" } });
+  assert.equal(okOne.ok, true);
+  assert.deepEqual(okOne.rows, [
+    { option_id: 711, value: "120" },
+    { option_id: 712, value: "80" },
+  ]);
+
+  const payload = buildPayload([bpBCard], { 71: { rowValues: { 711: "185", 712: "105" } } }, "UTC");
+  assert.deepEqual(payload.answers[0].rows, [
+    { option_id: 711, value: "185" },
+    { option_id: 712, value: "105" },
+  ]);
+});
+
+test("chained activeCardsWithFollowUps expands BP crisis, low BP / standing risk, sugar target, and heart-failure weight gain", () => {
+  const bpMid = activeCardsWithFollowUps([bpACard], [bpBCard, bpCCard, bpDCard], {
+    70: { optionNos: [1] },
+    71: { rowValues: { 711: "155", 712: "110" } },
+  });
+  assert.deepEqual(bpMid.map((c) => c.code), ["TREND-BP-01A", "TREND-BP-01B"]);
+
+  const bpChain = activeCardsWithFollowUps([bpACard], [bpBCard, bpCCard, bpDCard], {
+    70: { optionNos: [1] },
+    71: { rowValues: { 711: "184", 712: "110" } },
+  });
+  assert.deepEqual(bpChain.map((c) => c.code), ["TREND-BP-01A", "TREND-BP-01B", "TREND-BP-01C"]);
+
+  const standingRisk = activeCardsWithFollowUps([bpACard], [bpBCard, bpCCard, bpDCard], {
+    70: { optionNos: [3] },
+  }, { bp_standing_risk: true });
+  assert.deepEqual(standingRisk.map((c) => c.code), ["TREND-BP-01A", "TREND-BP-01D"]);
+
+  const sugarHighFasting = activeCardsWithFollowUps([sugarTimingCard], [sugarReadCard, sugarCrisisCard], {
+    80: { optionNos: [1] },
+    81: { raw: "8.0", unit: "mmol/L" }, // 144 mg/dL > 130 fasting target
+  });
+  assert.deepEqual(sugarHighFasting.map((c) => c.code), ["TREND-SUGAR-01B", "TREND-SUGAR-01R", "TREND-SUGAR-01C"]);
+
+  const hfWeightUp = activeCardsWithFollowUps([weightCard], [weightGainCard], {
+    60: { raw: "67", unit: "kg" },
+  }, { heart_failure: true, previous_weight_kg: 64.5 });
+  assert.deepEqual(hfWeightUp.map((c) => c.code), ["TREND-WEIGHT-01", "TREND-WEIGHT-01B"]);
 });

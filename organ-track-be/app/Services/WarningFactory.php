@@ -10,15 +10,28 @@ use App\Models\QuestionOption;
  */
 final class WarningFactory
 {
+    private const SIGN_LABELS = [
+        'TREND-BP-01D#2' => [
+            'en' => 'Feeling dizzy or falling when standing up — ask your doctor for a standing blood-pressure check.',
+            'mm' => 'ထိုင်ရာ လှဲရာမှ ထရပ်လိုက်ချိန် မူးဝေခြင်း သို့မဟုတ် လဲကျခြင်း — မတ်တပ်ရပ် သွေးပေါင်ချိန် စစ်ဆေးရန် ဆရာဝန်နှင့် ပြပါ။',
+        ],
+        'TREND-WEIGHT-01B#1' => [
+            'en' => 'Sudden weight gain over a few days alongside a heart condition.',
+            'mm' => 'နှလုံးအခြေအနေ ရှိသူတွင် ရက်အနည်းငယ်အတွင်း ကိုယ်အလေးချိန် ရုတ်တရက် တက်လာခြင်း။',
+        ],
+    ];
+
     /** @return array{code: ?string, option_no: ?int, level: ?string, text_en: string, text_mm: string, sign_en: string, sign_mm: ?string} */
     public static function make(?string $code, QuestionOption $option): array
     {
+        $override = self::SIGN_LABELS["{$code}#{$option->option_no}"] ?? null;
+
         return self::custom(
             (string) $code,
             (int) $option->option_no,
             (string) $option->warning_level,
-            $option->option_text_en,
-            $option->option_text_mm,
+            $override['en'] ?? $option->option_text_en,
+            $override['mm'] ?? $option->option_text_mm,
         );
     }
 
