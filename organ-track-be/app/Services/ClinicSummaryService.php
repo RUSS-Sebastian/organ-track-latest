@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\AiReport;
 use App\Models\HealthReport;
-use App\Models\OpenSign;
 use App\Models\Question;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -38,6 +37,7 @@ class ClinicSummaryService
         $days = in_array($days, [7, 14, 30], true) ? $days : 30;
         $end = $today->toDateString();
         $start = $today->subDays($days - 1)->toDateString();
+        $signSummary = $this->openSigns->summarizeOpenSigns($user, $end);
 
         return [
             'days' => $days,
@@ -45,11 +45,19 @@ class ClinicSummaryService
             'end_date' => $end,
             'check_in_days' => $this->checkInDays($user, $start, $end),
             'profile' => $this->patientBackground($user, $today, $end),
-            'open_signs' => $this->openSigns($user),
+            'open_signs' => $signSummary['open_signs'],
+            'snoozed_count' => $signSummary['snoozed_count'],
             'recent_warnings' => $this->recentWarnings($user, $start, $end),
             ...$this->measurementsAndMood($user, $start, $end),
+            'medication_adherence' => $this->medicationAdherence($user, $start, $end),
             'habits' => $this->habitHighlights($user, $end),
         ];
+    }
+
+    /** @return array<string, list<array<string, mixed>>> */
+    public function measurementsFor(User $user, string $start, string $end): array
+    {
+        return $this->measurementsAndMood($user, $start, $end, false)['measurements'];
     }
 
     private function checkInDays(User $user, string $start, string $end): int
@@ -92,8 +100,10 @@ class ClinicSummaryService
             'pregnancy_weeks' => $pregnancyWeeks,
             'conditions' => $this->pickedLabels($sections['conditions'] ?? [], HealthProfileSummary::CONDITION_NAMES),
             'medicines' => $this->pickedLabels($sections['medicines'] ?? [], HealthProfileSummary::MEDICINE_NAMES),
+            'medicine_details' => $this->medicineDetails($sections['medicines'] ?? []),
             'allergies' => $this->pickedLabels($sections['allergies'] ?? [], HealthProfileSummary::ALLERGY_NAMES),
             'removed_organs' => $profile ? $this->profiles->removedScoredOrgans($profile, (string) $user->gender) : [],
+            'section_dates' => is_array($profile?->section_dates) ? $profile->section_dates : [],
         ];
     }
 
@@ -155,54 +165,62 @@ class ClinicSummaryService
         return $labels;
     }
 
-    /** @return list<array<string, mixed>> */
-    private function openSigns(User $user): array
+    /** @return list<array{key: string, detail: ?string}> */
+    private function medicineDetails(array $medicines): array
     {
-        $signs = OpenSign::where('user_id', $user->id)
-            ->whereIn('status', [OpenSign::STATUS_ACTIVE, OpenSign::STATUS_FEVER_WATCH])
-            ->orderBy('opened_on')
-            ->orderBy('id')
-            ->get();
-
-        if ($signs->isEmpty()) {
-            return [];
+        $details = [];
+        foreach (array_keys(HealthProfileSummary::MEDICINE_NAMES) as $key) {
+            $item = $medicines[$key] ?? null;
+            if (! is_array($item) || ($item['status'] ?? null) !== 'yes') {
+                continue;
+            }
+            $detail = $item['detail'] ?? null;
+            $details[] = [
+                'key' => $key,
+                'detail' => is_string($detail) && trim($detail) !== '' ? trim($detail) : null,
+            ];
         }
 
-        $sweep = Question::with('options')->where('code', config('check_in.sweep_code'))->first();
-        $privateNos = $sweep?->config['private'] ?? [];
-        $sweepOptions = $sweep?->options->keyBy('option_no') ?? collect();
+        return $details;
+    }
 
-        return $signs->map(function (OpenSign $sign) use ($sweepOptions, $privateNos) {
-            $labelEn = $sign->sign_code;
-            $labelMm = $sign->sign_code;
-            $sensitive = false;
+    /**
+     * Weekly regular-medicine adherence from ACT-MED-01 (options 1–4 are informative; 5 is "I don't remember").
+     *
+     * @return array{taken_days: int, answered_days: int}|null
+     */
+    private function medicationAdherence(User $user, string $start, string $end): ?array
+    {
+        $rows = DB::table('user_answers as ua')
+            ->join('questions as q', 'q.id', '=', 'ua.question_id')
+            ->join('question_options as qo', 'qo.id', '=', 'ua.option_id')
+            ->where('ua.user_id', $user->id)
+            ->whereNull('ua.ai_report_id')
+            ->where('ua.answer_status', 'answered')
+            ->where('q.code', 'ACT-MED-01')
+            ->whereIn('qo.option_no', [1, 2, 3, 4])
+            ->whereDate('ua.answered_date', '>=', $start)
+            ->whereDate('ua.answered_date', '<=', $end)
+            ->orderBy('ua.answered_date')
+            ->orderBy('ua.id')
+            ->get(['ua.answered_date', 'qo.option_no']);
 
-            if ($sign->sign_code === config('check_in.open_signs.fever_code')) {
-                $labelEn = 'Fever watch (active or recent fever)';
-                $labelMm = 'အဖျား စောင့်ကြည့်မှု (လက်ရှိ သို့မဟုတ် မကြာသေးမီက အဖျား)';
-            } elseif (preg_match('/^SIGN-SCREEN-01#(\d+)$/', (string) $sign->sign_code, $m)) {
-                $no = (int) $m[1];
-                $opt = $sweepOptions->get($no);
-                $labelEn = $opt?->option_text_en ?? $sign->sign_code;
-                $labelMm = $opt?->option_text_mm ?: $labelEn;
-                $sensitive = in_array($no, $privateNos, true);
-            } else {
-                $resolved = $this->openSigns->signText($sign);
-                $labelEn = $resolved['en'];
-                $labelMm = $resolved['mm'] ?: $labelEn;
-                $sensitive = (bool) ($resolved['sensitive'] ?? false);
-            }
+        if ($rows->isEmpty()) {
+            return null;
+        }
 
-            return [
-                'id' => $sign->id,
-                'sign_code' => $sign->sign_code,
-                'status' => $sign->status,
-                'opened_on' => $sign->opened_on->toDateString(),
-                'label_en' => $labelEn,
-                'label_mm' => $labelMm,
-                'sensitive' => $sensitive,
-            ];
-        })->values()->all();
+        $byDate = [];
+        foreach ($rows as $row) {
+            $byDate[substr((string) $row->answered_date, 0, 10)] = (int) $row->option_no;
+        }
+
+        $answeredDays = count($byDate);
+        $takenDays = count(array_filter($byDate, fn (int $optNo) => $optNo === 1));
+
+        return [
+            'taken_days' => $takenDays,
+            'answered_days' => $answeredDays,
+        ];
     }
 
     /** @return list<array<string, mixed>> */
@@ -332,13 +350,16 @@ class ClinicSummaryService
     }
 
     /** @return array{measurements: array<string, list<array<string, mixed>>>, mood: list<array<string, mixed>>} */
-    private function measurementsAndMood(User $user, string $start, string $end): array
+    private function measurementsAndMood(User $user, string $start, string $end, bool $includeMood = true): array
     {
         $codes = [
             'TREND-BP-01B', 'TREND-SUGAR-01R', 'TREND-SUGAR-01B',
             'TREND-SUGAR-02B', 'TREND-WEIGHT-01', 'TREND-WAIST-01',
-            'MOOD-PHQ-01', 'MOOD-GAD-01',
         ];
+        if ($includeMood) {
+            $codes[] = 'MOOD-PHQ-01';
+            $codes[] = 'MOOD-GAD-01';
+        }
 
         $rows = DB::table('user_answers as ua')
             ->join('questions as q', 'q.id', '=', 'ua.question_id')
@@ -499,7 +520,7 @@ class ClinicSummaryService
                         $countMm = $line['period'] === 'day'
                             ? "ဖြေဆိုသည့် {$line['answered']} ရက်တွင် {$line['days']} ရက်"
                             : ($line['answer_mm'] ?? '');
-                        $grouped[$bucket][$code] = [
+                        $item = [
                             'code' => $code,
                             'title_en' => $line['title_en'],
                             'title_mm' => $line['title_mm'],
@@ -509,6 +530,12 @@ class ClinicSummaryService
                             'count_text_mm' => $countMm,
                             'organs' => [],
                         ];
+                        if ($bucket === 'watch' && ($line['period'] ?? null) === 'day') {
+                            $item['recent_7_days'] = $line['recent_7_days'];
+                            $item['recent_7_answered'] = $line['recent_7_answered'];
+                            $item['improving'] = $line['improving'];
+                        }
+                        $grouped[$bucket][$code] = $item;
                     }
                     if (! in_array($detail['name'], $grouped[$bucket][$code]['organs'], true)) {
                         $grouped[$bucket][$code]['organs'][] = $detail['name'];

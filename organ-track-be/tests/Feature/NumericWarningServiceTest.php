@@ -130,6 +130,35 @@ class NumericWarningServiceTest extends TestCase
         $this->assertContains('see_soon', $levels);
         $this->assertStringContainsString('cold, flu or pain medicine', strtolower($text));
         $this->assertStringContainsString('liver', strtolower($text));
+
+        // Weight < 50 kg alone -> watch (not see_soon)
+        $under50OnlyUser = User::factory()->create(['gender' => 'female']);
+        HealthProfile::create([
+            'user_id' => $under50OnlyUser->id,
+            'consent' => true,
+            'sections' => ['body' => ['weight_kg' => 45]],
+        ]);
+        $under50Only = $this->evaluator->evaluate($under50OnlyUser, [
+            $this->row('ACT-PAIN-02', 2),
+        ], self::TODAY);
+        $this->assertSame(['watch'], array_column($under50Only, 'level'));
+        $this->assertSame([902], array_column($under50Only, 'option_no'));
+
+        // Weight < 50 kg + duplicate paracetamol -> ACT-PAIN-02B#901 is see_soon, ACT-PAIN-02#902 is watch
+        $under50Dup = $this->evaluator->evaluate($under50OnlyUser, [
+            $this->row('ACT-PAIN-02', 2),
+            $this->row('ACT-PAIN-02B', 3),
+        ], self::TODAY);
+        $byCode = collect($under50Dup)->keyBy('code');
+        $this->assertSame('see_soon', $byCode['ACT-PAIN-02B']['level']);
+        $this->assertSame('watch', $byCode['ACT-PAIN-02']['level']);
+
+        // Weight < 50 kg + heavy alcohol -> see_soon
+        $under50Alc = $this->evaluator->evaluate($under50OnlyUser, [
+            $this->row('ACT-PAIN-02', 2),
+            $this->row('ACT-ALC-01', null, '3'),
+        ], self::TODAY);
+        $this->assertSame('see_soon', collect($under50Alc)->firstWhere('code', 'ACT-PAIN-02')['level']);
     }
 
     public function test_weight_and_waist_bmi_thinness_loss_and_pregnancy_exemption(): void

@@ -80,11 +80,40 @@ export const csText = {
     mm: "ဆရာဝန်က တစ်ချက်တည်း ကြည့်နိုင်စေရန် သင့်ရောဂါများ၊ ဆေးများ၊ ဓာတ်မတည့်မှုများနှင့် ခွဲစိတ်မှုများကို ဖြည့်သွင်းပါ။",
   },
   fillProfile: { en: "Fill in health profile", mm: "ကျန်းမာရေး မှတ်တမ်း ဖြည့်မည်" },
+  medicineBagsBanner: {
+    en: "Please bring your actual medicine packets / bags to the clinic",
+    mm: "ဆေးခန်းသွားသည့်အခါ သောက်နေသော ဆေးထုပ်များ / ဆေးစပ်များကို ယူဆောင်သွားပါ",
+  },
+  privateMedicine: {
+    en: "Private medicine — tap to reveal",
+    mm: "ကိုယ်ရေးကိုယ်တာ ဆေး — ကြည့်ရန် နှိပ်ပါ",
+  },
+  lastUpdated: {
+    en: "Last updated: {date}",
+    mm: "နောက်ဆုံးပြင်ဆင်သည့်ရက် - {date}",
+  },
+  mayNeedUpdating: {
+    en: "May need updating",
+    mm: "ပြန်လည်စစ်ဆေးရန် လိုနိုင်သည်",
+  },
 
   // Open signs & warning levels
   openSignsSub: { en: "Open signs being followed", mm: "ဆက်လက် စောင့်ကြည့်နေသော လက္ခဏာများ" },
   recentWarningsSub: { en: "Recent warning signs", mm: "မကြာသေးမီက သတိပေး လက္ခဏာများ" },
   openedOn: { en: "Opened {date}", mm: "{date} တွင် စတင်" },
+  snoozeButton: {
+    en: "Discussed with doctor (snooze 30 days)",
+    mm: "ဆရာဝန်နှင့် ဆွေးနွေးပြီး (ရက် ၃၀ ခဏဖယ်ထားမည်)",
+  },
+  snoozing: { en: "Updating…", mm: "သိမ်းဆည်းနေသည်…" },
+  snoozeError: {
+    en: "Could not update this sign. Please try again.",
+    mm: "ဤလက္ခဏာကို မပြင်နိုင်ပါ။ ထပ်ကြိုးစားပါ။",
+  },
+  snoozedCountNote: {
+    en: "{n} snoozed after doctor discussion",
+    mm: "ဆရာဝန်နှင့် ဆွေးနွေးပြီး ခဏဖယ်ထားသည် {n} ခု",
+  },
   signStatus: {
     active: { en: "Active", mm: "လက်ရှိ ရှိနေ" },
     fever_watch: { en: "Fever watch", mm: "အဖျား စောင့်ကြည့်" },
@@ -108,6 +137,25 @@ export const csText = {
   hba1c: { en: "HbA1c", mm: "HbA1c (၃ လ ပျမ်းမျှ)" },
   weight: { en: "Weight", mm: "ကိုယ်အလေးချိန်" },
   waist: { en: "Waist", mm: "ခါးလုံးပတ်" },
+  adherenceTitle: {
+    en: "Regular medicines",
+    mm: "ပုံမှန်သောက်ဆေး စွဲမြဲမှု",
+  },
+  adherenceCount: {
+    en: "Taken {taken} of {answered} answered days",
+    mm: "ဖြေဆိုသည့် {answered} ရက်အနက် {taken} ရက် သောက်ခဲ့သည်",
+  },
+  sparklineLatest: { en: "Latest", mm: "နောက်ဆုံး" },
+  sparklineVsPrev: { en: "vs previous", mm: "ယခင်တိုင်းတာမှုနှင့် နှိုင်းယှဉ်လျှင်" },
+  sparklineNoChange: { en: "No change vs previous", mm: "ယခင်တိုင်းတာမှုနှင့် အပြောင်းအလဲ မရှိပါ" },
+  sparklineSingle: { en: "1 reading recorded", mm: "တိုင်းတာမှု ၁ ကြိမ် မှတ်တမ်းရှိသည်" },
+  sparklineReadings: { en: "{n} readings", mm: "တိုင်းတာမှု {n} ကြိမ်" },
+  sparklineSystolic: { en: "Top (systolic)", mm: "အပေါ်သွေး" },
+  sparklineDiastolic: { en: "Bottom (diastolic)", mm: "အောက်သွေး" },
+  sparklineAria: {
+    en: "{title} trend across {n} readings. Latest: {latest}. {delta}.",
+    mm: "{title} တိုင်းတာမှု {n} ကြိမ်၏ လမ်းကြောင်း။ နောက်ဆုံး - {latest}။ {delta}။",
+  },
   moodSub: { en: "Mood screenings", mm: "စိတ်ကျန်းမာရေး စစ်ဆေးမှုများ" },
   elevatedMoodBadge: { en: "Book a visit soon", mm: "မကြာမီ ဆရာဝန်နှင့် တွေ့ဆုံပါ" },
   emptyMeasurements: {

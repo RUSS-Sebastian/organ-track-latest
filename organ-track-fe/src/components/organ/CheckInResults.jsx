@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Eye } from "lucide-react";
 import axios from "../../api/axios";
+import { checkInDateString, getDayResetHour } from "../../utils/checkInClock";
+import { useUser } from "../../context/UserContext";
 import { organs as ORGAN_LIST } from "../../data/organ";
 import { organVisual } from "../questions/organVisuals";
 import { tr } from "../questions/questionsText";
+import SmallStepCard from "../checkin/SmallStepCard";
 import { fallbackNote, habitTitle, isHidden, noteIsHidden } from "./buildUpLogic";
 import { oText } from "./organText";
 
@@ -87,14 +90,16 @@ function TouchedHabit({ effect, lang, maskOn }) {
   );
 }
 
-/** Today's note, then which organs today's answers touched (rules, shown at once). */
-export default function CheckInResults({ reportId, effects, lang, maskOn }) {
+/** Today's note, then which organs today's answers touched (rules, shown at once), plus One Small Step Today. */
+export default function CheckInResults({ reportId, effects, lang, maskOn, today }) {
+  const { user } = useUser();
+  const resolvedToday = today || checkInDateString(new Date(), getDayResetHour(user?.id));
   const note = useNote(reportId);
   const [noteRevealed, setNoteRevealed] = useState(false);
   const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
 
   return (
-    <>
+    <div className="space-y-5">
       <section aria-labelledby="note-title" className="rounded-3xl border border-line bg-white p-5 sm:p-6">
         <h2 id="note-title" className="text-lg font-bold text-ink">
           {tr(oText.noteTitle, lang)}
@@ -127,6 +132,8 @@ export default function CheckInResults({ reportId, effects, lang, maskOn }) {
           </ul>
         </section>
       )}
-    </>
+
+      <SmallStepCard today={resolvedToday} lang={lang} />
+    </div>
   );
 }

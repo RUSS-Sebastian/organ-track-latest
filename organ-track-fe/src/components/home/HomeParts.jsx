@@ -1,8 +1,27 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Baby, ChevronRight, CircleCheckBig, ClipboardCheck, ClipboardPlus, LayoutGrid, RefreshCw, Scissors, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Baby,
+  Check,
+  ChevronRight,
+  CircleCheckBig,
+  ClipboardCheck,
+  ClipboardPlus,
+  Eye,
+  HeartPulse,
+  LayoutGrid,
+  Loader2,
+  RefreshCw,
+  Scissors,
+  X,
+} from "lucide-react";
 import { formatResetHour } from "../../utils/checkInClock";
 import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
+import MeasurementSparkline from "../clinic/MeasurementSparkline";
+import { formatClinicDate, shouldMaskItem } from "../clinic/clinicSummaryLogic";
 import { hText } from "./homeText";
 
 /** Today's check-in: start it, or "done for today". */
@@ -201,5 +220,185 @@ export function HomeSkeleton() {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Persistent, high-contrast active warning banner for open_signs on Home. */
+export function OpenSignsBanner({ signs, lang, maskOn, onSnooze }) {
+  const [revealed, setRevealed] = useState({});
+  const [busyId, setBusyId] = useState(null);
+  const [snoozeError, setSnoozeError] = useState("");
+
+  if (!Array.isArray(signs) || signs.length === 0) return null;
+
+  const isMm = lang === "mm";
+  const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
+
+  const handleSnooze = async (sign) => {
+    if (!onSnooze || busyId !== null) return;
+    setBusyId(sign.id);
+    setSnoozeError("");
+    try {
+      await onSnooze(sign);
+    } catch {
+      setSnoozeError(tr(hText.openSignSnoozeError, lang));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <section
+      role="region"
+      aria-labelledby="home-open-signs-title"
+      className="rounded-3xl border-2 border-[#E6B84C] bg-[#FFFBEB] p-5 text-ink sm:p-6"
+    >
+      <div className="flex flex-wrap items-start gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#FFF0C2] text-[#7A5200]">
+          <AlertTriangle size={22} aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="home-open-signs-title" className={`text-lg font-extrabold text-ink ${isMm ? "leading-[1.6]" : "leading-snug"}`}>
+            {tr(hText.openSignsTitle, lang)}
+          </h2>
+          <p className={`mt-1 text-sm text-[#5E4200] ${leading}`}>{tr(hText.openSignsSubtitle, lang)}</p>
+        </div>
+      </div>
+
+      <ul className="mt-4 space-y-2.5">
+        {signs.map((sign) => {
+          const key = `home-sign:${sign.id ?? sign.sign_code}`;
+          const masked = shouldMaskItem(sign, maskOn, revealed, key);
+          const label = isMm && sign.label_mm ? sign.label_mm : sign.label_en;
+          const statusEntry = hText.openSignStatus[sign.status] ?? { en: sign.status, mm: sign.status };
+
+          return (
+            <li
+              key={key}
+              className="flex flex-col gap-3 rounded-2xl border border-[#EED28A] bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex rounded-full border border-[#F2D57E] bg-[#FFF4CC] px-2.5 py-0.5 text-xs font-bold text-[#7A5200]">
+                    {tr(statusEntry, lang)}
+                  </span>
+                  {sign.opened_on && (
+                    <span className="text-xs font-semibold text-muted">{formatClinicDate(sign.opened_on, lang)}</span>
+                  )}
+                </div>
+
+                {masked ? (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setRevealed((prev) => ({ ...prev, [key]: true }))}
+                      className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
+                    >
+                      <Eye size={17} className="shrink-0" aria-hidden="true" />
+                      <span>{tr(hText.openSignReveal, lang)}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <p className={`break-words font-bold text-ink ${leading}`}>{label}</p>
+                )}
+              </div>
+
+              {sign.snoozeable === true && (
+                <button
+                  type="button"
+                  disabled={busyId !== null}
+                  onClick={() => handleSnooze(sign)}
+                  className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60 sm:w-auto"
+                >
+                  {busyId === sign.id ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                      {tr(hText.openSignSnoozing, lang)}
+                    </>
+                  ) : (
+                    <>
+                      <Check size={17} aria-hidden="true" />
+                      {tr(hText.openSignSnooze, lang)}
+                    </>
+                  )}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {snoozeError && (
+        <p role="alert" className={`mt-3 text-sm font-semibold text-[#B91C1C] ${leading}`}>
+          {snoozeError}
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+        <Link
+          to="/questions/daily"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#7A5200] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#5E3E00] sm:w-auto"
+        >
+          {tr(hText.openSignCheckIn, lang)}
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+        <Link
+          to="/clinic-summary"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#DFC072] bg-white px-5 text-sm font-semibold text-ink transition-colors hover:bg-[#FFF9E6] sm:w-auto"
+        >
+          {tr(hText.openSignClinic, lang)}
+          <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Compact Home section showing BP, sugar, and weight sparklines linking to /clinic-summary. */
+export function RecentMeasurementsSection({ measurements, lang }) {
+  const items = [
+    { kind: "bp", title: tr(hText.bpTitle, lang), entries: measurements?.bp ?? [] },
+    { kind: "sugar", title: tr(hText.sugarTitle, lang), entries: measurements?.sugar ?? [] },
+    { kind: "weight", title: tr(hText.weightTitle, lang), entries: measurements?.weight ?? [] },
+  ].filter((item) => Array.isArray(item.entries) && item.entries.length > 0);
+
+  if (items.length === 0) return null;
+
+  const isMm = lang === "mm";
+
+  return (
+    <section aria-labelledby="home-meas-title" className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+            <HeartPulse size={22} aria-hidden="true" />
+          </span>
+          <h2 id="home-meas-title" className={`text-lg font-bold text-ink ${isMm ? "leading-[1.6]" : "leading-snug"}`}>
+            {tr(hText.recentMeasurementsTitle, lang)}
+          </h2>
+        </div>
+
+        <Link
+          to="/clinic-summary"
+          className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
+        >
+          {tr(hText.recentMeasurementsLink, lang)}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <Link
+            key={item.kind}
+            to="/clinic-summary"
+            className="block rounded-2xl border border-line bg-[#FAFDFB] p-4 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+          >
+            <h3 className={`mb-2 text-sm font-bold text-muted ${isMm ? "leading-[1.7]" : ""}`}>{item.title}</h3>
+            <MeasurementSparkline kind={item.kind} title={item.title} entries={item.entries} lang={lang} compact />
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

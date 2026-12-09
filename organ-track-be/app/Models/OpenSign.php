@@ -19,13 +19,14 @@ class OpenSign extends Model
 
     protected $table = 'user_open_signs';
 
-    protected $fillable = ['user_id', 'sign_code', 'status', 'opened_on', 'last_asked_on', 'fever_ended_on', 'resolved_on'];
+    protected $fillable = ['user_id', 'sign_code', 'status', 'opened_on', 'last_asked_on', 'fever_ended_on', 'resolved_on', 'snoozed_until'];
 
     protected $casts = [
         'opened_on' => 'date',
         'last_asked_on' => 'date',
         'fever_ended_on' => 'date',
         'resolved_on' => 'date',
+        'snoozed_until' => 'date',
     ];
 
     public function user(): BelongsTo

@@ -87,6 +87,36 @@ export const hText = {
     mm: "ဆရာဝန်အား ပြသရန် ရက် ၃၀ အကျဉ်းချုပ် — နောက်ခံအချက်အလက်၊ သတိပေး လက္ခဏာများ၊ တိုင်းတာချက်များနှင့် အလေ့အထများ။",
   },
   clinicButton: { en: "Show at clinic (30-day summary)", mm: "ဆေးခန်းတွင် ပြသရန် (ရက် ၃၀ အကျဉ်းချုပ်)" },
+
+  // Active open signs banner
+  openSignsTitle: {
+    en: "Active warning signs to follow up",
+    mm: "ဆက်လက်စောင့်ကြည့်နေသော သတိပေး လက္ခဏာများ",
+  },
+  openSignsSubtitle: {
+    en: "Please check in on these today or show your summary to a doctor.",
+    mm: "ယနေ့ စစ်ဆေးမှုတွင် ဖြေဆိုပါ သို့မဟုတ် ဆရာဝန်အား အကျဉ်းချုပ် ပြသပါ။",
+  },
+  openSignCheckIn: { en: "Check warning signs", mm: "သတိပေး လက္ခဏာ စစ်မည်" },
+  openSignClinic: { en: "Show at clinic", mm: "ဆေးခန်းတွင် ပြသရန်" },
+  openSignSnooze: { en: "Discussed with doctor (30d)", mm: "ဆရာဝန်နှင့် ဆွေးနွေးပြီး (ရက် ၃၀)" },
+  openSignSnoozing: { en: "Updating…", mm: "သိမ်းဆည်းနေသည်…" },
+  openSignSnoozeError: {
+    en: "Could not update this sign. Please try again.",
+    mm: "ဤလက္ခဏာကို မပြင်နိုင်ပါ။ ထပ်ကြိုးစားပါ။",
+  },
+  openSignReveal: { en: "Private sign — tap to reveal", mm: "ကိုယ်ရေးကိုယ်တာ လက္ခဏာ — ကြည့်ရန် နှိပ်ပါ" },
+  openSignStatus: {
+    active: { en: "Active", mm: "လက်ရှိ ရှိနေ" },
+    fever_watch: { en: "Fever watch", mm: "အဖျား စောင့်ကြည့်" },
+  },
+
+  // Recent measurements sparklines on Home
+  recentMeasurementsTitle: { en: "Recent measurements", mm: "မကြာသေးမီက တိုင်းတာချက်များ" },
+  recentMeasurementsLink: { en: "View full summary", mm: "အကျဉ်းချုပ် အပြည့်အစုံ ကြည့်ရန်" },
+  bpTitle: { en: "Blood pressure", mm: "သွေးပေါင်ချိန်" },
+  sugarTitle: { en: "Blood sugar", mm: "သွေးတွင်းသကြား" },
+  weightTitle: { en: "Weight", mm: "ကိုယ်အလေးချိန်" },
 };
 
 const MY_MONTHS = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];

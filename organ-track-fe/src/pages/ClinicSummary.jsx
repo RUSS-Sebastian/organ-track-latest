@@ -7,15 +7,20 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  BriefcaseMedical,
   CalendarDays,
+  Check,
   Eye,
   EyeOff,
   FileText,
   HeartPulse,
   Info,
+  Loader2,
+  Pill,
   Printer,
   RotateCcw,
   ShieldAlert,
+  TrendingUp,
   UserCheck,
   WifiOff,
 } from "lucide-react";
@@ -26,6 +31,8 @@ import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
+import { improvingBadgeText, isImprovingHabit } from "../components/organ/buildUpLogic";
+import MeasurementSparkline from "../components/clinic/MeasurementSparkline";
 import {
   DAYS_OPTIONS,
   formatBp,
@@ -33,6 +40,8 @@ import {
   formatClinicDigits,
   formatMoodScore,
   hasAnyMeasurement,
+  isSectionStale,
+  normalizeMedicineItems,
   shouldMaskItem,
   warningTone,
 } from "../components/clinic/clinicSummaryLogic";
@@ -51,7 +60,7 @@ const WARNING_BADGE_CLS = {
   slate: "border-slate-200 bg-slate-100 text-slate-700",
 };
 
-function RevealButton({ lang, onClick }) {
+function RevealButton({ lang, onClick, label }) {
   return (
     <button
       type="button"
@@ -59,8 +68,39 @@ function RevealButton({ lang, onClick }) {
       className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-left text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
     >
       <Eye size={18} className="shrink-0" aria-hidden="true" />
-      <span>{csTr(csText.privateReveal, lang)}</span>
+      <span>{label ?? csTr(csText.privateReveal, lang)}</span>
     </button>
+  );
+}
+
+function MedicineBagsBanner({ lang }) {
+  const isMm = lang === "mm";
+  return (
+    <div
+      role="note"
+      className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3.5 text-sm font-semibold text-brand-900"
+    >
+      <BriefcaseMedical size={19} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />
+      <p className={isMm ? "leading-[1.85]" : "leading-relaxed"}>{csTr(csText.medicineBagsBanner, lang)}</p>
+    </div>
+  );
+}
+
+function SectionUpdatedMeta({ date, referenceDate, lang }) {
+  if (!date) return null;
+  const isMm = lang === "mm";
+  const stale = isSectionStale(date, referenceDate, 180);
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+      <span className={`font-medium text-muted ${isMm ? "leading-[1.7]" : ""}`}>
+        {csTr(csText.lastUpdated, lang, { date: formatClinicDate(date, lang) })}
+      </span>
+      {stale && (
+        <span className="inline-flex rounded-full border border-[#F2D57E] bg-[#FFF4CC] px-2.5 py-0.5 font-semibold text-[#7A5200]">
+          {csTr(csText.mayNeedUpdating, lang)}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -108,10 +148,12 @@ function TagList({ items, emptyText, isMm, translator, lang }) {
   );
 }
 
-function PatientBackgroundSection({ profile, lang }) {
+function PatientBackgroundSection({ profile, referenceDate, lang, maskOn, revealedKeys, onReveal }) {
   const isMm = lang === "mm";
-  const leading = isMm ? "leading-[1.8]" : "leading-relaxed";
+  const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
   const hasProfile = Boolean(profile?.has_profile);
+  const sectionDates = profile?.section_dates ?? {};
+  const medicineItems = normalizeMedicineItems(profile?.medicines, profile?.medicine_details);
 
   const genderLabel = profile?.gender ? csTr(csText.genderValues[profile.gender] ?? { en: profile.gender, mm: profile.gender }, lang) : csTr(csText.notRecorded, lang);
   const ageLabel =
@@ -154,17 +196,20 @@ function PatientBackgroundSection({ profile, lang }) {
           <div className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
             <dt className="text-sm font-semibold text-muted">{csTr(csText.age, lang)}</dt>
             <dd className={`mt-1 text-lg font-bold text-ink ${leading}`}>{ageLabel}</dd>
+            <SectionUpdatedMeta date={sectionDates.body} referenceDate={referenceDate} lang={lang} />
           </div>
 
           <div className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
             <dt className="text-sm font-semibold text-muted">{csTr(csText.gender, lang)}</dt>
             <dd className={`mt-1 text-lg font-bold text-ink ${leading}`}>{genderLabel}</dd>
+            <SectionUpdatedMeta date={sectionDates.body} referenceDate={referenceDate} lang={lang} />
           </div>
 
           {pregnantLabel && (
             <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:col-span-2">
               <dt className="text-sm font-semibold text-brand-800">{csTr(csText.pregnant, lang)}</dt>
               <dd className={`mt-1 text-lg font-bold text-brand-900 ${leading}`}>{pregnantLabel}</dd>
+              <SectionUpdatedMeta date={sectionDates.sex_health} referenceDate={referenceDate} lang={lang} />
             </div>
           )}
 
@@ -178,19 +223,47 @@ function PatientBackgroundSection({ profile, lang }) {
                 translator={translateProfileItem}
                 lang={lang}
               />
+              <SectionUpdatedMeta date={sectionDates.conditions} referenceDate={referenceDate} lang={lang} />
             </dd>
           </div>
 
           <div className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
             <dt className="mb-2 text-sm font-semibold text-muted">{csTr(csText.medicines, lang)}</dt>
             <dd>
-              <TagList
-                items={profile.medicines}
-                emptyText={csTr(csText.noneReported, lang)}
-                isMm={isMm}
-                translator={translateProfileItem}
-                lang={lang}
-              />
+              {medicineItems.length === 0 ? (
+                <p className={`text-muted ${leading}`}>{csTr(csText.noneReported, lang)}</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {medicineItems.map((med, idx) => {
+                    const revealKey = `med:${med.key}-${idx}`;
+                    const masked = shouldMaskItem(med, maskOn, revealedKeys, revealKey);
+                    if (masked) {
+                      return (
+                        <li key={revealKey} className="w-full sm:w-auto">
+                          <RevealButton
+                            lang={lang}
+                            label={csTr(csText.privateMedicine, lang)}
+                            onClick={() => onReveal(revealKey)}
+                          />
+                        </li>
+                      );
+                    }
+                    const category = translateProfileItem(med.rawLabel, lang);
+                    const text = med.detail ? `${category} (${med.detail})` : category;
+                    return (
+                      <li
+                        key={revealKey}
+                        className={`inline-flex max-w-full items-center break-words rounded-full border border-line bg-[#F4F8F6] px-3 py-1 text-sm font-semibold text-ink ${
+                          isMm ? "leading-[1.75]" : "leading-snug"
+                        }`}
+                      >
+                        {text}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <SectionUpdatedMeta date={sectionDates.medicines} referenceDate={referenceDate} lang={lang} />
             </dd>
           </div>
 
@@ -204,6 +277,7 @@ function PatientBackgroundSection({ profile, lang }) {
                 translator={translateProfileItem}
                 lang={lang}
               />
+              <SectionUpdatedMeta date={sectionDates.allergies} referenceDate={referenceDate} lang={lang} />
             </dd>
           </div>
 
@@ -217,6 +291,7 @@ function PatientBackgroundSection({ profile, lang }) {
                 translator={translateOrganName}
                 lang={lang}
               />
+              <SectionUpdatedMeta date={sectionDates.operations} referenceDate={referenceDate} lang={lang} />
             </dd>
           </div>
         </dl>
@@ -225,20 +300,39 @@ function PatientBackgroundSection({ profile, lang }) {
   );
 }
 
-function WarningsSection({ openSigns, recentWarnings, lang, maskOn, revealedKeys, onReveal }) {
+function WarningsSection({
+  openSigns,
+  recentWarnings,
+  snoozedCount,
+  lang,
+  maskOn,
+  revealedKeys,
+  onReveal,
+  onSnooze,
+  snoozingId,
+  snoozeError,
+}) {
   const isMm = lang === "mm";
-  const leading = isMm ? "leading-[1.8]" : "leading-relaxed";
+  const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
   const hasAny = openSigns.length > 0 || recentWarnings.length > 0;
 
   return (
     <section aria-labelledby="clinic-warnings-title" className={cardCls}>
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#FFF4CC] text-[#7A5200]">
-          <ShieldAlert size={22} aria-hidden="true" />
-        </span>
-        <h2 id="clinic-warnings-title" className={`text-xl font-bold text-ink ${isMm ? "leading-[1.6]" : ""}`}>
-          {csTr(csText.warningsTitle, lang)}
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#FFF4CC] text-[#7A5200]">
+            <ShieldAlert size={22} aria-hidden="true" />
+          </span>
+          <h2 id="clinic-warnings-title" className={`text-xl font-bold text-ink ${isMm ? "leading-[1.6]" : ""}`}>
+            {csTr(csText.warningsTitle, lang)}
+          </h2>
+        </div>
+
+        {snoozedCount > 0 && (
+          <span className="text-xs font-semibold text-muted">
+            {csTr(csText.snoozedCountNote, lang, { n: formatClinicDigits(snoozedCount, lang) })}
+          </span>
+        )}
       </div>
 
       {!hasAny ? (
@@ -262,7 +356,7 @@ function WarningsSection({ openSigns, recentWarnings, lang, maskOn, revealedKeys
                   return (
                     <li
                       key={key}
-                      className="flex flex-col gap-2 rounded-2xl border border-line bg-[#FAFDFB] p-4 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-3 rounded-2xl border border-line bg-[#FAFDFB] p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -280,13 +374,39 @@ function WarningsSection({ openSigns, recentWarnings, lang, maskOn, revealedKeys
                             <RevealButton lang={lang} onClick={() => onReveal(key)} />
                           </div>
                         ) : (
-                          <p className={`font-bold text-ink ${leading}`}>{label}</p>
+                          <p className={`break-words font-bold text-ink ${leading}`}>{label}</p>
                         )}
                       </div>
+
+                      {sign.snoozeable === true && (
+                        <button
+                          type="button"
+                          disabled={snoozingId !== null}
+                          onClick={() => onSnooze(sign)}
+                          className="print-hidden inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60 sm:w-auto"
+                        >
+                          {snoozingId === sign.id ? (
+                            <>
+                              <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+                              {csTr(csText.snoozing, lang)}
+                            </>
+                          ) : (
+                            <>
+                              <Check size={17} aria-hidden="true" />
+                              {csTr(csText.snoozeButton, lang)}
+                            </>
+                          )}
+                        </button>
+                      )}
                     </li>
                   );
                 })}
               </ul>
+              {snoozeError && (
+                <p role="alert" className={`print-hidden mt-3 text-sm font-semibold text-[#B91C1C] ${leading}`}>
+                  {snoozeError}
+                </p>
+              )}
             </div>
           )}
 
@@ -343,7 +463,7 @@ function WarningsSection({ openSigns, recentWarnings, lang, maskOn, revealedKeys
   );
 }
 
-function MeasurementCard({ title, entries, renderValue, lang }) {
+function MeasurementCard({ kind, title, entries, renderValue, lang }) {
   if (!entries || entries.length === 0) return null;
   const isMm = lang === "mm";
   const leading = isMm ? "leading-[1.8]" : "leading-relaxed";
@@ -351,6 +471,11 @@ function MeasurementCard({ title, entries, renderValue, lang }) {
   return (
     <div className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
       <h3 className={`text-sm font-bold text-muted ${isMm ? "leading-[1.7]" : ""}`}>{title}</h3>
+      {entries.length >= 2 && (
+        <div className="mt-2.5">
+          <MeasurementSparkline kind={kind} title={title} entries={entries} lang={lang} />
+        </div>
+      )}
       <ul className="mt-2.5 space-y-2">
         {entries.map((entry, idx) => (
           <li
@@ -368,10 +493,22 @@ function MeasurementCard({ title, entries, renderValue, lang }) {
   );
 }
 
-function MeasurementsAndMoodSection({ measurements, mood, lang, maskOn, revealedKeys, onReveal }) {
+function MeasurementsAndMoodSection({
+  measurements,
+  medicationAdherence,
+  mood,
+  lang,
+  maskOn,
+  revealedKeys,
+  onReveal,
+}) {
   const isMm = lang === "mm";
-  const leading = isMm ? "leading-[1.8]" : "leading-relaxed";
+  const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
   const hasMeasurements = hasAnyMeasurement(measurements);
+  const hasAdherence =
+    medicationAdherence &&
+    typeof medicationAdherence === "object" &&
+    Number(medicationAdherence.answered_days) > 0;
   const hasMood = mood.length > 0;
 
   return (
@@ -385,19 +522,21 @@ function MeasurementsAndMoodSection({ measurements, mood, lang, maskOn, revealed
         </h2>
       </div>
 
-      {!hasMeasurements && !hasMood ? (
+      {!hasMeasurements && !hasAdherence && !hasMood ? (
         <p className={`mt-4 text-body ${leading}`}>{csTr(csText.emptyMeasurements, lang)}</p>
       ) : (
         <div className="mt-5 space-y-6">
           {hasMeasurements && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <MeasurementCard
+                kind="bp"
                 title={csTr(csText.bp, lang)}
                 entries={measurements.bp}
                 lang={lang}
                 renderValue={(e) => formatBp(e, lang)}
               />
               <MeasurementCard
+                kind="sugar"
                 title={csTr(csText.sugar, lang)}
                 entries={measurements.sugar}
                 lang={lang}
@@ -412,23 +551,51 @@ function MeasurementsAndMoodSection({ measurements, mood, lang, maskOn, revealed
                 }}
               />
               <MeasurementCard
+                kind="hba1c"
                 title={csTr(csText.hba1c, lang)}
                 entries={measurements.hba1c}
                 lang={lang}
                 renderValue={(e) => `${formatClinicDigits(e.percent, lang)}%`}
               />
               <MeasurementCard
+                kind="weight"
                 title={csTr(csText.weight, lang)}
                 entries={measurements.weight}
                 lang={lang}
                 renderValue={(e) => `${formatClinicDigits(e.kg, lang)} kg`}
               />
               <MeasurementCard
+                kind="waist"
                 title={csTr(csText.waist, lang)}
                 entries={measurements.waist}
                 lang={lang}
                 renderValue={(e) => `${formatClinicDigits(e.cm, lang)} cm`}
               />
+            </div>
+          )}
+
+          {hasAdherence && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-[#FAFDFB] p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                  <Pill size={20} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className={`text-sm font-bold text-muted ${isMm ? "leading-[1.7]" : ""}`}>
+                    {csTr(csText.adherenceTitle, lang)}
+                  </h3>
+                  <p className={`mt-0.5 text-base font-extrabold text-ink ${leading}`}>
+                    {csTr(csText.adherenceCount, lang, {
+                      taken: formatClinicDigits(medicationAdherence.taken_days ?? 0, lang),
+                      answered: formatClinicDigits(medicationAdherence.answered_days, lang),
+                    })}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex rounded-full bg-brand-100 px-3 py-1 text-sm font-bold text-brand-800">
+                {formatClinicDigits(medicationAdherence.taken_days ?? 0, lang)} /{" "}
+                {formatClinicDigits(medicationAdherence.answered_days, lang)}
+              </span>
             </div>
           )}
 
@@ -526,11 +693,19 @@ function HabitBucket({ title, items, emptyText, tone, lang, maskOn, revealedKeys
                 ) : (
                   <>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                      <p className={`font-bold text-ink ${leading}`}>{itemTitle}</p>
+                      <p className={`break-words font-bold text-ink ${leading}`}>{itemTitle}</p>
                       {countText && (
                         <span className="text-sm font-semibold text-body">{countText}</span>
                       )}
                     </div>
+                    {isWatch && isImprovingHabit(item) && (
+                      <div className="mt-2">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-0.5 text-xs font-bold text-brand-800">
+                          <TrendingUp size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
+                          <span>{improvingBadgeText(lang)}</span>
+                        </span>
+                      </div>
+                    )}
                     {Array.isArray(item.organs) && item.organs.length > 0 && (
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {item.organs.map((org) => (
@@ -615,6 +790,8 @@ export default function ClinicSummary() {
   const [showPrintPrompt, setShowPrintPrompt] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
+  const [snoozingId, setSnoozingId] = useState(null);
+  const [snoozeError, setSnoozeError] = useState("");
   const [today, setToday] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
   const activeMask = maskOn && !printUnmasked;
 
@@ -659,6 +836,29 @@ export default function ClinicSummary() {
   const summary = !loading && !loaded.error ? loaded.data : null;
 
   const reveal = (key) => setRevealedKeys((prev) => ({ ...prev, [key]: true }));
+  const handleSnoozeSign = async (sign) => {
+    if (!sign?.id || sign.snoozeable !== true || snoozingId !== null) return;
+    setSnoozingId(sign.id);
+    setSnoozeError("");
+    try {
+      await axios.post(`/open-signs/${sign.id}/snooze`, { today });
+      setLoaded((prev) => {
+        if (!prev.data) return prev;
+        return {
+          ...prev,
+          data: {
+            ...prev.data,
+            open_signs: (prev.data.open_signs ?? []).filter((item) => item.id !== sign.id),
+            snoozed_count: Number(prev.data.snoozed_count ?? 0) + 1,
+          },
+        };
+      });
+    } catch {
+      setSnoozeError(csTr(csText.snoozeError, lang));
+    } finally {
+      setSnoozingId(null);
+    }
+  };
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate("/");
@@ -825,8 +1025,9 @@ export default function ClinicSummary() {
           )}
         </div>
 
-        <div className="mt-5">
+        <div className="mt-5 space-y-3">
           <DisclaimerBox lang={lang} />
+          <MedicineBagsBanner lang={lang} />
         </div>
       </header>
 
@@ -859,19 +1060,31 @@ export default function ClinicSummary() {
 
       {summary && (
         <div className="space-y-5">
-          <PatientBackgroundSection profile={summary.profile} lang={lang} />
-
-          <WarningsSection
-            openSigns={summary.open_signs ?? []}
-            recentWarnings={summary.recent_warnings ?? []}
+          <PatientBackgroundSection
+            profile={summary.profile}
+            referenceDate={summary.end_date ?? today}
             lang={lang}
             maskOn={activeMask}
             revealedKeys={revealedKeys}
             onReveal={reveal}
           />
 
+          <WarningsSection
+            openSigns={summary.open_signs ?? []}
+            recentWarnings={summary.recent_warnings ?? []}
+            snoozedCount={Number(summary.snoozed_count ?? 0)}
+            lang={lang}
+            maskOn={activeMask}
+            revealedKeys={revealedKeys}
+            onReveal={reveal}
+            onSnooze={handleSnoozeSign}
+            snoozingId={snoozingId}
+            snoozeError={snoozeError}
+          />
+
           <MeasurementsAndMoodSection
             measurements={summary.measurements ?? {}}
+            medicationAdherence={summary.medication_adherence}
             mood={summary.mood ?? []}
             lang={lang}
             maskOn={activeMask}

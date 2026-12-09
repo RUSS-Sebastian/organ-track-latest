@@ -39,7 +39,8 @@
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
 | `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
 | `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
-| `user_open_signs` | Serious warning signs and fever watches kept open until the user saw a doctor (check-in v3 Phase 2) | ✅ | ❌ **pending** (run `migrate`) | `OpenSign` | — |
+| `user_open_signs` | Serious warning signs, chronic trends, and fever watches kept open until the user saw a doctor or snoozed (30d) | ✅ | ✅ | `OpenSign` | — |
+| `user_small_steps` | Active and past "One Small Step Today" habit goals and 7-day completion streaks | ✅ | ✅ | `SmallStep` | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -329,15 +330,33 @@ In the dev data, user 2 (January–March 2026, including dates after the rows we
 
 ### 4.10a `user_open_signs`
 
-Created by `2026_12_08_000001_create_user_open_signs_table` (skipped if the table exists; `utf8mb4_unicode_ci` on MySQL/MariaDB). One row per open sign.
+Created by `2026_12_08_000001_create_user_open_signs_table` (skipped if the table exists; `utf8mb4_unicode_ci` on MySQL/MariaDB), with `snoozed_until` added by `2026_12_10_000002_add_snoozed_until_to_user_open_signs_table`. One row per open sign.
 
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `id` | bigint unsigned | no | PK |
 | `user_id` | bigint unsigned | no | FK `user_open_signs_user_id_foreign` → `users.id` ON DELETE CASCADE. Index `user_open_signs_user_status_index` (`user_id`, `status`) |
-| `sign_code` | varchar(32) | no | `SIGN-FEVER-01`, or `SIGN-SCREEN-01#<option number>` for a serious sign of the weekly list |
-| `status` | varchar(16) | no | `active` (serious sign), `fever_watch`, `clinic_seen` (user saw a doctor), `resolved` (fever watch over). Default `active` |
-| `opened_on`, `last_asked_on`, `fever_ended_on`, `resolved_on` | date | `opened_on` no, others yes | `fever_ended_on` is the day the user said the fever had gone |
+| `sign_code` | varchar(32) | no | `SIGN-FEVER-01`, `SIGN-SCREEN-01#<no>`, `SYMPTOM#<qId>#<optId>`, or chronic numeric code |
+| `status` | varchar(16) | no | `active` (open sign), `fever_watch`, `clinic_seen` (user saw a doctor), `resolved` (fever watch over). Default `active` |
+| `opened_on`, `last_asked_on`, `fever_ended_on`, `resolved_on`, `snoozed_until` | date | `opened_on` no, others yes | `fever_ended_on` is the day the fever went away; `snoozed_until` hides snoozeable chronic signs for 30 days after doctor discussion |
+| `created_at`, `updated_at` | timestamp | yes | |
+
+### 4.10b `user_small_steps`
+
+Created by `2026_12_10_000001_create_user_small_steps_table` (`utf8mb4_unicode_ci` on MySQL/MariaDB). Tracks each user's active **"One Small Step Today"** goal and 7-day completion history.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | bigint unsigned | no | PK |
+| `user_id` | bigint unsigned | no | FK `user_small_steps_user_id_foreign` → `users.id` ON DELETE CASCADE. Index (`user_id`, `status`) |
+| `habit_code` | varchar(40) | yes | Bank code (e.g. `ACT-DRINK-02`) or `null` for custom steps |
+| `title_en` | varchar(120) | no | English goal text |
+| `title_mm` | varchar(180) | no | Burmese goal text |
+| `status` | varchar(16) | no | `active` or `archived` |
+| `started_on`, `last_checked_on` | date | `started_on` no | Dates tracking creation and most recent check-off |
+| `last_outcome` | varchar(16) | yes | `done` or `not_today` |
+| `streak_7d` | tinyint unsigned | no | Cached count of `done` days in the last 7 days |
+| `recent_outcomes` | json | yes | Map of `{ "YYYY-MM-DD": "done"|"not_today" }` (trimmed to last 14 days) |
 | `created_at`, `updated_at` | timestamp | yes | |
 
 ### 4.11 Infrastructure tables

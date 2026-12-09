@@ -17,6 +17,8 @@ use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
 use App\Http\Controllers\Api\AiTranslationController;
 use App\Http\Controllers\Api\HealthProfileController;
+use App\Http\Controllers\Api\OpenSignController;
+use App\Http\Controllers\Api\SmallStepController;
 use App\Support\HealthProfileSchema;
 
 // Rate-limited per IP address to slow down password guessing and spam sign-ups.
@@ -51,6 +53,10 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/check-in/today', [CheckInController::class, 'today']);
     Route::post('/check-in/warnings', [CheckInController::class, 'warnings']);
     Route::get('/clinic-summary', [ClinicSummaryController::class, 'show']);
+    Route::get('/small-step/today', [SmallStepController::class, 'today']);
+    Route::put('/small-step', [SmallStepController::class, 'update']);
+    Route::post('/small-step/check', [SmallStepController::class, 'check']);
+    Route::post('/open-signs/{id}/snooze', [OpenSignController::class, 'snooze'])->whereNumber('id');
 
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);

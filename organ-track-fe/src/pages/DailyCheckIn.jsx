@@ -10,6 +10,7 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, MoodCard, MoodSupportNote, MultiNumberCard, NumberCard, PairNumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import SmallStepCard from "../components/checkin/SmallStepCard";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
 import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepFollowUpCards, sweepResultNote, validateUnitEntry } from "../components/checkin/checkinLogic";
@@ -319,9 +320,13 @@ export default function DailyCheckIn() {
               </div>
             </StatusCard>
             {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
-            {result?.reportId && (
+            {result?.reportId ? (
               <div className="mt-5">
-                <CheckInResults reportId={result.reportId} lang={lang} maskOn={maskOn} />
+                <CheckInResults reportId={result.reportId} lang={lang} maskOn={maskOn} today={today} />
+              </div>
+            ) : (
+              <div className="mt-5">
+                <SmallStepCard today={today} lang={lang} />
               </div>
             )}
           </>
@@ -441,7 +446,8 @@ export default function DailyCheckIn() {
             )}
             {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
             {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
-            {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} />}
+            {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} today={today} />}
+            {!recheck && !result?.reportId && <SmallStepCard today={today} lang={lang} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : revised ? ciText.revisedTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
               {recheck ? (
                 goHome

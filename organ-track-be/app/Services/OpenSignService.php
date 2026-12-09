@@ -18,6 +18,18 @@ class OpenSignService
 {
     public const ANSWERS = ['still_there', 'went_away', 'saw_doctor'];
 
+    /** Chronic non-emergency numeric sign codes eligible for a 30-day doctor-known snooze. */
+    public const SNOOZEABLE_CODES = [
+        'TREND-BP-01B#904',
+        'TREND-BP-01B#905',
+        'TREND-BP-01B#906',
+        'TREND-SUGAR-01R#904',
+        'TREND-SUGAR-01R#905',
+        'TREND-SUGAR-01R#906',
+        'TREND-WEIGHT-01#903',
+        'TREND-WEIGHT-01#904',
+    ];
+
     /** @var Collection<int, QuestionOption>|null the weekly list's options by number */
     private ?Collection $sweepOptions = null;
     /** @var list<int>|null */
@@ -37,18 +49,21 @@ class OpenSignService
         foreach ($warnings as $warning) {
             $code = (string) ($warning['code'] ?? '');
             $number = (int) ($warning['option_no'] ?? 0);
-            $serious = in_array($warning['level'] ?? '', $config['serious_levels'], true);
+            $level = (string) ($warning['level'] ?? '');
+            $signKey = "{$code}#{$number}";
+            $serious = in_array($level, $config['serious_levels'], true);
+            $chronicSeeSoon = $level === 'see_soon' && in_array($signKey, self::SNOOZEABLE_CODES, true);
 
             if ($code === $sweepCode) {
                 if ($number === $config['fever_option']) {
                     $this->openFever($user, $config['fever_code'], $date);
                 } elseif ($serious) {
-                    $this->openSerious($user, "{$sweepCode}#{$number}", $date);
+                    $this->openSerious($user, $signKey, $date);
                 }
             } elseif ($code === 'SYMPTOM' && $serious && isset($warning['question_id'])) {
                 $this->openSerious($user, 'SYMPTOM#'.(int) $warning['question_id'].'#'.$number, $date);
-            } elseif ($serious && in_array($code, $extraCodes, true)) {
-                $this->openSerious($user, "{$code}#{$number}", $date);
+            } elseif (($serious && in_array($code, $extraCodes, true)) || $chronicSeeSoon) {
+                $this->openSerious($user, $signKey, $date);
             }
         }
     }
@@ -69,14 +84,17 @@ class OpenSignService
         foreach ($warnings as $warning) {
             $code = (string) ($warning['code'] ?? '');
             $number = (int) ($warning['option_no'] ?? 0);
-            $serious = in_array($warning['level'] ?? '', $config['serious_levels'], true);
+            $level = (string) ($warning['level'] ?? '');
+            $signKey = "{$code}#{$number}";
+            $serious = in_array($level, $config['serious_levels'], true);
+            $chronicSeeSoon = $level === 'see_soon' && in_array($signKey, self::SNOOZEABLE_CODES, true);
 
             if ($code === $sweepCode && $number === $config['fever_option']) {
                 $keepCodes[] = $config['fever_code'];
             } elseif ($code === $sweepCode && $serious) {
-                $keepCodes[] = "{$sweepCode}#{$number}";
-            } elseif ($serious && in_array($code, $extraCodes, true)) {
-                $keepCodes[] = "{$code}#{$number}";
+                $keepCodes[] = $signKey;
+            } elseif (($serious && in_array($code, $extraCodes, true)) || $chronicSeeSoon) {
+                $keepCodes[] = $signKey;
             }
         }
 
@@ -110,10 +128,79 @@ class OpenSignService
         $signs = OpenSign::where('user_id', $user->id)
             ->where('status', OpenSign::STATUS_ACTIVE)
             ->where(fn ($q) => $q->whereNull('last_asked_on')->orWhere('last_asked_on', '<', $day))
+            ->where(fn ($q) => $q->whereNull('snoozed_until')->orWhere('snoozed_until', '<', $day))
             ->orderBy('id')
             ->get();
 
         return ['fever' => $fever, 'signs' => $signs];
+    }
+
+    /** Only chronic non-emergency numeric signs may be snoozed; red-flag symptoms never are. */
+    public function canSnooze(OpenSign $sign): bool
+    {
+        return in_array((string) $sign->sign_code, self::SNOOZEABLE_CODES, true);
+    }
+
+    /**
+     * Unsnoozed open signs (for Home and Clinic Summary) plus count of currently snoozed ones.
+     *
+     * @return array{open_signs: list<array<string, mixed>>, snoozed_count: int}
+     */
+    public function summarizeOpenSigns(User $user, string $day): array
+    {
+        $signs = OpenSign::open()
+            ->where('user_id', $user->id)
+            ->orderBy('opened_on')
+            ->orderBy('id')
+            ->get();
+
+        if ($signs->isEmpty()) {
+            return ['open_signs' => [], 'snoozed_count' => 0];
+        }
+
+        [$snoozed, $visible] = $signs->partition(
+            fn (OpenSign $sign) => $sign->snoozed_until !== null && $sign->snoozed_until->toDateString() >= $day
+        );
+
+        $openSigns = $visible->map(function (OpenSign $sign) {
+            $resolved = $this->summaryLabel($sign);
+
+            return [
+                'id' => $sign->id,
+                'sign_code' => $sign->sign_code,
+                'status' => $sign->status,
+                'opened_on' => $sign->opened_on->toDateString(),
+                'label_en' => $resolved['en'],
+                'label_mm' => $resolved['mm'] ?: $resolved['en'],
+                'sensitive' => (bool) ($resolved['sensitive'] ?? false),
+                'snoozeable' => $this->canSnooze($sign),
+            ];
+        })->values()->all();
+
+        return [
+            'open_signs' => $openSigns,
+            'snoozed_count' => $snoozed->count(),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function activeSummaries(User $user, string $day): array
+    {
+        return $this->summarizeOpenSigns($user, $day)['open_signs'];
+    }
+
+    /** @return array{en: string, mm: ?string, sensitive: bool} */
+    private function summaryLabel(OpenSign $sign): array
+    {
+        if ($sign->sign_code === config('check_in.open_signs.fever_code')) {
+            return [
+                'en' => 'Fever watch (active or recent fever)',
+                'mm' => 'အဖျား စောင့်ကြည့်မှု (လက်ရှိ သို့မဟုတ် မကြာသေးမီက အဖျား)',
+                'sensitive' => false,
+            ];
+        }
+
+        return $this->signText($sign);
     }
 
     /** Closes a fever watch whose window after "it has gone" is over. Called on submit, with the server-checked date. */
@@ -288,9 +375,57 @@ class OpenSignService
         return ctype_digit($number) ? $this->sweepOptions->get((int) $number) : null;
     }
 
+    /** @var array<string, array{en: string, mm: string, sensitive: bool}> */
+    private const CHRONIC_LABELS = [
+        'TREND-BP-01B#904' => [
+            'en' => 'Blood pressure has stayed elevated across check-in days',
+            'mm' => 'စစ်ဆေးသည့် ရက်များအတွင်း သွေးပေါင်ချိန် ဆက်လက် မြင့်တက်နေခြင်း',
+            'sensitive' => false,
+        ],
+        'TREND-BP-01B#905' => [
+            'en' => 'Blood pressure above guide level across recent check-ins',
+            'mm' => 'မကြာသေးမီက စစ်ဆေးမှုများတွင် သွေးပေါင်ချိန် လမ်းညွှန်ပမာဏထက် ကျော်လွန်နေခြင်း',
+            'sensitive' => false,
+        ],
+        'TREND-BP-01B#906' => [
+            'en' => 'Low blood pressure warning reading',
+            'mm' => 'သွေးပေါင်ချိန် နည်းနေသည့် သတိပေးချက်',
+            'sensitive' => false,
+        ],
+        'TREND-SUGAR-01R#904' => [
+            'en' => 'Blood sugar has stayed above target across check-ins',
+            'mm' => 'စစ်ဆေးမှုများအတွင်း သွေးတွင်းသကြားဓာတ် သတ်မှတ်ပမာဏထက် ဆက်မြင့်နေခြင်း',
+            'sensitive' => false,
+        ],
+        'TREND-SUGAR-01R#905' => [
+            'en' => 'Repeated high blood sugar readings',
+            'mm' => 'သွေးတွင်းသကြားဓာတ် ဆက်တိုက် မြင့်တက်နေခြင်း',
+            'sensitive' => false,
+        ],
+        'TREND-SUGAR-01R#906' => [
+            'en' => 'Low blood sugar pattern across check-ins',
+            'mm' => 'သွေးတွင်းသကြားဓာတ် နည်းနေသည့် လက္ခဏာ',
+            'sensitive' => false,
+        ],
+        'TREND-WEIGHT-01#903' => [
+            'en' => 'Unintended weight loss (>5%) across recent weeks',
+            'mm' => 'မကြာသေးမီ ရက်သတ္တပတ်များအတွင်း မရည်ရွယ်ဘဲ ကိုယ်အလေးချိန် (၅% ကျော်) ကျဆင်းခြင်း',
+            'sensitive' => false,
+        ],
+        'TREND-WEIGHT-01#904' => [
+            'en' => 'Rapid weight gain trend across check-ins',
+            'mm' => 'စစ်ဆေးမှုများအတွင်း ကိုယ်အလေးချိန် အမြန်တက်နေခြင်း',
+            'sensitive' => false,
+        ],
+    ];
+
     /** @return array{en: string, mm: ?string, sensitive: bool}|null */
     private function nonSweepLabel(string $signCode): ?array
     {
+        if (isset(self::CHRONIC_LABELS[$signCode])) {
+            return self::CHRONIC_LABELS[$signCode];
+        }
+
         if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', $signCode, $m)) {
             return null;
         }

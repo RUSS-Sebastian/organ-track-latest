@@ -2,12 +2,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DAYS_OPTIONS,
+  daysBetweenYmd,
   formatBp,
   formatClinicDate,
   formatClinicDigits,
   formatMoodScore,
   hasAnyClinicalData,
   hasAnyMeasurement,
+  hasRecentHomeMeasurements,
+  isSectionStale,
+  normalizeMedicineItems,
   shouldMaskItem,
   warningTone,
 } from "./clinicSummaryLogic.js";
@@ -110,4 +114,57 @@ test("translateOrganName and translateProfileItem translate known entries and fa
   assert.equal(translateProfileItem("blood pressure", "mm"), "သွေးတိုးဆေး");
   assert.equal(translateProfileItem("penicillin", "mm"), "ပင်နီစလင်");
   assert.equal(translateProfileItem("Custom Condition", "mm"), "Custom Condition");
+});
+
+test("daysBetweenYmd and isSectionStale detect sections older than 180 days", () => {
+  assert.equal(daysBetweenYmd("2026-06-01", "2026-11-28"), 180);
+  assert.equal(isSectionStale("2026-06-01", "2026-11-28"), false);
+  assert.equal(daysBetweenYmd("2026-06-01", "2026-11-29"), 181);
+  assert.equal(isSectionStale("2026-06-01", "2026-11-29"), true);
+  assert.equal(isSectionStale(null, "2026-12-09"), false);
+  assert.equal(isSectionStale("bad-date", "2026-12-09"), false);
+});
+
+test("normalizeMedicineItems merges typed medicine_details and flags sensitive keys", () => {
+  const fromArray = normalizeMedicineItems(
+    ["Blood pressure", "Sleep or mental health medicine", "Vitamins or supplements"],
+    [
+      { key: "blood_pressure", detail: "Amlodipine 5mg" },
+      { key: "sleep_mental", detail: "Sertraline 50mg" },
+      { key: "vitamins", detail: null },
+    ],
+  );
+  assert.equal(fromArray.length, 3);
+  assert.equal(fromArray[0].detail, "Amlodipine 5mg");
+  assert.equal(fromArray[0].sensitive, false);
+  assert.equal(fromArray[1].detail, "Sertraline 50mg");
+  assert.equal(fromArray[1].sensitive, true);
+  assert.equal(fromArray[2].detail, "");
+  assert.equal(fromArray[2].sensitive, false);
+
+  const fromMap = normalizeMedicineItems(
+    ["Blood pressure", "HIV medicine"],
+    { "Blood pressure": "Losartan 50mg", hiv: "TDF/3TC/DTG" },
+  );
+  assert.equal(fromMap[0].detail, "Losartan 50mg");
+  assert.equal(fromMap[0].sensitive, false);
+  assert.equal(fromMap[1].detail, "TDF/3TC/DTG");
+  assert.equal(fromMap[1].sensitive, true);
+});
+
+test("hasAnyClinicalData detects medication_adherence and hasRecentHomeMeasurements checks bp/sugar/weight", () => {
+  assert.equal(
+    hasAnyClinicalData({
+      profile: { has_profile: false },
+      open_signs: [],
+      recent_warnings: [],
+      measurements: {},
+      medication_adherence: { taken_days: 12, answered_days: 14 },
+      mood: [],
+      habits: { watch: [], helping: [] },
+    }),
+    true,
+  );
+  assert.equal(hasRecentHomeMeasurements({ hba1c: [{ date: "2026-12-01", percent: 7.2 }] }), false);
+  assert.equal(hasRecentHomeMeasurements({ weight: [{ date: "2026-12-01", kg: 64.5 }] }), true);
 });

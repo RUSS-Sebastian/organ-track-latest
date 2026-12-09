@@ -11,10 +11,12 @@ import { FormAlert } from "../components/auth/FormControls";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
-import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, SummaryCard } from "../components/home/HomeParts";
+import { CheckinCard, HealthReminder, HomeSkeleton, OpenSignsBanner, OrganCard, RecentMeasurementsSection, SummaryCard } from "../components/home/HomeParts";
 import { formatLongDate, greetingKey, hText } from "../components/home/homeText";
+import { hasRecentHomeMeasurements } from "../components/clinic/clinicSummaryLogic";
 import { overviewText } from "../components/organ/buildUpLogic";
 import AgeNote from "../components/healthProfile/AgeNote";
+import SmallStepCard from "../components/checkin/SmallStepCard";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
@@ -44,9 +46,12 @@ export default function Home() {
   const [status, setStatus] = useState("loading");
   const [maskOn, setMaskOn] = usePrivacyMask();
   const [organData, setOrganData] = useState([]);
+  const [openSigns, setOpenSigns] = useState([]);
+  const [measurements, setMeasurements] = useState(null);
   const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
   const [reloadKey, setReloadKey] = useState(0);
   const [resetHour, setResetHour] = useState(() => getDayResetHour(user?.id));
+  const [today, setToday] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
   // Health profile: reminder and under-18 note. A failed request means "no profile".
   const [profile] = useHealthProfile();
   const [reminderHidden, setReminderHidden] = useState(false);
@@ -58,19 +63,22 @@ export default function Home() {
     const load = () => {
       const hour = getDayResetHour(user?.id);
       setResetHour(hour);
-      const today = checkInDateString(new Date(), hour);
+      const currentDay = checkInDateString(new Date(), hour);
+      setToday(currentDay);
       axios
-        .get("/organs/build-up", { params: { today } })
+        .get("/organs/build-up", { params: { today: currentDay } })
         .then((res) => {
           if (cancelled) return;
           setOrganData(res.data.organs ?? []);
+          setOpenSigns(res.data.open_signs ?? []);
+          setMeasurements(res.data.measurements ?? null);
           setStatus("ready");
         })
         .catch(() => {
           if (!cancelled) setStatus("error");
         });
       axios
-        .get("/daily-check", { params: { today } })
+        .get("/daily-check", { params: { today: currentDay } })
         .then((res) => {
           if (!cancelled) setCheckin(res.data.answered_today ? "done" : "todo");
         })
@@ -91,6 +99,12 @@ export default function Home() {
   const retry = () => {
     setStatus("loading");
     setReloadKey((k) => k + 1);
+  };
+
+  const handleSnoozeSign = async (sign) => {
+    if (!sign?.id || sign.snoozeable !== true) return;
+    await axios.post(`/open-signs/${sign.id}/snooze`, { today });
+    setOpenSigns((prev) => prev.filter((item) => item.id !== sign.id));
   };
 
   // Every organ of the user, in body order. One without enough answers says so.
@@ -227,6 +241,11 @@ export default function Home() {
 
         {status === "ready" && (
           <>
+            {openSigns.length > 0 && (
+              <div className="mb-5">
+                <OpenSignsBanner signs={openSigns} lang={lang} maskOn={maskOn} onSnooze={handleSnoozeSign} />
+              </div>
+            )}
             {reminder && (
               <div ref={reminderRef} className="mb-5">
                 <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} />
@@ -236,6 +255,16 @@ export default function Home() {
               <CheckinCard lang={lang} state={checkin} resetHour={resetHour} />
               <SummaryCard lang={lang} text={overviewText(organList, lang)} />
             </div>
+
+            <div className="mt-5">
+              <SmallStepCard today={today} lang={lang} compact />
+            </div>
+
+            {hasRecentHomeMeasurements(measurements) && (
+              <div className="mt-5">
+                <RecentMeasurementsSection measurements={measurements} lang={lang} />
+              </div>
+            )}
 
             <div className="mt-5 flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3.5 sm:items-center">

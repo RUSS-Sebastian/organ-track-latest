@@ -68,6 +68,10 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
 | Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
 | Daily check-in | GET | [`/clinic-summary`](#get-clinic-summary) | Bearer |
+| Small step | GET | [`/small-step/today`](#get-small-steptoday) | Bearer |
+| Small step | PUT | [`/small-step`](#put-small-step) | Bearer |
+| Small step | POST | [`/small-step/check`](#post-small-stepcheck) | Bearer |
+| Open signs | POST | [`/open-signs/{id}/snooze`](#post-open-signssnooze) | Bearer |
 | Organ results | GET | [`/organs/build-up`](#get-organsbuild-up) | Bearer |
 | Organ results | GET | [`/organs/{id}/build-up`](#get-organsidbuild-up) | Bearer |
 | Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
@@ -495,12 +499,30 @@ Side effects: validates and parses the new payload, removes only the user's `use
     "helping": []
   } }
 ```
-- `profile` omits email and user ID; `age`, `pregnant`, `pregnancy_weeks`, `conditions`, `medicines`, `allergies`, and `removed_organs` are derived from `HealthProfile` and recent pregnancy gates (`GATE-PREG-01` / `GATE-PREG-01B`).
-- `open_signs` lists `active` and `fever_watch` rows from `open_signs` (`sensitive: true` for private sweep options).
-- `recent_warnings` holds up to 20 deduplicated answered warning options (`code#option_no@date`), sorted by urgency (`level_order`), newest `date` first, and `option_no`.
+- `profile` omits email and user ID; `age`, `pregnant`, `pregnancy_weeks`, `conditions`, `medicines`, `medicine_details` (`[{key, detail}]`), `allergies`, `removed_organs`, and `section_dates` (`{section: "YYYY-MM-DD"}`) are derived from `HealthProfile` and recent pregnancy gates (`GATE-PREG-01` / `GATE-PREG-01B`).
+- `open_signs` lists unsnoozed `active` and `fever_watch` rows from `user_open_signs` (`sensitive: true` for private sweep options, `snoozeable: true` for chronic non-emergency numeric codes). Root also includes `snoozed_count` (`int`) and `medication_adherence` (`{taken_days, answered_days}` or `null` from `ACT-MED-01`).
+- `recent_warnings` holds up to 20 deduplicated answered warning options (`code#option_no@date`) plus dynamic `NumericWarningService` warnings and Symptom Tracker `ai_reports` warnings, sorted by urgency (`level_order`), newest `date` first, and `option_no`.
 - `measurements` averages same-day morning/evening `bp` pairs (`TREND-BP-01B`, up to 10), pairs `sugar` (`TREND-SUGAR-01R`) with timing (`TREND-SUGAR-01B`, up to 10), and lists recent `hba1c` (up to 5), `weight` (up to 10), and `waist` (up to 10).
 - `mood` includes up to 6 completed PHQ-2 (`MOOD-PHQ-01`) and GAD-2 (`MOOD-GAD-01`) screenings (`score` out of `6`, `elevated: score >= 3`, `sensitive: true`).
-- `habits` groups `watch` and `helping` items across the user's non-removed organs via `HabitBuildUpService`.
+- `habits` groups `watch` and `helping` items across the user's non-removed organs via `HabitBuildUpService`; daily `watch` items include `recent_7_days`, `recent_7_answered`, and `improving` (`recent_7_days === 0 && days >= 1`).
+
+### GET `/small-step/today`
+
+Query: `today` (optional, `YYYY-MM-DD`; 422 on invalid format). Returns `{ date, active, suggestions }`:
+- `active` is `null` or `{ id, habit_code, title_en, title_mm, started_on, last_checked_on, last_outcome, streak_7d, checked_today, needs_check }` (`needs_check` is `true` only when `started_on < date` and `last_checked_on` is null or `< date`).
+- `suggestions`: up to 4 bilingual steps prioritized by the user's watched habit codes (falling back to 3 universal healthy steps).
+
+### PUT `/small-step`
+
+Body: `{ habit_code?: string|null, title_en: string (max 120), title_mm?: string|null (max 180), today?: "YYYY-MM-DD" }`. Archives any prior active step and sets the caller's new active step for `$today`. **200** `{"active": {…}}`.
+
+### POST `/small-step/check`
+
+Body: `{ status: "done"|"not_today", date?: "YYYY-MM-DD" }`. Logs the outcome on the caller's active step, updates `recent_outcomes` (trims entries older than 14 days), and recomputes `streak_7d` over `[date - 6 days .. date]`. **200** `{"active": {…}}` · **404** if no active step · **422** invalid status/date.
+
+### POST `/open-signs/{id}/snooze`
+
+Body: `{ today?: "YYYY-MM-DD" }`. Snoozes a chronic non-emergency open sign (`TREND-BP-01B#904..906`, `TREND-SUGAR-01R#904..906`, `TREND-WEIGHT-01#903..904`) for 30 days (`snoozed_until = today + 30 days`). **200** `{"id": 4, "snoozed_until": "2027-03-17"}` · **404** not found/not owned/already closed · **422** acute/emergency red flags (`SIGN-SCREEN-01#`, `SIGN-FEVER-01`, `SYMPTOM#`, `#901/#902/#903` emergency, paracetamol) cannot be snoozed.
 
 ---
 
@@ -515,9 +537,11 @@ Organ links, counting windows and wording come from `database/seeders/data/check
 **200**
 ```json
 { "date": "2026-12-07",
-  "organs": [ { "organ_id": 1, "name": "Heart", "removed": false, "watch": 3, "helping": 1, "enough": true } ] }
+  "organs": [ { "organ_id": 1, "name": "Heart", "removed": false, "watch": 3, "helping": 1, "enough": true } ],
+  "open_signs": [ { "id": 4, "sign_code": "TREND-BP-01B#904", "status": "active", "opened_on": "2026-12-05", "label_en": "…", "label_mm": "…", "sensitive": false, "snoozeable": true } ],
+  "measurements": { "bp": […], "sugar": […], "weight": […] } }
 ```
-One row per organ of the user (15). `enough: true` means `watch` can be read, including `0`: it needs a habit to watch, or every strong/moderate harm habit of the organ answered or ruled out by its gate. `enough: false` is never the same as an all-clear (`helping` may still be above 0). `removed: true` organs have no counts.
+One row per organ of the user (15), plus unsnoozed active `open_signs` and 30-day `measurements` (`bp`, `sugar`, `weight`) for Home's active warning banner and sparklines. `enough: true` means `watch` can be read, including `0`: it needs a habit to watch, or every strong/moderate harm habit of the organ answered or ruled out by its gate. `enough: false` is never the same as an all-clear (`helping` may still be above 0). `removed: true` organs have no counts.
 
 ### GET `/organs/{id}/build-up`
 
@@ -530,7 +554,7 @@ One row per organ of the user (15). `enough: true` means `watch` can be read, in
   "weak":    [],
   "not_enough": [ { "code": "ACT-SIT-01", "title_en": "Sitting 6 hours or more", "title_mm": "…", "sensitive": false } ] }
 ```
-A line for a question about a longer period has `"period": "period"` with `answered_on` (may be null), `answer_en` and `answer_mm` instead of `days`/`answered`. `weak` holds lines with weak evidence, which are not counted in `watch`/`helping`. **404** for an organ the user does not have.
+A line for a question about a longer period has `"period": "period"` with `answered_on` (may be null), `answer_en` and `answer_mm` instead of `days`/`answered`. Daily (`"period": "day"`) lines also include `recent_7_days`, `recent_7_answered`, and `improving` (`true` when `effect === "harms" && days >= 1 && recent_7_days === 0`). `weak` holds lines with weak evidence, which are not counted in `watch`/`helping`. **404** for an organ the user does not have.
 
 ### GET `/latest-organ-status`
 

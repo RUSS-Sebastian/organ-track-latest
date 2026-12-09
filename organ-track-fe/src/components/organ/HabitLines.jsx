@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Eye } from "lucide-react";
+import { Eye, TrendingUp } from "lucide-react";
 import { tr } from "../questions/questionsText";
-import { habitTitle, isHidden, lineCountText } from "./buildUpLogic";
+import { habitTitle, improvingBadgeText, isHidden, isImprovingHabit, lineCountText } from "./buildUpLogic";
 import { oText } from "./organText";
 
 const DOT = { watch: "bg-[#C98A00]", help: "bg-brand-600", weak: "bg-muted" };
@@ -11,11 +11,12 @@ function HabitLine({ line, lang, maskOn, tone }) {
   const [revealed, setRevealed] = useState(false);
   const hidden = isHidden(line, maskOn) && !revealed;
   const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
+  const improving = !hidden && tone === "watch" && isImprovingHabit(line);
   return (
     <li className="rounded-2xl border border-line bg-white p-4">
       <p className={`flex items-start gap-3 text-lg font-bold text-ink ${leading}`}>
         <span aria-hidden="true" className={`mt-[0.6em] h-2.5 w-2.5 shrink-0 rounded-full ${DOT[tone]}`} />
-        <span className="min-w-0">{habitTitle(line, hidden, lang)}</span>
+        <span className="min-w-0 break-words">{habitTitle(line, hidden, lang)}</span>
       </p>
       {hidden ? (
         <button
@@ -28,7 +29,15 @@ function HabitLine({ line, lang, maskOn, tone }) {
         </button>
       ) : (
         <div className={`mt-1 pl-[1.4rem] ${leading}`}>
-          <p className="font-semibold text-body">{lineCountText(line, lang)}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-semibold text-body">{lineCountText(line, lang)}</p>
+            {improving && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-0.5 text-xs font-bold text-brand-800">
+                <TrendingUp size={14} className="shrink-0 text-brand-700" aria-hidden="true" />
+                <span>{improvingBadgeText(lang)}</span>
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-body">{lang === "mm" ? line.reason_mm : line.reason_en}</p>
           <p className="mt-1 text-sm text-muted">{tr(oText.strength[line.strength], lang)}</p>
         </div>

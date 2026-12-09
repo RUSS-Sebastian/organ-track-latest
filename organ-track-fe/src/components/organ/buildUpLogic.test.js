@@ -1,6 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackNote, habitTitle, habitTitles, isHidden, lineCountText, noteIsHidden, overviewText, tileText } from "./buildUpLogic.js";
+import {
+  fallbackNote,
+  habitTitle,
+  habitTitles,
+  improvingBadgeText,
+  isHidden,
+  isImprovingHabit,
+  lineCountText,
+  noteIsHidden,
+  overviewText,
+  tileText,
+} from "./buildUpLogic.js";
 
 const tile = (over) => ({ removed: false, enough: true, watch: 0, helping: 0, ...over });
 
@@ -90,4 +101,14 @@ test("masked private habits are listed once", () => {
   ];
   assert.deepEqual(habitTitles(items, true, "en"), ["A private habit", "Instant noodles"]);
   assert.deepEqual(habitTitles(items, false, "en"), ["Vaping", "Instant noodles", "Betel quid"]);
+});
+
+test("isImprovingHabit detects explicit improving flag or 0 recent_7_days with days >= 1", () => {
+  assert.equal(isImprovingHabit({ improving: true, recent_7_days: 0, days: 4 }), true);
+  assert.equal(isImprovingHabit({ recent_7_days: 0, days: 2 }), true);
+  assert.equal(isImprovingHabit({ recent_7_days: 1, days: 4 }), false);
+  assert.equal(isImprovingHabit({ recent_7_days: 0, days: 0 }), false);
+  assert.equal(isImprovingHabit(null), false);
+  assert.equal(improvingBadgeText("en"), "0 of last 7 days — improving");
+  assert.equal(improvingBadgeText("mm"), "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်");
 });

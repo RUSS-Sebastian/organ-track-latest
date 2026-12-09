@@ -22,6 +22,10 @@ export const oText = {
     weak: { en: "Weak evidence", mm: "အထောက်အထား အားနည်း" },
   },
   tapToSee: { en: "Tap to see", mm: "ကြည့်ရန် နှိပ်ပါ" },
+  improvingBadge: {
+    en: "0 of last 7 days — improving",
+    mm: "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်",
+  },
   footer: {
     en: "This shows your habits, not a medical test of your organ. See a doctor if you are unwell.",
     mm: "ဤသည်မှာ သင့်အလေ့အထများကို ပြခြင်းဖြစ်ပြီး ကိုယ်အင်္ဂါ ဆေးစစ်ချက် မဟုတ်ပါ။ နေမကောင်းပါက ဆရာဝန်နှင့် ပြသပါ။",

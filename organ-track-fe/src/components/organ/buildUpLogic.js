@@ -96,3 +96,17 @@ export function habitTitle(item, hidden, lang) {
 export function habitTitles(items, maskOn, lang) {
   return [...new Set(items.map((item) => habitTitle(item, maskOn, lang)))];
 }
+
+/** True when a watched 30-day habit has zero occurrences in the last 7 days while having >= 1 earlier day. */
+export function isImprovingHabit(line) {
+  if (!line || typeof line !== "object") return false;
+  if (line.improving === true) return true;
+  return line.recent_7_days === 0 && Number(line.days) >= 1;
+}
+
+/** Calm bilingual badge label recognizing 7-day improvement on a 30-day watched habit. */
+export function improvingBadgeText(lang) {
+  return lang === "mm"
+    ? "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်"
+    : "0 of last 7 days — improving";
+}

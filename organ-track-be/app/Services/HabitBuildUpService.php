@@ -116,11 +116,45 @@ class HabitBuildUpService
         return array_values($effects);
     }
 
+    /**
+     * Unique habit codes currently showing up as harms for the user's non-removed organs,
+     * with counted ("watch") habits ordered before weak ones.
+     *
+     * @return list<string>
+     */
+    public function watchHabitCodes(User $user, string $today): array
+    {
+        $analysis = $this->analyse($user, $today);
+        $strong = [];
+        $weak = [];
+
+        foreach ($this->organsOf($user) as $organ) {
+            if (in_array($organ->name, $analysis['removed'], true)) {
+                continue;
+            }
+            foreach ($analysis['lines'][$organ->name] ?? [] as $line) {
+                if (($line['effect'] ?? null) !== 'harms') {
+                    continue;
+                }
+                $code = (string) $line['code'];
+                if (in_array($line['strength'] ?? null, self::COUNTED, true)) {
+                    $strong[$code] = true;
+                } else {
+                    $weak[$code] = true;
+                }
+            }
+        }
+
+        return array_values(array_unique([...array_keys($strong), ...array_keys($weak)]));
+    }
+
     /** @return array{lines: array, enough: array, not_enough: array, removed: list<string>} keyed by organ name */
     private function analyse(User $user, string $today): array
     {
         $context = $this->context($user, $today);
-        $windowStart = CarbonImmutable::parse($today)->subDays(self::WINDOW_DAYS - 1)->toDateString();
+        $todayCarbon = CarbonImmutable::parse($today);
+        $windowStart = $todayCarbon->subDays(self::WINDOW_DAYS - 1)->toDateString();
+        $recent7Start = $todayCarbon->subDays(6)->toDateString();
         $lines = $harmsKnown = $notEnough = [];
 
         foreach ($context['entries'] as $code => $entry) {
@@ -128,7 +162,7 @@ class HabitBuildUpService
             $answers = $context['answers'][$code] ?? [];
 
             [$known, $found] = $entry['period'] === 'day'
-                ? $this->dayLines($entry, $links, array_filter($answers, fn ($date) => $date >= $windowStart, ARRAY_FILTER_USE_KEY))
+                ? $this->dayLines($entry, $links, array_filter($answers, fn ($date) => $date >= $windowStart, ARRAY_FILTER_USE_KEY), $recent7Start)
                 : $this->periodLines($entry, $links, $answers, $context['meta'][$code], $today);
 
             if (! $known && $code === 'GATE-TOB-01' && $context['profile_smoker']) {
@@ -204,17 +238,27 @@ class HabitBuildUpService
      *
      * @return array{0: bool, 1: list<array{0: array, 1: array}>} whether there is enough to say anything, and the counting links
      */
-    private function dayLines(array $entry, array $links, array $answers): array
+    private function dayLines(array $entry, array $links, array $answers, string $recent7Start): array
     {
         $answered = count($answers);
+        $recent7Answers = array_filter($answers, fn ($date) => $date >= $recent7Start, ARRAY_FILTER_USE_KEY);
+        $recent7Answered = count($recent7Answers);
         $found = [];
         foreach ($links as $link) {
             $days = count(array_filter($answers, fn ($answer) => $this->matches($link, $answer)));
+            $recent7Days = count(array_filter($recent7Answers, fn ($answer) => $this->matches($link, $answer)));
             $counts = $entry['rule'] === 'any'
                 ? $days >= 1
                 : $answered >= self::MIN_DAYS && $days * 2 > $answered;
             if ($counts) {
-                $found[] = [$link, ['period' => 'day', 'days' => $days, 'answered' => $answered]];
+                $found[] = [$link, [
+                    'period' => 'day',
+                    'days' => $days,
+                    'answered' => $answered,
+                    'recent_7_days' => $recent7Days,
+                    'recent_7_answered' => $recent7Answered,
+                    'improving' => ($link['effect'] === 'harms' && $days >= 1 && $recent7Days === 0),
+                ]];
             }
         }
 

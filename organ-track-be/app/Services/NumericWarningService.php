@@ -157,9 +157,10 @@ class NumericWarningService
         $heavyAlcToday = ($sub['ACT-ALC-01']['value'] ?? 0) >= 3 || array_sum($sub['ACT-ALC-02']['rows'] ?? []) >= 5;
         $recentHeavyAlc = $heavyAlcToday || $alcoholStatus === 'current';
 
-        if (($weight !== null && (float) $weight < 50) || $liverOrKidney || $recentHeavyAlc) {
+        $under50 = $weight !== null && (float) $weight < 50;
+        if ($under50 || $liverOrKidney || $recentHeavyAlc) {
             $reasons = [];
-            if ($weight !== null && (float) $weight < 50) {
+            if ($under50) {
                 $reasons[] = 'weight under 50 kg';
             }
             if ($liverOrKidney) {
@@ -168,8 +169,9 @@ class NumericWarningService
             if ($recentHeavyAlc) {
                 $reasons[] = 'regular or heavy alcohol intake';
             }
+            $level = ($liverOrKidney || $recentHeavyAlc) ? 'see_soon' : 'watch';
             $warnings[] = WarningFactory::custom(
-                'ACT-PAIN-02', 902, 'see_soon',
+                'ACT-PAIN-02', 902, $level,
                 'Paracetamol dosing needs extra care with '.implode(', ', $reasons).' — check with your doctor or pharmacist which dose is safe for you.',
                 'သင့်ကိုယ်အလေးချိန် ၅၀ ကီလိုအောက် ဖြစ်ခြင်း၊ အသည်း/ကျောက်ကပ် အခြေအနေ သို့မဟုတ် အရက်သောက်သုံးမှုကြောင့် ပါရာစီတမော ပမာဏကို ဆရာဝန် သို့မဟုတ် ဆေးဝါးကျွမ်းကျင်သူနှင့် စစ်ဆေးပါ။'
             );
