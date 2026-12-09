@@ -27,6 +27,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 7. [Home organ dashboard](#7-home-organ-dashboard--implemented)
 8. [Organ detail](#8-organ-detail--implemented)
 9. [Report Store (removed, future work)](#9-report-store-date-range-health-analysis--removed-2026-12-05)
+9a. [Show-at-clinic doctor summary](#9a-show-at-clinic-doctor-summary--implemented)
 10. [Symptom tracking](#10-symptom-tracking--implemented)
 11. [Symptom history (tracks)](#11-symptom-history-tracks--implemented)
 12. [Questionnaire drafts](#12-questionnaire-drafts--implemented)
@@ -352,6 +353,18 @@ The score ring, date bar, AI summary, four insight cards and trend chart were re
 **Intended purpose:** summarize a date range of daily reports into an overall score, per-organ statistics, habit streaks and recommendations.
 
 **Removed pieces:** `pages/Report.jsx`, `pages/ReportInput.jsx`, `pages/ReportDetails.jsx`, `components/TrackReport.jsx`, `Api/HealthAnalysisController`, `Prompts/HealthRangeAnalysisPrompt`, `Models/HealthRangeReport`, and `POST /api/health-report/generate`. Nothing else used them, so no working feature is affected.
+
+---
+
+## 9a. Show-at-clinic doctor summary ✅ Implemented
+
+**Purpose:** give patients a clean, printable handout of their self-reported health background, warning signs, readings, and habits to show a doctor or health worker. **Route:** `/clinic-summary` (`pages/ClinicSummary.jsx` + `components/clinic/`: `clinicSummaryLogic.js`, `clinicSummaryText.js`), reachable in 1 tap from Home (`pages/Home.jsx`) and Settings (`pages/Settings.jsx`). **API:** `GET /api/clinic-summary?today=YYYY-MM-DD&days=7|14|30` (`ClinicSummaryController@show` → `ClinicSummaryService::build`).
+
+- **Time-range selector:** switches between `7`, `14`, and `30` days (default `30`) and shows the date span and total check-in days.
+- **Deterministic, zero-AI aggregation:** pulls patient background (`HealthProfile`: age, gender, pregnancy status/weeks, conditions, medicines, allergies, removed organs — no email or user ID), active/fever-watch `OpenSign` items, deduplicated recent warning answers (most urgent and newest first), measurements (daily averaged BP pairs, blood sugar with timing, HbA1c, weight, waist), completed PHQ-2/GAD-2 mood screenings (`score/6`, flagged when elevated `>= 3`), and `HabitBuildUpService` `watch` / `helping` habits. Never calls an AI model and requires no extra database table.
+- **Privacy Mask:** integrates `usePrivacyMask`; sensitive items (private open signs, sensitive warnings, mood screenings, and private habits such as alcohol/tobacco/betel) stay hidden behind a tap-to-reveal button while the mask is on.
+- **Printable handout view:** **Print / Save PDF** button triggers `@media print` styles (`index.css`) that hide navigation bars and action controls for clean printing or PDF export.
+- **Bilingual & non-diagnostic:** English and Burmese UI copy (`clinicSummaryText.js`; Burmese drafted — needs native check) with prominent top and bottom disclaimers stating that the sheet is a summary of self-reported habits and readings, not a medical diagnosis.
 
 ---
 

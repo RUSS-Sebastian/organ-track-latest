@@ -66,6 +66,7 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
 | Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
+| Daily check-in | GET | [`/clinic-summary`](#get-clinic-summary) | Bearer |
 | Organ results | GET | [`/organs/build-up`](#get-organsbuild-up) | Bearer |
 | Organ results | GET | [`/organs/{id}/build-up`](#get-organsidbuild-up) | Bearer |
 | Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
@@ -439,6 +440,48 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 `AnswerController@retryReport`: re-queues a failed report using the stored `job_params`.
 
 **200** `{"message":"Retry dispatched","status":"pending"}` · **400** `{"message":"Report is not in a failed state"}` · **404** not found or not owned · **500** `{"message":"Missing job parameters for retry"}`.
+
+### GET `/clinic-summary`
+
+`ClinicSummaryController@show` (`ClinicSummaryService::build`): deterministic, read-only doctor handout summary over 7, 14, or 30 days. Behind `auth:sanctum` + `verified`, strictly scoped to `Auth::id()`, and makes **zero AI calls** (never returns a diagnosis).
+
+| Query | Description |
+|---|---|
+| `today` | required, `YYYY-MM-DD` on the user's device. Missing or invalid → **400** `{"message":"A valid \"today\" date (YYYY-MM-DD) is required"}` |
+| `days` | optional (`nullable`), `7 \| 14 \| 30` (default `30`). Any other value → **422** `{"message":"The days parameter must be 7, 14, or 30","errors":{…}}` |
+
+**200**
+```json
+{ "days": 30, "start_date": "2026-11-10", "end_date": "2026-12-09", "check_in_days": 18,
+  "profile": { "has_profile": true, "age": 42, "gender": "female", "pregnant": false, "pregnancy_weeks": null,
+               "conditions": ["High blood pressure"], "medicines": ["Blood pressure medicine"],
+               "allergies": [], "removed_organs": [] },
+  "open_signs": [ { "id": 4, "sign_code": "SIGN-FEVER-01", "status": "fever_watch", "opened_on": "2026-12-07",
+                    "label_en": "Fever watch (active or recent fever)", "label_mm": "…", "sensitive": false } ],
+  "recent_warnings": [ { "code": "TREND-BP-01D", "option_no": 2, "level": "see_soon", "text_en": "…", "text_mm": "…",
+                         "sign_en": "…", "sign_mm": "…", "date": "2026-12-08", "sensitive": false } ],
+  "measurements": {
+    "bp": [ { "date": "2026-12-08", "systolic": 134, "diastolic": 86 } ],
+    "sugar": [ { "date": "2026-12-08", "mg_dl": 112.0, "timing_en": "Fasting", "timing_mm": "…" } ],
+    "hba1c": [ { "date": "2026-12-01", "percent": 6.4 } ],
+    "weight": [ { "date": "2026-12-08", "kg": 68.5 } ],
+    "waist": [ { "date": "2026-12-08", "cm": 84.0 } ]
+  },
+  "mood": [ { "code": "MOOD-PHQ-01", "label_en": "Low mood screen (PHQ-2)", "label_mm": "…",
+              "date": "2026-12-05", "score": 3, "max": 6, "elevated": true, "sensitive": true } ],
+  "habits": {
+    "watch": [ { "code": "ACT-FOOD-05", "title_en": "Salt added at meals", "title_mm": "…",
+                 "effect": "harms", "sensitive": false, "count_text_en": "5 of 5 days", "count_text_mm": "…",
+                 "organs": ["Heart", "Kidney"] } ],
+    "helping": []
+  } }
+```
+- `profile` omits email and user ID; `age`, `pregnant`, `pregnancy_weeks`, `conditions`, `medicines`, `allergies`, and `removed_organs` are derived from `HealthProfile` and recent pregnancy gates (`GATE-PREG-01` / `GATE-PREG-01B`).
+- `open_signs` lists `active` and `fever_watch` rows from `open_signs` (`sensitive: true` for private sweep options).
+- `recent_warnings` holds up to 20 deduplicated answered warning options (`code#option_no@date`), sorted by urgency (`level_order`), newest `date` first, and `option_no`.
+- `measurements` averages same-day morning/evening `bp` pairs (`TREND-BP-01B`, up to 10), pairs `sugar` (`TREND-SUGAR-01R`) with timing (`TREND-SUGAR-01B`, up to 10), and lists recent `hba1c` (up to 5), `weight` (up to 10), and `waist` (up to 10).
+- `mood` includes up to 6 completed PHQ-2 (`MOOD-PHQ-01`) and GAD-2 (`MOOD-GAD-01`) screenings (`score` out of `6`, `elevated: score >= 3`, `sensitive: true`).
+- `habits` groups `watch` and `helping` items across the user's non-removed organs via `HabitBuildUpService`.
 
 ---
 

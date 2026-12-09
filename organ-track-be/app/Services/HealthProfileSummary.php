@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  */
 class HealthProfileSummary
 {
-    private const CONDITION_NAMES = [
+    public const CONDITION_NAMES = [
         'high_bp' => 'high blood pressure',
         'high_cholesterol' => 'high cholesterol',
         'heart_attack' => 'heart attack or blocked heart arteries',
@@ -75,7 +75,7 @@ class HealthProfileSummary
         'other' => ['No cancer, HIV or other conditions', ['cancer', 'hiv', 'other']],
     ];
 
-    private const MEDICINE_NAMES = [
+    public const MEDICINE_NAMES = [
         'blood_pressure' => 'blood pressure',
         'diabetes_tablets' => 'diabetes tablets',
         'insulin' => 'insulin',
@@ -109,7 +109,7 @@ class HealthProfileSummary
 
     private const REMOVED_ONLY_FOR = ['uterus_ovaries' => 'female', 'prostate' => 'male'];
 
-    private const ALLERGY_NAMES = [
+    public const ALLERGY_NAMES = [
         'penicillin' => 'penicillin',
         'sulfa' => 'sulfa drugs',
         'painkillers' => 'painkillers',

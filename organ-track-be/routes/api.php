@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\TrackController;
 use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\Api\BuildUpController;
 use App\Http\Controllers\Api\CheckInController;
+use App\Http\Controllers\Api\ClinicSummaryController;
 use App\Http\Controllers\OrganScoreController;
 use App\Http\Controllers\Api\OrganReportController;
 use App\Http\Controllers\Api\OrganChartController;
@@ -49,6 +50,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/daily-questions', [OrganController::class, 'showDailyQuestions']);
     Route::get('/check-in/today', [CheckInController::class, 'today']);
     Route::post('/check-in/warnings', [CheckInController::class, 'warnings']);
+    Route::get('/clinic-summary', [ClinicSummaryController::class, 'show']);
 
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);

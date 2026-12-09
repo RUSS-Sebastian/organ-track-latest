@@ -75,6 +75,14 @@ export const hText = {
     },
   },
   reminderDismiss: { en: "Dismiss", mm: "ပိတ်မည်" },
+
+  // Drafted Burmese below needs native check
+  clinicTitle: { en: "Show at clinic", mm: "ဆေးခန်းတွင် ပြသရန်" },
+  clinicHint: {
+    en: "Your 30-day doctor summary: background, warning signs, readings, and habits.",
+    mm: "ဆရာဝန်အား ပြသရန် ရက် ၃၀ အကျဉ်းချုပ် — နောက်ခံအချက်အလက်၊ သတိပေး လက္ခဏာများ၊ တိုင်းတာချက်များနှင့် အလေ့အထများ။",
+  },
+  clinicButton: { en: "Show at clinic (30-day summary)", mm: "ဆေးခန်းတွင် ပြသရန် (ရက် ၃၀ အကျဉ်းချုပ်)" },
 };
 
 const MY_MONTHS = ["ဇန်နဝါရီ", "ဖေဖော်ဝါရီ", "မတ်", "ဧပြီ", "မေ", "ဇွန်", "ဇူလိုင်", "ဩဂုတ်", "စက်တင်ဘာ", "အောက်တိုဘာ", "နိုဝင်ဘာ", "ဒီဇင်ဘာ"];

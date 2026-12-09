@@ -42,7 +42,7 @@ export function isNavActive(key, pathname) {
   const second = pathname.split("/")[2];
   switch (key) {
     case "home":
-      return pathname === "/" || pathname.startsWith("/each-organ");
+      return pathname === "/" || pathname.startsWith("/each-organ") || pathname.startsWith("/clinic-summary");
     case "checkin":
       return (
         pathname.startsWith("/checkin") ||
