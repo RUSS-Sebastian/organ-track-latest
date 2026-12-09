@@ -283,8 +283,18 @@ export function activeCardsWithFollowUps(baseCards, followUpCards, entries, cont
           card.code === "TREND-BP-01A" &&
           Array.isArray(entries?.[card.id]?.optionNos) &&
           [3, 4].some((n) => entries[card.id].optionNos.includes(n));
-        if (!directParent && !standingFallback) continue;
-        const triggered = standingFallback || isFollowUpTriggered(followUp, card, entries?.[card.id], active, entries, context);
+        const cardEntry = entries?.[card.id];
+        const pregnantParent = Boolean(
+          context?.pregnant &&
+            trigger.or_pregnant_parent?.code === card.code &&
+            !cardEntry?.unknown &&
+            !cardEntry?.skipped &&
+            Array.isArray(cardEntry?.optionNos) &&
+            Array.isArray(trigger.or_pregnant_parent?.options) &&
+            trigger.or_pregnant_parent.options.some((n) => cardEntry.optionNos.includes(n)),
+        );
+        if (!directParent && !standingFallback && !pregnantParent) continue;
+        const triggered = standingFallback || pregnantParent || isFollowUpTriggered(followUp, card, cardEntry, active, entries, context);
         if (triggered) {
           next.push(followUp);
           remaining.splice(i, 1);
@@ -296,6 +306,11 @@ export function activeCardsWithFollowUps(baseCards, followUpCards, entries, cont
     active = next;
   }
   return active;
+}
+
+/** Warning-sign follow-up drills triggered directly (or in A->B chains) from the sweep selections. */
+export function sweepFollowUpCards(sweep, followUpCards, entries, context = {}) {
+  return sweep ? activeCardsWithFollowUps([sweep], followUpCards, entries, context).slice(1) : [];
 }
 
 export const SIGN_ANSWERS = ["still_there", "went_away", "saw_doctor"];

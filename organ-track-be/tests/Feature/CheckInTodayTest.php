@@ -238,4 +238,19 @@ class CheckInTodayTest extends TestCase
             $this->assertContains($code, $followCodes, $code);
         }
     }
+
+    public function test_already_submitted_keeps_sign_follow_up_drills_and_pregnant_context_for_recheck(): void
+    {
+        Sanctum::actingAs($this->user);
+        HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2027-01-11', 'status' => 'completed']);
+
+        $response = $this->getJson('/api/check-in/today?today=2027-01-11')->assertOk();
+
+        $this->assertTrue($response->json('already_submitted'));
+        $followCodes = array_column($response->json('follow_up_cards') ?? [], 'code');
+        $this->assertContains('SIGN-STROKE-01', $followCodes);
+        $this->assertContains('SIGN-CHEST-01A', $followCodes);
+        $this->assertNotContains('ACT-HEAT-02', $followCodes);
+        $this->assertArrayHasKey('pregnant', $response->json('context'));
+    }
 }

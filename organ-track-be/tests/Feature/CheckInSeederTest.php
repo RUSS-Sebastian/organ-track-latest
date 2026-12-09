@@ -23,8 +23,8 @@ class CheckInSeederTest extends TestCase
 
     public function test_seed_creates_every_bank_entry_by_code(): void
     {
-        $this->assertSame(82, Question::whereNotNull('code')->count());
-        $this->assertSame(26, Question::where('code', 'like', 'SIGN-%')->count(), '24 bank entries plus the two fever parts');
+        $this->assertSame(92, Question::whereNotNull('code')->count());
+        $this->assertSame(36, Question::where('code', 'like', 'SIGN-%')->count(), '24 bank entries plus the 12 part entries (FEVER/CHEST/COUGH/HEAT/PREG/WOMEN-02)');
         $this->assertSame(37, Question::where('code', 'SIGN-SCREEN-01')->first()->options()->count());
     }
 
@@ -260,5 +260,43 @@ class CheckInSeederTest extends TestCase
         $this->assertSame(7, $sleep->config['cadence_days'] ?? null);
         $this->assertSame(28, $sleep->config['min_pregnancy_weeks'] ?? null);
         $this->assertCount(3, $sleep->options);
+    }
+
+    public function test_all_22_sign_follow_up_drills_are_active_follow_up_only_with_expected_levels(): void
+    {
+        $drills = [
+            'SIGN-STROKE-01', 'SIGN-BREATH-01', 'SIGN-MOUTH-01', 'SIGN-THROAT-01',
+            'SIGN-BOWEL-01', 'SIGN-URINE-01', 'SIGN-LIVER-01', 'SIGN-SWELL-01',
+            'SIGN-SKIN-01', 'SIGN-WEIGHT-01', 'SIGN-SUGAR-01', 'SIGN-SUGAR-02',
+            'SIGN-FAINT-01', 'SIGN-WOMEN-01', 'SIGN-BREAST-01', 'SIGN-MEN-01',
+            'SIGN-GENITAL-01', 'SIGN-CHEST-01A', 'SIGN-CHEST-01B', 'SIGN-COUGH-01A',
+            'SIGN-COUGH-01B', 'SIGN-HEAT-01A', 'SIGN-HEAT-01B', 'SIGN-PREG-01A',
+            'SIGN-PREG-01B', 'SIGN-WOMEN-02A', 'SIGN-WOMEN-02B',
+        ];
+        $this->assertCount(27, $drills);
+
+        foreach ($drills as $code) {
+            $q = Question::with('options')->where('code', $code)->firstOrFail();
+            $this->assertTrue($q->is_active, $code);
+            $this->assertTrue($q->config['follow_up_only'] ?? false, $code);
+            $this->assertNotEmpty($q->config['triggered_by']['code'] ?? null, $code);
+        }
+
+        foreach (['SIGN-CHEST-01', 'SIGN-COUGH-01', 'SIGN-HEAT-01', 'SIGN-PREG-01', 'SIGN-WOMEN-02'] as $parent) {
+            $this->assertFalse(Question::where('code', $parent)->value('is_active'), $parent);
+        }
+
+        foreach (['SIGN-WOMEN-01', 'SIGN-WOMEN-02A', 'SIGN-WOMEN-02B', 'SIGN-BREAST-01', 'SIGN-MEN-01', 'SIGN-GENITAL-01'] as $sensitive) {
+            $q = Question::where('code', $sensitive)->firstOrFail();
+            $this->assertTrue($q->config['sensitive'] ?? false, $sensitive);
+            $this->assertTrue($q->config['skippable'] ?? false, $sensitive);
+        }
+
+        $stroke = Question::with('options')->where('code', 'SIGN-STROKE-01')->firstOrFail();
+        $this->assertSame('emergency_now', $stroke->options->firstWhere('option_no', 5)->warning_level);
+        $chestB = Question::with('options')->where('code', 'SIGN-CHEST-01B')->firstOrFail();
+        $this->assertSame('emergency_now', $chestB->options->firstWhere('option_no', 1)->warning_level);
+        $pregB = Question::with('options')->where('code', 'SIGN-PREG-01B')->firstOrFail();
+        $this->assertSame('emergency_now', $pregB->options->firstWhere('option_no', 8)->warning_level);
     }
 }

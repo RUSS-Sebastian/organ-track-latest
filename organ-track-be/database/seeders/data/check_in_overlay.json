@@ -513,74 +513,261 @@
     }
   },
   "SIGN-STROKE-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [1, 2, 3]
+    },
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "urgent_today",
+      "4": "watch",
+      "5": "emergency_now"
+    }
   },
   "SIGN-CHEST-01": {
     "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "note": "split into SIGN-CHEST-01A and SIGN-CHEST-01B"
   },
   "SIGN-BREATH-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [5, 6]
+    },
+    "exclusive": [8],
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "urgent_today",
+      "4": "urgent_today",
+      "5": "urgent_today",
+      "6": "urgent_today",
+      "7": "see_soon"
+    }
   },
   "SIGN-COUGH-01": {
     "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "note": "split into SIGN-COUGH-01A and SIGN-COUGH-01B"
   },
   "SIGN-MOUTH-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [8, 9]
+    },
+    "exclusive": [9],
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "within_2_weeks",
+      "3": "see_soon",
+      "4": "within_2_weeks",
+      "5": "see_soon",
+      "6": "see_soon",
+      "7": "see_soon",
+      "8": "watch"
+    }
   },
   "SIGN-THROAT-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [10]
+    },
+    "exclusive": [5],
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "within_2_weeks",
+      "3": "within_2_weeks",
+      "4": "within_2_weeks"
+    }
   },
   "SIGN-BOWEL-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [11, 12, 13]
+    },
+    "exclusive": [9],
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "urgent_today",
+      "3": "within_2_weeks",
+      "4": "see_soon",
+      "5": "see_soon",
+      "6": "urgent_today",
+      "7": "emergency_now",
+      "8": "within_2_weeks"
+    }
   },
   "SIGN-URINE-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [14, 15, 16, 17, 18, 19]
+    },
+    "exclusive": [10],
+    "option_gender": {
+      "5": "male"
+    },
+    "option_levels": {
+      "1": "urgent_today",
+      "2": "see_soon",
+      "3": "urgent_today",
+      "4": "urgent_today",
+      "5": "see_soon",
+      "6": "see_soon",
+      "7": "see_soon",
+      "8": "urgent_today",
+      "9": "emergency_now"
+    }
   },
   "SIGN-LIVER-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [20]
+    },
+    "exclusive": [8],
+    "option_levels": {
+      "1": "urgent_today",
+      "2": "urgent_today",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "see_soon",
+      "6": "see_soon",
+      "7": "emergency_now"
+    }
   },
   "SIGN-SWELL-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [21]
+    },
+    "exclusive": [6],
+    "option_gender": {
+      "5": "female"
+    },
+    "option_levels": {
+      "1": "see_soon",
+      "2": "see_soon",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "urgent_today"
+    }
   },
   "SIGN-SKIN-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [22]
+    },
+    "exclusive": [5],
+    "option_levels": {
+      "1": "within_2_days",
+      "2": "within_2_days",
+      "3": "within_2_weeks",
+      "4": "within_2_weeks"
+    }
   },
   "SIGN-WEIGHT-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [23]
+    },
+    "exclusive": [4],
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "within_2_weeks",
+      "3": "within_2_weeks"
+    }
   },
   "SIGN-SUGAR-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [24]
+    },
+    "exclusive": [13],
+    "option_levels": {
+      "1": "see_soon",
+      "2": "see_soon",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "see_soon",
+      "6": "see_soon",
+      "7": "within_2_weeks",
+      "8": "emergency_now",
+      "9": "emergency_now",
+      "10": "emergency_now",
+      "11": "emergency_now",
+      "12": "emergency_now"
+    }
   },
   "SIGN-SUGAR-02": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [28]
+    },
+    "option_levels": {
+      "2": "watch",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "see_soon",
+      "6": "see_soon"
+    }
   },
   "SIGN-FEVER-01": {
     "active": false,
@@ -589,43 +776,129 @@
   },
   "SIGN-HEAT-01": {
     "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "note": "split into SIGN-HEAT-01A and SIGN-HEAT-01B"
   },
   "SIGN-FAINT-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [27]
+    },
+    "exclusive": [7, 8],
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "emergency_now",
+      "7": "watch",
+      "8": "see_soon"
+    }
   },
   "SIGN-PREG-01": {
     "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "note": "split into SIGN-PREG-01A and SIGN-PREG-01B"
   },
   "SIGN-WOMEN-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "female",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [30]
+    },
+    "exclusive": [7, 8],
+    "no_store": [7],
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "see_soon",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "urgent_today",
+      "6": "urgent_today"
+    }
   },
   "SIGN-WOMEN-02": {
     "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "note": "split into SIGN-WOMEN-02A and SIGN-WOMEN-02B"
   },
   "SIGN-BREAST-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "female",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [31]
+    },
+    "exclusive": [7, 8],
+    "no_store": [7],
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "within_2_weeks",
+      "3": "within_2_weeks",
+      "4": "see_soon",
+      "5": "within_2_weeks",
+      "6": "watch"
+    }
   },
   "SIGN-MEN-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "male",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [33]
+    },
+    "no_store": [5],
+    "option_levels": {
+      "2": "watch",
+      "3": "see_soon"
+    }
   },
   "SIGN-GENITAL-01": {
-    "active": false,
-    "phase": 2,
-    "note": "follow-up drill or later phase"
+    "active": true,
+    "gender": "common",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [34, 35]
+    },
+    "exclusive": [9, 10],
+    "no_store": [9],
+    "option_gender": {
+      "8": "male"
+    },
+    "option_levels": {
+      "1": "within_2_weeks",
+      "2": "see_soon",
+      "3": "within_2_weeks",
+      "4": "see_soon",
+      "5": "see_soon",
+      "6": "see_soon",
+      "7": "see_soon",
+      "8": "within_2_weeks"
+    }
   },
   "TREND-WEIGHT-01": {
     "active": true,
@@ -1117,6 +1390,231 @@
       "8": "emergency_now",
       "9": "see_soon",
       "10": "urgent_today"
+    }
+  },
+  "SIGN-CHEST-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [4]
+    },
+    "text_en": "When did the chest pain or discomfort happen?",
+    "text_mm": "ရင်ဘတ်အောင့်ခြင်း သို့မဟုတ် မသက်မသာဖြစ်ခြင်းက ဘယ်အချိန်က ဖြစ်ခဲ့ပါသလဲ။",
+    "note": "Part A of SIGN-CHEST-01; Burmese needs native check",
+    "option_levels": {
+      "2": "urgent_today"
+    }
+  },
+  "SIGN-CHEST-01B": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-CHEST-01A",
+      "options": [1]
+    },
+    "exclusive": [9],
+    "text_en": "What does the chest pain or discomfort feel like, or what comes with it? Tick all that apply.",
+    "text_mm": "ရင်ဘတ်အောင့်ခြင်း သို့မဟုတ် မသက်မသာဖြစ်ခြင်းက ဘယ်လိုခံစားရသလဲ၊ ဘာတွေနဲ့ တွဲဖြစ်သလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part B of SIGN-CHEST-01; Burmese needs native check",
+    "option_levels": {
+      "1": "emergency_now",
+      "2": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "urgent_today",
+      "7": "urgent_today",
+      "8": "urgent_today"
+    }
+  },
+  "SIGN-COUGH-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [7]
+    },
+    "text_en": "How long have you had this cough?",
+    "text_mm": "ချောင်းဆိုးနေတာ ဘယ်လောက် ကြာပြီလဲ။",
+    "note": "Part A of SIGN-COUGH-01; Burmese needs native check",
+    "option_levels": {
+      "1": "watch",
+      "2": "see_soon",
+      "3": "watch"
+    }
+  },
+  "SIGN-COUGH-01B": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-COUGH-01A",
+      "options": [1, 2, 3]
+    },
+    "exclusive": [9],
+    "text_en": "Do you have any of these with the cough? Tick all that apply.",
+    "text_mm": "ချောင်းဆိုးတာနဲ့အတူ အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part B of SIGN-COUGH-01; Burmese needs native check",
+    "option_levels": {
+      "1": "urgent_today",
+      "2": "see_soon",
+      "3": "see_soon",
+      "4": "within_2_weeks",
+      "5": "within_2_weeks",
+      "6": "see_soon",
+      "7": "see_soon",
+      "8": "see_soon"
+    }
+  },
+  "SIGN-HEAT-01A": {
+    "active": true,
+    "gender": "common",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [26]
+    },
+    "text_en": "When did you feel unwell after being in the heat?",
+    "text_mm": "အပူထဲ နေပြီးနောက် နေမကောင်းဖြစ်တာ ဘယ်အချိန်ကလဲ။",
+    "note": "Part A of SIGN-HEAT-01; Burmese needs native check",
+    "option_levels": {
+      "2": "watch"
+    }
+  },
+  "SIGN-HEAT-01B": {
+    "active": true,
+    "gender": "common",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-HEAT-01A",
+      "options": [1, 2]
+    },
+    "exclusive": [11],
+    "text_en": "Which of these signs did you have after being in the heat? Tick all that apply.",
+    "text_mm": "အပူထဲ နေပြီးနောက် အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part B of SIGN-HEAT-01; Burmese needs native check",
+    "option_levels": {
+      "1": "emergency_now",
+      "3": "emergency_now",
+      "4": "emergency_now",
+      "5": "emergency_now",
+      "6": "watch",
+      "7": "watch",
+      "8": "watch",
+      "9": "urgent_today",
+      "10": "emergency_now"
+    }
+  },
+  "SIGN-PREG-01A": {
+    "active": true,
+    "gender": "female",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "exclude_if_pregnant": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [29]
+    },
+    "no_store": [4],
+    "text_en": "Are you pregnant now, or did you give birth in the last few weeks?",
+    "text_mm": "အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ရက်သတ္တပတ်အနည်းငယ်အတွင်း ကလေးမွေးထားပါသလား။",
+    "note": "Part A of SIGN-PREG-01; Burmese needs native check",
+    "option_levels": {}
+  },
+  "SIGN-PREG-01B": {
+    "active": true,
+    "gender": "female",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "triggered_by": {
+      "code": "SIGN-PREG-01A",
+      "options": [1, 2, 4],
+      "or_pregnant_parent": {
+        "code": "SIGN-SCREEN-01",
+        "options": [29]
+      }
+    },
+    "exclusive": [9],
+    "text_en": "Do you have any of these danger signs? Tick all that apply.",
+    "text_mm": "အောက်ပါ အန္တရာယ် လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part B of SIGN-PREG-01; Burmese needs native check",
+    "option_levels": {
+      "1": "urgent_today",
+      "2": "urgent_today",
+      "3": "urgent_today",
+      "4": "urgent_today",
+      "5": "urgent_today",
+      "6": "urgent_today",
+      "7": "urgent_today",
+      "8": "emergency_now"
+    }
+  },
+  "SIGN-WOMEN-02A": {
+    "active": true,
+    "gender": "female",
+    "type": "multiple",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-SCREEN-01",
+      "options": [32]
+    },
+    "exclusive": [6, 7],
+    "no_store": [6],
+    "text_en": "Which of these have you had? Tick all that apply.",
+    "text_mm": "အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
+    "note": "Part A of SIGN-WOMEN-02; Burmese needs native check",
+    "option_levels": {}
+  },
+  "SIGN-WOMEN-02B": {
+    "active": true,
+    "gender": "female",
+    "type": "single",
+    "cadence_days": 7,
+    "priority": "clinical",
+    "follow_up_only": true,
+    "sensitive": true,
+    "skippable": true,
+    "triggered_by": {
+      "code": "SIGN-WOMEN-02A",
+      "options": [1, 2, 3, 4, 5]
+    },
+    "text_en": "How often has this happened in the past month?",
+    "text_mm": "လွန်ခဲ့တဲ့ တစ်လအတွင်း ဒီလက္ခဏာတွေ ဘယ်နှကြိမ်လောက် ဖြစ်ခဲ့ပါသလဲ။",
+    "note": "Part B of SIGN-WOMEN-02; Burmese needs native check",
+    "option_levels": {
+      "1": "see_soon",
+      "2": "watch",
+      "3": "watch"
     }
   }
 }

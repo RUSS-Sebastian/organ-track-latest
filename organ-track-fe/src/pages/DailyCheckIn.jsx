@@ -11,7 +11,7 @@ import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
-import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepResultNote, validateUnitEntry } from "../components/checkin/checkinLogic";
+import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepFollowUpCards, sweepResultNote, validateUnitEntry } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
 
 function localDateString(date = new Date()) {
@@ -118,8 +118,11 @@ export default function DailyCheckIn() {
     [key],
   );
 
-  const cards = activeCardsWithFollowUps(plan?.questions ?? [], plan?.follow_up_cards ?? [], entries, plan?.context ?? {});
+  const context = plan?.context ?? {};
   const sweep = plan?.sweep;
+  const sweepDrills = sweepFollowUpCards(sweep, plan?.follow_up_cards ?? [], entries, context);
+  const dailyCards = recheck ? [] : activeCardsWithFollowUps(plan?.questions ?? [], plan?.follow_up_cards ?? [], entries, context);
+  const cards = [...sweepDrills, ...dailyCards.filter((c) => !sweepDrills.some((d) => d.id === c.id))];
   const safeIndex = Math.min(index, Math.max(0, cards.length - 1));
   const card = cards[safeIndex];
 
@@ -130,7 +133,7 @@ export default function DailyCheckIn() {
     if (cards.length === 0 && followUpPayload(entries).length > 0) setPhase("sweep");
     else setPhase(cards.length > 0 ? "cards" : "empty");
   };
-  const afterSweep = () => (recheck ? checkOnly() : cards.length > 0 ? startCards() : submit());
+  const afterSweep = () => (cards.length > 0 ? startCards() : recheck ? checkOnly() : submit());
   const afterStep1 = (feelsOff) => {
     if (feelsOff || plan.sweep_due) setPhase("sweep");
     else startCards();
@@ -145,13 +148,14 @@ export default function DailyCheckIn() {
     }
     setNotice(null);
     if (safeIndex < cards.length - 1) setIndex(safeIndex + 1);
+    else if (recheck) checkOnly();
     else submit();
   };
 
   // After today's report exists: evaluate the warning signs again without saving anything.
   const checkOnly = async () => {
     if (sending.current) return;
-    const payload = buildPayload([sweep], entries, "UTC");
+    const payload = buildPayload([sweep, ...sweepDrills], entries, "UTC");
     if (payload.answers.length === 0) {
       setNotice("nothing");
       return;
@@ -372,7 +376,7 @@ export default function DailyCheckIn() {
             </div>
             {noticeText && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
             <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <button type="button" className={btnSecondary} onClick={() => (safeIndex === 0 ? setPhase("step1") : (setNotice(null), setIndex(safeIndex - 1)))}>
+              <button type="button" className={btnSecondary} onClick={() => (safeIndex === 0 ? (setNotice(null), setPhase(recheck || sweepDrills.length > 0 ? "sweep" : "step1")) : (setNotice(null), setIndex(safeIndex - 1)))}>
                 {t(ciText.back, lang)}
               </button>
               <button type="button" className={btnPrimary} onClick={next} disabled={submitting}>

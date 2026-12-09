@@ -441,4 +441,35 @@ class CheckInScheduleServiceTest extends TestCase
         $this->assertContains('GATE-PREG-01', $plan->questions->pluck('code')->all());
         $this->assertContains('GATE-PREG-01B', $plan->followUpCards->pluck('code')->all(), 'weeks asked inline after Yes');
     }
+
+    public function test_sweep_sign_follow_up_drills_are_returned_in_follow_up_cards_by_gender_and_pregnancy(): void
+    {
+        $woman = User::factory()->create(['gender' => 'female']);
+        $plan = $this->service->planFor($woman, $this->today);
+        $followCodes = $plan->followUpCards->pluck('code')->all();
+        $questionCodes = $plan->questions->pluck('code')->all();
+
+        foreach (['SIGN-CHEST-01A', 'SIGN-CHEST-01B', 'SIGN-PREG-01A', 'SIGN-PREG-01B', 'SIGN-WOMEN-01', 'SIGN-WOMEN-02A', 'SIGN-WOMEN-02B', 'SIGN-BREAST-01'] as $expected) {
+            $this->assertContains($expected, $followCodes, $expected);
+            $this->assertNotContains($expected, $questionCodes, "{$expected} must never crowd main 12-card queue");
+        }
+        $this->assertNotContains('SIGN-MEN-01', $followCodes);
+        $this->assertFalse($plan->context['pregnant']);
+
+        // Pregnant woman skips SIGN-PREG-01A and still receives SIGN-PREG-01B directly from SIGN-SCREEN-01#29
+        $this->answer($woman, 'GATE-PREG-01', $this->today->subDay(), 1);
+        $pregPlan = $this->service->planFor($woman, $this->today);
+        $pregFollow = $pregPlan->followUpCards->pluck('code')->all();
+        $this->assertNotContains('SIGN-PREG-01A', $pregFollow);
+        $this->assertContains('SIGN-PREG-01B', $pregFollow);
+        $this->assertTrue($pregPlan->context['pregnant']);
+
+        // Male user gets SIGN-MEN-01 and no women/pregnancy drills
+        $man = User::factory()->create(['gender' => 'male']);
+        $manFollow = $this->service->planFor($man, $this->today)->followUpCards->pluck('code')->all();
+        $this->assertContains('SIGN-MEN-01', $manFollow);
+        foreach (['SIGN-WOMEN-01', 'SIGN-WOMEN-02A', 'SIGN-BREAST-01', 'SIGN-PREG-01A', 'SIGN-PREG-01B'] as $excluded) {
+            $this->assertNotContains($excluded, $manFollow);
+        }
+    }
 }

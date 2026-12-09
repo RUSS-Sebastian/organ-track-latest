@@ -417,4 +417,30 @@ class CheckInSubmitTest extends TestCase
         $this->assertStringContainsString('score: 3/6', $qa);
         $this->assertSame('see_soon', $response->json('warnings.0.level'));
     }
+
+    public function test_sign_follow_up_drills_warn_sort_and_honor_no_store_on_warnings_and_submit(): void
+    {
+        $chestB = $this->q('SIGN-CHEST-01B');
+        $women = $this->q('SIGN-WOMEN-01');
+        $chestOpt1 = $this->opt('SIGN-CHEST-01B', 1); // emergency_now
+        $womenOpt2 = $this->opt('SIGN-WOMEN-01', 2); // see_soon
+        $womenNoStore = $this->opt('SIGN-WOMEN-01', 7); // Prefer not to answer -> no_store
+
+        $warn = $this->postJson('/api/check-in/warnings', [
+            'answers' => [
+                ['question_id' => $women->id, 'option_ids' => [$womenOpt2]],
+                ['question_id' => $chestB->id, 'option_ids' => [$chestOpt1]],
+            ],
+        ])->assertOk();
+        $this->assertSame(['emergency_now', 'see_soon'], array_column($warn->json('warnings'), 'level'));
+
+        $submit = $this->submit([
+            ['question_id' => $chestB->id, 'option_ids' => [$chestOpt1]],
+            ['question_id' => $women->id, 'option_ids' => [$womenNoStore]],
+        ])->assertOk();
+
+        $this->assertSame(['emergency_now'], array_column($submit->json('warnings'), 'level'));
+        $this->assertSame(1, UserAnswer::where('question_id', $chestB->id)->count());
+        $this->assertSame(0, UserAnswer::where('question_id', $women->id)->count());
+    }
 }

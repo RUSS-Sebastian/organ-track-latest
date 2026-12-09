@@ -121,7 +121,7 @@ class CheckInScheduleService
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
 
-        $followUpCards = $this->collectFollowUpCards($questions, $cards, $isEligible, $facts);
+        $followUpCards = $this->collectFollowUpCards($questions, $cards, $sweep, $isEligible, $facts);
         foreach ($followUpCards as $card) {
             $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
         }
@@ -131,6 +131,7 @@ class CheckInScheduleService
         $sweepDue = $this->daysSince($latest[$sweepCode]['date'] ?? null, $today) >= (int) config('check_in.sweep_cadence_days');
 
         return new CheckInPlan($sweepDue, $sweep, $cards, $pregnant, $due['signs'], $followUpCards, [
+            'pregnant' => $pregnant,
             'heart_failure' => $facts['heart_failure'],
             'previous_weight_kg' => $facts['previous_weight_kg'],
             'bp_standing_risk' => $facts['bp_standing_risk'],
@@ -138,10 +139,11 @@ class CheckInScheduleService
         ]);
     }
 
-    /** Multi-hop closure of conditional follow-ups reachable from today's cards. */
-    private function collectFollowUpCards(Collection $questions, Collection $cards, callable $isEligible, array $facts): Collection
+    /** Multi-hop closure of conditional follow-ups reachable from today's sweep and cards. */
+    private function collectFollowUpCards(Collection $questions, Collection $cards, Question $sweep, callable $isEligible, array $facts): Collection
     {
         $reachable = $cards->pluck('code')->flip()->all();
+        $reachable[$sweep->code] = true;
         $selected = collect();
         $candidates = $questions->filter(fn (Question $q) => ! empty($q->config['follow_up_only']) && ! empty($q->config['triggered_by']['code']));
 
@@ -156,7 +158,9 @@ class CheckInScheduleService
                     && (! $facts['heart_failure'] || $facts['previous_weight_kg'] === null)) {
                     continue;
                 }
-                if (isset($reachable[$trigger['code']])) {
+                $pregnantParent = $facts['pregnant'] && isset($trigger['or_pregnant_parent']['code'])
+                    && isset($reachable[$trigger['or_pregnant_parent']['code']]);
+                if (isset($reachable[$trigger['code']]) || $pregnantParent) {
                     $selected->push($q);
                     $reachable[$q->code] = true;
                     $added = true;
