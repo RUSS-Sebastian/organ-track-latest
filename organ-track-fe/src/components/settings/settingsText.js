@@ -28,6 +28,17 @@ export const stText = {
     mm: "ဘာသာစကားကို သိမ်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
   },
 
+  // Drafted Burmese below needs native check
+  dayResetTitle: { en: "Day reset time (night shift)", mm: "နေ့သစ်ပြောင်းချိန် (ညဆိုင်း)" },
+  dayResetHint: {
+    en: "Choose when your new check-in day starts. Helpful if you work night shifts and check in after midnight.",
+    mm: "သင့်နေ့စဉ် စစ်ဆေးမှု နေ့သစ် စတင်မည့်အချိန်ကို ရွေးပါ။ ညဆိုင်းအလုပ်လုပ်၍ သန်းခေါင်ကျော်မှ ဖြေသူများအတွက် အသုံးဝင်ပါသည်။",
+  },
+  dayResetSaved: {
+    en: "Check-in day now resets at {time} on this device.",
+    mm: "ဤစက်ပေါ်တွင် နေ့စဉ် စစ်ဆေးမှု နေ့သစ်ကို {time} တွင် ပြောင်းလဲပါမည်။",
+  },
+
   healthTitle: { en: "Health profile", mm: "ကျန်းမာရေး မှတ်တမ်း" },
   healthHint: {
     en: "Illnesses, medicines, operations and readings. Only you can see it.",

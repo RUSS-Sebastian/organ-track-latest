@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, EyeOff, FileText, Info, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { FormAlert } from "../components/auth/FormControls";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
@@ -23,10 +24,6 @@ gsap.registerPlugin(useGSAP);
 
 // Body order, with each organ's id for its detail page (/each-organ/:id).
 const ALL_ORGANS = [...ORGAN_LIST.common, ...ORGAN_LIST.male, ...ORGAN_LIST.female];
-
-function localDateString(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
 
 export default function Home() {
   const { user } = useUser();
@@ -54,12 +51,13 @@ export default function Home() {
   const [reminderHidden, setReminderHidden] = useState(false);
 
   // The habit counts per organ and today's check-in status. Refreshes when a
-  // report finishes (ReportBubble fires "reportCompleted").
+  // report finishes (ReportBubble fires "reportCompleted") or day reset changes.
   useEffect(() => {
     let cancelled = false;
     const load = () => {
+      const today = checkInDateString(new Date(), getDayResetHour(user?.id));
       axios
-        .get("/organs/build-up", { params: { today: localDateString() } })
+        .get("/organs/build-up", { params: { today } })
         .then((res) => {
           if (cancelled) return;
           setOrganData(res.data.organs ?? []);
@@ -69,7 +67,7 @@ export default function Home() {
           if (!cancelled) setStatus("error");
         });
       axios
-        .get("/daily-check", { params: { today: localDateString() } })
+        .get("/daily-check", { params: { today } })
         .then((res) => {
           if (!cancelled) setCheckin(res.data.answered_today ? "done" : "todo");
         })
@@ -79,11 +77,13 @@ export default function Home() {
     };
     load();
     window.addEventListener("reportCompleted", load);
+    window.addEventListener("dayResetHourChanged", load);
     return () => {
       cancelled = true;
       window.removeEventListener("reportCompleted", load);
+      window.removeEventListener("dayResetHourChanged", load);
     };
-  }, [reloadKey]);
+  }, [reloadKey, user?.id]);
 
   const retry = () => {
     setStatus("loading");

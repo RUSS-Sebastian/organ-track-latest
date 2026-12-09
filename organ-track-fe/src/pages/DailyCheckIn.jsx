@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, LayoutGrid, Loader2, Send } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, LayoutGrid, Loader2, PencilLine, Send } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { StatusCard } from "../components/questions/QuestionParts";
@@ -13,10 +14,6 @@ import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
 import { activeCardsWithFollowUps, buildPayload, followUpPayload, isAnswered, isMoodCard, isMultiRowNumber, isPairNumberCard, staleDraftKeys, sweepFollowUpCards, sweepResultNote, validateUnitEntry } from "../components/checkin/checkinLogic";
 import { ciText, t } from "../components/checkin/checkinV3Text";
-
-function localDateString(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
 
 // Answers are kept on this device while the check-in is open. Storage can be
 // blocked, so every access is guarded.
@@ -59,6 +56,7 @@ const handled = (card, entry) => isAnswered(card, entry) || Boolean(entry?.skipp
  */
 export default function DailyCheckIn() {
   const { user } = useUser();
+  const location = useLocation();
   const navigate = useNavigate();
   const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
   const [maskOn, setMaskOn] = usePrivacyMask();
@@ -72,26 +70,40 @@ export default function DailyCheckIn() {
   const [warnings, setWarnings] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
   const [recheck, setRecheck] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editRequested, setEditRequested] = useState(() => Boolean(location.state?.edit));
+  const [revised, setRevised] = useState(false);
   // Today's report: its note, and what today's answers touched (unknown after a reload).
   const [result, setResult] = useState(null);
   const sending = useRef(false);
 
-  // Fixed when the page opens: a check-in started at 23:55 stays that day even if sent after midnight.
-  const [today] = useState(() => localDateString());
+  // Fixed when the page opens: a check-in started before the reset hour stays that day even if sent after.
+  const [today] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
   const key = draftKey(user?.id, today);
 
   useEffect(() => {
     let cancelled = false;
     axios
-      .get("/check-in/today", { params: { today } })
+      .get("/check-in/today", { params: editRequested ? { today, edit: 1 } : { today } })
       .then((res) => {
         if (cancelled) return;
         const data = res.data;
         setPlan(data);
         clearStaleDrafts(key);
-        if (data.already_submitted) setResult({ reportId: data.health_report_id });
-        setEntries(loadDraft(key));
-        setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : "step1");
+        if (data.editing) {
+          setEditing(true);
+          setRecheck(false);
+          setNotice(null);
+          setResult({ reportId: data.health_report_id });
+          setEntries(data.saved_entries ?? {});
+          setIndex(0);
+          setPhase((data.questions ?? []).length > 0 ? "cards" : "sweep");
+        } else {
+          setEditing(false);
+          if (data.already_submitted) setResult({ reportId: data.health_report_id });
+          setEntries(loadDraft(key));
+          setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : "step1");
+        }
       })
       .catch(() => {
         if (!cancelled) setPhase("error");
@@ -99,7 +111,7 @@ export default function DailyCheckIn() {
     return () => {
       cancelled = true;
     };
-  }, [today, key, reloadKey]);
+  }, [today, key, reloadKey, editRequested]);
 
   // The result opens at the top: a warning must be the first thing seen.
   useEffect(() => {
@@ -112,11 +124,20 @@ export default function DailyCheckIn() {
         const next = { ...prev };
         if (entry === undefined) delete next[card.id];
         else next[card.id] = entry;
-        saveDraft(key, next);
+        if (!editing) saveDraft(key, next);
         return next;
       }),
-    [key],
+    [key, editing],
   );
+
+  const startEdit = () => {
+    setNotice(null);
+    setRecheck(false);
+    setRevised(false);
+    setPhase("loading");
+    setEditRequested(true);
+    setReloadKey((k) => k + 1);
+  };
 
   const context = plan?.context ?? {};
   const sweep = plan?.sweep;
@@ -185,10 +206,14 @@ export default function DailyCheckIn() {
     setSubmitting(true);
     try {
       // `today` is the date this check-in was opened, so a late send still files under that day.
-      const response = await axios.post("/submit-daily", { ...payload, today });
+      const response = editing
+        ? await axios.put("/submit-daily", { ...payload, today })
+        : await axios.post("/submit-daily", { ...payload, today });
       setResult({ reportId: response.data.health_report_id, effects: response.data.today_effects ?? [] });
       clearDraft(key);
       setWarnings(response.data.warnings ?? []);
+      setRevised(Boolean(response.data.revised || editing));
+      setEditing(false);
       setPhase("done");
     } catch (err) {
       if (err.response?.status === 409) {
@@ -286,6 +311,10 @@ export default function DailyCheckIn() {
                 <button type="button" className={btnPrimary} onClick={() => { setRecheck(true); setNotice(null); setPhase("sweep"); }}>
                   {t(ciText.checkSigns, lang)}
                 </button>
+                <button type="button" className={btnSecondary} onClick={startEdit}>
+                  <PencilLine size={20} aria-hidden="true" />
+                  {t(ciText.editAnswers, lang)}
+                </button>
                 {goHome}
               </div>
             </StatusCard>
@@ -296,6 +325,15 @@ export default function DailyCheckIn() {
               </div>
             )}
           </>
+        )}
+
+        {editing && (phase === "cards" || phase === "sweep" || phase === "step1") && (
+          <div className="mb-4">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-800">
+              <PencilLine size={16} aria-hidden="true" />
+              {t(ciText.editingBadge, lang)}
+            </span>
+          </div>
         )}
 
         {phase === "signs" && (
@@ -404,7 +442,7 @@ export default function DailyCheckIn() {
             {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
             {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
             {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} />}
-            <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
+            <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : revised ? ciText.revisedTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
               {recheck ? (
                 goHome
               ) : (

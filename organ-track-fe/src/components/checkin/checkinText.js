@@ -8,18 +8,35 @@ export const cText = {
     en: "Answer {n} quick questions about your day. Your answers show which habits are building up on your organs.",
     mm: "သင့်နေ့ရက်အကြောင်း မေးခွန်း {n} ခုကို ဖြေဆိုပါ။ သင့်အဖြေများက ကိုယ်အင်္ဂါများအပေါ် စုလာသော အလေ့အထများကို ပြပေးပါသည်။",
   },
+  // Drafted Burmese below needs native check
+  readyTextQuick: {
+    en: "Answer a few quick questions about your day. Your answers show which habits are building up on your organs.",
+    mm: "သင့်နေ့ရက်အကြောင်း မေးခွန်းအနည်းငယ်ကို ဖြေဆိုပါ။ သင့်အဖြေများက ကိုယ်အင်္ဂါများအပေါ် စုလာသော အလေ့အထများကို ပြပေးပါသည်။",
+  },
   statQuestions: { en: "{n} questions", mm: "မေးခွန်း {n} ခု" },
+  // Drafted Burmese below needs native check
+  statQuestionsQuick: { en: "Quick daily check-in", mm: "တိုတောင်းသော နေ့စဉ် စစ်ဆေးမှု" },
   statSaved: { en: "Saved as you go", mm: "အလိုအလျောက် သိမ်းဆည်း" },
   statOnce: { en: "Once a day", mm: "တစ်နေ့ တစ်ကြိမ်" },
   start: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
   continue: { en: "Continue check-in", mm: "စစ်ဆေးမှု ဆက်လုပ်ရန်" },
   draftProgress: { en: "{n} of {total} answered so far", mm: "{total} ခုအနက် {n} ခု ဖြေပြီးပါပြီ" },
+  // Drafted Burmese below needs native check
+  draftProgressV3: { en: "{n} answered so far", mm: "ယခုအထိ {n} ခု ဖြေပြီးပါပြီ" },
   doneTitle: { en: "Today's check-in is done", mm: "ယနေ့ စစ်ဆေးမှု ပြီးဆုံးပါပြီ" },
   doneText: {
     en: "Thank you! Your next check-in opens at midnight.",
     mm: "ကျေးဇူးတင်ပါသည်! နောက်ထပ် စစ်ဆေးမှုကို ညသန်းခေါင်တွင် ပြန်ဖွင့်ပါမည်။",
   },
+  // Drafted Burmese below needs native check
+  doneTextAt: {
+    en: "Thank you! Your next check-in opens at {time}.",
+    mm: "ကျေးဇူးတင်ပါသည်! နောက်ထပ် စစ်ဆေးမှုကို {time} တွင် ပြန်ဖွင့်ပါမည်။",
+  },
   nextIn: { en: "Next check-in opens in", mm: "နောက်ထပ် စစ်ဆေးမှု ဖွင့်ရန် ကျန်ချိန်" },
+  // Drafted Burmese below needs native check
+  nextOpensAt: { en: "Next check-in opens at {time}", mm: "နောက်ထပ် စစ်ဆေးမှုကို {time} တွင် ပြန်ဖွင့်ပါမည်" },
+  editAnswers: { en: "Edit today's answers", mm: "ယနေ့ အဖြေများကို ပြင်မည်" },
   hours: { en: "Hours", mm: "နာရီ" },
   minutes: { en: "Minutes", mm: "မိနစ်" },
   seconds: { en: "Seconds", mm: "စက္ကန့်" },

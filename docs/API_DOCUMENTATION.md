@@ -64,6 +64,7 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Check warning signs only | POST | [`/check-in/warnings`](#post-check-inwarnings) | Bearer |
 | Daily check-in | GET | [`/daily-check`](#get-daily-check) | Bearer |
 | Daily check-in | POST | [`/submit-daily`](#post-submit-daily) | Bearer |
+| Daily check-in | PUT | [`/submit-daily`](#put-submit-daily) | Bearer |
 | Daily check-in | GET | [`/report-status/{id}`](#get-report-statusid) | Bearer |
 | Daily check-in | POST | [`/retry-report/{id}`](#post-retry-reportid) | Bearer |
 | Daily check-in | GET | [`/clinic-summary`](#get-clinic-summary) | Bearer |
@@ -348,6 +349,7 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
 | Query | Description |
 |---|---|
 | `today` | required, `YYYY-MM-DD` on the user's device. Missing or invalid → **400** `{"message":"A valid \"today\" date (YYYY-MM-DD) is required"}` |
+| `edit` | optional (`1` or `true`). When today's report already exists and `edit=1`, returns `editing: true`, `questions` (the root cards answered today), `follow_up_cards` (eligible chained follow-ups and `SIGN-*` drills), and `saved_entries` (keyed by `question_id`) so the SPA can pre-fill same-day edits |
 
 **200**
 ```json
@@ -359,7 +361,7 @@ Rules: questions are filtered by `organ_id` and `is_active = true`. It does **no
   "follow_up_cards": [ { "id": 249, "code": "ACT-HEAT-02", "type": "multiple", "triggered_by": { "code": "ACT-HEAT-01", "options": [2, 3, 4] }, "exclusive": [7, 8], "options": [ "..." ] } ],
   "context": { "heart_failure": false, "previous_weight_kg": null, "bp_standing_risk": false, "pregnancy_weeks": null, "pregnant": false } }
 ```
-`type` is `single`, `multiple` or `number`. `sweep` (the warning-signs question) is always present; it is shown when `sweep_due` is true (last answered 7 or more calendar days ago, or never) or when the user taps "Something feels off". Options are filtered by the user's sex and earlier answers. Warning levels and the bank's meaning notes are never sent. When a report already exists for `today`, `already_submitted` is true and `questions` is empty, while `follow_up_cards` keeps eligible `SIGN-*` drills and `context.pregnant` stays populated so `"Check warning signs"` recheck mode can run them. `report_status` is the status of today's report (`null` when there is none). Plain `number` cards have an empty `options` list (and may carry `alt_units` / `default_unit` for unit conversion), while multi-row `number` cards (`number.rows: true`, including `TREND-BP-01B` with `number.pair: true` and `number.per_option` bounds) include their row definitions in `options`. Two-item scored mood cards (`MOOD-PHQ-01` PHQ-2, `MOOD-GAD-01` GAD-2, `cadence_days: 14`, `sensitive: true`, `skippable: true`) include `items: [{ item_no, text_en, text_mm }]` alongside their 4 frequency `options` (`0–3` points each). `follow_up_cards` lists eligible chained follow-ups whose root parent card is in `questions` as well as all eligible `SIGN-*` follow-up drills triggered from `SIGN-SCREEN-01` (17 single-card + 5 `A`/`B` two-part = 27 active cards, filtered by sex/eligibility), carrying `triggered_by` rules so the SPA inserts them inline dynamically (including `GATE-PREG-01B`, a `1–42` weeks inline follow-up after `GATE-PREG-01` = Yes). `context` exposes non-sensitive clinical flags (`heart_failure`, `previous_weight_kg`, `bp_standing_risk`, `pregnancy_weeks` — `int|null`: current gestational weeks derived from the newer of `GATE-PREG-01B` + elapsed weeks or `HealthProfile` `sex_health.due_date`, or `null` when not pregnant or weeks are unknown — and `pregnant` (`bool`)) needed by inline triggers and UI guidance. The sweep's options are ordered so the body areas that hold an emergency sign come first; levels are never sent. `follow_ups` lists the open serious signs to ask about (`id`, `sign_code`, `sign_en`, `sign_mm`, `sensitive`; no warning level; empty once today's report exists). When a fever watch is due, the two fever cards (`SIGN-FEVER-01A`, `SIGN-FEVER-01B`) are the first entries of `questions` and do not count toward the 12-card cap. `pregnant` is true when the latest answer to the pregnancy question (or health profile) is "Yes"; the app then shows the notice that it only checks pre-eclampsia signs, and schedules `ACT-SLEEP-04` weekly for pregnant women at `28+` known weeks.
+`type` is `single`, `multiple` or `number`. `sweep` (the warning-signs question) is always present; it is shown when `sweep_due` is true (last answered 7 or more calendar days ago, or never) or when the user taps "Something feels off". Options are filtered by the user's sex and earlier answers. Warning levels and the bank's meaning notes are never sent. When a report already exists for `today`, `already_submitted` is true and (unless `edit=1` is passed) `questions` is empty, while `follow_up_cards` keeps eligible `SIGN-*` drills and `context.pregnant` stays populated so `"Check warning signs"` recheck mode can run them. When `edit=1` is passed and today's report exists, `editing` is `true`, `questions` returns the answered root cards (with `sweep` included if `SIGN-SCREEN-01` was answered today), and `saved_entries` maps each `question_id` to its saved payload (`unknown`, `option_ids`, `raw` + `unit`, `rowValues`, or `items`). `report_status` is the status of today's report (`null` when there is none). Plain `number` cards have an empty `options` list (and may carry `alt_units` / `default_unit` for unit conversion), while multi-row `number` cards (`number.rows: true`, including `TREND-BP-01B` with `number.pair: true` and `number.per_option` bounds) include their row definitions in `options`. Two-item scored mood cards (`MOOD-PHQ-01` PHQ-2, `MOOD-GAD-01` GAD-2, `cadence_days: 14`, `sensitive: true`, `skippable: true`) include `items: [{ item_no, text_en, text_mm }]` alongside their 4 frequency `options` (`0–3` points each). `follow_up_cards` lists eligible chained follow-ups whose root parent card is in `questions` as well as all eligible `SIGN-*` follow-up drills triggered from `SIGN-SCREEN-01` (17 single-card + 5 `A`/`B` two-part = 27 active cards, filtered by sex/eligibility), carrying `triggered_by` rules so the SPA inserts them inline dynamically (including `GATE-PREG-01B`, a `1–42` weeks inline follow-up after `GATE-PREG-01` = Yes). `context` exposes non-sensitive clinical flags (`heart_failure`, `previous_weight_kg`, `bp_standing_risk`, `pregnancy_weeks` — `int|null`: current gestational weeks derived from the newer of `GATE-PREG-01B` + elapsed weeks or `HealthProfile` `sex_health.due_date`, or `null` when not pregnant or weeks are unknown — and `pregnant` (`bool`)) needed by inline triggers and UI guidance. The sweep's options are ordered so the body areas that hold an emergency sign come first; levels are never sent. `follow_ups` lists the open serious signs to ask about (`id`, `sign_code`, `sign_en`, `sign_mm`, `sensitive`; no warning level; empty once today's report exists). When a fever watch is due, the two fever cards (`SIGN-FEVER-01A`, `SIGN-FEVER-01B`) are the first entries of `questions` and do not count toward the 12-card cap. `pregnant` is true when the latest answer to the pregnancy question (or health profile) is "Yes"; the app then shows the notice that it only checks pre-eclampsia signs, and schedules `ACT-SLEEP-04` weekly for pregnant women at `28+` known weeks.
 
 ### POST `/check-in/warnings`
 
@@ -417,6 +419,22 @@ Rule: `answered_today` is true when the user has a health report for `today`, or
 
 Side effects: inserts `user_answers` and `health_reports` (`pending`) in one transaction, then queues `GenerateDailyHealthReportJob`. A queue worker must be running.
 
+### PUT `/submit-daily`
+
+`AnswerController@updateDaily`: replaces today's already-submitted daily check-in answers and re-queues today's AI daily note.
+
+**Body:** same shape as `POST /submit-daily` (`answers[]`, optional `follow_ups`, `today`, `timezone`).
+
+**200**
+```json
+{ "message": "Daily check-in updated", "health_report_id": 21, "status": "processing",
+  "revised": true, "warnings": [], "today_effects": [] }
+```
+
+**Errors:** `400` `{"message":"No answers provided"}`. `404` `{"message":"No daily check-in exists for today"}` when no report exists for the resolved local date (`POST /submit-daily` must be used first). `422` `{"message":"…","code":"invalid_answer","question_id":236}` validates and parses all incoming answers **before** deleting any prior rows, leaving existing answers untouched if validation fails.
+
+Side effects: validates and parses the new payload, removes only the user's `user_answers` for `reportDate` where `ai_report_id IS NULL` (never touching separate `/symptoms` answers), inserts the replacement rows, runs open-sign/fever-watch hooks, updates the existing `HealthReport` row back to `pending` (`note = null`, `status_reason = null`, updated `job_params` & `profile_snapshot`) in one transaction, and dispatches `GenerateDailyHealthReportJob`.
+
 ### GET `/report-status/{id}`
 
 `AnswerController@reportStatus`
@@ -448,6 +466,7 @@ Side effects: inserts `user_answers` and `health_reports` (`pending`) in one tra
 | Query | Description |
 |---|---|
 | `today` | required, `YYYY-MM-DD` on the user's device. Missing or invalid → **400** `{"message":"A valid \"today\" date (YYYY-MM-DD) is required"}` |
+| `edit` | optional (`1` or `true`). When today's report already exists and `edit=1`, returns `editing: true`, `questions` (the root cards answered today), `follow_up_cards` (eligible chained follow-ups and `SIGN-*` drills), and `saved_entries` (keyed by `question_id`) so the SPA can pre-fill same-day edits |
 | `days` | optional (`nullable`), `7 \| 14 \| 30` (default `30`). Any other value → **422** `{"message":"The days parameter must be 7, 14, or 30","errors":{…}}` |
 
 **200**

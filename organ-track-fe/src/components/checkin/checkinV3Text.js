@@ -79,6 +79,10 @@ export const ciText = {
     en: "You have already sent today's check-in. Come back tomorrow.",
     mm: "ယနေ့ စစ်ဆေးမှုကို ပို့ပြီးပါပြီ။ မနက်ဖြန် ပြန်လာပါ။",
   },
+  // Drafted Burmese below needs native check
+  editAnswers: { en: "Edit today's answers", mm: "ယနေ့ အဖြေများကို ပြင်မည်" },
+  editingBadge: { en: "Editing today's answers", mm: "ယနေ့ အဖြေများကို ပြင်ဆင်နေသည်" },
+  revisedTitle: { en: "Answers updated", mm: "သင့်အဖြေများကို ပြင်ဆင်ပြီးပါပြီ" },
   signsTitle: { en: "Signs you told us about", mm: "သင်ပြောခဲ့တဲ့ လက္ခဏာများ" },
   signsHint: { en: "Tell us how each one is now.", mm: "တစ်ခုချင်းစီ အခု ဘယ်လိုရှိလဲ ပြောပြပါ။" },
   signStill: { en: "Still there", mm: "ရှိနေသေးတယ်" },

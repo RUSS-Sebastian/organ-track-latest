@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Clock, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2 } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { DAY_RESET_PRESETS, formatResetHour, getDayResetHour, setDayResetHour } from "../utils/checkInClock";
 import { UserAvatar } from "../components/app/AppNav";
 import GoogleBadge from "../components/auth/GoogleBadge";
 import { btnSecondary } from "../components/landing/styles";
@@ -212,6 +213,14 @@ export default function Settings() {
   const currentLang = pendingLang ?? user?.language_preference ?? "Eng";
 
   const [logout, setLogout] = useState(null); // null | { busy, error }
+  const [resetOverride, setResetOverride] = useState(null); // { userId, hour } | null
+  const resetHour = resetOverride && resetOverride.userId === user?.id ? resetOverride.hour : getDayResetHour(user?.id);
+  const resetSaved = Boolean(resetOverride && resetOverride.userId === user?.id);
+
+  const chooseResetHour = (hour) => {
+    const next = setDayResetHour(user?.id, hour);
+    setResetOverride({ userId: user?.id, hour: next });
+  };
 
   const chooseLanguage = (value) => {
     if (value === currentLang || langStatus === "saving") return;
@@ -374,6 +383,63 @@ export default function Settings() {
           {langStatus === "error" && (
             <p role="alert" className="mt-3 rounded-2xl bg-[#FFF5F5] p-3 text-[#B91C1C]">
               {tr(stText.saveFailed, lang)}
+            </p>
+          )}
+        </section>
+
+        {/* Day reset time (night shift) */}
+        <section aria-labelledby="day-reset-title" className={card}>
+          <div className="flex items-start gap-4">
+            <RowIcon icon={Clock} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h2 id="day-reset-title" className="text-lg font-bold text-ink">
+                  {tr(stText.dayResetTitle, lang)}
+                </h2>
+                {resetSaved && (
+                  <p role="status" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                    <Check size={16} aria-hidden="true" />
+                    {tr(stText.saved, lang)}
+                  </p>
+                )}
+              </div>
+              <p className={`mt-1 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+                {tr(stText.dayResetHint, lang)}
+              </p>
+            </div>
+          </div>
+
+          <div role="group" aria-labelledby="day-reset-title" className="mt-5 grid gap-3 sm:grid-cols-2">
+            {DAY_RESET_PRESETS.map((h) => {
+              const selected = resetHour === h;
+              return (
+                <button
+                  key={h}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => chooseResetHour(h)}
+                  className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+                    selected ? "border-brand-600 bg-brand-50 text-ink" : "border-line bg-white text-ink hover:border-brand-300"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
+                      selected ? "border-brand-700 bg-brand-700 text-white" : "border-[#B9C8C0]"
+                    }`}
+                  >
+                    {selected && <Check size={14} strokeWidth={3} />}
+                  </span>
+                  <span className={`font-bold ${isMm ? "leading-[1.7]" : "leading-snug"}`}>
+                    {formatResetHour(h, lang)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {resetSaved && (
+            <p className={`mt-3 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-900 ${isMm ? "leading-[1.8]" : ""}`}>
+              {tr(stText.dayResetSaved, lang, { time: formatResetHour(resetHour, lang) })}
             </p>
           )}
         </section>

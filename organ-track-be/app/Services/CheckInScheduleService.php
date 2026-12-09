@@ -139,6 +139,108 @@ class CheckInScheduleService
         ]);
     }
 
+    /**
+     * Reconstruct today's already-submitted cards and UI entries for same-day editing.
+     *
+     * @return array{questions: Collection<int, Question>, follow_up_cards: Collection<int, Question>, entries: array<string, array<string, mixed>>}
+     */
+    public function savedForEdit(User $user, CarbonImmutable $today, CheckInPlan $plan): array
+    {
+        $day = $today->startOfDay()->toDateString();
+        $questions = Question::with(['options' => fn ($q) => $q->where('is_active', true)->orderBy('option_no')])
+            ->whereNotNull('code')
+            ->where('is_active', true)
+            ->forGender($user->gender)
+            ->get()
+            ->keyBy('code');
+
+        $rows = DB::table('user_answers as ua')
+            ->join('questions as q', 'q.id', '=', 'ua.question_id')
+            ->leftJoin('question_options as qo', 'qo.id', '=', 'ua.option_id')
+            ->where('ua.user_id', $user->id)
+            ->whereNull('ua.ai_report_id')
+            ->whereDate('ua.answered_date', $day)
+            ->orderBy('ua.id')
+            ->get(['ua.question_id', 'ua.option_id', 'ua.answer_value', 'ua.answer_status', 'q.code', 'qo.option_no']);
+
+        $byCode = $questions;
+        $latest = $this->latestAnswers($user, $questions->pluck('id', 'code'));
+        $facts = $this->profileFacts($user, $latest, $today);
+        $pregnant = $facts['pregnant'];
+
+        $isEligible = function (Question $q) use ($latest, $pregnant, $facts) {
+            if ($pregnant && ! empty($q->config['exclude_if_pregnant'])) {
+                return false;
+            }
+            if (isset($q->config['min_pregnancy_weeks'])) {
+                return $pregnant && $facts['pregnancy_weeks'] !== null
+                    && $facts['pregnancy_weeks'] >= (int) $q->config['min_pregnancy_weeks'];
+            }
+            if ($q->code === 'TREND-SUGAR-02' && $facts['recent_hba1c']) {
+                return false;
+            }
+
+            return $this->eligible($q->config['eligible_if'] ?? [], $latest);
+        };
+
+        $entries = [];
+        $rootCodes = [];
+
+        foreach ($rows as $row) {
+            $q = $byCode->get($row->code);
+            if (! $q) {
+                continue;
+            }
+            $qid = (string) $q->id;
+
+            if ($row->answer_status === 'unknown') {
+                $entries[$qid] = ['unknown' => true];
+            } elseif (! empty($q->config['items']) && $row->option_no !== null && $row->answer_value !== null) {
+                $entries[$qid]['items'][(string) $row->answer_value] = (int) $row->option_no;
+            } elseif (! empty($q->config['number']['rows']) && $row->option_id !== null && $row->answer_value !== null) {
+                $entries[$qid]['rowValues'][(string) $row->option_id] = (string) $row->answer_value;
+            } elseif ($q->question_type === 'number' && $row->answer_value !== null) {
+                $entries[$qid] = [
+                    'raw' => (string) $row->answer_value,
+                    'unit' => (string) ($q->config['number']['unit'] ?? ''),
+                ];
+            } elseif ($row->option_no !== null) {
+                $entries[$qid]['optionNos'][] = (int) $row->option_no;
+            }
+
+            if ($q->code !== config('check_in.sweep_code') && empty($q->config['follow_up_only'])) {
+                $rootCodes[$q->code] = true;
+            }
+        }
+
+        foreach ($entries as &$entry) {
+            if (isset($entry['optionNos'])) {
+                $entry['optionNos'] = array_values(array_unique($entry['optionNos']));
+            }
+        }
+        unset($entry);
+
+        $rootCards = collect(array_keys($rootCodes))
+            ->map(fn ($code) => $byCode->get($code))
+            ->filter()
+            ->values();
+
+        foreach ($rootCards as $card) {
+            $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
+        }
+
+        $followUpCards = $this->collectFollowUpCards($questions, $rootCards, $plan->sweep, $isEligible, $facts);
+        foreach ($followUpCards as $card) {
+            $card->setRelation('options', $this->visibleOptions($card, $user, $latest));
+        }
+
+        return [
+            'questions' => $rootCards,
+            'follow_up_cards' => $followUpCards,
+            'entries' => $entries,
+        ];
+    }
+
     /** Multi-hop closure of conditional follow-ups reachable from today's sweep and cards. */
     private function collectFollowUpCards(Collection $questions, Collection $cards, Question $sweep, callable $isEligible, array $facts): Collection
     {

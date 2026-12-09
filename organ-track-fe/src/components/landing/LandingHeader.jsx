@@ -24,7 +24,7 @@ export function LanguageToggle({ lang, setLang, label }) {
             aria-pressed={active}
             aria-label={option.name}
             onClick={() => setLang(option.code)}
-            className={`min-h-9 rounded-full px-3 text-sm font-semibold transition-colors duration-200 ${
+            className={`min-h-12 rounded-full px-3.5 text-sm font-semibold transition-colors duration-200 ${
               active ? "bg-brand-700 text-white" : "text-body hover:bg-brand-50 hover:text-ink"
             }`}
           >
