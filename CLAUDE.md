@@ -55,6 +55,8 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 | `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |
 | `docs/PROJECT_ANALYSIS_AND_ROADMAP.md` | Whole-project analysis (2026-11-30): status, prioritised suggestions, roadmap, useful skills |
 | `docs/FUTURE_WORK.md` | Removed or deferred features and their rebuild plans (currently the Report Store) |
+| `docs/USER_GUIDE.md` | Plain-English, non-technical step-by-step guide to using OrganTRACK |
+| `docs/SYSTEM_REVIEW_AND_STRATEGY_2026-12.md` | Dec 2026 multi-perspective system audit, Old-vs-New pros/cons, weaknesses, and prioritized roadmap |
 | `docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md` | Release-readiness checklist for clinician sign-off on provisional warning rules and native Burmese review |
 | `docs/research/` | Researched bilingual check-in question bank (`check-in-questions.md`), cited sources (`check-in-questions-sources.md`), and independent check report (`check-in-questions-check-report.md`) — draft only, not yet doctor- or native-speaker-approved |
 
