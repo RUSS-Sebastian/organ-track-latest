@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { EyeOff, Info, RotateCcw, WifiOff, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, EyeOff, FileText, Info, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { FormAlert } from "../components/auth/FormControls";
-import { btnPrimary } from "../components/landing/styles";
+import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
 import { CheckinCard, HealthReminder, HomeSkeleton, OrganCard, SummaryCard } from "../components/home/HomeParts";
@@ -232,6 +232,26 @@ export default function Home() {
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <CheckinCard lang={lang} state={checkin} />
               <SummaryCard lang={lang} text={overviewText(organList, lang)} />
+            </div>
+
+            <div className="mt-5 flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+                  <FileText size={22} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className={`font-bold text-ink ${isMm ? "leading-[1.6]" : "leading-snug"}`}>
+                    {tr(hText.clinicTitle, lang)}
+                  </h2>
+                  <p className={`mt-0.5 text-sm text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+                    {tr(hText.clinicHint, lang)}
+                  </p>
+                </div>
+              </div>
+              <Link to="/clinic-summary" className={`${btnSecondary} w-full shrink-0 sm:w-auto`}>
+                {tr(hText.clinicButton, lang)}
+                <ArrowRight size={19} aria-hidden="true" />
+              </Link>
             </div>
 
             <section aria-labelledby="organs-title" className="mt-10">

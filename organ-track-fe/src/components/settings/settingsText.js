@@ -54,6 +54,13 @@ export const stText = {
   },
 
   aboutTitle: { en: "About", mm: "အကြောင်း" },
+  // Drafted Burmese below needs native check
+  clinicTitle: { en: "Doctor visit", mm: "ဆေးခန်းပြသရန်" },
+  clinicSummary: { en: "Show at clinic", mm: "ဆေးခန်းတွင် ပြသရန်" },
+  clinicSummaryHint: {
+    en: "30-day summary for your doctor",
+    mm: "ဆရာဝန်အား ပြသရန် ရက် ၃၀ အကျဉ်းချုပ်",
+  },
   terms: { en: "Terms of Service", mm: "ဝန်ဆောင်မှု စည်းမျဉ်းများ" },
   termsHint: { en: "How OrganTrack may be used", mm: "OrganTrack ကို အသုံးပြုပုံ စည်းမျဉ်းများ" },
   disclaimer: {

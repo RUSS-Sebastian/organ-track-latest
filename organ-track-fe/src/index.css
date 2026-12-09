@@ -118,3 +118,36 @@ html:has(.app-shell)::-webkit-scrollbar,
     transform: translate(-25px, -10px);
   }
 }
+
+/* ---- Print styles for /clinic-summary ---- */
+@media print {
+  aside,
+  nav,
+  header:has(~ main),
+  .report-bubble,
+  .print-hidden {
+    display: none !important;
+  }
+
+  body,
+  .app-shell {
+    background: #ffffff !important;
+    color: #000000 !important;
+    min-height: auto !important;
+  }
+
+  #app-main {
+    padding-left: 0 !important;
+  }
+
+  #app-main > div {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .clinic-sheet header,
+  .clinic-sheet section {
+    box-shadow: none !important;
+    break-inside: avoid-page;
+  }
+}

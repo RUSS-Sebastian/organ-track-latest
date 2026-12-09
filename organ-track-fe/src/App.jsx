@@ -19,6 +19,7 @@ import Thanks from "./pages/Thanks";
 import LandingPage from "./pages/LandingPage";
 import EditProfile from "./pages/EditProfile";
 import Countdown from "./pages/Countdown";
+import ClinicSummary from "./pages/ClinicSummary";
 import PrivateRoute from "./components/PrivateRoute";
 import TrackAnalysisPage from "./pages/Track";
 import ReportBubble from "./components/ReportBubble";
@@ -128,6 +129,14 @@ function App() {
             element={
               <PrivateRoute>
                 <Thanks />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/clinic-summary"
+            element={
+              <PrivateRoute>
+                <ClinicSummary />
               </PrivateRoute>
             }
           />

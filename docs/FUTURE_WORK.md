@@ -16,10 +16,10 @@ survives the code. Read the linked feature document before rebuilding anything h
 - Mood Screening Pair (`MOOD-PHQ-01` PHQ-2 & `MOOD-GAD-01` GAD-2) with 14-day cadence, `>= 3/6` `see_soon` threshold guidance, `MoodCard` Privacy Mask, `"Prefer not to answer"`, and calm bilingual support note (`2026-12-08-mood-screening-design.md`)
 - Pregnancy Gestational Weeks & Side-Sleep (`GATE-PREG-01B`, `ACT-SLEEP-04`, `ACT-PAIN-01` `>= 20w`) (`2026-12-08-pregnancy-weeks-sleep-design.md`)
 - Remaining 22 `SIGN-*` Follow-Up Drills (`SIGN-STROKE-01`, `SIGN-CHEST-01`, `SIGN-BREATH-01`, `SIGN-COUGH-01`, `SIGN-MOUTH-01`, `SIGN-THROAT-01`, `SIGN-BOWEL-01`, `SIGN-URINE-01`, `SIGN-LIVER-01`, `SIGN-SWELL-01`, `SIGN-SKIN-01`, `SIGN-WEIGHT-01`, `SIGN-SUGAR-01`, `SIGN-SUGAR-02`, `SIGN-HEAT-01`, `SIGN-FAINT-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01`, `SIGN-WOMEN-02`, `SIGN-BREAST-01`, `SIGN-MEN-01`, `SIGN-GENITAL-01` — 17 single-card + 5 `A`/`B` two-part drills = 27 active `follow_up_only` cards triggered from `SIGN-SCREEN-01` and recheck mode) (`2026-12-08-sign-followup-drills-design.md`)
+- Show-at-Clinic / 30-Day Doctor Summary (`2026-12-09-clinic-summary-design.md`)
 
 **Remaining phases in recommended order:**
-1. **Show-at-Clinic / 30-Day Doctor Summary:** See the Report Store rebuild plan below.
-2. **Same-Day Edit, Night-Shift Clock, UI Polish & Reviews:** Same-day revision workflow (replacing `409` lockout), custom day-boundary clock for shift workers, Burmese translations for the mobile bottom nav (`Home`, `Check-in`, `Symptoms`, `Settings`), and clinician + native Burmese sign-off on all items marked `needs a doctor's check` / `needs native check`.
+1. **Same-Day Edit, Night-Shift Clock, UI Polish & Reviews:** Same-day revision workflow (replacing `409` lockout), custom day-boundary clock for shift workers, Burmese translations for the mobile bottom nav (`Home`, `Check-in`, `Symptoms`, `Settings`), and clinician + native Burmese sign-off on all items marked `needs a doctor's check` / `needs native check`.
 
 ---
 
@@ -28,6 +28,8 @@ survives the code. Read the linked feature document before rebuilding anything h
 **Status:** removed 2026-12-05. Not reachable from the UI since the initial build (the nav tab was
 hidden while the feature was unfinished). Rebuild as the 30-day "summary to show your doctor"
 described in [PROJECT_ANALYSIS_AND_ROADMAP.md §3.3](PROJECT_ANALYSIS_AND_ROADMAP.md#33-basic-gaps).
+
+> **Update (2026-12-09):** The 30-day doctor summary replacement has been implemented as the deterministic `/clinic-summary` (`GET /api/clinic-summary`) without needing a new `health_range_reports` table.
 
 ### What it was meant to do
 
