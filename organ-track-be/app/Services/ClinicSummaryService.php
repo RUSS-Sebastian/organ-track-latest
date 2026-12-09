@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AiReport;
 use App\Models\HealthReport;
 use App\Models\OpenSign;
 use App\Models\Question;
@@ -16,10 +17,18 @@ use Illuminate\Support\Facades\Log;
  */
 class ClinicSummaryService
 {
+    private NumericWarningService $numericWarnings;
+
+    private OpenSignService $openSigns;
+
     public function __construct(
         private HabitBuildUpService $buildUp,
         private HealthProfileService $profiles,
+        ?NumericWarningService $numericWarnings = null,
+        ?OpenSignService $openSigns = null,
     ) {
+        $this->numericWarnings = $numericWarnings ?? app(NumericWarningService::class);
+        $this->openSigns = $openSigns ?? app(OpenSignService::class);
     }
 
     /** @return array<string, mixed> */
@@ -105,13 +114,12 @@ class ClinicSummaryService
             ->whereIn('qo.option_no', [1, 2])
             ->orderByDesc('ua.answered_date')
             ->orderByDesc('ua.id')
-            ->first(['qo.option_no']);
+            ->first(['ua.answered_date', 'qo.option_no']);
 
-        $sex = $sections['sex_health'] ?? [];
-        $due = $sex['due_date'] ?? null;
-        $pregnant = $gateRow !== null
-            ? (int) $gateRow->option_no === 1
-            : (($sex['pregnant'] ?? null) === 'yes' && (! is_string($due) || $due >= $end));
+        $gateAnswer = $gateRow !== null
+            ? ['date' => substr((string) $gateRow->answered_date, 0, 10), 'options' => [(int) $gateRow->option_no]]
+            : null;
+        $pregnant = PregnancyWeeks::isPregnant($gateAnswer, $sections, $profileSavedOn, $end);
 
         if (! $pregnant) {
             return [false, null];
@@ -178,6 +186,11 @@ class ClinicSummaryService
                 $labelEn = $opt?->option_text_en ?? $sign->sign_code;
                 $labelMm = $opt?->option_text_mm ?: $labelEn;
                 $sensitive = in_array($no, $privateNos, true);
+            } else {
+                $resolved = $this->openSigns->signText($sign);
+                $labelEn = $resolved['en'];
+                $labelMm = $resolved['mm'] ?: $labelEn;
+                $sensitive = (bool) ($resolved['sensitive'] ?? false);
             }
 
             return [
@@ -238,6 +251,71 @@ class ClinicSummaryService
                 'date' => $date,
                 'sensitive' => $sensitive,
             ];
+        }
+
+        // Include dynamic numeric/drug/mood warnings from check-in dates in the window.
+        $dailyRowsByDate = DB::table('user_answers as ua')
+            ->where('ua.user_id', $user->id)
+            ->whereNull('ua.ai_report_id')
+            ->where('ua.answer_status', 'answered')
+            ->whereDate('ua.answered_date', '>=', $start)
+            ->whereDate('ua.answered_date', '<=', $end)
+            ->get(['ua.question_id', 'ua.option_id', 'ua.answer_value', 'ua.answer_status', 'ua.answered_date'])
+            ->groupBy(fn ($r) => substr((string) $r->answered_date, 0, 10));
+
+        if ($dailyRowsByDate->isNotEmpty()) {
+            $sensitiveByCode = Question::whereNotNull('code')
+                ->get(['code', 'config'])
+                ->mapWithKeys(fn ($q) => [$q->code => (bool) ($q->config['sensitive'] ?? false)])
+                ->all();
+
+            foreach ($dailyRowsByDate as $date => $dayRows) {
+                $rawRows = $dayRows->map(fn ($r) => [
+                    'question_id' => (int) $r->question_id,
+                    'option_id' => $r->option_id === null ? null : (int) $r->option_id,
+                    'answer_value' => $r->answer_value,
+                    'answer_status' => (string) $r->answer_status,
+                ])->values()->all();
+
+                foreach ($this->numericWarnings->evaluate($user, $rawRows, (string) $date) as $w) {
+                    $wKey = "{$w['code']}#{$w['option_no']}@{$date}";
+                    if (isset($seen[$wKey])) {
+                        continue;
+                    }
+                    $seen[$wKey] = true;
+                    $warnings[] = $w + [
+                        'date' => (string) $date,
+                        'sensitive' => $sensitiveByCode[$w['code']] ?? false,
+                    ];
+                }
+            }
+        }
+
+        // Include deterministic red-flag warnings from Symptom Tracker reports in the window.
+        $symptomReports = AiReport::where('user_id', $user->id)
+            ->whereDate('answered_date', '>=', $start)
+            ->whereDate('answered_date', '<=', $end)
+            ->orderByDesc('answered_date')
+            ->get(['answered_date', 'ai_response']);
+
+        foreach ($symptomReports as $report) {
+            $date = substr((string) $report->answered_date, 0, 10);
+            foreach ($report->ai_response['warnings'] ?? [] as $w) {
+                if (! is_array($w) || empty($w['level'])) {
+                    continue;
+                }
+                $qId = (int) ($w['question_id'] ?? 0);
+                $optNo = (int) ($w['option_no'] ?? 0);
+                $sKey = "SYMPTOM#{$qId}#{$optNo}@{$date}";
+                if (isset($seen[$sKey])) {
+                    continue;
+                }
+                $seen[$sKey] = true;
+                $warnings[] = $w + [
+                    'date' => $date,
+                    'sensitive' => $qId >= 147,
+                ];
+            }
         }
 
         usort($warnings, fn ($a, $b) => [

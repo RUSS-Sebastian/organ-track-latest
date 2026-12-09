@@ -21,7 +21,6 @@ class DailyCheckInService
     private NumericWarningService $numericWarnings;
 
     public function __construct(
-        private OrganScoreService $organScores,
         private HealthProfileSummary $profileSummary,
         private CheckInAnswerParser $answers,
         private OpenSignService $openSigns,
@@ -101,15 +100,12 @@ class DailyCheckInService
         $parsed = $this->answers->parse($answers, $user->gender, $userId, $now);
         $numericWarnings = $this->numericWarnings->evaluate($user, $parsed->rows, $reportDate);
         $combinedWarnings = WarningFactory::sort(array_merge($parsed->warnings, $numericWarnings));
-        $formattedQA = $parsed->formattedQA();
         $answerRows = $parsed->rows;
 
-        $genderOrgan = $user->gender === 'male' ? 'Prostate' : 'Uterus';
-        $prevScores = $this->previousScores($user, $genderOrgan);
         $snapshot = $this->profileSnapshot($user, $reportDate);
 
         $stillThere = [];
-        $healthReport = DB::transaction(function () use ($existingReport, $answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $combinedWarnings, $followUps, &$stillThere) {
+        $healthReport = DB::transaction(function () use ($existingReport, $answerRows, $userId, $reportDate, $snapshot, $user, $parsed, $combinedWarnings, $followUps, &$stillThere) {
             if ($existingReport !== null) {
                 UserAnswer::where('user_id', $userId)
                     ->whereNull('ai_report_id')
@@ -124,18 +120,20 @@ class DailyCheckInService
             $this->openSigns->resolveExpired($user, $reportDate);
             $stillThere = $this->openSigns->applyFollowUps($user, $followUps, $reportDate);
             $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate, $parsed->warnings);
-            $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
+            if ($existingReport !== null) {
+                $this->openSigns->reconcileSameDay($user, $combinedWarnings, $reportDate);
+            }
+            $this->openSigns->openFromWarnings($user, $combinedWarnings, $reportDate);
 
+            // Never store plain-text answers (formattedQA) in job_params or queue payloads.
             $mergedParams = json_encode([
-                'formattedQA' => $formattedQA,
-                'prevScores'  => $prevScores,
-                'genderOrgan' => $genderOrgan,
-                'warning'     => WarningFactory::sort(array_merge($combinedWarnings, $stillThere))[0]['level'] ?? null,
+                'warning' => WarningFactory::sort(array_merge($combinedWarnings, $stillThere))[0]['level'] ?? null,
             ]);
 
             if ($existingReport !== null) {
                 $existingReport->update([
                     'status' => 'pending',
+                    'note' => null,
                     'job_params' => $mergedParams,
                     'profile_snapshot' => $snapshot,
                 ]);
@@ -152,12 +150,7 @@ class DailyCheckInService
             ]);
         });
 
-        GenerateDailyHealthReportJob::dispatch(
-            $healthReport->id,
-            $formattedQA,
-            $prevScores,
-            $genderOrgan
-        );
+        GenerateDailyHealthReportJob::dispatch($healthReport->id);
 
         Log::info($existingReport ? 'updateDaily: Job dispatched' : 'submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
@@ -226,28 +219,5 @@ class DailyCheckInService
         return HealthReport::where('user_id', $userId)
             ->where('report_date', $reportDate)
             ->first();
-    }
-
-    /**
-     * The user's latest score per organ. A failure here must not block the
-     * check-in, so it falls back to no previous scores.
-     */
-    private function previousScores(User $user, string $genderOrgan): array
-    {
-        try {
-            $prevScores = $this->organScores->latestScores($user);
-        } catch (\Exception $e) {
-            Log::error('submitDaily: Failed to fetch previous organ scores', [
-                'user_id' => $user->id,
-                'error' => $e->getMessage()
-            ]);
-            $prevScores = [];
-        }
-
-        if (!isset($prevScores[$genderOrgan])) {
-            $prevScores[$genderOrgan] = OrganScoreService::DEFAULT_SCORE;
-        }
-
-        return $prevScores;
     }
 }

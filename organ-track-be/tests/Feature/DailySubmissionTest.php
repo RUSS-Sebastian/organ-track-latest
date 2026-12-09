@@ -87,9 +87,8 @@ class DailySubmissionTest extends TestCase
             [$ids[0], $ids[1]],
             UserAnswer::where('question_id', $question->id)->pluck('option_id')->all()
         );
-        $qa = json_decode(HealthReport::findOrFail($response->json('health_report_id'))->job_params, true)['formattedQA'];
-        $this->assertStringContainsString('Alpha, Beta', $qa);
-        $this->assertStringNotContainsString('Gamma', $qa);
+        $params = json_decode(HealthReport::findOrFail($response->json('health_report_id'))->job_params, true);
+        $this->assertArrayNotHasKey('formattedQA', $params);
     }
 
     public function test_single_choice_answer_still_saves_one_row(): void

@@ -26,6 +26,7 @@ class AiReportResource extends JsonResource
             'immediateRecommendations' => $this->ai_response['immediate_recommendations'] ?? [],
             'lifestyleAdjustments' => $this->ai_response['lifestyle_adjustments'] ?? [],
             'seekMedical' => $this->ai_response['seek_medical_help_if'] ?? [],
+            'warnings' => $this->ai_response['warnings'] ?? [],
             // Burmese copy if it has been made already (see AiTranslationController).
             'translations' => ['mm' => AiTranslationService::savedSymptomPayload($this->ai_response)],
         ];

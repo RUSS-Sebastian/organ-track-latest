@@ -36,4 +36,28 @@ class AiReportService
 
         return $note;
     }
+
+    /** The app never advises drinking extra water (unsafe in heart or kidney failure). */
+    public static function advisesWaterText(string $en, string $mm = ''): bool
+    {
+        // The Burmese pattern skips words that only contain the same letters (ရေး, အရေ…, ရေတွက်).
+        return ($en !== '' && preg_match('/\b(water|fluids?|hydrat\w*)\b/i', $en) === 1)
+            || ($mm !== '' && preg_match('/(?<!အ)ရေ(?!း|ပြား|တွက်|ချိ)[^။]{0,25}?သောက်/u', $mm) === 1);
+    }
+
+    /** Remove any fluid-drinking recommendations from a Symptom AI response while keeping everything else intact. */
+    public static function stripWaterAdvice(array $aiResult): array
+    {
+        foreach (['immediate_recommendations', 'lifestyle_adjustments', 'possible_indicators', 'seek_medical_help_if'] as $key) {
+            if (! is_array($aiResult[$key] ?? null)) {
+                continue;
+            }
+            $aiResult[$key] = array_values(array_filter(
+                $aiResult[$key],
+                fn ($line) => ! is_string($line) || ! self::advisesWaterText($line)
+            ));
+        }
+
+        return $aiResult;
+    }
 }

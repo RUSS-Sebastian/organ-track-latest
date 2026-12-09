@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Default local test user (created only if it does not exist).
-        User::firstOrCreate(
+        $testUser = User::firstOrCreate(
             ['email' => 'test@example.com'],
             [
                 'name' => 'Test User',
@@ -28,5 +28,8 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
             ],
         );
+        if ($testUser->email_verified_at === null) {
+            $testUser->forceFill(['email_verified_at' => now()])->save();
+        }
     }
 }

@@ -54,8 +54,8 @@ export const stText = {
   },
   healthClearTitle: { en: "Clear all health information?", mm: "ကျန်းမာရေး အချက်အလက် အားလုံးကို ဖျက်မလား။" },
   healthClearText: {
-    en: "All your health profile answers will be deleted, and the copies kept with your past reports are removed too. Your reports and scores stay. This cannot be undone.",
-    mm: "သင့်ကျန်းမာရေး မှတ်တမ်းရှိ အဖြေအားလုံးကို ဖျက်ပါမည်။ ယခင် အစီရင်ခံစာများနှင့်အတူ သိမ်းထားသော မိတ္တူများကိုလည်း ဖယ်ရှားပါမည်။ အစီရင်ခံစာများနှင့် ရမှတ်များ ကျန်ရှိပါမည်။ ပြန်ယူ၍ မရပါ။",
+    en: "All your health profile answers will be deleted, and the copies kept with your past reports are removed too. Your past check-in answers and reports stay. This cannot be undone.",
+    mm: "သင့်ကျန်းမာရေး မှတ်တမ်းရှိ အဖြေအားလုံးကို ဖျက်ပါမည်။ ယခင် အစီရင်ခံစာများနှင့်အတူ သိမ်းထားသော မိတ္တူများကိုလည်း ဖယ်ရှားပါမည်။ သင့်ယခင် စစ်ဆေးမှု အဖြေများနှင့် အစီရင်ခံစာများ ကျန်ရှိပါမည်။ ပြန်ယူ၍ မရပါ။",
   },
   healthClearYes: { en: "Yes, clear all", mm: "ဟုတ်ကဲ့၊ အားလုံး ဖျက်မည်" },
   healthCleared: { en: "Your health information was cleared.", mm: "သင့်ကျန်းမာရေး အချက်အလက်များကို ဖျက်ပြီးပါပြီ။" },

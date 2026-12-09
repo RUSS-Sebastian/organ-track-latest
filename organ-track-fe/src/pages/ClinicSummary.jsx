@@ -611,9 +611,12 @@ export default function ClinicSummary() {
 
   const [days, setDays] = useState(30);
   const [maskOn, setMaskOn] = usePrivacyMask();
+  const [printUnmasked, setPrintUnmasked] = useState(false);
+  const [showPrintPrompt, setShowPrintPrompt] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const [today, setToday] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
+  const activeMask = maskOn && !printUnmasked;
 
   useEffect(() => {
     const syncToday = () => setToday(checkInDateString(new Date(), getDayResetHour(user?.id)));
@@ -621,6 +624,17 @@ export default function ClinicSummary() {
     window.addEventListener("dayResetHourChanged", syncToday);
     return () => window.removeEventListener("dayResetHourChanged", syncToday);
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!printUnmasked) return undefined;
+    const restore = () => setPrintUnmasked(false);
+    window.addEventListener("afterprint", restore);
+    const id = setTimeout(() => window.print(), 60);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("afterprint", restore);
+    };
+  }, [printUnmasked]);
 
   const requestKey = `${days}:${reloadKey}`;
   const [loaded, setLoaded] = useState({ key: null, data: null, error: false });
@@ -648,6 +662,14 @@ export default function ClinicSummary() {
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate("/");
+  };
+
+  const handlePrintClick = () => {
+    if (maskOn) {
+      setShowPrintPrompt(true);
+      return;
+    }
+    window.print();
   };
 
   return (
@@ -703,7 +725,7 @@ export default function ClinicSummary() {
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handlePrintClick}
             className={`${btnPrimary} text-sm sm:text-[1rem]`}
           >
             <Printer size={19} aria-hidden="true" />
@@ -712,8 +734,55 @@ export default function ClinicSummary() {
         </div>
       </div>
 
-      {maskOn && (
+      {activeMask && (
         <p className="print-hidden mb-5 text-sm text-body">{csTr(csText.privateNote, lang)}</p>
+      )}
+
+      {showPrintPrompt && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="print-mask-title"
+          className="print-hidden fixed inset-0 z-50 grid place-items-center bg-black/45 p-4"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-xl">
+            <h2 id="print-mask-title" className={`text-lg font-bold text-ink ${isMm ? "leading-[1.6]" : ""}`}>
+              {csTr(csText.printMaskTitle, lang)}
+            </h2>
+            <p className={`mt-2 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+              {csTr(csText.printMaskText, lang)}
+            </p>
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPrintPrompt(false);
+                  setPrintUnmasked(true);
+                }}
+                className={`${btnPrimary} w-full`}
+              >
+                {csTr(csText.printShowAll, lang)}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPrintPrompt(false);
+                  window.print();
+                }}
+                className={`${btnSecondary} w-full`}
+              >
+                {csTr(csText.printKeepHidden, lang)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPrintPrompt(false)}
+                className="min-h-12 w-full rounded-full px-4 font-semibold text-body hover:bg-[#F4F8F6]"
+              >
+                {csTr(csText.printCancel, lang)}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Printable summary header */}
@@ -796,7 +865,7 @@ export default function ClinicSummary() {
             openSigns={summary.open_signs ?? []}
             recentWarnings={summary.recent_warnings ?? []}
             lang={lang}
-            maskOn={maskOn}
+            maskOn={activeMask}
             revealedKeys={revealedKeys}
             onReveal={reveal}
           />
@@ -805,7 +874,7 @@ export default function ClinicSummary() {
             measurements={summary.measurements ?? {}}
             mood={summary.mood ?? []}
             lang={lang}
-            maskOn={maskOn}
+            maskOn={activeMask}
             revealedKeys={revealedKeys}
             onReveal={reveal}
           />
@@ -813,7 +882,7 @@ export default function ClinicSummary() {
           <HabitsSection
             habits={summary.habits ?? { watch: [], helping: [] }}
             lang={lang}
-            maskOn={maskOn}
+            maskOn={activeMask}
             revealedKeys={revealedKeys}
             onReveal={reveal}
           />

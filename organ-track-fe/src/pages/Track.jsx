@@ -9,6 +9,7 @@ import { tr } from "../components/questions/questionsText";
 import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
 import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
 import { InsightCard } from "../components/organ/OrganParts";
+import WarningBanner from "../components/checkin/WarningBanner";
 import { formatReportDate, RISK_STATUS, sText } from "../components/symptoms/symptomText";
 import { rText } from "../components/symptoms/resultText";
 
@@ -138,6 +139,12 @@ export default function TrackAnalysisPage() {
               </h1>
               <p className="mt-1 text-body">{formatReportDate(data.date, lang)}</p>
             </header>
+
+            {Array.isArray(data.warnings) && data.warnings.length > 0 && (
+              <div className="mt-6">
+                <WarningBanner warnings={data.warnings} lang={lang} maskOn={false} />
+              </div>
+            )}
 
             {/* Risk level */}
             <section

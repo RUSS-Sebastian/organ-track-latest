@@ -25,6 +25,10 @@ export const hText = {
     en: "Done for today. Your next check-in opens at midnight.",
     mm: "ယနေ့အတွက် ပြီးပါပြီ။ နောက်ထပ် စစ်ဆေးမှုကို ညသန်းခေါင်တွင် ပြန်ဖွင့်ပါမည်။",
   },
+  checkinDoneAt: {
+    en: "Done for today. Your next check-in opens at {time}.",
+    mm: "ယနေ့အတွက် ပြီးပါပြီ။ နောက်ထပ် စစ်ဆေးမှုကို {time} တွင် ပြန်ဖွင့်ပါမည်။",
+  },
   checkinDoneBadge: { en: "Done", mm: "ပြီးပါပြီ" },
   start: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
   openCheckin: { en: "Open check-in", mm: "စစ်ဆေးမှုသို့" },

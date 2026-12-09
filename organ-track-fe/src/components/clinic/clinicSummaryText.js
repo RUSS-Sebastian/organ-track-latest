@@ -42,6 +42,14 @@ export const csText = {
     en: "Privacy mask is on. Sensitive items stay hidden until tapped.",
     mm: "ကိုယ်ရေးကိုယ်တာ ဖုံးကွယ်မှု ဖွင့်ထားပါသည်။ ထိလွယ်ရှလွယ် အချက်များကို နှိပ်မှ ပြပါမည်။",
   },
+  printMaskTitle: { en: "Show private items on printout?", mm: "ပုံနှိပ်စာရွက်တွင် ကိုယ်ရေးကိုယ်တာ အချက်များ ထည့်မလား။" },
+  printMaskText: {
+    en: "Privacy mask is currently hiding sensitive signs or habits. Do you want to reveal them so your doctor sees the full picture?",
+    mm: "လက်ရှိတွင် ကိုယ်ရေးကိုယ်တာ ဖုံးကွယ်မှု ဖွင့်ထားပါသည်။ ဆရာဝန်အား အပြည့်အစုံ ပြသနိုင်ရန် ဖော်ပြပြီး ပုံနှိပ်/သိမ်းမလား။",
+  },
+  printShowAll: { en: "Show all & print", mm: "အားလုံးဖော်ပြပြီး ပုံနှိပ်မည်" },
+  printKeepHidden: { en: "Keep hidden & print", mm: "ဖုံးကွယ်ထား၍ ပုံနှိပ်မည်" },
+  printCancel: { en: "Cancel", mm: "မလုပ်တော့ပါ" },
 
   // Section headings
   backgroundTitle: { en: "Patient background", mm: "လူနာ ကျန်းမာရေး နောက်ခံ" },
@@ -160,7 +168,7 @@ const PROFILE_LABEL_LOOKUP = (() => {
   // Exact lowercase strings emitted by HealthProfileSummary.php when not identical to schema labels
   const extra = {
     "other condition": { en: "Other condition", mm: "အခြား ရောဂါအခြေအနေ" },
-    "gastritis or stomach ulcer": { en: "Gastritis or stomach ulcer", mm: "အစာအိမ်ရောင်ခြင်း သို့မဟုတ် အစာအိမ်ပြည်ကွဲခြင်း" },
+    "gastritis or stomach ulcer": { en: "Gastritis or stomach ulcer", mm: "အစာအိမ်ရောင်ခြင်း သို့မဟုတ် အစာအိမ်အနာ" },
     "blood pressure": { en: "Blood pressure medicine", mm: "သွေးတိုးဆေး" },
     cholesterol: { en: "Cholesterol medicine", mm: "ကိုလက်စထရော လျှော့ဆေး" },
     thyroid: { en: "Thyroid medicine", mm: "သိုင်းရွိုက်ဆေး" },

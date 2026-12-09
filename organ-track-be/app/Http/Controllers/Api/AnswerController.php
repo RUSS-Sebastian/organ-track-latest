@@ -121,9 +121,9 @@ class AnswerController extends Controller
             return response()->json(['message' => 'Report is not in a failed state'], 400);
         }
 
-        $params = json_decode($report->job_params, true);
+        $params = json_decode((string) $report->job_params, true);
 
-        if (!$params) {
+        if (! is_array($params)) {
             return response()->json(['message' => 'Missing job parameters for retry'], 500);
         }
 
@@ -132,9 +132,9 @@ class AnswerController extends Controller
 
         GenerateDailyHealthReportJob::dispatch(
             $report->id,
-            $params['formattedQA'],
-            $params['prevScores'],
-            $params['genderOrgan']
+            $params['formattedQA'] ?? null,
+            $params['prevScores'] ?? [],
+            $params['genderOrgan'] ?? null,
         );
 
         return response()->json(['message' => 'Retry dispatched', 'status' => 'pending']);
@@ -152,7 +152,8 @@ class AnswerController extends Controller
         );
 
         return response()->json([
-            'report_ids' => $results
+            'report_ids' => $results,
+            'warnings'   => $symptomReports->lastWarnings(),
         ]);
     }
 

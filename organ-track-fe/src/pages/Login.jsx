@@ -30,6 +30,7 @@ export default function Login() {
   const [resendCooldown, setResendCooldown] = useState(0);
   const justRegistered = Boolean(location.state?.registered);
   const justReset = Boolean(location.state?.passwordReset);
+  const authRequired = Boolean(location.state?.authRequired);
   const justVerified = new URLSearchParams(location.search).get("verified") === "1";
   // The server sends failed Google sign-ins back here as ?google_error=...
   const googleError = new URLSearchParams(location.search).get("google_error");
@@ -152,6 +153,7 @@ export default function Login() {
         {justVerified && !apiError && <FormAlert tone="success">{t.verified[lang]}</FormAlert>}
         {justRegistered && !justVerified && !apiError && <FormAlert tone="success">{t.registered[lang]}</FormAlert>}
         {justReset && !apiError && <FormAlert tone="success">{t.passwordReset[lang]}</FormAlert>}
+        {authRequired && !apiError && !googleMessage && <FormAlert>{t.authRequired[lang]}</FormAlert>}
         <FormAlert>{message(apiError) || googleMessage}</FormAlert>
         {needsVerification && (
           <div className="space-y-3">

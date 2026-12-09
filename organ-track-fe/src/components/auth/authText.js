@@ -100,6 +100,10 @@ export const loginText = {
     en: "Your password has been reset. Please log in with your new password.",
     my: "သင့်စကားဝှက်ကို ပြန်သတ်မှတ်ပြီးပါပြီ။ စကားဝှက်အသစ်ဖြင့် အကောင့်ဝင်ပါ။",
   },
+  authRequired: {
+    en: "Please log in to open that page.",
+    my: "ထိုစာမျက်နှာကို ဖွင့်ရန် အကောင့်ဝင်ပါ။",
+  },
   invalidCredentials: {
     en: "The email or password is not correct. Please try again.",
     my: "အီးမေးလ် သို့မဟုတ် စကားဝှက် မမှန်ပါ။ ထပ်မံ ကြိုးစားပါ။",
@@ -173,7 +177,7 @@ export const registerText = {
   },
   asidePoints: [
     { en: "Free to use", my: "အခမဲ့ အသုံးပြုနိုင်သည်" },
-    { en: "About 60 quick questions a day", my: "တစ်နေ့လျှင် မေးခွန်း ၆၀ ခန့်သာ" },
+    { en: "A few quick questions due each day", my: "တစ်နေ့လျှင် ဖြေရန်ရှိသော မေးခွန်းအနည်းငယ်သာ" },
     { en: "Results for 15 organs, in English or Burmese", my: "ကိုယ်အင်္ဂါ ၁၅ ခုအတွက် ရလဒ်များ၊ အင်္ဂလိပ် သို့မဟုတ် မြန်မာဘာသာဖြင့်" },
   ],
 };

@@ -58,6 +58,7 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 | `docs/USER_GUIDE.md` | Plain-English, non-technical step-by-step guide to using OrganTRACK |
 | `docs/SYSTEM_REVIEW_AND_STRATEGY_2026-12.md` | Dec 2026 multi-perspective system audit, Old-vs-New pros/cons, weaknesses, and prioritized roadmap |
 | `docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md` | Release-readiness checklist for clinician sign-off on provisional warning rules and native Burmese review |
+| `docs/CLINICIAN_REVIEW_CATALOG.md` | Auto-generated side-by-side EN/MM catalog of all check-in cards, warnings, and habit links (`organ-track-be/scripts/generate-clinician-catalog.php`) |
 | `docs/research/` | Researched bilingual check-in question bank (`check-in-questions.md`), cited sources (`check-in-questions-sources.md`), and independent check report (`check-in-questions-check-report.md`) — draft only, not yet doctor- or native-speaker-approved |
 
 `docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.

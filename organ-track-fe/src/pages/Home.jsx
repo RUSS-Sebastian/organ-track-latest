@@ -46,6 +46,7 @@ export default function Home() {
   const [organData, setOrganData] = useState([]);
   const [checkin, setCheckin] = useState("loading"); // "loading" | "todo" | "done"
   const [reloadKey, setReloadKey] = useState(0);
+  const [resetHour, setResetHour] = useState(() => getDayResetHour(user?.id));
   // Health profile: reminder and under-18 note. A failed request means "no profile".
   const [profile] = useHealthProfile();
   const [reminderHidden, setReminderHidden] = useState(false);
@@ -55,7 +56,9 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      const today = checkInDateString(new Date(), getDayResetHour(user?.id));
+      const hour = getDayResetHour(user?.id);
+      setResetHour(hour);
+      const today = checkInDateString(new Date(), hour);
       axios
         .get("/organs/build-up", { params: { today } })
         .then((res) => {
@@ -230,7 +233,7 @@ export default function Home() {
               </div>
             )}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <CheckinCard lang={lang} state={checkin} />
+              <CheckinCard lang={lang} state={checkin} resetHour={resetHour} />
               <SummaryCard lang={lang} text={overviewText(organList, lang)} />
             </div>
 

@@ -6,7 +6,6 @@ import {
   CircleCheckBig,
   ClipboardCheck,
   Footprints,
-  GlassWater,
   HeartPulse,
   Lightbulb,
   ListChecks,
@@ -14,8 +13,9 @@ import {
   PencilLine,
   RotateCcw,
   Save,
-  ShowerHead,
+  ShieldAlert,
   Smile,
+  Stethoscope,
   Utensils,
   WifiOff,
 } from "lucide-react";
@@ -31,10 +31,10 @@ import { cText } from "../components/checkin/checkinText";
 const TOPICS = [
   ["sleep", Moon],
   ["food", Utensils],
-  ["water", GlassWater],
   ["activity", Footprints],
-  ["hygiene", ShowerHead],
   ["mood", Smile],
+  ["signs", ShieldAlert],
+  ["readings", Stethoscope],
 ];
 
 /** Today's unfinished daily draft (v3 or legacy), or null. */

@@ -47,9 +47,9 @@ class CheckInSubmitTest extends TestCase
         return $this->postJson('/api/submit-daily', ['answers' => $answers, 'timezone' => 'UTC']);
     }
 
-    private function formattedQa(int $reportId): string
+    private function jobParams(int $reportId): array
     {
-        return json_decode(HealthReport::findOrFail($reportId)->job_params, true)['formattedQA'];
+        return json_decode(HealthReport::findOrFail($reportId)->job_params, true);
     }
 
     public function test_number_answer_saves_value_without_option(): void
@@ -60,7 +60,7 @@ class CheckInSubmitTest extends TestCase
         $this->assertNull($row->option_id);
         $this->assertSame('7.5', $row->answer_value);
         $this->assertSame('answered', $row->answer_status);
-        $this->assertStringContainsString('7.5 hours', $this->formattedQa($response->json('health_report_id')));
+        $this->assertSame(['warning'], array_keys($this->jobParams($response->json('health_report_id'))));
     }
 
     public function test_number_zero_and_maximum_are_accepted(): void
@@ -100,7 +100,7 @@ class CheckInSubmitTest extends TestCase
         $this->assertNull($row->option_id);
         $this->assertNull($row->answer_value);
         $this->assertSame('unknown', $row->answer_status);
-        $this->assertStringContainsString('Not sure', $this->formattedQa($response->json('health_report_id')));
+        $this->assertArrayNotHasKey('formattedQA', $this->jobParams($response->json('health_report_id')));
     }
 
     public function test_exclusive_option_drops_other_ticks_that_carry_no_warning(): void
@@ -151,9 +151,10 @@ class CheckInSubmitTest extends TestCase
     {
         $response = $this->submit([['question_id' => $this->q('SIGN-SCREEN-01')->id, 'status' => 'unknown']])->assertOk();
 
-        $qa = $this->formattedQa($response->json('health_report_id'));
-        $this->assertStringContainsString('Not sure', $qa);
-        $this->assertStringNotContainsString('None of these', $qa);
+        $row = UserAnswer::where('question_id', $this->q('SIGN-SCREEN-01')->id)->firstOrFail();
+        $this->assertNull($row->option_id);
+        $this->assertSame('unknown', $row->answer_status);
+        $this->assertArrayNotHasKey('formattedQA', $this->jobParams($response->json('health_report_id')));
     }
 
     public function test_duplicate_submit_still_409(): void
@@ -289,9 +290,7 @@ class CheckInSubmitTest extends TestCase
         $this->assertCount(2, $saved);
         $this->assertSame(['2', '0'], $saved->pluck('answer_value')->all());
         $this->assertSame(['answered', 'answered'], $saved->pluck('answer_status')->all());
-        $qa = $this->formattedQa($response->json('health_report_id'));
-        $this->assertStringContainsString('Fruit portions: 2 portions', $qa);
-        $this->assertStringNotContainsString('Vegetable portions: 0', $qa);
+        $this->assertArrayNotHasKey('formattedQA', $this->jobParams($response->json('health_report_id')));
     }
 
     public function test_multi_row_number_rejects_invalid_or_negative_counts_with_422(): void
@@ -344,9 +343,7 @@ class CheckInSubmitTest extends TestCase
 
         $saved = UserAnswer::where('question_id', $bp->id)->orderBy('option_id')->pluck('answer_value')->all();
         $this->assertSame(['132', '84', '128', '80'], $saved);
-        $qa = $this->formattedQa($response->json('health_report_id'));
-        $this->assertStringContainsString('Reading 1: 132/84 mmHg', $qa);
-        $this->assertStringContainsString('Reading 2: 128/80 mmHg', $qa);
+        $this->assertArrayNotHasKey('formattedQA', $this->jobParams($response->json('health_report_id')));
     }
 
     public function test_blood_pressure_pair_rejects_inverted_half_or_out_of_range_readings(): void
@@ -413,9 +410,8 @@ class CheckInSubmitTest extends TestCase
         $this->assertCount(2, $saved);
         $this->assertSame(['1', '2'], $saved->pluck('answer_value')->all());
         $this->assertSame([$opt2, $opt3], $saved->pluck('option_id')->all());
-        $qa = $this->formattedQa($response->json('health_report_id'));
-        $this->assertStringContainsString('score: 3/6', $qa);
         $this->assertSame('see_soon', $response->json('warnings.0.level'));
+        $this->assertSame('see_soon', $this->jobParams($response->json('health_report_id'))['warning']);
     }
 
     public function test_sign_follow_up_drills_warn_sort_and_honor_no_store_on_warnings_and_submit(): void

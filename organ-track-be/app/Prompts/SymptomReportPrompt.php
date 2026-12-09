@@ -31,6 +31,7 @@ class SymptomReportPrompt
                 - This is NOT a medical diagnosis.
                 - Use calm, supportive language.
                 - Avoid scary or alarming words.
+                - Never advise drinking water or extra fluids.
                 - Do not mention AI, analysis, or reasoning.
                 - Do not explain anything outside the format.
                 - Keep language simple and easy to read.

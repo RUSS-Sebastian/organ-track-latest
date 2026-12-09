@@ -32,19 +32,60 @@ class OpenSignService
     {
         $config = config('check_in.open_signs');
         $sweepCode = config('check_in.sweep_code');
+        $extraCodes = $config['serious_codes'] ?? [];
 
         foreach ($warnings as $warning) {
-            if (($warning['code'] ?? null) !== $sweepCode) {
-                continue;
-            }
+            $code = (string) ($warning['code'] ?? '');
             $number = (int) ($warning['option_no'] ?? 0);
+            $serious = in_array($warning['level'] ?? '', $config['serious_levels'], true);
 
-            if ($number === $config['fever_option']) {
-                $this->openFever($user, $config['fever_code'], $date);
-            } elseif (in_array($warning['level'] ?? '', $config['serious_levels'], true)) {
-                $this->openSerious($user, "{$sweepCode}#{$number}", $date);
+            if ($code === $sweepCode) {
+                if ($number === $config['fever_option']) {
+                    $this->openFever($user, $config['fever_code'], $date);
+                } elseif ($serious) {
+                    $this->openSerious($user, "{$sweepCode}#{$number}", $date);
+                }
+            } elseif ($code === 'SYMPTOM' && $serious && isset($warning['question_id'])) {
+                $this->openSerious($user, 'SYMPTOM#'.(int) $warning['question_id'].'#'.$number, $date);
+            } elseif ($serious && in_array($code, $extraCodes, true)) {
+                $this->openSerious($user, "{$code}#{$number}", $date);
             }
         }
+    }
+
+    /**
+     * When the user revises today's answers, close out any open signs that were only
+     * created today if their triggering warning is no longer present in the new answers.
+     *
+     * @param  list<array<string, mixed>>  $warnings
+     */
+    public function reconcileSameDay(User $user, array $warnings, string $date): void
+    {
+        $config = config('check_in.open_signs');
+        $sweepCode = config('check_in.sweep_code');
+        $extraCodes = $config['serious_codes'] ?? [];
+        $keepCodes = [];
+
+        foreach ($warnings as $warning) {
+            $code = (string) ($warning['code'] ?? '');
+            $number = (int) ($warning['option_no'] ?? 0);
+            $serious = in_array($warning['level'] ?? '', $config['serious_levels'], true);
+
+            if ($code === $sweepCode && $number === $config['fever_option']) {
+                $keepCodes[] = $config['fever_code'];
+            } elseif ($code === $sweepCode && $serious) {
+                $keepCodes[] = "{$sweepCode}#{$number}";
+            } elseif ($serious && in_array($code, $extraCodes, true)) {
+                $keepCodes[] = "{$code}#{$number}";
+            }
+        }
+
+        OpenSign::open()
+            ->where('user_id', $user->id)
+            ->whereDate('opened_on', $date)
+            ->where('sign_code', 'not like', 'SYMPTOM#%')
+            ->when($keepCodes !== [], fn ($q) => $q->whereNotIn('sign_code', $keepCodes))
+            ->delete();
     }
 
     /**
@@ -169,14 +210,29 @@ class OpenSignService
     /** @return array{en: string, mm: ?string, sensitive: bool} */
     public function signText(OpenSign $sign): array
     {
+        if ($symptom = SymptomRedFlagRules::signLabel((string) $sign->sign_code)) {
+            return $symptom;
+        }
+
         $option = $this->optionFor($sign);
-        $this->sweepPrivate ??= Question::where('code', config('check_in.sweep_code'))->value('config')['private'] ?? [];
-        $private = $this->sweepPrivate;
+        if ($option !== null) {
+            $this->sweepPrivate ??= Question::where('code', config('check_in.sweep_code'))->value('config')['private'] ?? [];
+
+            return [
+                'en' => $option->option_text_en,
+                'mm' => $option->option_text_mm ?? 'သင်ပြောခဲ့တဲ့ သတိပေး လက္ခဏာ',
+                'sensitive' => in_array($option->option_no, $this->sweepPrivate, true),
+            ];
+        }
+
+        if ($resolved = $this->nonSweepLabel((string) $sign->sign_code)) {
+            return $resolved;
+        }
 
         return [
-            'en' => $option?->option_text_en ?? 'A warning sign you told us about',
-            'mm' => $option?->option_text_mm ?? 'သင်ပြောခဲ့တဲ့ သတိပေး လက္ခဏာ',
-            'sensitive' => $option !== null && in_array($option->option_no, $private, true),
+            'en' => 'A warning sign you told us about',
+            'mm' => 'သင်ပြောခဲ့တဲ့ သတိပေး လက္ခဏာ',
+            'sensitive' => false,
         ];
     }
 
@@ -221,10 +277,41 @@ class OpenSignService
 
     private function optionFor(OpenSign $sign): ?QuestionOption
     {
-        $this->sweepOptions ??= QuestionOption::where('question_id', Question::where('code', config('check_in.sweep_code'))->value('id'))
+        $sweepCode = config('check_in.sweep_code');
+        if (! str_starts_with((string) $sign->sign_code, "{$sweepCode}#")) {
+            return null;
+        }
+        $this->sweepOptions ??= QuestionOption::where('question_id', Question::where('code', $sweepCode)->value('id'))
             ->get()->keyBy('option_no');
         $number = substr(strrchr($sign->sign_code, '#') ?: '', 1);
 
         return ctype_digit($number) ? $this->sweepOptions->get((int) $number) : null;
+    }
+
+    /** @return array{en: string, mm: ?string, sensitive: bool}|null */
+    private function nonSweepLabel(string $signCode): ?array
+    {
+        if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', $signCode, $m)) {
+            return null;
+        }
+        [$code, $optNo] = [$m[1], (int) $m[2]];
+        $q = Question::with('options')->where('code', $code)->first();
+        if (! $q) {
+            return null;
+        }
+        $opt = $q->options->firstWhere('option_no', $optNo);
+        if ($opt) {
+            return [
+                'en' => $opt->option_text_en,
+                'mm' => $opt->option_text_mm ?? $opt->option_text_en,
+                'sensitive' => (bool) ($q->config['sensitive'] ?? false),
+            ];
+        }
+
+        return [
+            'en' => ($q->question_text_en ?: $code),
+            'mm' => ($q->question_text_mm ?: $q->question_text_en ?: $code),
+            'sensitive' => (bool) ($q->config['sensitive'] ?? false),
+        ];
     }
 }

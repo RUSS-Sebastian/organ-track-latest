@@ -1,12 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Baby, ChevronRight, CircleCheckBig, ClipboardCheck, ClipboardPlus, LayoutGrid, RefreshCw, Scissors, X } from "lucide-react";
+import { formatResetHour } from "../../utils/checkInClock";
 import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
 import { hText } from "./homeText";
 
 /** Today's check-in: start it, or "done for today". */
-export function CheckinCard({ lang, state }) {
+export function CheckinCard({ lang, state, resetHour = 0 }) {
   const done = state === "done";
+  const doneText = resetHour !== 0
+    ? tr(hText.checkinDoneAt, lang, { time: formatResetHour(resetHour, lang) })
+    : tr(hText.checkinDone, lang);
   return (
     <div
       className={`flex h-full flex-col rounded-3xl border p-6 ${
@@ -27,7 +31,7 @@ export function CheckinCard({ lang, state }) {
         )}
       </div>
       <p className={`mt-3 leading-relaxed ${done ? "text-body" : "text-brand-50"}`}>
-        {done ? tr(hText.checkinDone, lang) : tr(hText.checkinTodo, lang)}
+        {done ? doneText : tr(hText.checkinTodo, lang)}
       </p>
       <div className="mt-auto pt-5">
         {state === "loading" ? (

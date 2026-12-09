@@ -208,8 +208,12 @@ export const sections = [
             my: "သင့်နေ့စဉ် စစ်ဆေးမှုနှင့် ရောဂါလက္ခဏာ အဖြေများ",
           },
           {
-            en: "The scores, reports and history created from your answers",
-            my: "သင့်အဖြေများမှ ဖန်တီးထားသော ရမှတ်များ၊ အစီရင်ခံစာများနှင့် မှတ်တမ်းများ",
+            en: "Your optional Health Profile information (conditions, medicines, operations, allergies, lifestyle, family history, and readings), if you choose to fill it in",
+            my: "သင်ဖြည့်သွင်းရန် ရွေးချယ်ပါက သင့်ကျန်းမာရေး မှတ်တမ်း အချက်အလက်များ (ရောဂါများ၊ ဆေးများ၊ ခွဲစိတ်မှုများ၊ ဓာတ်မတည့်မှုများ၊ နေထိုင်မှုပုံစံ၊ မိသားစု ကျန်းမာရေးနှင့် တိုင်းတာချက်များ)",
+          },
+          {
+            en: "The habit summaries, warnings, and reports created from your answers",
+            my: "သင့်အဖြေများမှ ဖန်တီးထားသော အလေ့အထ အကျဉ်းချုပ်များ၊ သတိပေးချက်များနှင့် အစီရင်ခံစာများ",
           },
         ],
       },

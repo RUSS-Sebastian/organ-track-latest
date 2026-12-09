@@ -36,7 +36,7 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     protected $prevScores;
     protected $genderOrgan;
 
-    public function __construct($healthReportId, $formattedQA, $prevScores, $genderOrgan)
+    public function __construct($healthReportId, $formattedQA = null, $prevScores = [], $genderOrgan = null)
     {
         $this->healthReportId = $healthReportId;
         $this->formattedQA = $formattedQA;
@@ -98,9 +98,7 @@ class GenerateDailyHealthReportJob implements ShouldQueue
     /** The app never advises extra water (it is dangerous with heart or kidney failure). */
     private function advisesWater(array $note): bool
     {
-        // The Burmese pattern skips words that only contain the same letters (ရေး, အရေ…, ရေတွက်).
-        return preg_match('/\b(water|fluids?|hydrat\w*)\b/i', $note['en']) === 1
-            || preg_match('/(?<!အ)ရေ(?!း|ပြား|တွက်|ချိ)[^။]{0,25}?သောက်/u', $note['mm']) === 1;
+        return AiReportService::advisesWaterText((string) ($note['en'] ?? ''), (string) ($note['mm'] ?? ''));
     }
 
     /**

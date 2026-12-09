@@ -17,6 +17,54 @@ final class PregnancyWeeks
 
     private const MAX_WEEKS = 42;
 
+    private const MAX_GATE_DAYS = 294;
+
+    /**
+     * Decide whether a user is pregnant now by comparing the latest GATE-PREG-01
+     * check-in answer against the health profile's sex_health section (newest wins;
+     * GATE-PREG-01 = Yes expires automatically after 42 weeks / 294 days).
+     *
+     * @param  array{date: string, options: list<int>}|null  $gateAnswer
+     * @param  array<string, mixed>  $sections
+     */
+    public static function isPregnant(?array $gateAnswer, array $sections, ?string $profileSavedOn, string $today): bool
+    {
+        $todayDate = CarbonImmutable::parse($today)->startOfDay();
+        $sexHealth = $sections['sex_health'] ?? [];
+
+        $gateDate = is_string($gateAnswer['date'] ?? null)
+            ? CarbonImmutable::parse(substr($gateAnswer['date'], 0, 10))->startOfDay()
+            : null;
+        $gateOpts = array_map('intval', $gateAnswer['options'] ?? []);
+        $hasGateYesNo = array_intersect([1, 2], $gateOpts) !== [];
+
+        // Ignore an old "Yes" from a past pregnancy (>42 weeks ago).
+        if ($hasGateYesNo && $gateDate !== null && in_array(1, $gateOpts, true)) {
+            $elapsed = (int) $gateDate->diffInDays($todayDate, false);
+            if ($elapsed > self::MAX_GATE_DAYS) {
+                $hasGateYesNo = false;
+            }
+        }
+
+        $profileValue = $sexHealth['pregnant'] ?? null;
+        $due = $sexHealth['due_date'] ?? null;
+        $profileInDate = $profileValue === 'yes' && (! is_string($due) || $due >= $todayDate->toDateString());
+        $hasProfileExplicit = in_array($profileValue, ['yes', 'no'], true);
+        $profileDate = is_string($profileSavedOn)
+            ? CarbonImmutable::parse(substr($profileSavedOn, 0, 10))->startOfDay()
+            : null;
+
+        if ($hasProfileExplicit && $profileDate !== null && (! $hasGateYesNo || $profileDate->gt($gateDate))) {
+            return $profileInDate;
+        }
+
+        if ($hasGateYesNo) {
+            return in_array(1, $gateOpts, true);
+        }
+
+        return $profileInDate;
+    }
+
     /**
      * @param  array{date: string, value: mixed}|null  $gateWeeks  latest GATE-PREG-01B answer
      * @param  array<string, mixed>  $sections  health profile sections

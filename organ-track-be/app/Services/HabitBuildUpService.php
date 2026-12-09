@@ -383,20 +383,24 @@ class HabitBuildUpService
         return $answers;
     }
 
-    /** The latest yes or no at the pregnancy gate; without one, an in-date "yes" in the health profile. */
+    /** Decide pregnancy from the newest between GATE-PREG-01 and the health profile (42w expiry). */
     private function pregnant(array $answers, mixed $profile, string $today): bool
     {
         // "Not sure" (option 3) is no answer: it must not override the profile.
         $gate = array_filter($answers[self::PREGNANCY_GATE] ?? [], fn ($answer) => array_intersect([1, 2], $answer['options']) !== []);
+        $gateAnswer = null;
         if ($gate !== []) {
             krsort($gate);
-
-            return in_array(1, reset($gate)['options'], true);
+            $date = array_key_first($gate);
+            $gateAnswer = ['date' => $date, 'options' => $gate[$date]['options']];
         }
-        $health = $profile?->sections['sex_health'] ?? [];
-        $due = $health['due_date'] ?? null;
 
-        return ($health['pregnant'] ?? null) === 'yes' && (! is_string($due) || $due >= $today);
+        return PregnancyWeeks::isPregnant(
+            $gateAnswer,
+            $profile?->sections ?? [],
+            $profile?->section_dates['sex_health'] ?? null,
+            $today,
+        );
     }
 
     private function pregnancyWeeks(array $answers, mixed $profile, string $today): ?int

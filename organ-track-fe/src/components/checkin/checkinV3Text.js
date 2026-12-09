@@ -59,8 +59,8 @@ export const ciText = {
   moodHint: { en: "Answer both items below, or tap \"Not sure\" or \"Prefer not to answer\".", mm: "အောက်ပါ အချက်နှစ်ခုလုံးကို ဖြေပါ၊ သို့မဟုတ် \"မသေချာပါ\" သို့မဟုတ် \"မဖြေလိုပါ\" ကို နှိပ်ပါ။" },
   preferNotToAnswer: { en: "Prefer not to answer", mm: "မဖြေလိုပါ" },
   moodSupportNote: {
-    en: "If life feels heavy or hard to carry, talking with a trusted person, a doctor, or a health worker can help. In an emergency, call 192.",
-    mm: "စိတ်ပင်ပန်းနေပါက သို့မဟုတ် ခံစားရခက်နေပါက ယုံကြည်ရသူ၊ ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းနှင့် စကားပြောခြင်းက ကူညီနိုင်ပါသည်။ အရေးပေါ်အခြေအနေတွင် ၁၉၂ ကို ခေါ်ဆိုပါ။",
+    en: "If life feels heavy or hard to carry, talking with a trusted person, a doctor, or a health worker can help. In an emergency, call 192 or your local charity ambulance, or go to the nearest hospital.",
+    mm: "စိတ်ပင်ပန်းနေပါက သို့မဟုတ် ခံစားရခက်နေပါက ယုံကြည်ရသူ၊ ဆရာဝန် သို့မဟုတ် ကျန်းမာရေးဝန်ထမ်းနှင့် စကားပြောခြင်းက ကူညီနိုင်ပါသည်။ အရေးပေါ်အခြေအနေတွင် ၁၉၂ သို့မဟုတ် ပရဟိတ လူနာတင်ယာဉ် ခေါ်ဆိုပါ၊ သို့မဟုတ် အနီးဆုံး ဆေးရုံသို့ သွားပါ။",
   },
   questionOf: { en: "Question {n} of {total}", mm: "မေးခွန်း {n} / {total}" },
   needAnswer: { en: "Choose an answer, or tap \"Not sure\".", mm: "အဖြေ ရွေးပါ၊ ဒါမှမဟုတ် \"မသေချာပါ\" ကို နှိပ်ပါ။" },

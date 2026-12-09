@@ -33,6 +33,14 @@ return [
         // Days asked after the user says the fever has gone. The bank says "a few days"; 3 is the design's own cautious choice.
         'fever_days_after' => 3,
         'serious_levels' => ['emergency_now', 'urgent_today'],
+        // Additional non-fever clinical codes whose serious alerts open follow-up tracking alongside sweep signs.
+        'serious_codes' => [
+            'SYMPTOM',
+            'TREND-BP-01B', 'TREND-BP-01C',
+            'TREND-SUGAR-01R', 'TREND-SUGAR-01C',
+            'TREND-WEIGHT-01', 'TREND-WEIGHT-01B',
+            'ACT-PAIN-02', 'ACT-PAIN-02B',
+        ],
     ],
 
     'level_order' => [
@@ -41,8 +49,8 @@ return [
     ],
     'levels' => [
         'emergency_now' => [
-            'en' => 'Call 192 for an ambulance now, or go to the nearest hospital now. Do not drive yourself.',
-            'mm' => '၁၉၂ ကို အခုချက်ချင်း ဖုန်းဆက်ပြီး လူနာတင်ယာဉ် ခေါ်ပါ၊ ဒါမှမဟုတ် အနီးဆုံး ဆေးရုံကို အခုပဲ သွားပါ။ ကိုယ်တိုင် ကား ဒါမှမဟုတ် ဆိုင်ကယ် မမောင်းပါနဲ့။',
+            'en' => 'Call 192 or your local charity ambulance, or go to the nearest hospital emergency room now. Do not drive yourself.',
+            'mm' => '၁၉၂ သို့မဟုတ် နီးစပ်ရာ ပရဟိတ လူနာတင်ယာဉ် ခေါ်ပါ၊ ဒါမှမဟုတ် အနီးဆုံး ဆေးရုံ အရေးပေါ်ဌာနသို့ ချက်ချင်း သွားပါ။ ကိုယ်တိုင် ကား/ဆိုင်ကယ် မမောင်းပါနဲ့။',
         ],
         // The five phrases below are drafted, not from the bank: needs native check.
         'urgent_today' => [

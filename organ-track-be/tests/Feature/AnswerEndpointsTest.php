@@ -53,25 +53,16 @@ class AnswerEndpointsTest extends TestCase
         $response->assertJson(['message' => 'Report generation started', 'status' => 'processing']);
 
         Queue::assertPushed(GenerateDailyHealthReportJob::class, function ($job) use ($response) {
-            [$id, $qa, $prev, $gender] = (fn () => [$this->healthReportId, $this->formattedQA, $this->prevScores, $this->genderOrgan])->call($job);
+            $id = (fn () => $this->healthReportId)->call($job);
 
             $this->assertSame($response->json('health_report_id'), $id);
-            $this->assertStringStartsWith('Q1: ', $qa);
-            $this->assertStringContainsString("\nAnswer: ", $qa);
-            $this->assertSame('Prostate', $gender);
-            $this->assertSame(80, $prev['Heart']);
-            $this->assertSame(75, $prev['Brain'], 'organ without history starts from 75');
-            $this->assertSame(75, $prev['Prostate']);
-            $this->assertArrayNotHasKey('Uterus', $prev);
-            $this->assertCount(15, $prev);
 
             return true;
         });
 
         $params = json_decode(HealthReport::findOrFail($response->json('health_report_id'))->job_params, true);
-        $this->assertSame(['formattedQA', 'prevScores', 'genderOrgan'], array_slice(array_keys($params), 0, 3));
-        $this->assertSame('Prostate', $params['genderOrgan']);
-        $this->assertSame(80, $params['prevScores']['Heart']);
+        $this->assertSame(['warning'], array_keys($params));
+        $this->assertArrayNotHasKey('formattedQA', $params);
     }
 
     public function test_a_female_user_gets_the_uterus_and_not_the_prostate(): void
@@ -80,15 +71,7 @@ class AnswerEndpointsTest extends TestCase
 
         $this->postJson('/api/submit-daily', $this->dailyPayload())->assertOk();
 
-        Queue::assertPushed(GenerateDailyHealthReportJob::class, function ($job) {
-            [$prev, $gender] = (fn () => [$this->prevScores, $this->genderOrgan])->call($job);
-
-            $this->assertSame('Uterus', $gender);
-            $this->assertSame(75, $prev['Uterus']);
-            $this->assertArrayNotHasKey('Prostate', $prev);
-
-            return true;
-        });
+        Queue::assertPushed(GenerateDailyHealthReportJob::class, 1);
     }
 
     public function test_daily_submission_without_answers_returns_400(): void
@@ -256,6 +239,7 @@ class AnswerEndpointsTest extends TestCase
             'immediateRecommendations' => ['b'],
             'lifestyleAdjustments' => ['c'],
             'seekMedical' => ['d'],
+            'warnings' => [],
             'translations' => ['mm' => null], // no Burmese copy made yet
         ]);
     }

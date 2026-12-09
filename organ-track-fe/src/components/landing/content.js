@@ -65,12 +65,12 @@ export const content = {
       subtitle: "From today's habits to warning signs, all in one place.",
       items: [
         {
-          title: "Daily check-in",
-          text: "One short routine a day builds a clear picture of how you live.",
+          title: "Daily check-in & health profile",
+          text: "One short routine a day builds your picture, tailored to your optional health profile.",
         },
         {
-          title: "Organ dashboard",
-          text: "For every organ, see how many habits to watch and how many are helping.",
+          title: "Organ dashboard & clinic summary",
+          text: "See habits building up per organ and print or save a 30-day summary to show your doctor.",
         },
         {
           title: "Symptom checker",
@@ -247,12 +247,12 @@ export const content = {
       subtitle: "ယနေ့ အလေ့အထမှသည် သတိပေး လက္ခဏာများအထိ တစ်နေရာတည်းတွင်။",
       items: [
         {
-          title: "နေ့စဉ် စစ်ဆေးမှတ်တမ်း",
-          text: "တစ်နေ့ တစ်ကြိမ် အချိန်အနည်းငယ် ဖြေဆိုခြင်းက သင့်နေထိုင်မှုပုံစံကို ရှင်းလင်းစွာ မြင်နိုင်စေပါသည်။",
+          title: "နေ့စဉ် စစ်ဆေးမှတ်တမ်းနှင့် ကျန်းမာရေး နောက်ခံ",
+          text: "တစ်နေ့ တစ်ကြိမ် အချိန်အနည်းငယ် ဖြေဆိုရုံဖြင့် သင်ရွေးချယ်ဖြည့်ထားသော ကျန်းမာရေး နောက်ခံနှင့် ကိုက်ညီစွာ ကြည့်နိုင်ပါသည်။",
         },
         {
-          title: "ကိုယ်အင်္ဂါ အခြေအနေ မျက်နှာပြင်",
-          text: "ကိုယ်အင်္ဂါတိုင်းအတွက် သတိထားရန် အလေ့အထ မည်မျှနှင့် အကျိုးပြု အလေ့အထ မည်မျှ ရှိသည်ကို မြင်နိုင်ပါသည်။",
+          title: "ကိုယ်အင်္ဂါ မျက်နှာပြင်နှင့် ဆေးခန်းအကျဉ်းချုပ်",
+          text: "ကိုယ်အင်္ဂါတိုင်းအတွက် စုလာသော အလေ့အထများကို ကြည့်ပြီး ဆရာဝန်ပြရန် ရက် ၃၀ အကျဉ်းချုပ်ကို ပုံနှိပ်/သိမ်းနိုင်ပါသည်။",
         },
         {
           title: "ရောဂါလက္ခဏာ စစ်ဆေးခြင်း",

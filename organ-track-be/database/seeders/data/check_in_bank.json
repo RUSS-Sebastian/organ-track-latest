@@ -3,8 +3,8 @@
         "code": "ACT-SLEEP-01",
         "title": "Hours slept",
         "area": "Sleep",
-        "english": "How many hours did you sleep last night? (People who work night shifts, per the profile: \"How many hours did you sleep in your last main sleep, by day or by night?\")",
-        "burmese": "မနေ့ညက ဘယ်နှနာရီ အိပ်ခဲ့ပါသလဲ။ (ညဆိုင်းလုပ်သူများအတွက်: နောက်ဆုံး အဓိက အိပ်ခဲ့တဲ့အချိန်မှာ — နေ့ဖြစ်ဖြစ် ညဖြစ်ဖြစ် — ဘယ်နှနာရီ အိပ်ခဲ့ပါသလဲ။)",
+        "english": "How many hours did you sleep in your last main sleep (night or day)?",
+        "burmese": "နောက်ဆုံး အဓိက အိပ်စက်ချိန် (ည သို့မဟုတ် နေ့) တွင် ဘယ်နှနာရီ အိပ်ခဲ့ပါသလဲ။",
         "answer_type": "number",
         "notes": "+/− stepper), plus a \"Not sure\" button",
         "options": []
@@ -250,8 +250,8 @@
         "code": "ACT-FOOD-02",
         "title": "Rice",
         "area": "Food",
-        "english": "Today, how much cooked rice did you eat in total, counting all meals? One cup is shown in the picture.",
-        "burmese": "ဒီနေ့ ထမင်းနပ် အားလုံးပေါင်း ချက်ပြီးသား ထမင်း ဘယ်လောက် စားခဲ့ပါသလဲ။ တစ်ခွက်ဆိုတာ ပုံမှာ ပြထားပါတယ်။",
+        "english": "Today, how much cooked rice did you eat in total, counting all meals? Count 1 cup as one medium Myanmar rice bowl (about one heaped serving spoon).",
+        "burmese": "ဒီနေ့ ထမင်းနပ် အားလုံးပေါင်း ချက်ပြီးသား ထမင်း ဘယ်လောက် စားခဲ့ပါသလဲ။ တစ်ခွက်ကို အလယ်အလတ် ထမင်းပန်းကန်လုံး ၁ လုံး (ခပ်ဇွန်း ၁ ဇွန်းခန့်) ဖြင့် တွက်ပါ။",
         "answer_type": "single",
         "notes": "then a follow-up single choice",
         "options": [
@@ -496,8 +496,8 @@
         "code": "ACT-MOVE-01",
         "title": "Active time today",
         "area": "Physical activity",
-        "english": "Today, for how long in total were you active enough to breathe faster than usual? Count everything: work, farm work, housework, walking or cycling to get somewhere, and sport. A sign: you can still talk, but you cannot sing. (People who need help walking, per the profile: \"Today, for how long in total were you moving rather than sitting or lying down? Any movement counts, such as walking around your home, standing up, or light housework.\")",
-        "burmese": "ဒီနေ့ ပုံမှန်ထက် အသက်ရှူ မြန်လာလောက်အောင် လှုပ်ရှားခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အလုပ်၊ လယ်ယာအလုပ်၊ အိမ်အလုပ်၊ တစ်နေရာရာကို လမ်းလျှောက်သွားတာ ဒါမှမဟုတ် စက်ဘီးစီးသွားတာ၊ အားကစား — အားလုံး ထည့်တွက်ပါ။ မှတ်ရန် — စကားပြောလို့ ရသေးပေမယ့် သီချင်းဆိုလို့ မရတော့တဲ့ အခြေအနေပါ။ (လမ်းလျှောက်ရာမှာ အကူအညီ လိုသူများအတွက်: ဒီနေ့ ထိုင်နေတာ၊ လှဲနေတာ မဟုတ်ဘဲ လှုပ်ရှားနေခဲ့တာ စုစုပေါင်း ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အိမ်ထဲမှာ လမ်းလျှောက်တာ၊ မတ်တပ်ရပ်တာ၊ အိမ်အလုပ် အပေါ့စား လုပ်တာ — ဘယ်လို လှုပ်ရှားမှုမဆို ထည့်တွက်ပါ။)",
+        "english": "Today, for how long in total were you physically active? Count moderate activity that makes you breathe faster (work, farm work, brisk walking, cycling, sport — you can talk, not sing), or light movement around your home if walking is hard for you.",
+        "burmese": "ဒီနေ့ စုစုပေါင်း ကိုယ်လက်လှုပ်ရှားမှု ဘယ်လောက် ကြာခဲ့ပါသလဲ။ အသက်ရှူမြန်လာစေသော လှုပ်ရှားမှုများ (အလုပ်၊ လယ်ယာအလုပ်၊ ခပ်သွက်သွက် လမ်းလျှောက်ခြင်း၊ စက်ဘီးစီးခြင်း — စကားပြောနိုင်သော်လည်း သီချင်းမဆိုနိုင်သည့်အဆင့်) သို့မဟုတ် လမ်းလျှောက်ရခက်သူများအတွက် အိမ်တွင်း ပေါ့ပါးသော လှုပ်ရှားမှုများကို ထည့်တွက်ပါ။",
         "answer_type": "single",
         "notes": "then a follow-up single choice",
         "options": [

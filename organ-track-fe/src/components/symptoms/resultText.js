@@ -13,11 +13,11 @@ export const rText = {
   },
   message: {
     Good: {
-      en: "Your answers do not point to an emergency, but keeping up healthy habits is a good idea.",
+      en: "Based on this check, no high-risk warning stood out, though keeping healthy habits matters. Still see a doctor if you feel unwell or symptoms worsen.",
       mm: "သင့်အဖြေများအရ အရေးပေါ်အခြေအနေ မဟုတ်ပါ။ သို့သော် ကျန်းမာသော အလေ့အကျင့်များကို ဆက်လက်ထိန်းသိမ်းပါ။",
     },
     Moderate: {
-      en: "Your answers do not point to an emergency, but some attention and lifestyle changes are recommended.",
+      en: "Some of your answers need attention. Monitor how you feel closely and check with a doctor or clinic, especially if symptoms continue or get worse.",
       mm: "သင့်အဖြေများအရ အရေးပေါ်အခြေအနေ မဟုတ်ပါ။ သို့သော် အနည်းငယ် အာရုံစိုက်ပြီး နေထိုင်မှုပုံစံကို ပြင်ဆင်ရန် အကြံပြုပါသည်။",
     },
     High: {

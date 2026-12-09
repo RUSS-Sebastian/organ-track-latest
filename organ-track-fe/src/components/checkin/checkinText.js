@@ -45,11 +45,11 @@ export const cText = {
   topicsTitle: { en: "What we ask about", mm: "မေးမြန်းသည့် အကြောင်းအရာများ" },
   topics: {
     sleep: { en: "Sleep", mm: "အိပ်စက်မှု" },
-    food: { en: "Food & drink", mm: "အစားအသောက်" },
-    water: { en: "Water", mm: "ရေသောက်မှု" },
+    food: { en: "Food & sweet drinks", mm: "အစားအစာနှင့် အချိုရည်" },
     activity: { en: "Activity", mm: "လှုပ်ရှားမှု" },
-    hygiene: { en: "Hygiene", mm: "သန့်ရှင်းရေး" },
     mood: { en: "Mood & stress", mm: "စိတ်ခံစားမှုနှင့် စိတ်ဖိစီးမှု" },
+    signs: { en: "Warning signs", mm: "သတိပေး လက္ခဏာများ" },
+    readings: { en: "BP, sugar & medicines", mm: "သွေးပေါင်၊ သွေးချိုနှင့် ဆေးဝါးများ" },
   },
   tipsTitle: { en: "Good to know", mm: "သိထားသင့်သည်များ" },
   tips: [
@@ -59,8 +59,8 @@ export const cText = {
       mm: "အချိန်မရွေး ရပ်ပြီး ယနေ့အတွင်း နောက်မှ ဆက်လုပ်နိုင်ပါသည်။",
     },
     {
-      en: "After you submit, your report is prepared and its progress shows on screen.",
-      mm: "တင်ပြပြီးနောက် သင့်အစီရင်ခံစာကို ပြင်ဆင်ပေးပြီး တိုးတက်မှုကို ဖန်သားပြင်ပေါ်တွင် ပြသပါမည်။",
+      en: "Right after you send, your warnings, organ effects, and a short note appear on screen.",
+      mm: "ပို့ပြီးသည်နှင့် သတိပေးချက်များ၊ ကိုယ်အင်္ဂါအပေါ် သက်ရောက်မှုများနှင့် မှတ်ချက်တိုကို ဖန်သားပြင်ပေါ်တွင် ချက်ချင်း ပြပေးပါမည်။",
     },
     {
       en: "Results are a wellness guide, not a medical diagnosis.",

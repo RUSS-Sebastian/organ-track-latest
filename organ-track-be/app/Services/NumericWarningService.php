@@ -33,10 +33,10 @@ class NumericWarningService
         $profile = $this->safeProfile($user);
         $sections = $profile?->sections ?? [];
         $history = $this->loadHistory($user, $date);
-        $pregnant = $this->isPregnant($submitted, $history, $sections, $date);
+        $pregnant = $this->isPregnant($submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date);
         $age = $this->ageYears($sections, $date);
         $weeks = $pregnant ? $this->pregnancyWeeks($submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date) : null;
-        $pregnancyStatus = $pregnant ? 'yes' : $this->pregnancyUnknownOrNo($user, $submitted, $history, $sections);
+        $pregnancyStatus = $pregnant ? 'yes' : $this->pregnancyUnknownOrNo($user, $submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null);
 
         $warnings = [];
         $this->evaluateParacetamol($submitted, $history, $sections, $warnings);
@@ -341,8 +341,8 @@ class NumericWarningService
         if ($value < 54) {
             $warnings[] = WarningFactory::custom(
                 'TREND-SUGAR-01R', 902, 'urgent_today',
-                sprintf('Severe low blood sugar (%.0f mg/dL, under 54 mg/dL) — treat with fast sugar if fully awake and see a doctor today; call 192 if drowsy, confused or unable to swallow.', $value),
-                sprintf('သွေးချို အလွန်နည်းနေပါသည် (%.0f mg/dL — ၅၄ mg/dL အောက်) — သတိကောင်းပါက သကြား/အချို အမြန်စားပြီး ဒီနေ့ ဆရာဝန်နှင့် ပြပါ။ မေ့မြောခြင်း သို့မဟုတ် စိတ်ရှုပ်ထွေးပါက ၁၉၂ ခေါ်ပါ။', $value)
+                sprintf('Severe low blood sugar (%.0f mg/dL, under 54 mg/dL) — treat with fast sugar if fully awake and see a doctor today; call 192 or your local charity ambulance, or go to the nearest hospital if drowsy, confused or unable to swallow.', $value),
+                sprintf('သွေးချို အလွန်နည်းနေပါသည် (%.0f mg/dL — ၅၄ mg/dL အောက်) — သတိကောင်းပါက သကြား/အချို အမြန်စားပြီး ဒီနေ့ ဆရာဝန်နှင့် ပြပါ။ မေ့မြောခြင်း သို့မဟုတ် စိတ်ရှုပ်ထွေးပါက ၁၉၂ သို့မဟုတ် ပရဟိတ လူနာတင်ယာဉ် ခေါ်ပါ၊ သို့မဟုတ် နီးစပ်ရာ ဆေးရုံသို့ သွားပါ။', $value)
             );
 
             return;
@@ -359,18 +359,40 @@ class NumericWarningService
         }
 
         $timing = $sub['TREND-SUGAR-01B']['options'][0] ?? null;
-        $aboveTarget = $this->sugarAboveTarget($value, $timing);
-        if (! $aboveTarget) {
+
+        if ($pregnant) {
+            if ($value >= 250) {
+                $warnings[] = WarningFactory::custom(
+                    'TREND-SUGAR-01R', 904, 'urgent_today',
+                    sprintf('Very high blood sugar during pregnancy (%.0f mg/dL) — contact your doctor, midwife, or hospital clinic today.', $value),
+                    sprintf('ကိုယ်ဝန်ဆောင်စဉ် သွေးချို အလွန်မြင့်နေပါသည် (%.0f mg/dL) — ယနေ့ပဲ ဆရာဝန်၊ သားဖွားဆရာမ သို့မဟုတ် ဆေးရုံ/ဆေးခန်းနှင့် ပြသပါ။', $value)
+                );
+
+                return;
+            }
+            if ($value >= 180) {
+                $warnings[] = WarningFactory::custom(
+                    'TREND-SUGAR-01R', 904, 'see_soon',
+                    sprintf('High blood sugar during pregnancy (%.0f mg/dL) — share this reading with your pregnancy care team soon.', $value),
+                    sprintf('ကိုယ်ဝန်ဆောင်စဉ် သွေးချို မြင့်နေပါသည် (%.0f mg/dL) — ဤအဖြေကို သင့်ကိုယ်ဝန်စောင့်ရှောက်ရေး အဖွဲ့ထံ မကြာမီ ပြသပါ။', $value)
+                );
+
+                return;
+            }
+            $gdmTargetHigh = $timing === 1 ? $value >= 95 : ($timing === 2 ? $value >= 140 : $value >= 140);
+            if ($gdmTargetHigh) {
+                $warnings[] = WarningFactory::custom(
+                    'TREND-SUGAR-01R', 904, 'watch',
+                    sprintf('Blood sugar %.0f mg/dL recorded — follow the personal pregnancy targets set by your doctor or midwife.', $value),
+                    sprintf('သွေးချို %.0f mg/dL မှတ်တမ်းတင်ပြီးပါပြီ — ကိုယ်ဝန်ဆောင်အတွက် သင့်ဆရာဝန် သို့မဟုတ် သားဖွားဆရာမ သတ်မှတ်ပေးသော ပမာဏအတိုင်း လိုက်နာပါ။', $value)
+                );
+            }
+
             return;
         }
 
-        if ($pregnant) {
-            $warnings[] = WarningFactory::custom(
-                'TREND-SUGAR-01R', 904, 'watch',
-                sprintf('Blood sugar %.0f mg/dL recorded — follow the personal pregnancy targets set by your doctor or midwife.', $value),
-                sprintf('သွေးချို %.0f mg/dL မှတ်တမ်းတင်ပြီးပါပြီ — ကိုယ်ဝန်ဆောင်အတွက် သင့်ဆရာဝန် သို့မဟုတ် သားဖွားဆရာမ သတ်မှတ်ပေးသော ပမာဏအတိုင်း လိုက်နာပါ။', $value)
-            );
-
+        $aboveTarget = $this->sugarAboveTarget($value, $timing);
+        if (! $aboveTarget) {
             return;
         }
 
@@ -517,20 +539,26 @@ class NumericWarningService
      * no gate or profile answer, a "Not sure" / "Prefer not to answer", or a profile pregnancy
      * past its due date. "Not sure" is never read as not pregnant.
      */
-    private function pregnancyUnknownOrNo(User $user, array $sub, array $history, array $sections): string
+    private function pregnancyUnknownOrNo(User $user, array $sub, array $history, array $sections, ?string $profileSavedOn = null): string
     {
         if ($user->gender !== 'female') {
             return 'no';
         }
+        $gateDate = null;
         $gate = $sub['GATE-PREG-01']['options'] ?? [];
         if ($gate === [] && ! empty($history['GATE-PREG-01'])) {
-            $gate = reset($history['GATE-PREG-01'])['options'];
+            $gateDate = array_key_first($history['GATE-PREG-01']);
+            $gate = $history['GATE-PREG-01'][$gateDate]['options'];
+        }
+        $profilePregnant = $sections['sex_health']['pregnant'] ?? null;
+        if ($profilePregnant === 'no' && is_string($profileSavedOn) && ($gateDate === null || $profileSavedOn > $gateDate)) {
+            return 'no';
         }
         if ($gate !== []) {
             return in_array(2, $gate, true) ? 'no' : 'unknown';
         }
 
-        return ($sections['sex_health']['pregnant'] ?? null) === 'no' ? 'no' : 'unknown';
+        return $profilePregnant === 'no' ? 'no' : 'unknown';
     }
 
     private function evaluateMood(array $sub, array $sections, array &$warnings): void
@@ -652,21 +680,17 @@ class NumericWarningService
         return false;
     }
 
-    private function isPregnant(array $sub, array $history, array $sections, string $today): bool
+    private function isPregnant(array $sub, array $history, array $sections, ?string $profileSavedOn, string $today): bool
     {
+        $gateAnswer = null;
         if (! empty($sub['GATE-PREG-01']['options'])) {
-            return in_array(1, $sub['GATE-PREG-01']['options'], true);
+            $gateAnswer = ['date' => $today, 'options' => $sub['GATE-PREG-01']['options']];
+        } elseif (! empty($history['GATE-PREG-01'])) {
+            $gateDay = array_key_first($history['GATE-PREG-01']);
+            $gateAnswer = ['date' => $gateDay, 'options' => $history['GATE-PREG-01'][$gateDay]['options']];
         }
-        $pastGate = $history['GATE-PREG-01'] ?? [];
-        if ($pastGate !== []) {
-            $latest = reset($pastGate);
 
-            return in_array(1, $latest['options'], true);
-        }
-        $due = $sections['sex_health']['due_date'] ?? null;
-
-        return ($sections['sex_health']['pregnant'] ?? null) === 'yes'
-            && (! is_string($due) || $due >= $today);
+        return PregnancyWeeks::isPregnant($gateAnswer, $sections, $profileSavedOn, $today);
     }
 
     private function ageYears(array $sections, string $today): ?int

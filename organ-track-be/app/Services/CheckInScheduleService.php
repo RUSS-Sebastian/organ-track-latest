@@ -299,11 +299,13 @@ class CheckInScheduleService
             || ($medicines['diabetes_tablets']['status'] ?? null) === 'yes'
             || ($medicines['insulin']['status'] ?? null) === 'yes';
 
-        $pregnantGate = $latest['GATE-PREG-01']['options'] ?? [];
-        $due = $sex['due_date'] ?? null;
-        $pregnant = $pregnantGate !== []
-            ? in_array(1, $pregnantGate, true)
-            : (($sex['pregnant'] ?? null) === 'yes' && (! is_string($due) || $due >= $today->toDateString()));
+        $profileDate = $profile?->section_dates['sex_health'] ?? null;
+        $pregnant = PregnancyWeeks::isPregnant(
+            $latest['GATE-PREG-01'] ?? null,
+            $sections,
+            $profileDate,
+            $today->toDateString(),
+        );
 
         $heartFailure = ($conditions['heart_failure']['status'] ?? null) === 'yes';
 

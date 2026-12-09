@@ -610,11 +610,11 @@ Periods: Monday to Sunday week, calendar month, or calendar year, with all bound
 
 **200**
 ```json
-{ "report_ids": { "Heart": 12 } }
+{ "report_ids": { "Heart": 12 }, "warnings": [] }
 ```
 **400** `{"message":"No answers provided"}`.
 
-Behavior: for each organ group, it calls OpenRouter, creates an `ai_reports` row (`report_name = "Track - {id}"`), and inserts all submitted answers with `ai_report_id`. If the AI fails, the report is still created with `ai_response = []`. The response time depends on the AI provider, because the request waits for the AI call(s); each call times out after 30 s.
+Behavior: evaluates deterministic red-flag rules (`SymptomRedFlagRules`) before saving; strips any fluid-drinking recommendations (`AiReportService::stripWaterAdvice`); and floors `risk_level` (`High` for serious alerts, at least `Moderate` for others) so red flags are never minimized even if OpenRouter fails or under-triages. Serious symptom red flags also open `user_open_signs` (`SYMPTOM#<question_id>#<option_id>`) and appear in `GET /api/clinic-summary`. For each organ group, it calls OpenRouter synchronously (30 s timeout), creates an `ai_reports` row (`report_name = "Track - {id}"`), and links submitted answers with `ai_report_id`.
 
 ### POST `/organ-report-specific/{organId}/translate` and POST `/ai-report/{report}/translate`
 
@@ -640,7 +640,8 @@ Both GET endpoints below include `"translations": {"mm": {...} | null}`: the sav
 **200**
 ```json
 { "title": "Track - 12", "date": "2026-11-19 08:30:00", "riskLevel": "Moderate",
-  "indicators": ["…"], "immediateRecommendations": ["…"], "lifestyleAdjustments": ["…"], "seekMedical": ["…"] }
+  "indicators": ["…"], "immediateRecommendations": ["…"], "lifestyleAdjustments": ["…"], "seekMedical": ["…"],
+  "warnings": [], "translations": { "mm": null } }
 ```
 `riskLevel` is `Good` \| `Moderate` \| `High`, or `Unknown` if the AI output is missing. **404** `{"message":"Report not found"}`.
 

@@ -20,11 +20,24 @@ class SymptomReportService
     // Kept at Laravel's previous default HTTP timeout (30 s).
     public const AI_TIMEOUT = 30;
 
+    private OpenSignService $openSigns;
+
+    /** @var list<array<string, mixed>> */
+    private array $lastWarnings = [];
+
     public function __construct(
         private OpenRouterClient $ai,
         private HealthProfileSummary $profileSummary,
         private HealthProfileService $profiles,
+        ?OpenSignService $openSigns = null,
     ) {
+        $this->openSigns = $openSigns ?? app(OpenSignService::class);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lastWarnings(): array
+    {
+        return $this->lastWarnings;
     }
 
     /**
@@ -36,8 +49,10 @@ class SymptomReportService
      */
     public function createReports(int $userId, array $answers, string $timezone): array
     {
+        $this->lastWarnings = [];
         $dt = new \DateTime('now', new \DateTimeZone($timezone));
         $now = $dt->format('Y-m-d H:i:s'); // same format as Laravel's now()
+        $todayDate = $dt->format('Y-m-d');
 
         $organGroups = $this->groupByOrgan($answers);
 
@@ -45,23 +60,36 @@ class SymptomReportService
         ['summary' => $summary, 'removed' => $removedOrgans] = $this->profileContext($userId, $timezone);
 
         $results = [];
+        $allWarnings = [];
+        $user = User::find($userId);
 
         // Generate AI report per organ
         foreach ($organGroups as $organName => $qaPairs) {
             $formattedQA = "";
             $count = 1;
+            $pairs = [];
             foreach ($qaPairs as $qa) {
                 $formattedQA .= "Q{$count}: {$qa['question']}\n";
                 $formattedQA .= "Answer: {$qa['answer']}\n\n";
+                $pairs[] = ['question_id' => $qa['question_id'], 'option_id' => $qa['option_id']];
                 $count++;
             }
 
-            // [] on failure, so the report is still saved (shown as "Unknown").
+            $redFlagWarnings = SymptomRedFlagRules::evaluate($pairs);
+
+            // [] on failure, so the report is still saved (with deterministic warnings preserved).
             $aiResult = $this->ai->chatJson(
                 SymptomReportPrompt::build($organName, $formattedQA, $summary, in_array($organName, $removedOrgans, true)),
                 'Symptom report AI',
                 self::AI_TIMEOUT,
             ) ?? [];
+
+            $aiResult = AiReportService::stripWaterAdvice($aiResult);
+            $aiResult = SymptomRedFlagRules::applyRiskFloor($aiResult, $redFlagWarnings);
+            if ($redFlagWarnings !== []) {
+                $aiResult['warnings'] = $redFlagWarnings;
+                array_push($allWarnings, ...$redFlagWarnings);
+            }
 
             // Save new AI report
             $report = AiReport::create([
@@ -80,25 +108,25 @@ class SymptomReportService
             $report->save();
 
             // Save UserAnswers using original IDs and link with report ID
-            foreach ($answers as $answer) {
-                $question = Question::find($answer['question_id']);
-                $optionId = is_array($answer['option_ids']) ? $answer['option_ids'][0] : $answer['option_ids'];
-                $option = QuestionOption::find($optionId);
+            foreach ($qaPairs as $qa) {
+                UserAnswer::create([
+                    'user_id' => $userId,
+                    'ai_report_id' => $reportId,
+                    'question_id' => $qa['question_id'],
+                    'option_id' => $qa['option_id'],
+                    'answered_date' => $now,
+                ]);
+            }
 
-                if ($question && $option) {
-                    UserAnswer::create([
-                        'user_id' => $userId,
-                        'ai_report_id' => $reportId,
-                        'question_id' => $question->id,
-                        'option_id' => $option->id,
-                        'answered_date' => $now,
-                    ]);
-                }
+            if ($user && $redFlagWarnings !== []) {
+                $this->openSigns->openFromWarnings($user, $redFlagWarnings, $todayDate);
             }
 
             $results[$organName] = $reportId; // return latest report ID per organ
             Log::info('submitAndGenerateReport response', ['results' => $results]);
         }
+
+        $this->lastWarnings = WarningFactory::sort($allWarnings);
 
         return $results;
     }
@@ -144,22 +172,24 @@ class SymptomReportService
 
         // Collect question & option IDs
         $questionIds = collect($answers)->pluck('question_id');
-        $optionIds = collect($answers)->pluck('option_ids');
+        $optionIds = collect($answers)->pluck('option_ids')->flatten()->all();
 
         $questions = Question::with('organ')->whereIn('id', $questionIds)->get()->keyBy('id');
         $options = QuestionOption::whereIn('id', $optionIds)->get()->keyBy('id');
 
         foreach ($answers as $answer) {
             $question = $questions[$answer['question_id']] ?? null;
-            $optionId = is_array($answer['option_ids']) ? $answer['option_ids'][0] : $answer['option_ids'];
+            $optionId = is_array($answer['option_ids']) ? ($answer['option_ids'][0] ?? null) : $answer['option_ids'];
             $option = $options[$optionId] ?? null;
 
             if ($question && $option) {
                 $organName = $question->organ?->name ?? 'General';
 
                 $organGroups[$organName][] = [
+                    'question_id' => $question->id,
+                    'option_id' => $option->id,
                     'question' => $question->question_text_en,
-                    'answer' => $option->option_text_en
+                    'answer' => $option->option_text_en,
                 ];
             }
         }
