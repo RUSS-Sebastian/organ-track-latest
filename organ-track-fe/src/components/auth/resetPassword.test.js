@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mapResetApiError, readResetLink, validateResetForm } from "./resetPassword.js";
+import { isCooldownActive, mapResetApiError, readResetLink, validateResetForm } from "./resetPassword.js";
 
 test("readResetLink decodes a plus sign in the email", () => {
   assert.deepEqual(readResetLink("?token=abc&email=name%2Btest%40example.com&lang=my"), {
@@ -32,4 +32,12 @@ test("mapResetApiError maps server answers to banner keys", () => {
   assert.deepEqual(mapResetApiError(res(429)), { fields: {}, bannerKey: "tooMany" });
   assert.deepEqual(mapResetApiError({}), { fields: {}, bannerKey: "network" });
   assert.deepEqual(mapResetApiError(res(500)), { fields: {}, bannerKey: "somethingWrong" });
+});
+
+test("isCooldownActive lifts cooldown once the user edits the email", () => {
+  assert.equal(isCooldownActive({ cooldown: 45, email: "user@example.com", sentEmail: "user@example.com" }), true);
+  assert.equal(isCooldownActive({ cooldown: 45, email: " USER@example.com ", sentEmail: "user@example.com" }), true);
+  assert.equal(isCooldownActive({ cooldown: 45, email: "fixed@example.com", sentEmail: "user@example.com" }), false);
+  assert.equal(isCooldownActive({ cooldown: 0, email: "user@example.com", sentEmail: "user@example.com" }), false);
+  assert.equal(isCooldownActive({ cooldown: 45, email: "user@example.com", sentEmail: "" }), false);
 });

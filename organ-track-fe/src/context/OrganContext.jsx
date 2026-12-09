@@ -12,6 +12,7 @@ export function OrganProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook belongs with its provider
 export function useOrgan() {
   return useContext(OrganContext);
 }

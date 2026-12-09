@@ -1,34 +1,37 @@
+import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Layout from "./Layout";
-
-import EachOrgan from "./pages/EachOrgan";
-import Home from "./pages/Home";
-import TrackSyms from "./pages/TrackSyms";
-import Settings from "./pages/Settings";
-import HealthProfile from "./pages/HealthProfile";
-import Terms from "./pages/Terms";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import VerifyEmail from "./pages/VerifyEmail";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import GoogleDone from "./pages/GoogleDone";
-import Questions from "./pages/Questions";
-import DailyCheckIn from "./pages/DailyCheckIn";
-import Thanks from "./pages/Thanks";
-import LandingPage from "./pages/LandingPage";
-import EditProfile from "./pages/EditProfile";
-import Countdown from "./pages/Countdown";
-import ClinicSummary from "./pages/ClinicSummary";
+import RouteFallback from "./components/app/RouteFallback";
 import PrivateRoute from "./components/PrivateRoute";
-import TrackAnalysisPage from "./pages/Track";
 import ReportBubble from "./components/ReportBubble";
+
+const Layout = lazy(() => import("./Layout"));
+const EachOrgan = lazy(() => import("./pages/EachOrgan"));
+const Home = lazy(() => import("./pages/Home"));
+const TrackSyms = lazy(() => import("./pages/TrackSyms"));
+const Settings = lazy(() => import("./pages/Settings"));
+const HealthProfile = lazy(() => import("./pages/HealthProfile"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const GoogleDone = lazy(() => import("./pages/GoogleDone"));
+const Questions = lazy(() => import("./pages/Questions"));
+const DailyCheckIn = lazy(() => import("./pages/DailyCheckIn"));
+const Thanks = lazy(() => import("./pages/Thanks"));
+const LandingPage = lazy(() => import("./pages/LandingPage"));
+const EditProfile = lazy(() => import("./pages/EditProfile"));
+const Countdown = lazy(() => import("./pages/Countdown"));
+const ClinicSummary = lazy(() => import("./pages/ClinicSummary"));
+const TrackAnalysisPage = lazy(() => import("./pages/Track"));
 
 function App() {
   return (
     <BrowserRouter>
       <ReportBubble />
-      <Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
         {/* Pages WITHOUT Navbar */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -142,6 +145,7 @@ function App() {
           />
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

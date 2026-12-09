@@ -8,7 +8,9 @@ export function getUserDrafts(userId) {
       try {
         const parsed = JSON.parse(localStorage.getItem(key));
         drafts.push(parsed);
-      } catch {}
+      } catch {
+        // Ignore malformed localStorage drafts
+      }
     }
   });
 
