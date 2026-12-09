@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useUser } from "./context/UserContext";
 import { SideNav, TabBar, TopBar } from "./components/app/AppNav";
+import RouteFallback from "./components/app/RouteFallback";
 import { shellText, userLang } from "./components/app/navItems";
 
 gsap.registerPlugin(useGSAP);
@@ -92,7 +93,9 @@ export default function Layout() {
           ref={pageRef}
           className="mx-auto w-full max-w-[1200px] px-4 pb-[calc(100px+var(--report-card-space,0px)+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8"
         >
-          <Outlet />
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

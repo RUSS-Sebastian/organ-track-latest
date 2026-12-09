@@ -87,15 +87,19 @@ export function PasswordField({ id, label, icon, error, showLabel, hideLabel, de
 }
 
 /** Page-level message: red for errors, green for success. */
-export function FormAlert({ tone = "error", children }) {
+export function FormAlert({ tone = "error", children, ref, tabIndex }) {
   if (!children) return null;
   const error = tone === "error";
   const Icon = error ? CircleAlert : CircleCheck;
   return (
     <div
+      ref={ref}
+      tabIndex={tabIndex}
       role={error ? "alert" : "status"}
-      className={`flex items-start gap-3 rounded-2xl border p-4 font-medium leading-relaxed ${
-        error ? "border-[#F5C2C2] bg-[#FDF0F0] text-[#9B1C1C]" : "border-brand-200 bg-brand-50 text-brand-900"
+      className={`flex items-start gap-3 rounded-2xl border p-4 font-medium leading-relaxed outline-none focus:ring-2 ${
+        error
+          ? "border-[#F5C2C2] bg-[#FDF0F0] text-[#9B1C1C] focus:ring-[#B91C1C]/35"
+          : "border-brand-200 bg-brand-50 text-brand-900 focus:ring-brand-600/35"
       }`}
     >
       <Icon size={22} className="mt-0.5 shrink-0" aria-hidden="true" />

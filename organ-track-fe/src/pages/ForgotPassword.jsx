@@ -5,6 +5,7 @@ import api from "../api/axios";
 import AuthLayout from "../components/auth/AuthLayout";
 import { FormAlert, TextField } from "../components/auth/FormControls";
 import { common, EMAIL_PATTERN, forgotText as t, formatAuthDigits, initialAuthLang } from "../components/auth/authText";
+import { isCooldownActive } from "../components/auth/resetPassword";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 
 const DEFAULT_TITLE = "OrganTrack — Daily organ health check-in";
@@ -17,8 +18,10 @@ export default function ForgotPassword() {
   const [emailError, setEmailError] = useState("");
   const [apiError, setApiError] = useState("");
   const [sent, setSent] = useState(false);
+  const [sentEmail, setSentEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const cooldownActive = isCooldownActive({ cooldown, email, sentEmail });
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -59,6 +62,7 @@ export default function ForgotPassword() {
     try {
       await api.post("/forgot-password", { email: trimmed });
       setEmail(trimmed);
+      setSentEmail(trimmed);
       setSent(true);
       setCooldown(60);
     } catch (err) {
@@ -107,7 +111,9 @@ export default function ForgotPassword() {
           icon={Mail}
           value={email}
           onChange={(e) => {
-            setEmail(e.target.value);
+            const nextEmail = e.target.value;
+            setEmail(nextEmail);
+            if (sent && nextEmail.trim().toLowerCase() !== sentEmail.toLowerCase()) setSent(false);
             if (emailError) setEmailError("");
             if (apiError) setApiError("");
           }}
@@ -116,7 +122,7 @@ export default function ForgotPassword() {
 
         <button
           type="submit"
-          disabled={isSending || cooldown > 0}
+          disabled={isSending || cooldownActive}
           className={`${btnPrimary} w-full disabled:cursor-not-allowed disabled:opacity-70`}
         >
           {isSending ? (
@@ -132,7 +138,7 @@ export default function ForgotPassword() {
           )}
         </button>
 
-        {cooldown > 0 && (
+        {cooldownActive && (
           <p role="status" className="text-center text-sm font-medium text-muted">
             {t.cooldown[lang]} {formatAuthDigits(cooldown, lang)}
             {t.secondsShort[lang]}

@@ -45,3 +45,12 @@ export function mapResetApiError(err) {
 
   return { fields: {}, bannerKey: "somethingWrong" };
 }
+
+/**
+ * Lock ForgotPassword resend only while the cooldown is running for the same
+ * normalized email that was just sent. Editing the email unlocks resend.
+ */
+export function isCooldownActive({ cooldown, email, sentEmail }) {
+  if (cooldown <= 0 || !sentEmail) return false;
+  return String(email ?? "").trim().toLowerCase() === sentEmail.trim().toLowerCase();
+}

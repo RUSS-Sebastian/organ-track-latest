@@ -20,7 +20,7 @@ cd organ-track-be && php artisan queue:work   # required for daily reports
 cd organ-track-fe && npm run dev              # SPA
 ```
 
-Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The lint currently fails with existing errors; do not treat pre-existing failures as caused by your change.
+Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 
 ## Essential rules
 
@@ -55,5 +55,7 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe). The li
 | `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |
 | `docs/PROJECT_ANALYSIS_AND_ROADMAP.md` | Whole-project analysis (2026-11-30): status, prioritised suggestions, roadmap, useful skills |
 | `docs/FUTURE_WORK.md` | Removed or deferred features and their rebuild plans (currently the Report Store) |
+| `docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md` | Release-readiness checklist for clinician sign-off on provisional warning rules and native Burmese review |
+| `docs/research/` | Researched bilingual check-in question bank (`check-in-questions.md`), cited sources (`check-in-questions-sources.md`), and independent check report (`check-in-questions-check-report.md`) — draft only, not yet doctor- or native-speaker-approved |
 
 `docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.

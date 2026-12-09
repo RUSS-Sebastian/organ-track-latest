@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CircleAlert, KeyRound, Loader2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import api from "../api/axios";
@@ -24,8 +24,16 @@ export default function ResetPassword() {
   const [apiError, setApiError] = useState("");
   const [linkRejected, setLinkRejected] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorFocusTick, setErrorFocusTick] = useState(0);
+  const errorBannerRef = useRef(null);
 
   const invalid = !token || !email || linkRejected;
+
+  useEffect(() => {
+    if (errorFocusTick > 0) {
+      errorBannerRef.current?.focus();
+    }
+  }, [errorFocusTick]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -53,6 +61,7 @@ export default function ResetPassword() {
     setApiError("");
     if (Object.keys(validationErrors).length > 0) {
       setApiError("checkFields");
+      setErrorFocusTick((n) => n + 1);
       return;
     }
 
@@ -79,6 +88,7 @@ export default function ResetPassword() {
         setErrors(fields);
         setApiError(bannerKey);
       }
+      setErrorFocusTick((n) => n + 1);
     } finally {
       setIsSubmitting(false);
     }
@@ -104,7 +114,9 @@ export default function ResetPassword() {
           </div>
           <h1 className={headingClass}>{t.invalidTitle[lang]}</h1>
           <div className="mt-6 space-y-6">
-            <FormAlert>{t.invalidMessage[lang]}</FormAlert>
+            <FormAlert ref={errorBannerRef} tabIndex={-1}>
+              {t.invalidMessage[lang]}
+            </FormAlert>
             <Link to="/forgot-password" state={{ lang, email: email || undefined }} className={`${btnPrimary} w-full`}>
               <KeyRound size={20} aria-hidden="true" />
               {t.requestNewLink[lang]}
@@ -118,7 +130,9 @@ export default function ResetPassword() {
 
           {apiError && (
             <div className="mt-6">
-              <FormAlert>{message(apiError)}</FormAlert>
+              <FormAlert ref={errorBannerRef} tabIndex={-1}>
+                {message(apiError)}
+              </FormAlert>
             </div>
           )}
 
