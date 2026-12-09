@@ -15,6 +15,7 @@ use App\Models\Question;
 use App\Models\UserAnswer;
 use App\Services\DailyCheckInService;
 use App\Services\SymptomReportService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -49,6 +50,39 @@ class AnswerController extends Controller
             'status'            => 'processing',
             'warnings'          => $submission->warnings,
             'today_effects'     => $submission->todayEffects,
+        ]);
+    }
+
+    /**
+     * Revise today's already-submitted daily check-in and re-queue its report.
+     */
+    public function updateDaily(SubmitAnswersRequest $request, DailyCheckInService $checkIn)
+    {
+        try {
+            $submission = $checkIn->revise(
+                $request->user(),
+                $request->input('answers'),
+                $request->input('timezone', config('app.timezone')),
+                is_string($request->input('today')) ? $request->input('today') : null,
+                $request->input('follow_ups', []),
+            );
+        } catch (ModelNotFoundException $e) {
+            return response()->json(['message' => 'No daily check-in found for this date to edit'], 404);
+        } catch (InvalidAnswer $e) {
+            return response()->json([
+                'message'     => $e->getMessage(),
+                'code'        => 'invalid_answer',
+                'question_id' => $e->questionId,
+            ], 422);
+        }
+
+        return response()->json([
+            'message'           => 'Daily check-in updated',
+            'health_report_id'  => $submission->report->id,
+            'status'            => 'processing',
+            'warnings'          => $submission->warnings,
+            'today_effects'     => $submission->todayEffects,
+            'revised'           => true,
         ]);
     }
 

@@ -60,6 +60,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/daily-check', [AnswerController::class, 'check']);
     Route::get('/ai-report/{report}', [AnswerController::class, 'getReportById']);
     Route::post('/submit-daily', [AnswerController::class, 'submitDaily']);
+    Route::put('/submit-daily', [AnswerController::class, 'updateDaily']);
     Route::get('/report-status/{id}', [AnswerController::class, 'reportStatus']);
     Route::post('/retry-report/{id}', [AnswerController::class, 'retryReport']);
     Route::get('/latest-organ-status', [OrganScoreController::class, 'getLatestOrganStatus']);

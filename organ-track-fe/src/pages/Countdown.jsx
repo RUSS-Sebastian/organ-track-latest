@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   Lightbulb,
   ListChecks,
   Moon,
+  PencilLine,
   RotateCcw,
   Save,
   ShowerHead,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { checkInDateString, formatResetHour, getDayResetHour, nextDayReset } from "../utils/checkInClock";
 import { draftMatchesGender } from "../utils/draftStorage";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { formatNumber } from "../components/landing/content";
@@ -35,28 +37,27 @@ const TOPICS = [
   ["mood", Smile],
 ];
 
-function localDateString(date = new Date()) {
-  const yyyy = date.getFullYear();
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-function nextMidnight(from = new Date()) {
-  const midnight = new Date(from);
-  midnight.setHours(24, 0, 0, 0);
-  return midnight;
-}
-
-/** Today's unfinished daily draft (same rules as the question page), or null. */
-function readTodayDraft(userId, gender) {
+/** Today's unfinished daily draft (v3 or legacy), or null. */
+function readTodayDraft(userId, gender, todayDate, resetHour = 0) {
   if (!userId) return null;
+  try {
+    const v3Raw = localStorage.getItem(`checkin-v3-draft-${userId}-${todayDate}`);
+    if (v3Raw) {
+      const v3Parsed = JSON.parse(v3Raw);
+      if (v3Parsed && typeof v3Parsed === "object" && !Array.isArray(v3Parsed)) {
+        const answered = Object.keys(v3Parsed).length;
+        if (answered > 0) return { answered, v3: true };
+      }
+    }
+  } catch {
+    // ignore invalid v3 draft
+  }
   try {
     const parsed = JSON.parse(
       localStorage.getItem(`draft_daily_user_${userId}`) || "null",
     );
     if (!parsed?.answers) return null;
-    if (localDateString(new Date(parsed.timestamp)) !== localDateString())
+    if (checkInDateString(new Date(parsed.timestamp), resetHour) !== todayDate)
       return null;
     if (parsed.userId && parsed.userId !== userId) return null;
     // Saved for the other gender: those answers do not count towards today's questions.
@@ -72,7 +73,12 @@ function readTodayDraft(userId, gender) {
 
 const pad = (n) => String(n).padStart(2, "0");
 
-/** Daily check-in start page: start/continue today's questions, or wait for midnight. */
+function subscribeResetHour(callback) {
+  window.addEventListener("dayResetHourChanged", callback);
+  return () => window.removeEventListener("dayResetHourChanged", callback);
+}
+
+/** Daily check-in start page: start/continue today's questions, or wait for the next day reset. */
 export default function Countdown() {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -80,26 +86,42 @@ export default function Countdown() {
   const isMm = lang === "mm";
   const n = (value) => formatNumber(value, lang);
 
+  const resetHour = useSyncExternalStore(
+    subscribeResetHour,
+    () => getDayResetHour(user?.id),
+    () => 0,
+  );
+
   // "loading" | "ready" (can answer) | "done" (answered today) | "error"
   const [status, setStatus] = useState("loading");
   const [total, setTotal] = useState(0);
-  const [draft] = useState(() => readTodayDraft(user?.id, user?.gender));
   const [now, setNow] = useState(() => new Date());
-  const [target, setTarget] = useState(nextMidnight);
+  const [target, setTarget] = useState(() => nextDayReset(new Date(), resetHour));
 
   const [reloadKey, setReloadKey] = useState(0);
 
+  useEffect(() => {
+    const onResetChange = () => {
+      setStatus("loading");
+      setReloadKey((k) => k + 1);
+    };
+    window.addEventListener("dayResetHourChanged", onResetChange);
+    return () => window.removeEventListener("dayResetHourChanged", onResetChange);
+  }, []);
+
   // Ask the server whether today's check-in is done. Runs on open, on
-  // "Try again" and at midnight (reloadKey changes).
+  // "Try again", on dayResetHourChanged, and at day reset (reloadKey changes).
   useEffect(() => {
     let cancelled = false;
+    const today = checkInDateString(new Date(), resetHour);
     axios
-      .get("/daily-check", { params: { today: localDateString() } })
+      .get("/daily-check", { params: { today } })
       .then((response) => {
         if (cancelled) return;
+        const current = new Date();
         setTotal(response.data.total_daily_questions ?? 0);
-        setTarget(nextMidnight());
-        setNow(new Date());
+        setTarget(nextDayReset(current, resetHour));
+        setNow(current);
         setStatus(response.data.answered_today ? "done" : "ready");
       })
       .catch(() => {
@@ -108,7 +130,10 @@ export default function Countdown() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, resetHour]);
+
+  const todayDate = checkInDateString(now, resetHour);
+  const draft = readTodayDraft(user?.id, user?.gender, todayDate, resetHour);
 
   const reload = () => {
     setStatus("loading");
@@ -147,9 +172,13 @@ export default function Countdown() {
         : tr(cText.eyebrow, lang);
   const subtitle =
     status === "done"
-      ? tr(cText.doneText, lang)
+      ? resetHour !== 0
+        ? tr(cText.doneTextAt, lang, { time: formatResetHour(resetHour, lang) })
+        : tr(cText.doneText, lang)
       : status === "ready"
-        ? tr(cText.readyText, lang, { n: n(total) })
+        ? total > 0
+          ? tr(cText.readyText, lang, { n: n(total) })
+          : tr(cText.readyTextQuick, lang)
         : "";
 
   return (
@@ -223,7 +252,9 @@ export default function Countdown() {
                   {[
                     [
                       ListChecks,
-                      tr(cText.statQuestions, lang, { n: n(total) }),
+                      total > 0
+                        ? tr(cText.statQuestions, lang, { n: n(total) })
+                        : tr(cText.statQuestionsQuick, lang),
                     ],
                     [Save, tr(cText.statSaved, lang)],
                     [CalendarClock, tr(cText.statOnce, lang)],
@@ -261,6 +292,16 @@ export default function Countdown() {
                 </div>
               )}
 
+              {draft && total === 0 && draft.answered > 0 && (
+                <div className="mt-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-4">
+                  <p className="font-semibold text-ink">
+                    {tr(cText.draftProgressV3, lang, {
+                      n: n(draft.answered),
+                    })}
+                  </p>
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => navigate("/questions/daily")}
@@ -278,9 +319,16 @@ export default function Countdown() {
                 <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
                   <CircleCheckBig size={32} aria-hidden="true" />
                 </span>
-                <p className="text-lg font-bold text-ink">
-                  {tr(cText.nextIn, lang)}
-                </p>
+                <div className="min-w-0">
+                  <p className="text-lg font-bold text-ink">
+                    {tr(cText.nextIn, lang)}
+                  </p>
+                  {resetHour !== 0 && (
+                    <p className="mt-0.5 text-sm font-medium text-body">
+                      {tr(cText.nextOpensAt, lang, { time: formatResetHour(resetHour, lang) })}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Countdown: fixed-width digits so nothing shifts each second */}
@@ -330,14 +378,24 @@ export default function Countdown() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => navigate("/")}
-                className={`${btnSecondary} mt-8 w-full`}
-              >
-                <HeartPulse size={20} aria-hidden="true" />
-                {tr(cText.viewHealth, lang)}
-              </button>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => navigate("/questions/daily", { state: { edit: true } })}
+                  className={`${btnSecondary} w-full sm:flex-1`}
+                >
+                  <PencilLine size={20} aria-hidden="true" />
+                  {tr(cText.editAnswers, lang)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className={`${btnSecondary} w-full sm:flex-1`}
+                >
+                  <HeartPulse size={20} aria-hidden="true" />
+                  {tr(cText.viewHealth, lang)}
+                </button>
+              </div>
             </>
           )}
         </section>

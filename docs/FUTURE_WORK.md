@@ -5,7 +5,7 @@ survives the code. Read the linked feature document before rebuilding anything h
 
 ---
 
-## Check-in v3 Remaining Phases (as of 2026-12-08)
+## Check-in v3 Status (as of 2026-12-09)
 
 **Completed so far:**
 - Core Check-in v3 scheduler, weekly `SIGN-SCREEN-01` sweep, Privacy Mask (`2026-12-06-question-delivery-v3-design.md`)
@@ -17,9 +17,10 @@ survives the code. Read the linked feature document before rebuilding anything h
 - Pregnancy Gestational Weeks & Side-Sleep (`GATE-PREG-01B`, `ACT-SLEEP-04`, `ACT-PAIN-01` `>= 20w`) (`2026-12-08-pregnancy-weeks-sleep-design.md`)
 - Remaining 22 `SIGN-*` Follow-Up Drills (`SIGN-STROKE-01`, `SIGN-CHEST-01`, `SIGN-BREATH-01`, `SIGN-COUGH-01`, `SIGN-MOUTH-01`, `SIGN-THROAT-01`, `SIGN-BOWEL-01`, `SIGN-URINE-01`, `SIGN-LIVER-01`, `SIGN-SWELL-01`, `SIGN-SKIN-01`, `SIGN-WEIGHT-01`, `SIGN-SUGAR-01`, `SIGN-SUGAR-02`, `SIGN-HEAT-01`, `SIGN-FAINT-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01`, `SIGN-WOMEN-02`, `SIGN-BREAST-01`, `SIGN-MEN-01`, `SIGN-GENITAL-01` — 17 single-card + 5 `A`/`B` two-part drills = 27 active `follow_up_only` cards triggered from `SIGN-SCREEN-01` and recheck mode) (`2026-12-08-sign-followup-drills-design.md`)
 - Show-at-Clinic / 30-Day Doctor Summary (`2026-12-09-clinic-summary-design.md`)
+- Same-Day Edit (`GET /check-in/today?edit=1`, `PUT /submit-daily`), Night-Shift Day-Boundary Clock (`checkInClock.js`, Settings `00:00`/`04:00`/`06:00`/`12:00`), `48px` `LanguageToggle` polish, and Clinician + Burmese Sign-off Tracker (`docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`, `2026-12-09-same-day-edit-shift-clock-design.md`)
 
-**Remaining phases in recommended order:**
-1. **Same-Day Edit, Night-Shift Clock, UI Polish & Reviews:** Same-day revision workflow (replacing `409` lockout), custom day-boundary clock for shift workers, Burmese translations for the mobile bottom nav (`Home`, `Check-in`, `Symptoms`, `Settings`), and clinician + native Burmese sign-off on all items marked `needs a doctor's check` / `needs native check`.
+**Human review sign-off remaining:**
+1. **Clinician & Native Burmese Review:** Medical & native Burmese linguistic sign-off across the checklist in [`docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`](CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md).
 
 ---
 

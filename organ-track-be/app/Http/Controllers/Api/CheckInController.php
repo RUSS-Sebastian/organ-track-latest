@@ -32,28 +32,36 @@ class CheckInController extends Controller
 
         $plan = $schedule->planFor($user, $today);
 
-        // One report a day: once it exists there is nothing left to ask.
+        // One report a day: once it exists there is nothing left to ask unless explicitly editing (?edit=1).
         $report = HealthReport::where('user_id', $user->id)
             ->where('report_date', $today->toDateString())
             ->first();
 
+        $editing = $report !== null && $request->boolean('edit');
+        $saved = $editing ? $schedule->savedForEdit($user, $today, $plan) : null;
+
         $signFollowUps = $plan->followUpCards->filter(fn ($q) => str_starts_with((string) $q->code, 'SIGN-'))->values();
+        $questions = $editing
+            ? $saved['questions']
+            : ($report ? collect() : $plan->questions);
+        $followUpCards = $editing
+            ? $saved['follow_up_cards']
+            : ($report ? $signFollowUps : $plan->followUpCards);
 
         return response()->json([
             'date' => $today->toDateString(),
             'already_submitted' => $report !== null,
+            'editing' => $editing,
             'health_report_id' => $report?->id,
             'report_status' => $report?->status,
-            'sweep_due' => $plan->sweepDue,
+            'sweep_due' => $editing ? isset($saved['entries'][(string) $plan->sweep->id]) : $plan->sweepDue,
             'pregnant' => $plan->pregnant,
             'follow_ups' => $report ? [] : OpenSignResource::collection($plan->signFollowUps)->resolve($request),
             'sweep' => CheckInCardResource::make($plan->sweep)->resolve($request),
-            'questions' => $report
-                ? []
-                : $plan->questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
-            'follow_up_cards' => ($report ? $signFollowUps : $plan->followUpCards)
-                ->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
-            'context' => $report ? ['pregnant' => $plan->pregnant] : $plan->context,
+            'questions' => $questions->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+            'follow_up_cards' => $followUpCards->map(fn ($q) => CheckInCardResource::make($q)->resolve($request))->values(),
+            'saved_entries' => $editing ? (object) $saved['entries'] : (object) [],
+            'context' => $editing ? $plan->context : ($report ? ['pregnant' => $plan->pregnant] : $plan->context),
         ]);
     }
 

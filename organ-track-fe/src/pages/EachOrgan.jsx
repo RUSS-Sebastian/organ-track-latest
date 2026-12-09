@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CalendarX, EyeOff, Info, RotateCcw, Scissors, WifiOff } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { organVisual } from "../components/questions/organVisuals";
@@ -10,7 +11,7 @@ import { tr } from "../components/questions/questionsText";
 import HabitSection from "../components/organ/HabitLines";
 import { OrganSkeleton } from "../components/organ/OrganParts";
 import { habitTitles } from "../components/organ/buildUpLogic";
-import { oText, ymd } from "../components/organ/organText";
+import { oText } from "../components/organ/organText";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
 import AgeNote from "../components/healthProfile/AgeNote";
@@ -37,9 +38,16 @@ export default function EachOrgan() {
   const [loaded, setLoaded] = useState({ key: null, data: null });
 
   useEffect(() => {
+    const onResetChange = () => setReloadKey((k) => k + 1);
+    window.addEventListener("dayResetHourChanged", onResetChange);
+    return () => window.removeEventListener("dayResetHourChanged", onResetChange);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
+    const today = checkInDateString(new Date(), getDayResetHour(user?.id));
     axios
-      .get(`/organs/${organId}/build-up`, { params: { today: ymd(new Date()) } })
+      .get(`/organs/${organId}/build-up`, { params: { today } })
       .then((res) => {
         if (!cancelled) setLoaded({ key, data: res.data });
       })
@@ -49,7 +57,7 @@ export default function EachOrgan() {
     return () => {
       cancelled = true;
     };
-  }, [organId, key]);
+  }, [organId, key, user?.id]);
 
   const loading = loaded.key !== key;
   const data = loading ? null : loaded.data;

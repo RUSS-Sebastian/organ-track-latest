@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
+import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
@@ -41,10 +42,6 @@ import {
   translateOrganName,
   translateProfileItem,
 } from "../components/clinic/clinicSummaryText";
-
-function localDateString(date = new Date()) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-}
 
 const cardCls = "rounded-3xl border border-line bg-white p-5 sm:p-6";
 
@@ -616,7 +613,14 @@ export default function ClinicSummary() {
   const [maskOn, setMaskOn] = usePrivacyMask();
   const [revealedKeys, setRevealedKeys] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
-  const [today] = useState(() => localDateString());
+  const [today, setToday] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
+
+  useEffect(() => {
+    const syncToday = () => setToday(checkInDateString(new Date(), getDayResetHour(user?.id)));
+    syncToday();
+    window.addEventListener("dayResetHourChanged", syncToday);
+    return () => window.removeEventListener("dayResetHourChanged", syncToday);
+  }, [user?.id]);
 
   const requestKey = `${days}:${reloadKey}`;
   const [loaded, setLoaded] = useState({ key: null, data: null, error: false });

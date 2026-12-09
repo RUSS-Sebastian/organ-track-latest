@@ -7,6 +7,7 @@ use App\Jobs\GenerateDailyHealthReportJob;
 use App\Models\HealthReport;
 use App\Models\User;
 use App\Models\UserAnswer;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -39,78 +40,118 @@ class DailyCheckInService
      */
     public function submit(User $user, array $answers, string $timezone, ?string $today = null, mixed $followUps = []): CheckInSubmission
     {
-        $userId = $user->id;
-        Log::info('submitDaily: Request started', ['user_id' => $userId]);
+        [$reportDate, $now] = $this->resolveClock($timezone, $today);
+        Log::info('submitDaily: Request started', ['user_id' => $user->id]);
 
+        // One daily report per user per day: refuse before saving anything.
+        if ($existingReport = $this->reportFor($user->id, $reportDate)) {
+            throw new DailyCheckInAlreadySubmitted($existingReport);
+        }
+
+        try {
+            return $this->persist($user, null, $answers, $reportDate, $now, $followUps);
+        } catch (UniqueConstraintViolationException $e) {
+            // Two submissions raced past the check above; the other one won.
+            throw new DailyCheckInAlreadySubmitted($this->reportFor($user->id, $reportDate));
+        }
+    }
+
+    /**
+     * Replace today's daily answers and re-queue the report (same-day revision).
+     *
+     * @param  array  $answers  [['question_id' => int, 'option_ids' => int|int[]], ...]
+     * @throws ModelNotFoundException when no report exists yet for today
+     * @throws \App\Exceptions\InvalidAnswer when a number answer is not valid
+     */
+    public function revise(User $user, array $answers, string $timezone, ?string $today = null, mixed $followUps = []): CheckInSubmission
+    {
+        [$reportDate, $now] = $this->resolveClock($timezone, $today);
+        Log::info('updateDaily: Request started', ['user_id' => $user->id]);
+
+        $existingReport = $this->reportFor($user->id, $reportDate);
+        if (! $existingReport) {
+            throw new ModelNotFoundException('No daily check-in found for this date to edit');
+        }
+
+        return $this->persist($user, $existingReport, $answers, $reportDate, $now, $followUps);
+    }
+
+    /** @return array{0: string, 1: string} [reportDate, timestamp] */
+    private function resolveClock(string $timezone, ?string $today): array
+    {
         $dt = new \DateTime('now', new \DateTimeZone($timezone));
         $now = $dt->format('Y-m-d H:i:s');
         $reportDate = $dt->format('Y-m-d');
 
-        // File the report under the day the check-in was opened (the device's date), so one
-        // opened at 23:55 and sent at 00:02 does not take the next day. A date more than a
-        // day away from the server's is ignored (wrong device clock).
+        // File under the day the check-in was opened (device date or night-shift day), so one
+        // opened near midnight or during a shift stays on that day. A date >1 day away is ignored.
         if ($today !== null && self::closeToToday($today, $reportDate)) {
             $reportDate = $today;
             $now = $today.' '.$dt->format('H:i:s');
         }
 
-        // One daily report per user per day: refuse before saving anything.
-        $existingReport = $this->reportFor($userId, $reportDate);
+        return [$reportDate, $now];
+    }
 
-        if ($existingReport) {
-            throw new DailyCheckInAlreadySubmitted($existingReport);
-        }
+    private function persist(User $user, ?HealthReport $existingReport, array $answers, string $reportDate, string $now, mixed $followUps): CheckInSubmission
+    {
+        $userId = $user->id;
 
+        // Parse & validate first: invalid edits must throw 422 before deleting existing answers.
         $parsed = $this->answers->parse($answers, $user->gender, $userId, $now);
         $numericWarnings = $this->numericWarnings->evaluate($user, $parsed->rows, $reportDate);
         $combinedWarnings = WarningFactory::sort(array_merge($parsed->warnings, $numericWarnings));
         $formattedQA = $parsed->formattedQA();
         $answerRows = $parsed->rows;
 
-        // Determine gender-specific organ
         $genderOrgan = $user->gender === 'male' ? 'Prostate' : 'Uterus';
-
         $prevScores = $this->previousScores($user, $genderOrgan);
-
-        // The profile as it is now: a retry uses this, not the later profile.
         $snapshot = $this->profileSnapshot($user, $reportDate);
 
-        // Save the answers and the pending HealthReport together, so a
-        // rejected submission leaves no answers behind.
         $stillThere = [];
-        try {
-            $healthReport = DB::transaction(function () use ($answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $combinedWarnings, $followUps, &$stillThere) {
-                foreach ($answerRows as $row) {
-                    UserAnswer::create($row);
-                }
+        $healthReport = DB::transaction(function () use ($existingReport, $answerRows, $userId, $reportDate, $formattedQA, $prevScores, $genderOrgan, $snapshot, $user, $parsed, $combinedWarnings, $followUps, &$stillThere) {
+            if ($existingReport !== null) {
+                UserAnswer::where('user_id', $userId)
+                    ->whereNull('ai_report_id')
+                    ->whereDate('answered_date', $reportDate)
+                    ->delete();
+            }
 
-                // Signs the user ticked stay open; the answers about open signs are applied with the report.
-                // Order matters: answers about old signs first, so a sign ticked again today opens a new row.
-                $this->openSigns->resolveExpired($user, $reportDate);
-                $stillThere = $this->openSigns->applyFollowUps($user, $followUps, $reportDate);
-                $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate, $parsed->warnings);
-                $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
+            foreach ($answerRows as $row) {
+                UserAnswer::create($row);
+            }
 
-                return HealthReport::create([
-                    'user_id'     => $userId,
-                    'report_date' => $reportDate,
-                    'status'      => 'pending',
-                    'job_params'  => json_encode([
-                        'formattedQA' => $formattedQA,
-                        'prevScores'  => $prevScores,
-                        'genderOrgan' => $genderOrgan,
-                        // The most urgent warning shown, so the note never plays it down.
-                        'warning'     => WarningFactory::sort(array_merge($combinedWarnings, $stillThere))[0]['level'] ?? null,
-                    ]),
+            $this->openSigns->resolveExpired($user, $reportDate);
+            $stillThere = $this->openSigns->applyFollowUps($user, $followUps, $reportDate);
+            $this->openSigns->recordFeverAnswers($user, $parsed->chosen, $reportDate, $parsed->warnings);
+            $this->openSigns->openFromWarnings($user, $parsed->warnings, $reportDate);
+
+            $mergedParams = json_encode([
+                'formattedQA' => $formattedQA,
+                'prevScores'  => $prevScores,
+                'genderOrgan' => $genderOrgan,
+                'warning'     => WarningFactory::sort(array_merge($combinedWarnings, $stillThere))[0]['level'] ?? null,
+            ]);
+
+            if ($existingReport !== null) {
+                $existingReport->update([
+                    'status' => 'pending',
+                    'job_params' => $mergedParams,
                     'profile_snapshot' => $snapshot,
                 ]);
-            });
-        } catch (UniqueConstraintViolationException $e) {
-            // Two submissions raced past the check above; the other one won.
-            throw new DailyCheckInAlreadySubmitted($this->reportFor($userId, $reportDate));
-        }
 
-        // Dispatch job (after the transaction has committed)
+                return $existingReport;
+            }
+
+            return HealthReport::create([
+                'user_id'     => $userId,
+                'report_date' => $reportDate,
+                'status'      => 'pending',
+                'job_params'  => $mergedParams,
+                'profile_snapshot' => $snapshot,
+            ]);
+        });
+
         GenerateDailyHealthReportJob::dispatch(
             $healthReport->id,
             $formattedQA,
@@ -118,9 +159,8 @@ class DailyCheckInService
             $genderOrgan
         );
 
-        Log::info('submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
+        Log::info($existingReport ? 'updateDaily: Job dispatched' : 'submitDaily: Job dispatched', ['health_report_id' => $healthReport->id]);
 
-        // One warning per sign: a sign that is both still there and ticked again is listed once.
         $warnings = [];
         foreach (array_merge($combinedWarnings, $stillThere) as $warning) {
             $warnings[($warning['code'] ?? '').'#'.$warning['option_no']] ??= $warning;
