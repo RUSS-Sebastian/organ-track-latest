@@ -179,18 +179,22 @@ class SymptomReportService
 
         foreach ($answers as $answer) {
             $question = $questions[$answer['question_id']] ?? null;
-            $optionId = is_array($answer['option_ids']) ? ($answer['option_ids'][0] ?? null) : $answer['option_ids'];
-            $option = $options[$optionId] ?? null;
+            if (! $question) {
+                continue;
+            }
+            $pickedIds = array_values(array_unique((array) ($answer['option_ids'] ?? [])));
+            foreach ($pickedIds as $optionId) {
+                $option = $options[$optionId] ?? null;
+                if ($option) {
+                    $organName = $question->organ?->name ?? 'General';
 
-            if ($question && $option) {
-                $organName = $question->organ?->name ?? 'General';
-
-                $organGroups[$organName][] = [
-                    'question_id' => $question->id,
-                    'option_id' => $option->id,
-                    'question' => $question->question_text_en,
-                    'answer' => $option->option_text_en,
-                ];
+                    $organGroups[$organName][] = [
+                        'question_id' => $question->id,
+                        'option_id' => $option->id,
+                        'question' => $question->question_text_en,
+                        'answer' => $option->option_text_en,
+                    ];
+                }
             }
         }
 

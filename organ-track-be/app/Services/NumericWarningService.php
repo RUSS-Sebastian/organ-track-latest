@@ -365,7 +365,7 @@ class NumericWarningService
         if ($pregnant) {
             if ($value >= 250) {
                 $warnings[] = WarningFactory::custom(
-                    'TREND-SUGAR-01R', 904, 'urgent_today',
+                    'TREND-SUGAR-01R', 907, 'urgent_today',
                     sprintf('Very high blood sugar during pregnancy (%.0f mg/dL) — contact your doctor, midwife, or hospital clinic today.', $value),
                     sprintf('ကိုယ်ဝန်ဆောင်စဉ် သွေးချို အလွန်မြင့်နေပါသည် (%.0f mg/dL) — ယနေ့ပဲ ဆရာဝန်၊ သားဖွားဆရာမ သို့မဟုတ် ဆေးရုံ/ဆေးခန်းနှင့် ပြသပါ။', $value)
                 );
@@ -374,7 +374,7 @@ class NumericWarningService
             }
             if ($value >= 180) {
                 $warnings[] = WarningFactory::custom(
-                    'TREND-SUGAR-01R', 904, 'see_soon',
+                    'TREND-SUGAR-01R', 908, 'see_soon',
                     sprintf('High blood sugar during pregnancy (%.0f mg/dL) — share this reading with your pregnancy care team soon.', $value),
                     sprintf('ကိုယ်ဝန်ဆောင်စဉ် သွေးချို မြင့်နေပါသည် (%.0f mg/dL) — ဤအဖြေကို သင့်ကိုယ်ဝန်စောင့်ရှောက်ရေး အဖွဲ့ထံ မကြာမီ ပြသပါ။', $value)
                 );

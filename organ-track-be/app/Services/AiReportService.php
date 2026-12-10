@@ -45,10 +45,10 @@ class AiReportService
             || ($mm !== '' && preg_match('/(?<!အ)ရေ(?!း|ပြား|တွက်|ချိ)[^။]{0,25}?သောက်/u', $mm) === 1);
     }
 
-    /** Remove any fluid-drinking recommendations from a Symptom AI response while keeping everything else intact. */
+    /** Remove any fluid-drinking recommendations from a Symptom AI response while preserving symptom signs. */
     public static function stripWaterAdvice(array $aiResult): array
     {
-        foreach (['immediate_recommendations', 'lifestyle_adjustments', 'possible_indicators', 'seek_medical_help_if'] as $key) {
+        foreach (['immediate_recommendations', 'lifestyle_adjustments'] as $key) {
             if (! is_array($aiResult[$key] ?? null)) {
                 continue;
             }

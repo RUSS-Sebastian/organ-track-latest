@@ -23,7 +23,6 @@ class OpenSignService
         'TREND-BP-01B#904',
         'TREND-BP-01B#905',
         'TREND-BP-01B#906',
-        'TREND-SUGAR-01R#904',
         'TREND-SUGAR-01R#905',
         'TREND-SUGAR-01R#906',
         'TREND-WEIGHT-01#903',
@@ -286,8 +285,14 @@ class OpenSignService
             }
 
             $sign->update(['last_asked_on' => $date]);
-            if ($answer === 'still_there' && ($option = $this->optionFor($sign)) && $option->warning_level) {
-                $warnings[] = WarningFactory::make(config('check_in.sweep_code'), $option) + ['still_there' => true];
+            if ($answer === 'still_there') {
+                if (($option = $this->optionFor($sign)) && $option->warning_level) {
+                    $warnings[] = WarningFactory::make(config('check_in.sweep_code'), $option) + ['still_there' => true];
+                } elseif ($symWarn = SymptomRedFlagRules::warningForSignCode((string) $sign->sign_code)) {
+                    $warnings[] = $symWarn + ['still_there' => true];
+                } elseif ($nonSweep = $this->nonSweepStillThereWarning($sign)) {
+                    $warnings[] = $nonSweep + ['still_there' => true];
+                }
             }
         }
 
@@ -376,7 +381,17 @@ class OpenSignService
     }
 
     /** @var array<string, array{en: string, mm: string, sensitive: bool}> */
-    private const CHRONIC_LABELS = [
+    private const NUMERIC_SIGN_LABELS = [
+        'TREND-BP-01B#901' => [
+            'en' => 'Very high blood pressure (180/120 or higher)',
+            'mm' => 'သွေးပေါင်ချိန် အလွန်မြင့်နေခြင်း (၁၈၀/၁၂၀ သို့မဟုတ် အထက်)',
+            'sensitive' => false,
+        ],
+        'TREND-BP-01B#902' => [
+            'en' => 'High blood pressure in pregnancy (140/90 or higher)',
+            'mm' => 'ကိုယ်ဝန်ဆောင်စဉ် သွေးပေါင်ချိန် မြင့်နေခြင်း (၁၄၀/၉၀ သို့မဟုတ် အထက်)',
+            'sensitive' => false,
+        ],
         'TREND-BP-01B#904' => [
             'en' => 'Blood pressure has stayed elevated across check-in days',
             'mm' => 'စစ်ဆေးသည့် ရက်များအတွင်း သွေးပေါင်ချိန် ဆက်လက် မြင့်တက်နေခြင်း',
@@ -392,38 +407,73 @@ class OpenSignService
             'mm' => 'သွေးပေါင်ချိန် နည်းနေသည့် သတိပေးချက်',
             'sensitive' => false,
         ],
-        'TREND-SUGAR-01R#904' => [
+        'TREND-SUGAR-01R#902' => [
+            'en' => 'Severe low blood sugar (under 54 mg/dL)',
+            'mm' => 'သွေးချို အလွန်နည်းနေခြင်း (၅၄ mg/dL အောက်)',
+            'sensitive' => false,
+        ],
+        'TREND-SUGAR-01R#905' => [
             'en' => 'Blood sugar has stayed above target across check-ins',
             'mm' => 'စစ်ဆေးမှုများအတွင်း သွေးတွင်းသကြားဓာတ် သတ်မှတ်ပမာဏထက် ဆက်မြင့်နေခြင်း',
             'sensitive' => false,
         ],
-        'TREND-SUGAR-01R#905' => [
-            'en' => 'Repeated high blood sugar readings',
-            'mm' => 'သွေးတွင်းသကြားဓာတ် ဆက်တိုက် မြင့်တက်နေခြင်း',
+        'TREND-SUGAR-01R#906' => [
+            'en' => 'Blood sugar above usual target',
+            'mm' => 'သွေးတွင်းသကြားဓာတ် ပုံမှန် သတ်မှတ်ပမာဏထက် များနေခြင်း',
             'sensitive' => false,
         ],
-        'TREND-SUGAR-01R#906' => [
-            'en' => 'Low blood sugar pattern across check-ins',
-            'mm' => 'သွေးတွင်းသကြားဓာတ် နည်းနေသည့် လက္ခဏာ',
+        'TREND-SUGAR-01R#907' => [
+            'en' => 'Very high blood sugar during pregnancy (250 mg/dL or higher)',
+            'mm' => 'ကိုယ်ဝန်ဆောင်စဉ် သွေးချို အလွန်မြင့်နေခြင်း (၂၅၀ mg/dL နှင့်အထက်)',
+            'sensitive' => false,
+        ],
+        'TREND-SUGAR-01R#908' => [
+            'en' => 'High blood sugar during pregnancy (180 mg/dL or higher)',
+            'mm' => 'ကိုယ်ဝန်ဆောင်စဉ် သွေးချို မြင့်နေခြင်း (၁၈၀ mg/dL နှင့်အထက်)',
+            'sensitive' => false,
+        ],
+        'TREND-WEIGHT-01#902' => [
+            'en' => 'Very low BMI (under 16.0)',
+            'mm' => 'BMI အလွန်နည်းနေခြင်း (၁၆.၀ အောက်)',
             'sensitive' => false,
         ],
         'TREND-WEIGHT-01#903' => [
-            'en' => 'Unintended weight loss (>5%) across recent weeks',
-            'mm' => 'မကြာသေးမီ ရက်သတ္တပတ်များအတွင်း မရည်ရွယ်ဘဲ ကိုယ်အလေးချိန် (၅% ကျော်) ကျဆင်းခြင်း',
+            'en' => 'Low BMI (16.0–16.9)',
+            'mm' => 'BMI နည်းနေခြင်း (၁၆.၀–၁၆.၉)',
             'sensitive' => false,
         ],
         'TREND-WEIGHT-01#904' => [
-            'en' => 'Rapid weight gain trend across check-ins',
-            'mm' => 'စစ်ဆေးမှုများအတွင်း ကိုယ်အလေးချိန် အမြန်တက်နေခြင်း',
+            'en' => 'High BMI (23.0 or higher) with high waist or metabolic condition',
+            'mm' => 'BMI မြင့်ခြင်း (၂၃.၀ နှင့်အထက်) နှင့် ခါးလုံးပတ် သို့မဟုတ် ရောဂါအခံရှိခြင်း',
             'sensitive' => false,
         ],
     ];
 
+    /** @return array<string, mixed>|null */
+    private function nonSweepStillThereWarning(OpenSign $sign): ?array
+    {
+        if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', (string) $sign->sign_code, $m)) {
+            return null;
+        }
+        [$code, $optNo] = [$m[1], (int) $m[2]];
+
+        $optLevel = null;
+        if (! isset(self::NUMERIC_SIGN_LABELS[(string) $sign->sign_code])) {
+            $q = Question::with('options')->where('code', $code)->first();
+            $optLevel = $q?->options->firstWhere('option_no', $optNo)?->warning_level;
+        }
+
+        $level = $optLevel ?? ($this->canSnooze($sign) ? 'see_soon' : 'urgent_today');
+        $text = $this->signText($sign);
+
+        return WarningFactory::custom($code, $optNo, $level, $text['en'], $text['mm']);
+    }
+
     /** @return array{en: string, mm: ?string, sensitive: bool}|null */
     private function nonSweepLabel(string $signCode): ?array
     {
-        if (isset(self::CHRONIC_LABELS[$signCode])) {
-            return self::CHRONIC_LABELS[$signCode];
+        if (isset(self::NUMERIC_SIGN_LABELS[$signCode])) {
+            return self::NUMERIC_SIGN_LABELS[$signCode];
         }
 
         if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', $signCode, $m)) {

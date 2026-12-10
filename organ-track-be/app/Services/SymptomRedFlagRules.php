@@ -12,7 +12,6 @@ namespace App\Services;
  */
 final class SymptomRedFlagRules
 {
-    private const MAX_PREGNANCY_DAYS = 294;
 
     /**
      * Exact seeded Symptom option IDs (questions.json / question_options.json) mapped
@@ -136,8 +135,22 @@ final class SymptomRedFlagRules
         ];
     }
 
-    public static function isSafeOptionCount(): int
+    /** Reconstruct a WarningFactory entry for a persisted `SYMPTOM#<question_id>#<option_id>` sign. */
+    public static function warningForSignCode(string $signCode): ?array
     {
-        return self::MAX_PREGNANCY_DAYS;
+        if (! preg_match('/^SYMPTOM#(\d+)#(\d+)$/', $signCode, $m)) {
+            return null;
+        }
+        $qId = (int) $m[1];
+        $optId = (int) $m[2];
+        $rule = self::RULES[$optId] ?? null;
+        if (! $rule || $rule['q'] !== $qId) {
+            return null;
+        }
+
+        $warning = WarningFactory::custom('SYMPTOM', $optId, $rule['level'], $rule['en'], $rule['mm']);
+        $warning['question_id'] = $qId;
+
+        return $warning;
     }
 }

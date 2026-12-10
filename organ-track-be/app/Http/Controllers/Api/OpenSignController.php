@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\OpenSign;
+use App\Services\DailyCheckInService;
 use App\Services\OpenSignService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -29,10 +30,11 @@ class OpenSignController extends Controller
             return response()->json(['message' => 'This warning sign cannot be snoozed'], 422);
         }
 
-        $today = isset($validated['today'])
-            ? CarbonImmutable::createFromFormat('Y-m-d', $validated['today'])->startOfDay()
-            : CarbonImmutable::now()->startOfDay();
-        $until = $today->addDays(30)->toDateString();
+        $serverToday = CarbonImmutable::now()->toDateString();
+        $date = isset($validated['today']) && DailyCheckInService::closeToToday($validated['today'], $serverToday)
+            ? $validated['today']
+            : $serverToday;
+        $until = CarbonImmutable::createFromFormat('Y-m-d', $date)->startOfDay()->addDays(30)->toDateString();
 
         $sign->update(['snoozed_until' => $until]);
 

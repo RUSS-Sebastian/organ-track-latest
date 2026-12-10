@@ -48,11 +48,16 @@ final class PregnancyWeeks
 
         $profileValue = $sexHealth['pregnant'] ?? null;
         $due = $sexHealth['due_date'] ?? null;
-        $profileInDate = $profileValue === 'yes' && (! is_string($due) || $due >= $todayDate->toDateString());
         $hasProfileExplicit = in_array($profileValue, ['yes', 'no'], true);
         $profileDate = is_string($profileSavedOn)
             ? CarbonImmutable::parse(substr($profileSavedOn, 0, 10))->startOfDay()
             : null;
+        $profileInDate = false;
+        if ($profileValue === 'yes') {
+            $profileInDate = is_string($due)
+                ? $due >= $todayDate->toDateString()
+                : ($profileDate === null || (int) $profileDate->diffInDays($todayDate, false) <= self::MAX_GATE_DAYS);
+        }
 
         if ($hasProfileExplicit && $profileDate !== null && (! $hasGateYesNo || $profileDate->gt($gateDate))) {
             return $profileInDate;

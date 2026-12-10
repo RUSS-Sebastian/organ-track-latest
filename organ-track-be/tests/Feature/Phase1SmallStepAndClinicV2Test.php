@@ -273,22 +273,23 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
 
     public function test_open_sign_snooze_allowlist_scoping_and_hiding(): void
     {
+        $today = CarbonImmutable::now()->toDateString();
         $other = User::factory()->create(['gender' => 'male']);
         $othersSign = OpenSign::create([
             'user_id' => $other->id,
             'sign_code' => 'TREND-BP-01B#904',
             'status' => OpenSign::STATUS_ACTIVE,
-            'opened_on' => '2027-02-10',
+            'opened_on' => $today,
         ]);
         $resolvedSign = OpenSign::create([
             'user_id' => $this->user->id,
             'sign_code' => 'TREND-BP-01B#904',
             'status' => OpenSign::STATUS_CLINIC_SEEN,
-            'opened_on' => '2027-02-01',
-            'resolved_on' => '2027-02-05',
+            'opened_on' => CarbonImmutable::parse($today)->subDays(5)->toDateString(),
+            'resolved_on' => CarbonImmutable::parse($today)->subDays(2)->toDateString(),
         ]);
 
-        // Non-snoozeable red flags / emergency / paracetamol
+        // Non-snoozeable red flags / emergency / pregnancy sugar / paracetamol
         $nonSnoozeable = collect([
             'SIGN-SCREEN-01#4',
             'SIGN-FEVER-01',
@@ -296,20 +297,22 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
             'TREND-BP-01B#901',
             'TREND-SUGAR-01R#902',
             'TREND-SUGAR-01R#903',
+            'TREND-SUGAR-01R#904',
+            'TREND-SUGAR-01R#907',
             'ACT-PAIN-02#902',
         ])->map(fn ($code) => OpenSign::create([
             'user_id' => $this->user->id,
             'sign_code' => $code,
             'status' => $code === 'SIGN-FEVER-01' ? OpenSign::STATUS_FEVER_WATCH : OpenSign::STATUS_ACTIVE,
-            'opened_on' => '2027-02-10',
+            'opened_on' => $today,
         ]));
 
         $chronicBp = OpenSign::create([
             'user_id' => $this->user->id,
             'sign_code' => 'TREND-BP-01B#904',
             'status' => OpenSign::STATUS_ACTIVE,
-            'opened_on' => '2027-02-10',
-            'last_asked_on' => '2027-02-14',
+            'opened_on' => CarbonImmutable::parse($today)->subDays(3)->toDateString(),
+            'last_asked_on' => CarbonImmutable::parse($today)->subDay()->toDateString(),
         ]);
 
         $this->postJson("/api/open-signs/{$chronicBp->id}/snooze")->assertUnauthorized();
@@ -317,18 +320,18 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
         Sanctum::actingAs($this->user);
 
         // User scoping & resolved -> 404
-        $this->postJson("/api/open-signs/{$othersSign->id}/snooze", ['today' => self::TODAY])->assertNotFound();
-        $this->postJson("/api/open-signs/{$resolvedSign->id}/snooze", ['today' => self::TODAY])->assertNotFound();
+        $this->postJson("/api/open-signs/{$othersSign->id}/snooze", ['today' => $today])->assertNotFound();
+        $this->postJson("/api/open-signs/{$resolvedSign->id}/snooze", ['today' => $today])->assertNotFound();
 
-        // Red flags / emergency -> 422
+        // Red flags / emergency / pregnancy sugar #904,#907 -> 422
         foreach ($nonSnoozeable as $sign) {
-            $this->postJson("/api/open-signs/{$sign->id}/snooze", ['today' => self::TODAY])
+            $this->postJson("/api/open-signs/{$sign->id}/snooze", ['today' => $today])
                 ->assertStatus(422);
         }
 
-        // Chronic BP #904 -> 200 with snoozed_until = today + 30 days
-        $expectedUntil = CarbonImmutable::parse(self::TODAY)->addDays(30)->toDateString();
-        $this->postJson("/api/open-signs/{$chronicBp->id}/snooze", ['today' => self::TODAY])
+        // Far-future client date ('2099-01-01') is clamped back to server today + 30 days
+        $expectedUntil = CarbonImmutable::parse($today)->addDays(30)->toDateString();
+        $this->postJson("/api/open-signs/{$chronicBp->id}/snooze", ['today' => '2099-01-01'])
             ->assertOk()
             ->assertExactJson([
                 'id' => $chronicBp->id,
@@ -336,41 +339,52 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
             ]);
 
         // Hidden from dueFor(), CheckInController/today, BuildUp, and ClinicSummary (with snoozed_count = 1)
-        $due = app(OpenSignService::class)->dueFor($this->user, CarbonImmutable::parse(self::TODAY));
+        $due = app(OpenSignService::class)->dueFor($this->user, CarbonImmutable::parse($today));
         $this->assertNotContains($chronicBp->id, $due['signs']->pluck('id')->all());
 
-        $summary = $this->getJson('/api/clinic-summary?today='.self::TODAY)->assertOk()->json();
+        $summary = $this->getJson('/api/clinic-summary?today='.$today)->assertOk()->json();
         $this->assertSame(1, $summary['snoozed_count']);
         $this->assertNotContains($chronicBp->id, array_column($summary['open_signs'], 'id'));
         $sweep = collect($summary['open_signs'])->firstWhere('sign_code', 'SIGN-SCREEN-01#4');
         $this->assertFalse($sweep['snoozeable']);
-        // Chronic see_soon BP warning opens automatically with clean chronic label and stays snoozed
-        $freshBpSign = OpenSign::create([
-            'user_id' => $this->user->id,
-            'sign_code' => 'TREND-BP-01B#904',
-            'status' => OpenSign::STATUS_ACTIVE,
-            'opened_on' => self::TODAY,
-        ]);
-        $resolvedText = app(OpenSignService::class)->signText($freshBpSign);
-        $this->assertSame('Blood pressure has stayed elevated across check-in days', $resolvedText['en']);
-        $freshBpSign->delete();
 
+        // Verified numeric sign labels match NumericWarningService clinically
         $service = app(OpenSignService::class);
+        $this->assertSame('Low BMI (16.0–16.9)', $service->signText(new OpenSign(['sign_code' => 'TREND-WEIGHT-01#903']))['en']);
+        $this->assertSame('High BMI (23.0 or higher) with high waist or metabolic condition', $service->signText(new OpenSign(['sign_code' => 'TREND-WEIGHT-01#904']))['en']);
+        $this->assertSame('Blood sugar above usual target', $service->signText(new OpenSign(['sign_code' => 'TREND-SUGAR-01R#906']))['en']);
+        $this->assertSame('Blood pressure has stayed elevated across check-in days', $service->signText($chronicBp)['en']);
+
+        // Re-evaluating TREND-BP-01B#904 keeps the snoozed row rather than opening a duplicate
         $service->openFromWarnings($this->user, [[
             'code' => 'TREND-BP-01B',
             'option_no' => 904,
             'level' => 'see_soon',
-        ]], self::TODAY);
+        ]], $today);
         $this->assertSame(1, OpenSign::open()->where('user_id', $this->user->id)->where('sign_code', 'TREND-BP-01B#904')->count());
         $this->assertSame(0, OpenSign::open()->where('user_id', $this->user->id)->where('sign_code', 'TREND-BP-01B#904')->whereNull('snoozed_until')->count());
 
-        // New chronic see_soon warning (not yet snoozed) opens cleanly
+        // New chronic see_soon warning (#905 sugar) opens cleanly
         $service->openFromWarnings($this->user, [[
             'code' => 'TREND-SUGAR-01R',
-            'option_no' => 904,
+            'option_no' => 905,
             'level' => 'see_soon',
-        ]], self::TODAY);
-        $this->assertSame(1, OpenSign::open()->where('user_id', $this->user->id)->where('sign_code', 'TREND-SUGAR-01R#904')->count());
+        ]], $today);
+        $this->assertSame(1, OpenSign::open()->where('user_id', $this->user->id)->where('sign_code', 'TREND-SUGAR-01R#905')->count());
+
+        // "still_there" on SYMPTOM# and numeric signs emits follow-up warnings cleanly
+        $chronicBp->update(['snoozed_until' => null]);
+        $symSign = $nonSnoozeable->firstWhere('sign_code', 'SYMPTOM#73#219');
+        $bpCrisisSign = $nonSnoozeable->firstWhere('sign_code', 'TREND-BP-01B#901');
+        $followWarnings = $service->applyFollowUps($this->user, [
+            ['id' => $symSign->id, 'answer' => 'still_there'],
+            ['id' => $bpCrisisSign->id, 'answer' => 'still_there'],
+            ['id' => $chronicBp->id, 'answer' => 'still_there'],
+        ], $today);
+        $this->assertCount(3, $followWarnings);
+        $this->assertSame('emergency_now', collect($followWarnings)->firstWhere('code', 'SYMPTOM')['level']);
+        $this->assertSame('urgent_today', collect($followWarnings)->firstWhere('option_no', 901)['level']);
+        $this->assertSame('see_soon', collect($followWarnings)->firstWhere('option_no', 904)['level']);
     }
 
     public function test_paracetamol_under_50kg_alone_emits_watch_only(): void

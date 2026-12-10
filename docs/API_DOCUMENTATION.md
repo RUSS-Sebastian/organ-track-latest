@@ -522,7 +522,7 @@ Body: `{ status: "done"|"not_today", date?: "YYYY-MM-DD" }`. Logs the outcome on
 
 ### POST `/open-signs/{id}/snooze`
 
-Body: `{ today?: "YYYY-MM-DD" }`. Snoozes a chronic non-emergency open sign (`TREND-BP-01B#904..906`, `TREND-SUGAR-01R#904..906`, `TREND-WEIGHT-01#903..904`) for 30 days (`snoozed_until = today + 30 days`). **200** `{"id": 4, "snoozed_until": "2027-03-17"}` · **404** not found/not owned/already closed · **422** acute/emergency red flags (`SIGN-SCREEN-01#`, `SIGN-FEVER-01`, `SYMPTOM#`, `#901/#902/#903` emergency, paracetamol) cannot be snoozed.
+Body: `{ today?: "YYYY-MM-DD" }` (clamped to within `±1` day of the server's date, otherwise falls back to server today). Snoozes a chronic non-emergency open sign (`TREND-BP-01B#904..906`, `TREND-SUGAR-01R#905..906`, `TREND-WEIGHT-01#903..904`) for 30 days (`snoozed_until = today + 30 days`). **200** `{"id": 4, "snoozed_until": "2027-03-17"}` · **404** not found/not owned/already closed · **422** acute/emergency red flags (`SIGN-SCREEN-01#`, `SIGN-FEVER-01`, `SYMPTOM#`, `#901/#902/#903` emergency, pregnancy sugar `#904/#907`, paracetamol) cannot be snoozed.
 
 ---
 

@@ -49,13 +49,13 @@ class Phase0ClinicalSafetyTest extends TestCase
 
     public function test_symptom_tracker_floors_red_flags_strips_water_opens_sign_and_shows_in_clinic_summary(): void
     {
-        // Mock LLM attempting to minimize hematemesis as "Good" AND recommending drinking water
+        // Mock LLM attempting to minimize hematemesis as "Good" AND mixing water advice with legitimate fluid red flags
         Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode([
             'risk_level' => 'Good',
-            'possible_indicators' => ['mild stomach irritation'],
+            'possible_indicators' => ['mild stomach irritation', 'Fluid retention in legs'],
             'immediate_recommendations' => ['Drink plenty of water tonight', 'Rest quietly'],
             'lifestyle_adjustments' => ['Stay hydrated throughout the day', 'Eat soft bland foods'],
-            'seek_medical_help_if' => ['pain continues'],
+            'seek_medical_help_if' => ['Unable to keep fluids down', 'pain continues'],
         ])]]]])]);
 
         $res = $this->postJson('/api/submit-and-generate-report', [
@@ -73,6 +73,8 @@ class Phase0ClinicalSafetyTest extends TestCase
         $this->assertSame('emergency_now', $report->json('warnings.0.level'));
         $this->assertSame(['Rest quietly'], $report->json('immediateRecommendations'));
         $this->assertSame(['Eat soft bland foods'], $report->json('lifestyleAdjustments'));
+        $this->assertContains('Fluid retention in legs', $report->json('indicators'));
+        $this->assertContains('Unable to keep fluids down', $report->json('seekMedical'));
 
         // OpenSign + ClinicSummary both capture the serious symptom sign
         $this->assertSame(1, OpenSign::where('user_id', $this->user->id)->where('sign_code', 'SYMPTOM#73#219')->count());
@@ -193,5 +195,44 @@ class Phase0ClinicalSafetyTest extends TestCase
         ])->assertOk();
 
         $this->assertSame('urgent_today', $res->json('warnings.0.level'));
+        $this->assertSame(907, $res->json('warnings.0.option_no'));
+
+        $pregSign = OpenSign::where('user_id', $this->user->id)
+            ->where('sign_code', 'TREND-SUGAR-01R#907')
+            ->firstOrFail();
+        $this->postJson("/api/open-signs/{$pregSign->id}/snooze", ['today' => $this->today])
+            ->assertStatus(422);
+    }
+
+    public function test_undated_pregnancy_profile_expires_and_multi_option_symptom_red_flag_is_not_truncated(): void
+    {
+        $oldDate = CarbonImmutable::parse($this->today)->subDays(300)->toDateString();
+        $this->assertFalse(
+            \App\Services\PregnancyWeeks::isPregnant(
+                null,
+                ['sex_health' => ['pregnant' => 'yes']],
+                $oldDate,
+                $this->today
+            )
+        );
+
+        Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => json_encode([
+            'risk_level' => 'Good',
+            'possible_indicators' => [],
+            'immediate_recommendations' => [],
+            'lifestyle_adjustments' => [],
+            'seek_medical_help_if' => [],
+        ])]]]])]);
+
+        // Option 217 ("No") listed before 219 ("Vomited blood") -> must NOT drop 219!
+        $benignId = (int) QuestionOption::where('question_id', 73)->where('id', '!=', 219)->value('id');
+        $res = $this->postJson('/api/submit-and-generate-report', [
+            'answers' => [
+                ['question_id' => 73, 'option_ids' => [$benignId, 219]],
+            ],
+            'timezone' => 'UTC',
+        ])->assertOk();
+
+        $this->assertSame('emergency_now', $res->json('warnings.0.level'));
     }
 }
