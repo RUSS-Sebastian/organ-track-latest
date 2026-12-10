@@ -77,20 +77,38 @@ class SymptomReportService
                 $count++;
             }
 
+            $allUnknown = $qaPairs !== [] && ! collect($qaPairs)->contains(
+                fn ($qa) => $qa['answer_status'] !== 'unknown'
+            );
+
             $redFlagWarnings = SymptomRedFlagRules::evaluate($pairs);
 
-            // [] on failure, so the report is still saved (with deterministic warnings preserved).
-            $aiResult = $this->ai->chatJson(
-                SymptomReportPrompt::build($organName, $formattedQA, $summary, in_array($organName, $removedOrgans, true)),
-                'Symptom report AI',
-                self::AI_TIMEOUT,
-            ) ?? [];
+            if ($allUnknown) {
+                $aiResult = [
+                    'risk_level' => 'Unknown',
+                    'possible_indicators' => [],
+                    'immediate_recommendations' => [
+                        'Not enough information was provided because all questions were marked "Not sure". Please re-check once you know your symptoms, or ask a doctor or clinic if you feel unwell.',
+                    ],
+                    'lifestyle_adjustments' => [],
+                    'seek_medical_help_if' => [
+                        'See a doctor or clinic promptly if you feel unwell, notice new or worsening symptoms, or are unsure whether your symptoms are serious.',
+                    ],
+                ];
+            } else {
+                // [] on failure, so the report is still saved (with deterministic warnings preserved).
+                $aiResult = $this->ai->chatJson(
+                    SymptomReportPrompt::build($organName, $formattedQA, $summary, in_array($organName, $removedOrgans, true)),
+                    'Symptom report AI',
+                    self::AI_TIMEOUT,
+                ) ?? [];
 
-            $aiResult = AiReportService::stripWaterAdvice($aiResult);
-            $aiResult = SymptomRedFlagRules::applyRiskFloor($aiResult, $redFlagWarnings);
-            if ($redFlagWarnings !== []) {
-                $aiResult['warnings'] = $redFlagWarnings;
-                array_push($allWarnings, ...$redFlagWarnings);
+                $aiResult = AiReportService::stripWaterAdvice($aiResult);
+                $aiResult = SymptomRedFlagRules::applyRiskFloor($aiResult, $redFlagWarnings);
+                if ($redFlagWarnings !== []) {
+                    $aiResult['warnings'] = $redFlagWarnings;
+                    array_push($allWarnings, ...$redFlagWarnings);
+                }
             }
 
             // Save new AI report

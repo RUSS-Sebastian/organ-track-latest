@@ -14,11 +14,11 @@ export const rText = {
   message: {
     Good: {
       en: "Based on this check, no high-risk warning stood out, though keeping healthy habits matters. Still see a doctor if you feel unwell or symptoms worsen.",
-      mm: "သင့်အဖြေများအရ အရေးပေါ်အခြေအနေ မဟုတ်ပါ။ သို့သော် ကျန်းမာသော အလေ့အကျင့်များကို ဆက်လက်ထိန်းသိမ်းပါ။",
+      mm: "ဤစစ်ဆေးမှုအရ အန္တရာယ်မြင့် သတိပေးချက် မတွေ့ရသော်လည်း ကျန်းမာသော အလေ့အကျင့်များကို ဆက်လက်ထိန်းသိမ်းပါ။ နေမကောင်းဖြစ်ပါက သို့မဟုတ် လက္ခဏာများ ပိုဆိုးလာပါက ဆရာဝန်နှင့် ပြသပါ။",
     },
     Moderate: {
       en: "Some of your answers need attention. Monitor how you feel closely and check with a doctor or clinic, especially if symptoms continue or get worse.",
-      mm: "သင့်အဖြေများအရ အရေးပေါ်အခြေအနေ မဟုတ်ပါ။ သို့သော် အနည်းငယ် အာရုံစိုက်ပြီး နေထိုင်မှုပုံစံကို ပြင်ဆင်ရန် အကြံပြုပါသည်။",
+      mm: "သင့်အဖြေအချို့ကို အာရုံစိုက်စောင့်ကြည့်ရန် လိုအပ်ပါသည်။ မိမိခံစားချက်ကို ဂရုစိုက်ကြည့်ရှုပြီး အထူးသဖြင့် လက္ခဏာများ ဆက်ရှိနေပါက သို့မဟုတ် ပိုဆိုးလာပါက ဆရာဝန် သို့မဟုတ် ဆေးခန်းနှင့် ပြသစစ်ဆေးပါ။",
     },
     High: {
       en: "Your answers suggest you may need medical attention. Keep a close eye on how you feel and see a doctor, especially if symptoms continue or get worse.",

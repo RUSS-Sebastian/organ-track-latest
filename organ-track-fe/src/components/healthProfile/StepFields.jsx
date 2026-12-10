@@ -221,7 +221,8 @@ function evaluate(field, unit, text, unitLabel) {
  */
 function NumberField({ id, field, value, onValue, extError, lang, label, hint, big = false }) {
   const units = field.unitOptions;
-  const [unit, setUnit] = useState(() => defaultUnitForField(field, lang));
+  const [userUnit, setUserUnit] = useState(() => (value !== undefined ? defaultUnitForField(field, lang) : null));
+  const unit = userUnit ?? defaultUnitForField(field, lang);
   const [text, setText] = useState(() => displayText(unit, value, field.key));
   const [error, setError] = useState(null);
 
@@ -237,6 +238,9 @@ function NumberField({ id, field, value, onValue, extError, lang, label, hint, b
   };
 
   const type = (part, raw) => {
+    if (userUnit === null && raw !== "") {
+      setUserUnit(unit);
+    }
     const next = { ...text, [part]: raw };
     setText(next);
     apply(unit, next);
@@ -244,7 +248,7 @@ function NumberField({ id, field, value, onValue, extError, lang, label, hint, b
 
   const switchUnit = (nextUnit) => {
     if (nextUnit === unit) return;
-    setUnit(nextUnit);
+    setUserUnit(nextUnit);
     if (!error && value !== undefined) {
       setText(displayText(nextUnit, value, field.key));
     } else {

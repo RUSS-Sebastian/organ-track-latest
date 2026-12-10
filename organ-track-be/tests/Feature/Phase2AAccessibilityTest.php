@@ -151,7 +151,9 @@ class Phase2AAccessibilityTest extends TestCase
         $this->assertSame('emergency_now', $heartReport->ai_response['warnings'][0]['level']);
 
         $stomachReport = AiReport::findOrFail($stomachReportId);
-        $this->assertSame('Low', $stomachReport->ai_response['risk_level']);
+        // All-"Not sure" answers for an organ must never yield an all-clear ("Good"/"Low")
+        $this->assertSame('Unknown', $stomachReport->ai_response['risk_level']);
+        $this->assertNotEmpty($stomachReport->ai_response['immediate_recommendations']);
         $this->assertArrayNotHasKey('warnings', $stomachReport->ai_response);
 
         // UserAnswer persistence: answered vs unknown
@@ -167,10 +169,44 @@ class Phase2AAccessibilityTest extends TestCase
         $this->assertNull($q73Answer->option_id);
         $this->assertSame('unknown', $q73Answer->answer_status);
 
-        // Prompts sent to OpenRouter include "Answer: Not sure" for both organs
+        // Mixed-answer Heart prompt still sent to OpenRouter with "Answer: Not sure";
+        // all-unknown Stomach short-circuits safely without calling OpenRouter.
+        Http::assertSentCount(1);
         Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'Organ: Heart')
             && str_contains($request['messages'][0]['content'], 'Answer: Not sure'));
-        Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'Organ: Stomach')
-            && str_contains($request['messages'][0]['content'], 'Answer: Not sure'));
+    }
+
+    public function test_symptom_tracker_all_unknown_answers_never_return_all_clear(): void
+    {
+        $this->seed([OrganSeeder::class, QuestionSeeder::class]);
+        Http::fake();
+
+        $user = User::factory()->create(['gender' => 'male']);
+        Sanctum::actingAs($user);
+
+        $res = $this->postJson('/api/submit-and-generate-report', [
+            'answers' => [
+                ['question_id' => 1, 'status' => 'unknown'],
+                ['question_id' => 2, 'status' => 'unknown'],
+            ],
+            'timezone' => CarbonImmutable::now('UTC')->timezoneName,
+        ])->assertOk();
+
+        $reportId = $res->json('report_ids.Heart');
+        $this->assertNotNull($reportId);
+
+        $report = AiReport::findOrFail($reportId);
+        $this->assertSame('Unknown', $report->ai_response['risk_level']);
+        $this->assertNotEmpty($report->ai_response['seek_medical_help_if']);
+
+        Http::assertNothingSent();
+
+        $this->assertSame(
+            2,
+            UserAnswer::where('ai_report_id', $reportId)
+                ->whereNull('option_id')
+                ->where('answer_status', 'unknown')
+                ->count()
+        );
     }
 }
