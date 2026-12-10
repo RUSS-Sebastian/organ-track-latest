@@ -24,6 +24,7 @@ const LandingPage = lazy(() => import("./pages/LandingPage"));
 const EditProfile = lazy(() => import("./pages/EditProfile"));
 const Countdown = lazy(() => import("./pages/Countdown"));
 const ClinicSummary = lazy(() => import("./pages/ClinicSummary"));
+const CaregiverView = lazy(() => import("./pages/CaregiverView"));
 const TrackAnalysisPage = lazy(() => import("./pages/Track"));
 
 function App() {
@@ -41,6 +42,7 @@ function App() {
         <Route path="/auth/google/done" element={<GoogleDone />} />
         <Route path="/Terms" element={<Terms />} />
         <Route path="/Landing" element={<LandingPage />} />
+        <Route path="/caregiver/:token" element={<CaregiverView />} />
         
 
         {/* Pages WITH Navbar */}

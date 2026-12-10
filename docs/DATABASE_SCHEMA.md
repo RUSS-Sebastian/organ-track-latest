@@ -41,6 +41,7 @@
 | `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
 | `user_open_signs` | Serious warning signs, chronic trends, and fever watches kept open until the user saw a doctor or snoozed (30d) | ✅ | ✅ | `OpenSign` | — |
 | `user_small_steps` | Active and past "One Small Step Today" habit goals and 7-day completion streaks | ✅ | ✅ | `SmallStep` | — |
+| `user_caregiver_shares` | Revocable SHA-256-hashed caregiver weekly summary share links and view/expiry metadata | ✅ | ✅ | `CaregiverShare` | — |
 | `jobs` | Queue | ✅ | ✅ | — | 0 |
 | `failed_jobs` | Failed queue jobs | ✅ | ✅ | — | 1 |
 | `cache`, `cache_locks` | Database cache store | ✅ | ✅ | — | 0 |
@@ -359,6 +360,21 @@ Created by `2026_12_10_000001_create_user_small_steps_table` (`utf8mb4_unicode_c
 | `recent_outcomes` | json | yes | Map of `{ "YYYY-MM-DD": "done"|"not_today" }` (trimmed to last 14 days) |
 | `created_at`, `updated_at` | timestamp | yes | |
 
+### 4.10c `user_caregiver_shares`
+
+Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unicode_ci` on MySQL/MariaDB). Stores hashed, revocable, expiring read-only caregiver/family share links (up to 5 active links per user; raw 48-hex-char tokens are returned once at creation and never persisted).
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | bigint unsigned | no | PK |
+| `user_id` | bigint unsigned | no | FK `user_caregiver_shares_user_id_foreign` → `users.id` ON DELETE CASCADE. Composite index (`user_id`, `revoked_at`) |
+| `token_hash` | char(64) | no | Unique SHA-256 hex digest of the raw share token |
+| `label` | varchar(60) | no | Recipient label chosen by the user (e.g. `Daughter Su`) |
+| `expires_at` | timestamp | yes | Nullable expiry timestamp (default +7 / +30 / +90 days on creation) |
+| `revoked_at` | timestamp | yes | Non-null once the user revokes the link |
+| `last_viewed_at` | timestamp | yes | Updated each time the public `/api/caregiver/view/{token}` endpoint serves the link |
+| `created_at`, `updated_at` | timestamp | yes | |
+
 ### 4.11 Infrastructure tables
 
 | Table | Notes |
@@ -441,6 +457,7 @@ Created by `2026_12_10_000001_create_user_small_steps_table` (`utf8mb4_unicode_c
 | `2026_11_26_000000_add_email_verified_at_to_users_table` | not yet run on the dev DB (owner step) | `users.email_verified_at` + backfills existing rows with `now()` |
 | `2026_11_30_000000_create_password_reset_tokens_table` | not yet run on the dev DB (owner step) | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
 | `2026_12_09_000001_add_note_to_health_reports` | not yet run on the dev DB (owner step) | `health_reports.note` |
+| `2026_12_10_000003_create_user_caregiver_shares_table` | applied on dev DB (2026-12-10) | `user_caregiver_shares` (Caregiver / Family Helper Mode links) |
 
 **Conventions observed**
 

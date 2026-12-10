@@ -72,6 +72,10 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Small step | PUT | [`/small-step`](#put-small-step) | Bearer |
 | Small step | POST | [`/small-step/check`](#post-small-stepcheck) | Bearer |
 | Open signs | POST | [`/open-signs/{id}/snooze`](#post-open-signssnooze) | Bearer |
+| Caregiver share | GET | [`/caregiver/shares`](#get-caregivershares) | Bearer |
+| Caregiver share | POST | [`/caregiver/shares`](#post-caregivershares) | Bearer |
+| Caregiver share | DELETE | [`/caregiver/shares/{id}`](#delete-caregiversharesid) | Bearer |
+| Caregiver share | GET | [`/caregiver/view/{token}`](#get-caregiverviewtoken) | Public (`throttle:30,1,caregiver-view`) |
 | Organ results | GET | [`/organs/build-up`](#get-organsbuild-up) | Bearer |
 | Organ results | GET | [`/organs/{id}/build-up`](#get-organsidbuild-up) | Bearer |
 | Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
@@ -523,6 +527,31 @@ Body: `{ status: "done"|"not_today", date?: "YYYY-MM-DD" }`. Logs the outcome on
 ### POST `/open-signs/{id}/snooze`
 
 Body: `{ today?: "YYYY-MM-DD" }` (clamped to within `±1` day of the server's date, otherwise falls back to server today). Snoozes a chronic non-emergency open sign (`TREND-BP-01B#904..906`, `TREND-SUGAR-01R#905..906`, `TREND-WEIGHT-01#903..904`) for 30 days (`snoozed_until = today + 30 days`). **200** `{"id": 4, "snoozed_until": "2027-03-17"}` · **404** not found/not owned/already closed · **422** acute/emergency red flags (`SIGN-SCREEN-01#`, `SIGN-FEVER-01`, `SYMPTOM#`, `#901/#902/#903` emergency, pregnancy sugar `#904/#907`, paracetamol) cannot be snoozed.
+
+### GET `/caregiver/shares`
+
+Query: `tz` (optional IANA timezone, fallback `Asia/Yangon`). Returns `{ shares, max_active: 5, weekly_text_en, weekly_text_mm }`:
+- `shares`: caller's links ordered newest first (`id`, `label`, `created_at`, `expires_at`, `revoked_at`, `last_viewed_at`, `is_active`; `token_hash` is never returned).
+- `weekly_text_en` / `weekly_text_mm`: ready-to-copy bilingual weekly summary for Viber/Messenger generated from the same privacy-safe summary rules below.
+
+### POST `/caregiver/shares`
+
+Body: `{ label: string (required, max 60), expires_in_days?: 7|30|90 (default 30) }`. Rejects with **422** when the caller already has `>= 5` active (unrevoked, unexpired) links. Otherwise stores `hash('sha256', $token)` and returns **201** `{ share, token, share_path: "/caregiver/{token}" }` (`token` is returned only in this response).
+
+### DELETE `/caregiver/shares/{id}`
+
+Owner-scoped revocation (`whereNumber('id')`). Sets `revoked_at = now()`. **200** `{"message": "Caregiver link revoked.", "revoked": true}` · **404** if missing or owned by another user.
+
+### GET `/caregiver/view/{token}`
+
+Public read-only endpoint (`throttle:30,1,caregiver-view`, no `auth:sanctum`). Looks up an active unrevoked/unexpired link by `hash('sha256', $token)` and updates `last_viewed_at`. Invalid, expired, and revoked tokens strictly return **404** `{"message": "This caregiver link is no longer active."}` (never `401`, so the SPA interceptor does not redirect caregivers to `/login`).
+
+Returns **200** with a privacy-safe 7-day wellness summary:
+- `label`, `display_name` (user name only — never email or `user_id`), `generated_on`, `window_days: 7`, `check_in_days` (`0..7` distinct daily check-in dates across `health_reports` and `user_answers`),
+- `organs_to_watch_count`, `organs_helping_count` (non-removed organs only via `HabitBuildUpService`),
+- `small_step` (`{ title_en, title_mm, streak_7d }` or `null` — omitted if `habit_code` is sensitive such as tobacco/betel/alcohol),
+- `open_signs_count` (unsnoozed active open signs count only — never sign codes or symptom labels), `has_urgent_warning`, `needs_doctor_visit_note`,
+- `disclaimer_en` / `disclaimer_mm` (explicitly states the summary is self-reported, not a medical diagnosis, and hides private health conditions/medicines).
 
 ---
 

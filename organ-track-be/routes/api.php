@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\AiTranslationController;
 use App\Http\Controllers\Api\HealthProfileController;
 use App\Http\Controllers\Api\OpenSignController;
 use App\Http\Controllers\Api\SmallStepController;
+use App\Http\Controllers\Api\CaregiverShareController;
 use App\Support\HealthProfileSchema;
 
 // Rate-limited per IP address to slow down password guessing and spam sign-ups.
@@ -30,6 +31,7 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middl
 
 Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange');
 Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1,google-complete');
+Route::get('/caregiver/view/{token}', [CaregiverShareController::class, 'showPublic'])->middleware('throttle:30,1,caregiver-view');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -57,6 +59,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::put('/small-step', [SmallStepController::class, 'update']);
     Route::post('/small-step/check', [SmallStepController::class, 'check']);
     Route::post('/open-signs/{id}/snooze', [OpenSignController::class, 'snooze'])->whereNumber('id');
+    Route::get('/caregiver/shares', [CaregiverShareController::class, 'index']);
+    Route::post('/caregiver/shares', [CaregiverShareController::class, 'store']);
+    Route::delete('/caregiver/shares/{id}', [CaregiverShareController::class, 'destroy'])->whereNumber('id');
 
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);

@@ -20,6 +20,7 @@ import { Dialog } from "../components/questions/QuestionParts";
 import { tr } from "../components/questions/questionsText";
 import { LANGUAGES, stText } from "../components/settings/settingsText";
 import ConsentSwitch from "../components/healthProfile/ConsentSwitch";
+import CaregiverShareCard from "../components/settings/CaregiverShareCard";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import { stepsDone } from "../components/healthProfile/profileEntry";
 import { STEPS } from "../components/healthProfile/profileSchema";
@@ -376,6 +377,8 @@ export default function Settings() {
             </li>
           </ul>
         </section>
+
+        <CaregiverShareCard lang={lang} />
 
         {/* Language */}
         <section aria-labelledby="language-title" className={card}>
