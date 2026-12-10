@@ -301,20 +301,11 @@ export default function Questions() {
     setSubmitting(true);
     if (isDaily) {
       try {
-        const response = await axios.post("/submit-daily", payload);
-        // The progress card (ReportBubble) follows this report and records its start time.
-        localStorage.setItem("pendingReportId", response.data.health_report_id);
-        window.dispatchEvent(new Event("pendingReportChanged"));
+        await axios.post("/submit-daily", payload);
         clearDraft();
         setOutcome("submitted");
       } catch (err) {
         if (err.response?.status === 409) {
-          // Today's check-in already exists: follow its progress instead.
-          const { health_report_id, status } = err.response.data ?? {};
-          if (health_report_id && status !== "completed") {
-            localStorage.setItem("pendingReportId", health_report_id);
-            window.dispatchEvent(new Event("pendingReportChanged"));
-          }
           clearDraft();
           setOutcome("already");
         } else {

@@ -72,8 +72,8 @@ export default function Home() {
     return () => window.removeEventListener("reminderPrefsChanged", onPrefsChanged);
   }, [user?.id]);
 
-  // The habit counts per organ and today's check-in status. Refreshes when a
-  // report finishes (ReportBubble fires "reportCompleted") or day reset changes.
+  // The habit counts per organ and today's check-in status. Refreshes when
+  // the day reset hour changes.
   useEffect(() => {
     let cancelled = false;
     const load = () => {
@@ -103,11 +103,9 @@ export default function Home() {
         });
     };
     load();
-    window.addEventListener("reportCompleted", load);
     window.addEventListener("dayResetHourChanged", load);
     return () => {
       cancelled = true;
-      window.removeEventListener("reportCompleted", load);
       window.removeEventListener("dayResetHourChanged", load);
     };
   }, [reloadKey, user?.id]);

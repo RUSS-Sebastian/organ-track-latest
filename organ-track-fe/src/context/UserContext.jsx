@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import axios from "../api/axios";
 import logo from "../assets/landing/organtrack-logo.svg";
+import { setDayResetHour } from "../utils/checkInClock";
+import { applyPrivacyMask } from "../components/checkin/usePrivacyMask";
 
 const UserContext = createContext();
 
@@ -44,7 +46,24 @@ export const UserProvider = ({ children }) => {
       setLoading(true);
       try {
         const response = await axios.get("/me");
-        if (!cancelled) setUser(response.data);
+        if (!cancelled) {
+          const data = response.data;
+          setUser(data);
+          if (data && typeof data.day_reset_hour === "number") {
+            setDayResetHour(data.id, data.day_reset_hour);
+          }
+          if (data?.id !== undefined && data?.id !== null) {
+            try {
+              const userKey = String(data.id);
+              if (sessionStorage.getItem("privacyMaskHydratedFor") !== userKey) {
+                applyPrivacyMask(Boolean(data.privacy_mask_default));
+                sessionStorage.setItem("privacyMaskHydratedFor", userKey);
+              }
+            } catch {
+              // Ignore sessionStorage errors (private mode / blocked storage).
+            }
+          }
+        }
       } catch {
         if (!cancelled) setUser(null);
       } finally {

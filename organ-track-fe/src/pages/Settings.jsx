@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, Check, ChevronRight, Clock, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2, Type } from "lucide-react";
+import { Bell, Check, ChevronRight, Clock, Download, EyeOff, FileText, HeartPulse, Info, Languages, Loader2, LockKeyhole, LogOut, Mail, PencilLine, Trash2, Type } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
-import { DAY_RESET_PRESETS, formatResetHour, getDayResetHour, setDayResetHour } from "../utils/checkInClock";
+import { DAY_RESET_PRESETS, formatResetHour, getDayResetHour, localDateString, setDayResetHour } from "../utils/checkInClock";
+import { clearUserClientData } from "../utils/clearUserClientData";
 import {
   REMINDER_HOURS,
   TEXT_SIZE_OPTIONS,
@@ -15,10 +16,12 @@ import {
 } from "../utils/displayPrefs";
 import { UserAvatar } from "../components/app/AppNav";
 import GoogleBadge from "../components/auth/GoogleBadge";
+import { PasswordField } from "../components/auth/FormControls";
 import { btnSecondary } from "../components/landing/styles";
 import { Dialog } from "../components/questions/QuestionParts";
 import { tr } from "../components/questions/questionsText";
 import { LANGUAGES, stText } from "../components/settings/settingsText";
+import { applyPrivacyMask } from "../components/checkin/usePrivacyMask";
 import ConsentSwitch from "../components/healthProfile/ConsentSwitch";
 import CaregiverShareCard from "../components/settings/CaregiverShareCard";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
@@ -223,6 +226,15 @@ export default function Settings() {
   const currentLang = pendingLang ?? user?.language_preference ?? "Eng";
 
   const [logout, setLogout] = useState(null); // null | { busy, error }
+  const [exportStatus, setExportStatus] = useState("idle"); // idle | busy | done | error
+  const [deleteDialog, setDeleteDialog] = useState(null); // null | { input, busy, error }
+  const [privacyOverride, setPrivacyOverride] = useState(null); // { userId, value } | null
+  const [privacyStatus, setPrivacyStatus] = useState("idle"); // idle | saving | saved | error
+  const privacyMaskDefault =
+    privacyOverride && privacyOverride.userId === user?.id
+      ? privacyOverride.value
+      : Boolean(user?.privacy_mask_default);
+
   const [resetOverride, setResetOverride] = useState(null); // { userId, hour } | null
   const resetHour = resetOverride && resetOverride.userId === user?.id ? resetOverride.hour : getDayResetHour(user?.id);
   const resetSaved = Boolean(resetOverride && resetOverride.userId === user?.id);
@@ -276,6 +288,91 @@ export default function Settings() {
   const chooseResetHour = (hour) => {
     const next = setDayResetHour(user?.id, hour);
     setResetOverride({ userId: user?.id, hour: next });
+    api
+      .put("/user/preferences", { day_reset_hour: next })
+      .then(() => refreshUser())
+      .catch(() => {});
+  };
+
+  const togglePrivacyMaskDefault = () => {
+    if (privacyStatus === "saving") return;
+    const next = !privacyMaskDefault;
+    setPrivacyOverride({ userId: user?.id, value: next });
+    setPrivacyStatus("saving");
+    api
+      .put("/user/preferences", { privacy_mask_default: next })
+      .then(() => {
+        applyPrivacyMask(next);
+        setPrivacyStatus("saved");
+        refreshUser();
+      })
+      .catch(() => {
+        setPrivacyOverride(null);
+        setPrivacyStatus("error");
+      });
+  };
+
+  const handleExportData = async () => {
+    if (exportStatus === "busy") return;
+    setExportStatus("busy");
+    try {
+      const res = await api.get("/account/export", { responseType: "blob" });
+      const blob =
+        res.data instanceof Blob
+          ? res.data
+          : new Blob([JSON.stringify(res.data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `organtrack-export-${localDateString(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportStatus("done");
+    } catch {
+      setExportStatus("error");
+    }
+  };
+
+  const confirmDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (!deleteDialog || deleteDialog.busy) return;
+    const hasPassword = Boolean(user?.has_password);
+    const trimmed = deleteDialog.input.trim();
+    if (hasPassword && !deleteDialog.input) {
+      setDeleteDialog((prev) => (prev ? { ...prev, error: tr(stText.deletePasswordRequired, lang) } : prev));
+      return;
+    }
+    if (!hasPassword && !trimmed) {
+      setDeleteDialog((prev) => (prev ? { ...prev, error: tr(stText.deleteConfirmRequired, lang) } : prev));
+      return;
+    }
+
+    const payload = hasPassword ? { current_password: deleteDialog.input } : { confirm_text: trimmed };
+    setDeleteDialog((prev) => (prev ? { ...prev, busy: true, error: "" } : prev));
+    try {
+      await api.delete("/account", { data: payload });
+      clearUserClientData(user?.id);
+      setToken(null);
+      navigate("/Landing", { replace: true });
+    } catch (err) {
+      const status = err?.response?.status;
+      const data = err?.response?.data;
+      const validationMsg =
+        data?.errors?.current_password?.[0] ||
+        data?.errors?.confirm_text?.[0] ||
+        (status === 422 ? data?.message : "");
+      setDeleteDialog((prev) =>
+        prev
+          ? {
+              ...prev,
+              busy: false,
+              error: validationMsg || tr(stText.deleteFailed, lang),
+            }
+          : prev,
+      );
+    }
   };
 
   const chooseLanguage = (value) => {
@@ -299,9 +396,7 @@ export default function Settings() {
     api
       .post("/logout")
       .then(() => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("pendingReportId");
-        window.dispatchEvent(new Event("pendingReportChanged"));
+        clearUserClientData(user?.id);
         // Also clear the signed-in user in memory (the old page left it set).
         setToken(null);
         navigate("/login", { replace: true });
@@ -502,6 +597,79 @@ export default function Settings() {
           )}
         </section>
 
+        {/* Privacy mask default */}
+        <section aria-labelledby="privacy-mask-title" className={card}>
+          <div className="flex items-start gap-4">
+            <RowIcon icon={EyeOff} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h2 id="privacy-mask-title" className={`text-lg font-bold text-ink ${isMm ? "leading-[1.6]" : ""}`}>
+                  {tr(stText.privacyMaskTitle, lang)}
+                </h2>
+                <p role="status" className="text-sm font-semibold">
+                  {privacyStatus === "saving" && (
+                    <span className="inline-flex items-center gap-1.5 text-body">
+                      <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                      {tr(stText.saving, lang)}
+                    </span>
+                  )}
+                  {privacyStatus === "saved" && (
+                    <span className="inline-flex items-center gap-1.5 text-brand-700">
+                      <Check size={16} aria-hidden="true" />
+                      {tr(stText.saved, lang)}
+                    </span>
+                  )}
+                </p>
+              </div>
+              <p className={`mt-1 text-body ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>
+                {tr(stText.privacyMaskHint, lang)}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={privacyMaskDefault}
+              data-testid="privacy-mask-default-toggle"
+              disabled={privacyStatus === "saving"}
+              onClick={togglePrivacyMaskDefault}
+              className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left font-bold transition-colors disabled:opacity-70 ${
+                privacyMaskDefault
+                  ? "border-brand-600 bg-brand-50 text-brand-900"
+                  : "border-line bg-white text-ink hover:border-brand-300"
+              }`}
+            >
+              <span className={isMm ? "leading-[1.85]" : ""}>
+                {tr(privacyMaskDefault ? stText.privacyMaskOn : stText.privacyMaskOff, lang)}
+              </span>
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                  privacyMaskDefault ? "bg-brand-700" : "bg-[#C7D4CD]"
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                    privacyMaskDefault ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          {privacyStatus === "error" && (
+            <p role="alert" className={`mt-3 rounded-2xl bg-[#FFF5F5] p-3 text-sm font-semibold text-[#B91C1C] ${isMm ? "leading-[1.85]" : ""}`}>
+              {tr(stText.privacyMaskSaveFailed, lang)}
+            </p>
+          )}
+
+          <p className={`mt-3 text-sm text-body ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>
+            {tr(stText.privacyMaskNote, lang)}
+          </p>
+        </section>
+
         {/* Text size */}
         <section aria-labelledby="text-size-title" className={card}>
           <div className="flex items-start gap-4">
@@ -700,19 +868,165 @@ export default function Settings() {
           <h2 id="account-title" className="px-3 text-sm font-bold uppercase tracking-[0.12em] text-brand-700">
             {tr(stText.accountTitle, lang)}
           </h2>
-          <button
-            type="button"
-            onClick={() => setLogout({ busy: false, error: false })}
-            className="mt-2 flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2 text-left transition-colors hover:bg-[#FFF5F5]"
-          >
-            <RowIcon icon={LogOut} tone="danger" />
-            <span className="min-w-0 flex-1">
-              <span className="block font-bold text-[#B91C1C]">{tr(stText.logout, lang)}</span>
-              <span className="block text-sm text-body">{tr(stText.logoutHint, lang)}</span>
-            </span>
-          </button>
+          <div className="mt-2 space-y-1">
+            <button
+              type="button"
+              data-testid="account-export-btn"
+              onClick={handleExportData}
+              disabled={exportStatus === "busy"}
+              className="flex min-h-12 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#F4F8F6] disabled:opacity-70"
+            >
+              <RowIcon icon={exportStatus === "busy" ? Loader2 : Download} />
+              <span className="min-w-0 flex-1">
+                <span className={`block font-bold text-ink ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(exportStatus === "busy" ? stText.exporting : stText.exportBtn, lang)}
+                </span>
+                <span className={`block text-sm text-body ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(stText.exportHint, lang)}
+                </span>
+              </span>
+              {exportStatus === "busy" && (
+                <Loader2 size={18} className="shrink-0 animate-spin text-brand-700" aria-hidden="true" />
+              )}
+              {exportStatus === "done" && (
+                <span role="status" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-700">
+                  <Check size={15} aria-hidden="true" />
+                  {tr(stText.exported, lang)}
+                </span>
+              )}
+            </button>
+
+            {exportStatus === "error" && (
+              <p role="alert" className={`mx-3 rounded-2xl bg-[#FFF5F5] p-3 text-sm font-semibold text-[#B91C1C] ${isMm ? "leading-[1.85]" : ""}`}>
+                {tr(stText.exportFailed, lang)}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setLogout({ busy: false, error: false })}
+              className="flex min-h-12 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#FFF5F5]"
+            >
+              <RowIcon icon={LogOut} tone="danger" />
+              <span className="min-w-0 flex-1">
+                <span className={`block font-bold text-[#B91C1C] ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(stText.logout, lang)}
+                </span>
+                <span className={`block text-sm text-body ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(stText.logoutHint, lang)}
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="account-delete-open-btn"
+              onClick={() => setDeleteDialog({ input: "", busy: false, error: "" })}
+              className="flex min-h-12 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#FFF5F5]"
+            >
+              <RowIcon icon={Trash2} tone="danger" />
+              <span className="min-w-0 flex-1">
+                <span className={`block font-bold text-[#B91C1C] ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(stText.deleteAccountBtn, lang)}
+                </span>
+                <span className={`block text-sm text-body ${isMm ? "leading-[1.85]" : ""}`}>
+                  {tr(stText.deleteAccountHint, lang)}
+                </span>
+              </span>
+            </button>
+          </div>
         </section>
       </div>
+
+      {deleteDialog && (
+        <Dialog
+          data-testid="account-delete-dialog"
+          labelledBy="account-delete-title"
+          describedBy="account-delete-text"
+          onClose={deleteDialog.busy ? undefined : () => setDeleteDialog(null)}
+        >
+          <form onSubmit={confirmDeleteAccount}>
+            <h2 id="account-delete-title" className={`text-xl font-extrabold text-ink ${isMm ? "leading-[1.7]" : ""}`}>
+              {tr(stText.deleteAccountTitle, lang)}
+            </h2>
+            <p id="account-delete-text" className={`mt-3 text-base text-body ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>
+              {tr(stText.deleteAccountText, lang)}
+            </p>
+
+            <div className="mt-5">
+              {user?.has_password ? (
+                <PasswordField
+                  id="account-delete-password"
+                  data-testid="account-delete-password"
+                  autoComplete="current-password"
+                  icon={LockKeyhole}
+                  label={tr(stText.deletePasswordLabel, lang)}
+                  showLabel={tr(stText.showPassword, lang)}
+                  hideLabel={tr(stText.hidePassword, lang)}
+                  value={deleteDialog.input}
+                  disabled={deleteDialog.busy}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setDeleteDialog((prev) => (prev ? { ...prev, input: value, error: "" } : prev));
+                  }}
+                  data-autofocus
+                />
+              ) : (
+                <div>
+                  <label htmlFor="account-delete-confirm" className={`block text-[0.95rem] font-semibold text-ink ${isMm ? "leading-[1.85]" : ""}`}>
+                    {tr(stText.deleteConfirmLabel, lang)}
+                  </label>
+                  <input
+                    id="account-delete-confirm"
+                    data-testid="account-delete-confirm"
+                    type="text"
+                    autoComplete="off"
+                    placeholder={tr(stText.deleteConfirmPlaceholder, lang)}
+                    value={deleteDialog.input}
+                    disabled={deleteDialog.busy}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setDeleteDialog((prev) => (prev ? { ...prev, input: value, error: "" } : prev));
+                    }}
+                    data-autofocus
+                    className="mt-2 min-h-12 w-full rounded-xl border border-line bg-white px-4 text-[1.0625rem] text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-muted/60 hover:border-brand-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 disabled:bg-[#F4F8F6]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {deleteDialog.error && (
+              <p role="alert" className={`mt-4 rounded-2xl bg-[#FFF5F5] p-3 text-sm font-semibold text-[#B91C1C] ${isMm ? "leading-[1.85]" : ""}`}>
+                {deleteDialog.error}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => setDeleteDialog(null)}
+                disabled={deleteDialog.busy}
+                className={`${btnSecondary} sm:flex-1`}
+              >
+                {tr(stText.cancel, lang)}
+              </button>
+              <button
+                type="submit"
+                data-testid="account-delete-submit-btn"
+                disabled={deleteDialog.busy}
+                className={`${dangerBtn} sm:flex-1`}
+              >
+                {deleteDialog.busy ? (
+                  <Loader2 size={20} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 size={20} aria-hidden="true" />
+                )}
+                {tr(deleteDialog.busy ? stText.deleteDeleting : stText.deleteConfirmBtn, lang)}
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
 
       {logout && (
         <Dialog labelledBy="logout-title" describedBy="logout-text" onClose={logout.busy ? undefined : () => setLogout(null)}>

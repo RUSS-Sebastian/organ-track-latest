@@ -12,9 +12,7 @@ use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\Api\BuildUpController;
 use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\ClinicSummaryController;
-use App\Http\Controllers\OrganScoreController;
-use App\Http\Controllers\Api\OrganReportController;
-use App\Http\Controllers\Api\OrganChartController;
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AiTranslationController;
 use App\Http\Controllers\Api\HealthProfileController;
 use App\Http\Controllers\Api\OpenSignController;
@@ -41,6 +39,9 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
     Route::get('/me', [MeController::class, 'me']);
     Route::put('/user/language', [MeController::class, 'updateLanguage']);
+    Route::put('/user/preferences', [MeController::class, 'updatePreferences']);
+    Route::get('/account/export', [AccountController::class, 'export'])->middleware('throttle:5,1,account-export');
+    Route::delete('/account', [AccountController::class, 'destroy'])->middleware('throttle:5,1,account-delete');
 
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
@@ -74,12 +75,7 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::put('/submit-daily', [AnswerController::class, 'updateDaily']);
     Route::get('/report-status/{id}', [AnswerController::class, 'reportStatus']);
     Route::post('/retry-report/{id}', [AnswerController::class, 'retryReport']);
-    Route::get('/latest-organ-status', [OrganScoreController::class, 'getLatestOrganStatus']);
-    Route::get('/organ-report/{organId}',[OrganReportController::class, 'show']);
-    Route::get('/organ-report-specific/{organId}',[OrganReportController::class, 'showspecific']);
-    Route::get('/organ-chart/{organId}', [OrganChartController::class, 'getOrganChart']);
     // Burmese copy of an AI report's text, made on first request (each call may use the AI).
-    Route::post('/organ-report-specific/{organId}/translate', [AiTranslationController::class, 'organReport'])->middleware('throttle:20,1');
     Route::post('/ai-report/{report}/translate', [AiTranslationController::class, 'symptomReport'])->middleware('throttle:20,1');
 
     // The caller's own optional health profile (no id in any route). Own throttle bucket

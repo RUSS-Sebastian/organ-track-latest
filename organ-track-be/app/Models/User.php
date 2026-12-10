@@ -22,6 +22,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'image',
         'gender',
         'google_id',
+        'day_reset_hour',
+        'privacy_mask_default',
     ];
 
     protected $hidden = [
@@ -32,6 +34,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'day_reset_hour' => 'integer',
+        'privacy_mask_default' => 'boolean',
     ];
 
     public function healthProfile(): HasOne

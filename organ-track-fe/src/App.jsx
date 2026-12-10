@@ -2,7 +2,6 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RouteFallback from "./components/app/RouteFallback";
 import PrivateRoute from "./components/PrivateRoute";
-import ReportBubble from "./components/ReportBubble";
 
 const Layout = lazy(() => import("./Layout"));
 const EachOrgan = lazy(() => import("./pages/EachOrgan"));
@@ -30,7 +29,6 @@ const TrackAnalysisPage = lazy(() => import("./pages/Track"));
 function App() {
   return (
     <BrowserRouter>
-      <ReportBubble />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
         {/* Pages WITHOUT Navbar */}

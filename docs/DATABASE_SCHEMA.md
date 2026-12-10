@@ -172,6 +172,8 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 | `remember_token` | varchar(100) | yes | NULL | Hidden from JSON |
 | `image` | varchar(255) | yes | NULL | Relative path, e.g. `profiles/abc.jpg` |
 | `language_preference` | enum('Eng','Bur') | no | `'Eng'` | Not in `User::$fillable` (set by direct assignment) |
+| `day_reset_hour` | tinyint unsigned | no | `0` | Check-in day reset hour (`0–23`, e.g. `0`, `4`, `6`, `12` for night-shift workers). Added 2026-12-10 (`2026_12_10_000004_add_preferences_to_users_table`) |
+| `privacy_mask_default` | tinyint(1) | no | `0` | Whether shared-phone Privacy Mask starts ON for this user across devices. Added 2026-12-10 (`2026_12_10_000004_add_preferences_to_users_table`) |
 | `created_at`, `updated_at` | timestamp | yes | NULL | |
 
 `User` implements `MustVerifyEmail` and casts `email_verified_at` to `datetime`.
@@ -458,6 +460,7 @@ Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unic
 | `2026_11_30_000000_create_password_reset_tokens_table` | not yet run on the dev DB (owner step) | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
 | `2026_12_09_000001_add_note_to_health_reports` | not yet run on the dev DB (owner step) | `health_reports.note` |
 | `2026_12_10_000003_create_user_caregiver_shares_table` | applied on dev DB (2026-12-10) | `user_caregiver_shares` (Caregiver / Family Helper Mode links) |
+| `2026_12_10_000004_add_preferences_to_users_table` | applied on dev DB (2026-12-10) | `users.day_reset_hour`, `users.privacy_mask_default` (cross-device preference sync) |
 
 **Conventions observed**
 

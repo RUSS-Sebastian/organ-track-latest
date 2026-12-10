@@ -161,7 +161,7 @@ export function QuestionMap({ lang, questions, currentIndex, isAnswered, onJump,
  * Modal dialog rendered into <body>, so page transforms never shift it.
  * Focus moves to the first button with `data-autofocus` when it opens.
  */
-export function Dialog({ labelledBy, describedBy, onClose, children }) {
+export function Dialog({ labelledBy, describedBy, onClose, children, "data-testid": testId }) {
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -188,6 +188,7 @@ export function Dialog({ labelledBy, describedBy, onClose, children }) {
         aria-modal="true"
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
+        data-testid={testId}
         tabIndex={-1}
         className="w-full max-w-md rounded-3xl bg-white p-6 font-display shadow-[0_30px_80px_-30px_rgba(15,45,34,0.6)] outline-none sm:p-8"
       >

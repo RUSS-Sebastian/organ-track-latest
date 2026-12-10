@@ -53,6 +53,9 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Auth | POST | [`/logout`](#post-logout) | Bearer |
 | User | GET | [`/me`](#get-me) | Bearer |
 | User | PUT | [`/user/language`](#put-userlanguage) | Bearer |
+| User | PUT | [`/user/preferences`](#put-userpreferences) | Bearer |
+| Account | GET | [`/account/export`](#get-accountexport) | Bearer (`throttle:5,1,account-export`) |
+| Account | DELETE | [`/account`](#delete-account) | Bearer (`throttle:5,1,account-delete`) |
 | Profile | GET | [`/profile`](#get-profile) | Bearer |
 | Profile | PUT | [`/profile`](#put-profile) | Bearer |
 | Profile | PUT | [`/profile/password`](#put-profilepassword) | Bearer |
@@ -78,10 +81,6 @@ Every endpoint that accepts an `email` field (`/register`, `/login`, `/email/ver
 | Caregiver share | GET | [`/caregiver/view/{token}`](#get-caregiverviewtoken) | Public (`throttle:30,1,caregiver-view`) |
 | Organ results | GET | [`/organs/build-up`](#get-organsbuild-up) | Bearer |
 | Organ results | GET | [`/organs/{id}/build-up`](#get-organsidbuild-up) | Bearer |
-| Organ results | GET | [`/latest-organ-status`](#get-latest-organ-status) | Bearer |
-| Organ results | GET | [`/organ-report/{organId}`](#get-organ-reportorganid) | Bearer |
-| Organ results | GET | [`/organ-report-specific/{organId}`](#get-organ-report-specificorganid) | Bearer |
-| Organ results | GET | [`/organ-chart/{organId}`](#get-organ-chartorganid) | Bearer |
 | Symptom tracking | POST | [`/submit-and-generate-report`](#post-submit-and-generate-report) | Bearer |
 | Symptom tracking | GET | [`/ai-report/{report}`](#get-ai-reportreport) | Bearer |
 | Symptom tracking | GET | [`/tracks`](#get-tracks) | Bearer |
@@ -243,7 +242,7 @@ Finish sign-up for a new Google user (`CompleteGoogleSignupRequest`). Public, th
 
 `MeController@me`: the profile shape used by the SPA's `UserContext`.
 
-**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","image":"http://…/storage/profiles/….jpg","google_connected":false,"has_password":true}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `google_id` itself is never returned.
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","day_reset_hour":0,"privacy_mask_default":false,"image":"http://…/storage/profiles/….jpg","google_connected":false,"has_password":true}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `day_reset_hour` and `privacy_mask_default` were added on 2026-12-10. `google_id` itself is never returned.
 
 ### PUT `/user/language`
 
@@ -254,6 +253,34 @@ Finish sign-up for a new Google user (`CompleteGoogleSignupRequest`). Public, th
 | `language_preference` | required, `Eng` \| `Bur` |
 
 **200** `{"message":"Language preference updated successfully.","language_preference":"Bur"}` · **422** validation.
+
+### PUT `/user/preferences`
+
+`MeController@updatePreferences` (`UpdatePreferencesRequest`): updates cross-device user settings (sent fields only).
+
+| Body field | Rules |
+|---|---|
+| `day_reset_hour` | sometimes, integer, `0..23` (SPA presets: `0`, `4`, `6`, `12`) |
+| `privacy_mask_default` | sometimes, boolean |
+
+**200** `{"message":"Preferences updated successfully.","day_reset_hour":4,"privacy_mask_default":true}` · **422** validation.
+
+### GET `/account/export`
+
+`AccountController@export` (`AccountService::exportForUser`, `throttle:5,1,account-export`): returns a downloadable JSON bundle of the caller's own data (`Content-Disposition: attachment; filename="organtrack-export-YYYY-MM-DD.json"`, `Cache-Control: no-store`).
+
+Includes `exported_at`, `account` (`name`, `email`, `gender`, `language_preference`, `day_reset_hour`, `privacy_mask_default`, `google_connected`, `email_verified_at`, `created_at`), `health_profile` (decrypted `sections`, `section_dates`, `consent`), `daily_reports`, `daily_answers`, `symptom_reports`, `open_signs`, `small_steps`, and `caregiver_shares`. Never returns `password`, `google_id`, `remember_token`, `token_hash`, `personal_access_tokens`, or another user's records.
+
+### DELETE `/account`
+
+`AccountController@destroy` (`DeleteAccountRequest` + `AccountService::deleteAccount`, `throttle:5,1,account-delete`): permanently deletes the caller's account inside a database transaction (revoking all Sanctum tokens, deleting `password_reset_tokens` for the account email, deleting all user-owned health/check-in/symptom/step/sign/share rows and the `users` row, and deleting the uploaded avatar file on the `public` disk).
+
+| Account type | Required body |
+|---|---|
+| Password account (`has_password: true`) | `{"current_password": "…"}` — verified via `current_password` rule (**422** if wrong) |
+| Google-only account (`has_password: false`) | `{"confirm_text": "DELETE"}` — exact literal `"DELETE"` (**422** otherwise) |
+
+**200** `{"message":"Account permanently deleted.","deleted":true}` · **422** validation · **429** Too Many Requests.
 
 ### ~~GET `/me/organs`~~ (removed 2026-11-20)
 
@@ -585,71 +612,9 @@ One row per organ of the user (15), plus unsnoozed active `open_signs` and 30-da
 ```
 A line for a question about a longer period has `"period": "period"` with `answered_on` (may be null), `answer_en` and `answer_mm` instead of `days`/`answered`. Daily (`"period": "day"`) lines also include `recent_7_days`, `recent_7_answered`, and `improving` (`true` when `effect === "harms" && days >= 1 && recent_7_days === 0`). `weak` holds lines with weak evidence, which are not counted in `watch`/`helping`. **404** for an organ the user does not have.
 
-### GET `/latest-organ-status`
+### Legacy score/chart endpoints ~~`/latest-organ-status`, `/organ-report/{organId}`, `/organ-report-specific/{organId}`, `/organ-chart/{organId}`, `/organ-report-specific/{organId}/translate`~~ (removed 2026-12-10)
 
-`OrganScoreController@getLatestOrganStatus`: organ statuses and scores from the user's most recent daily report **that has organ results** (by `report_date`; a report still being prepared is skipped).
-
-**200**
-```json
-{ "userId": 1, "gender": "male", "reportDate": "2026-11-20",
-  "organHealth": { "brain": {"status":"Good","score":81}, "lungs": {"status":"Moderate","score":66}, "gallBladder": {"status":"Needs Attention","score":52},
-                   "bloodVessels": {"status":"Good","score":77}, "prostate": {"status":"Good","score":76}, "maleOrgan": null, "femaleOrgan": null, "…": "…" } }
-```
-- Keys are AI organ names converted to camelCase. The gender organ appears as `prostate` / `uterus`. The template keys `maleOrgan` / `femaleOrgan` stay `null`.
-- Status: score ≥ 75 → `Good`, ≥ 60 → `Moderate`, else `Needs Attention`.
-- With no report: `gender` and `reportDate` are `null` and every organ is `null`.
-- `removedOrgans` (added 2026-11-24, additive): list of organ keys, in the same camelCase as `organHealth`, that the user says were removed by an operation (`gallBladder`, `uterus`, `prostate`; the uterus applies to women and the prostate to men only). Each listed organ is `null` in `organHealth` even if an older report has a score, and `prostate` also nulls `maleOrgan`, `uterus` also nulls `femaleOrgan`. It is `[]` without a profile and applies with or without consent (it only changes how the app shows its own data). If the profile cannot be read the list is empty and the endpoint still answers (only the exception class is logged).
-- `score` and `reportDate` were added on 2026-11-21 (additive). The endpoint no longer logs every user's scores.
-
-### GET `/organ-report/{organId}`
-
-`OrganReportController@show`: organ data from the user's **newest daily report (by `report_date`) that has results for this organ**, so a newer report that is still processing or failed does not hide the last result. Not used by the current frontend.
-
-**200**
-```json
-{ "organ": "heart", "score": 76, "summaryTitle": "Summary of Heart Today", "summary": "…",
-  "positiveHabits": [], "negativeHabits": [], "conditions": [], "recommendations": [] }
-```
-**404** `{"message":"No health report found"}` when no report has results for the organ.
-
-### GET `/organ-report-specific/{organId}`
-
-`OrganReportController@showspecific`: organ data for a date, with a fallback.
-
-| Param | Description |
-|---|---|
-| `organId` (path) | organ ID |
-| `date` (query) | optional `YYYY-MM-DD`; if omitted, the newest report (by day) that has results for this organ is used |
-
-**200 (exact)** same fields as `/organ-report`, plus `"report_date":"2026-11-19","is_fallback":false`, with `summaryTitle` = `Summary of <Organ> on <date>`.
-
-**200 (fallback)**, used when there is no report for the date or the organ is missing from it:
-```json
-{ "organ": "heart", "score": 74, "summaryTitle": "Summary of Heart (latest data)",
-  "summary": "No detailed report available for this date.", "positiveHabits": [], "negativeHabits": [],
-  "conditions": [], "recommendations": [], "report_date": "2026-11-19", "is_fallback": true }
-```
-`score` in the fallback is the latest value in `organ_score_histories`, or `0` if the organ was never scored. The organ name is `unknown` for an invalid organ ID. This endpoint never returns 404.
-
-### GET `/organ-chart/{organId}`
-
-`OrganChartController@getOrganChart` (logic in `OrganTrendService`)
-
-| Param | Description |
-|---|---|
-| `organId` (path) | organ ID; must exist and belong to the user (Prostate only for men, Uterus only for women) |
-| `range` (query) | `week` (default) \| `month` \| `year` |
-| `timezone` (query) | optional IANA zone such as `Asia/Yangon` (the app sends the browser's zone; old names such as `Asia/Rangoon`, which Chrome and Edge report for Myanmar, are accepted). "Today" is the user's own calendar day in that zone; a missing or unknown name falls back to the server zone (UTC) |
-
-Periods: Monday to Sunday week, calendar month, or calendar year, with all boundary days included. `previous` is the period before, counted back from the first day of the current one (so the 29th to 31st of a month, and a leap day, never pick the wrong period).
-
-**200**
-```json
-{ "organId": "1", "range": "week",
-  "current":  { "2026-11-16": 74, "2026-11-17": 75 },
-  "previous": { "2026-11-10": 72 } }
-```
-**400** `{"error":"Invalid range"}`. **404** `{"error":"Organ not found"}` for an unknown organ or the other gender's organ. Note that `organId` is echoed back as a string.
+These unused v1 numeric score & chart endpoints (`OrganScoreController`, `OrganReportController`, `OrganChartController`, `OrganTrendService`, `AiTranslationController@organReport`) were retired in Phase 3A after v3 habit build-up replaced numeric scores; requests now return **404**. (`GET /report-status/{id}`, `POST /retry-report/{id}`, and `POST /ai-report/{report}/translate` remain active.)
 
 ---
 
@@ -669,14 +634,9 @@ Periods: Monday to Sunday week, calendar month, or calendar year, with all bound
 
 Behavior: evaluates deterministic red-flag rules (`SymptomRedFlagRules`) before saving; strips any fluid-drinking recommendations (`AiReportService::stripWaterAdvice`); and floors `risk_level` (`High` for serious alerts, at least `Moderate` for others) so red flags are never minimized even if OpenRouter fails or under-triages. Serious symptom red flags also open `user_open_signs` (`SYMPTOM#<question_id>#<option_id>`) and appear in `GET /api/clinic-summary`. For each organ group, it calls OpenRouter synchronously (30 s timeout), creates an `ai_reports` row (`report_name = "Track - {id}"`), and links submitted answers with `ai_report_id`.
 
-### POST `/organ-report-specific/{organId}/translate` and POST `/ai-report/{report}/translate`
+### POST `/ai-report/{report}/translate`
 
-`AiTranslationController` → `AiTranslationService` (added 2026-11-22). Makes the **Burmese copy** of one report's AI text on the first request and saves it inside that report's `ai_response` JSON under `mm` (no schema change). Later calls return the saved copy without calling the AI. Throttled to 20 requests per minute per user.
-
-| Endpoint | Body | Response `mm` keys |
-|---|---|---|
-| `/organ-report-specific/{organId}/translate` | `{"date": "YYYY-MM-DD"}` (required) | `summary`, `positiveHabits`, `negativeHabits`, `conditions`, `recommendations` |
-| `/ai-report/{report}/translate` | none | `indicators`, `immediateRecommendations`, `lifestyleAdjustments`, `seekMedical` |
+`AiTranslationController@symptomReport` → `AiTranslationService` (added 2026-11-22). Makes the **Burmese copy** of one symptom report's AI text (`indicators`, `immediateRecommendations`, `lifestyleAdjustments`, `seekMedical`) on the first request and saves it inside that report's `ai_response` JSON under `mm` (no schema change). Later calls return the saved copy without calling the AI. Throttled to 20 requests per minute per user. (`POST /organ-report-specific/{organId}/translate` was retired in Phase 3A.)
 
 **200** `{"mm": {...}}` · **404** report not found or not the caller's · **422** missing/invalid `date` · **502** `{"message":"Translation is not available right now."}`. A 502 means the AI failed, or its reply was rejected: missing keys, different list sizes, or text that is not Burmese script. Nothing is saved, so the user can retry. The English text and scores are never changed. The model is `services.openrouter.translation_model` (`OPENROUTER_TRANSLATION_MODEL`, defaults to `OPENROUTER_MODEL`), with a 90 s timeout.
 

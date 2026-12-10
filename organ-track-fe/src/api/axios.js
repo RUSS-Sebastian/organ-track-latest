@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearUserClientData } from "../utils/clearUserClientData";
 
 // Laravel API base. Set VITE_API_URL in organ-track-fe/.env (see .env.example).
 // Default to localhost (not 127.0.0.1): the Google callback host must match, or the session is lost.
@@ -32,9 +33,7 @@ api.interceptors.response.use(
   (error) => {
     const isCredentialRequest = CREDENTIAL_ENDPOINTS.includes(error.config?.url);
     if (error.response?.status === 401 && !isCredentialRequest) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("pendingReportId");
-      window.dispatchEvent(new Event("pendingReportChanged"));
+      clearUserClientData();
       if (window.location.pathname !== "/login") {
         window.location.assign("/login");
       }

@@ -125,17 +125,72 @@ export const stText = {
   },
 
   accountTitle: { en: "Account", mm: "အကောင့်" },
+  privacyMaskTitle: { en: "Privacy mask by default", mm: "ကိုယ်ရေးကိုယ်တာ မျက်နှာပြင် ဖုံးကွယ်မှု (မူလ)" },
+  privacyMaskHint: {
+    en: "Hide sensitive health questions and signs from nearby eyes when you open the app. Syncs across your devices.",
+    mm: "အက်ပ်ဖွင့်ချိန်တိုင်း အရေးကြီးသော ကျန်းမာရေး မေးခွန်းနှင့် လက္ခဏာများကို ဘေးလူ မမြင်စေရန် ဖုံးကွယ်ထားပါမည်။ သင့်စက်အားလုံးတွင် တူညီစွာ သိမ်းဆည်းပေးပါမည်။",
+  },
+  privacyMaskOn: { en: "Privacy mask on by default", mm: "မူလအားဖြင့် ဖုံးကွယ်ထားမည်" },
+  privacyMaskOff: { en: "Privacy mask off by default", mm: "မူလအားဖြင့် ပြသထားမည်" },
+  privacyMaskNote: {
+    en: "You can still show or hide screens anytime on Home. This hides screens from nearby eyes; it is not a password lock.",
+    mm: "ပင်မစာမျက်နှာတွင် အချိန်မရွေး ပြန်ဖော်/ပြန်ဖုံးနိုင်ပါသည်။ ဤသည်မှာ ဘေးလူ မမြင်စေရန်သာ ဖြစ်ပြီး စကားဝှက်လော့ခ် မဟုတ်ပါ။",
+  },
+  privacyMaskSaveFailed: {
+    en: "Could not save your privacy mask preference. Please try again.",
+    mm: "ကိုယ်ရေးကိုယ်တာ မျက်နှာပြင် ဆက်တင်ကို သိမ်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
+  },
+
+  exportBtn: { en: "Download my data (JSON)", mm: "ကျွန်ုပ်၏ အချက်အလက်များ ဒေါင်းလုဒ်လုပ်ရန် (JSON)" },
+  exportHint: {
+    en: "Save a copy of your profile, check-ins, reports, and preferences",
+    mm: "သင့်ကိုယ်ရေးအချက်အလက်၊ စစ်ဆေးမှုများ၊ အစီရင်ခံစာများနှင့် ဆက်တင်များကို မိတ္တူသိမ်းရန်",
+  },
+  exporting: { en: "Preparing download…", mm: "ဒေါင်းလုဒ် ပြင်ဆင်နေသည်…" },
+  exported: { en: "Exported!", mm: "ဒေါင်းလုဒ်လုပ်ပြီးပါပြီ!" },
+  exportFailed: {
+    en: "Could not download your data. Please try again.",
+    mm: "သင့်အချက်အလက်များကို ဒေါင်းလုဒ်လုပ်၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
+  },
+
   logout: { en: "Log out", mm: "အကောင့်မှ ထွက်ရန်" },
   logoutHint: { en: "Sign out on this device", mm: "ဤစက်ပေါ်တွင် အကောင့်မှ ထွက်ရန်" },
   logoutTitle: { en: "Log out of OrganTrack?", mm: "OrganTrack မှ ထွက်မလား။" },
   logoutText: {
-    en: "You will need your email and password to log in again. Unfinished questionnaires stay saved on this device.",
-    mm: "ပြန်ဝင်ရန် သင့်အီးမေးလ်နှင့် စကားဝှက် လိုအပ်ပါမည်။ မပြီးသေးသော မေးခွန်းလွှာများကို ဤစက်ပေါ်တွင် ဆက်လက် သိမ်းထားပါမည်။",
+    en: "You will need to sign in again. Any unfinished questionnaires and temporary data on this device will be cleared for privacy.",
+    mm: "ပြန်ဝင်ရန် ထပ်မံ လက်မှတ်ထိုးဝင်ရပါမည်။ ကိုယ်ရေးကိုယ်တာ လုံခြုံမှုအတွက် ဤစက်ပေါ်ရှိ မပြီးသေးသော မေးခွန်းလွှာများနှင့် ယာယီအချက်အလက်များကို ရှင်းလင်းပါမည်။",
   },
   logoutFailed: {
     en: "Logging out did not work. Please check your connection and try again.",
     mm: "အကောင့်မှ ထွက်၍ မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံ ကြိုးစားပါ။",
   },
+
+  deleteAccountBtn: { en: "Delete my account", mm: "ကျွန်ုပ်၏ အကောင့်ကို ဖျက်ရန်" },
+  deleteAccountHint: {
+    en: "Permanently remove your account and all health data",
+    mm: "သင့်အကောင့်နှင့် ကျန်းမာရေး အချက်အလက်အားလုံးကို အပြီးတိုင် ဖျက်ရန်",
+  },
+  deleteAccountTitle: { en: "Delete your account permanently?", mm: "သင့်အကောင့်ကို အပြီးတိုင် ဖျက်မလား။" },
+  deleteAccountText: {
+    en: "This permanently deletes your account, Health Profile, daily check-ins, symptom reports, small steps, and caregiver links. This cannot be undone.",
+    mm: "သင့်အကောင့်၊ ကျန်းမာရေး မှတ်တမ်း၊ နေ့စဉ် စစ်ဆေးမှုများ၊ ရောဂါလက္ခဏာ အစီရင်ခံစာများ၊ ခြေလှမ်းငယ်များနှင့် မိသားစု မျှဝေမှု လင့်ခ်များအားလုံးကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ ပြန်ယူ၍ မရပါ။",
+  },
+  deletePasswordLabel: { en: "Enter your current password to confirm", mm: "အတည်ပြုရန် လက်ရှိ စကားဝှက်ကို ထည့်ပါ" },
+  deletePasswordRequired: { en: "Please enter your current password.", mm: "ကျေးဇူးပြု၍ လက်ရှိ စကားဝှက်ကို ထည့်ပါ။" },
+  deleteConfirmLabel: { en: "Type DELETE to confirm", mm: "အတည်ပြုရန် DELETE ဟု ရိုက်ထည့်ပါ" },
+  deleteConfirmPlaceholder: { en: "DELETE", mm: "DELETE" },
+  deleteConfirmRequired: {
+    en: "Please type DELETE to confirm.",
+    mm: "အတည်ပြုရန် DELETE ဟု ရိုက်ထည့်ပါ။",
+  },
+  deleteConfirmBtn: { en: "Permanently delete account", mm: "အကောင့်ကို အပြီးတိုင် ဖျက်မည်" },
+  deleteDeleting: { en: "Deleting account…", mm: "အကောင့်ကို ဖျက်နေသည်…" },
+  deleteFailed: {
+    en: "Could not delete your account. Please check your input and try again.",
+    mm: "အကောင့်ကို ဖျက်၍ မရပါ။ ထည့်သွင်းထားသည်များကို စစ်ဆေးပြီး ထပ်မံ ကြိုးစားပါ။",
+  },
+  showPassword: { en: "Show password", mm: "စကားဝှက် ပြရန်" },
+  hidePassword: { en: "Hide password", mm: "စကားဝှက် ဖျောက်ရန်" },
   cancel: { en: "Cancel", mm: "မလုပ်တော့ပါ" },
 };
 

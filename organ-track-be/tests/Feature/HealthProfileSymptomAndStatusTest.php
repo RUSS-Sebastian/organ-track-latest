@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\AiReport;
 use App\Models\HealthProfile;
-use App\Models\HealthReport;
-use App\Models\HealthReportOrgan;
 use App\Models\Organ;
 use App\Models\Question;
 use App\Models\QuestionOption;
@@ -109,60 +107,6 @@ class HealthProfileSymptomAndStatusTest extends TestCase
         $this->assertStringNotContainsString('removed by an operation', $row);
     }
 
-    public function test_latest_status_marks_removed_organ(): void
-    {
-        $this->profile(consent: false, removed: ['gallbladder' => 'yes']);
-        $report = HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2026-11-20', 'status' => 'completed']);
-        $this->organ($report, 'Heart', 82);
-        $this->organ($report, 'Gall Bladder', 80);
-
-        $this->getJson('/api/latest-organ-status')
-            ->assertOk()
-            ->assertJsonPath('removedOrgans', ['gallBladder'])
-            ->assertJsonPath('organHealth.gallBladder', null)
-            ->assertJsonPath('organHealth.heart.score', 82);
-    }
-
-    public function test_latest_status_nulls_the_gender_organ_slot_for_a_removed_uterus(): void
-    {
-        $this->profile(consent: true, removed: ['uterus_ovaries' => 'yes']);
-        $report = HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2026-11-20', 'status' => 'completed']);
-        $this->organ($report, 'Uterus', 75);
-
-        $this->getJson('/api/latest-organ-status')
-            ->assertOk()
-            ->assertJsonPath('removedOrgans', ['uterus'])
-            ->assertJsonPath('organHealth.uterus', null)
-            ->assertJsonPath('organHealth.femaleOrgan', null);
-    }
-
-    public function test_latest_status_without_reports_lists_removed(): void
-    {
-        $this->profile(consent: false, removed: ['gallbladder' => 'yes']);
-
-        $this->getJson('/api/latest-organ-status')
-            ->assertOk()
-            ->assertJsonPath('removedOrgans', ['gallBladder'])
-            ->assertJsonPath('reportDate', null);
-    }
-
-    public function test_latest_status_has_an_empty_list_without_a_profile(): void
-    {
-        $this->getJson('/api/latest-organ-status')->assertOk()->assertJsonPath('removedOrgans', []);
-
-        $report = HealthReport::create(['user_id' => $this->user->id, 'report_date' => '2026-11-20', 'status' => 'completed']);
-        $this->organ($report, 'Heart', 82);
-        $this->getJson('/api/latest-organ-status')->assertOk()->assertJsonPath('removedOrgans', []);
-    }
-
-    public function test_latest_status_still_answers_when_the_profile_is_unreadable(): void
-    {
-        $this->profile(consent: true, removed: ['gallbladder' => 'yes']);
-        DB::table('health_profiles')->where('user_id', $this->user->id)->update(['sections' => 'x']);
-
-        $this->getJson('/api/latest-organ-status')->assertOk()->assertJsonPath('removedOrgans', []);
-    }
-
     private function profile(bool $consent, array $removed = []): void
     {
         HealthProfile::create([
@@ -173,15 +117,6 @@ class HealthProfileSymptomAndStatusTest extends TestCase
                 'operations' => ['removed' => $removed],
             ],
             'section_dates' => ['body' => '2026-11-01', 'operations' => '2026-11-01'],
-        ]);
-    }
-
-    private function organ(HealthReport $report, string $name, int $score): void
-    {
-        HealthReportOrgan::create([
-            'health_report_id' => $report->id,
-            'organ_id' => Organ::where('name', $name)->value('id'),
-            'ai_response' => ['name' => $name, 'score' => $score],
         ]);
     }
 
