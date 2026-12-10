@@ -1,134 +1,96 @@
 # Project Overview
 
-> **Audience:** new developers, team members and AI coding assistants.
-> **Evidence base:** source code, configuration, migrations and the live development database schema, as of 2026-11-20. Items marked **Unverified** or **Needs clarification** could not be confirmed from the repository.
+> **Audience:** new developers, clinicians, reviewers, and AI coding assistants.
+> **Evidence base:** source code, configuration, migrations, seeders, and live schema verification as of **2026-12-10** (through Phase 3A).
 
 ---
 
 ## 1. What OrganTRACK is
 
-OrganTRACK is a mobile-first web application for **lifestyle-based organ health tracking**. It turns simple multiple-choice answers into AI-generated, per-organ health insights.
+OrganTRACK is a mobile-first, bilingual (English and Burmese) web application for **preventive lifestyle-based organ health tracking**, designed especially for everyday and older-adult users in Myanmar.
 
-It has two main loops:
+Its core workflows cover:
 
-1. **Daily habit check-in.** Once a day, the user answers a questionnaire about their habits (62 active daily questions exist in the development database; each user is asked the ones for their gender: 59 for men, 61 for women). The backend sends the answers, together with the user's previous organ scores, to an AI model. The model returns a score (0–100), a summary, positive and negative effects, identified conditions and recommendations for each of 15 organs.
-2. **Symptom tracking.** The user picks one organ, answers symptom questions about it, and receives a risk report: a risk level, possible indicators, immediate recommendations, lifestyle adjustments, and when to seek medical help.
+1. **Daily habit check-in (v3) & habit build-up.** Users answer a smart, schedule-driven check-in covering core daily habits, clinical gates (tobacco, alcohol, pregnancy + gestational weeks), symptom sweeps, multi-day rechecks of open warning signs, conditional follow-up drills, and periodic vitals/measurements (BP, glucose, HbA1c, weight, waist, PHQ-2/GAD-2 mood screenings). Deterministic rules (`HabitBuildUpService`, `NumericWarningService`) map answers to per-organ **To watch / Helping** counts without storing AI grades or numeric scores, while an optional background job generates a short daily reflection note (`GenerateDailyHealthReportJob`).
+2. **One Small Step Today & 7-day improvement loop.** Users pick one concrete daily action (or create their own) from `SmallStepCard` (`user_small_steps`), check off completion daily with a 7-day streak, and see positive `"0 of last 7 days — improving"` badges when stopping a watched habit.
+3. **Symptom tracking (per organ).** Users choose an organ, answer its symptom questionnaire (with explicit **`Not sure`** support and no forced auto-advance), and receive structured guidance (`Good`, `Moderate`, `High`, or `Unknown` when all answers are `"Not sure"`). Deterministic red-flag floors (`SymptomRedFlagRules`) prevent OpenRouter under-triaging, serious red flags open `user_open_signs`, and no AI output is allowed to recommend drinking extra water/fluids.
+4. **30-day Show-at-Clinic doctor summary & Caregiver weekly sharing.** Users can print/show a 30-day OPD clinic summary (`/clinic-summary`) with Privacy Mask protection, export/delete their account data (`/settings`), or generate revocable read-only family links (`/caregiver/:token`) that share only high-level check-in counts, Watch/Helping counts, non-sensitive small steps, and urgent visit flags.
 
-The AI output is explicitly framed as **not a medical diagnosis**: every AI prompt in the backend says so.
+All outputs are explicitly framed as **not a medical diagnosis**.
+
+---
 
 ## 2. Problem the application solves
 
 | Problem | How OrganTRACK addresses it |
 |---|---|
-| People rarely link everyday habits (sleep, diet, hydration, stress) to the health of specific organs | The daily check-in maps habits to per-organ scores and explanations |
-| Health trends are hard to see over time | Scores are stored per day in `organ_score_histories` and charted by week, month or year |
-| Symptoms are hard to interpret without guidance | The symptom tracker produces a calm, structured risk report with red-flag symptoms to watch for |
-| Burmese-speaking users are under-served | Questions, options and most UI text exist in English and Burmese |
+| People rarely connect everyday habits to long-term organ disease | Daily v3 check-ins map concrete habits cleanly to 15 organs (**To watch / Helping** + explanations from `check_in_links.json`) |
+| Small warning signs & dangerous vitals often go unnoticed | Immediate deterministic warnings (BP crisis, pre-eclampsia, hypoglycemia, dengue 3-day post-fever watch) persist in `user_open_signs` until clinic review or 30-day doctor-known snooze |
+| Health apps overwhelm older users and Burmese readers | Base `17px`/`18px` UI + Large text toggle, `1.85` Burmese script line height, `48px+` tap targets, Myanmar `ft/in` & `lb` defaults, Age↔Birth Year sync, offline PWA shell |
+| Patients struggle to summarize 30 days of vitals & pills in a 3-minute clinic visit | Printable `/clinic-summary` aggregates vitals, measurement sparklines, typed medicines (`medicine_details`), recent warnings, and habit highlights |
+| Adult children want to check on aging parents without invading privacy | Caregiver Mode (`/caregiver/:token`) & Viber/Messenger weekly copy share status signals while strictly hiding medical conditions, pills, allergies, and sensitive habits |
 
-### Product goal (stated by the owner, 2026-11-24)
+### Product goal
 
-**Small things, done every day, become big health problems.** People ignore small daily habits (one drink, one salty meal, one day sitting) and small signs, because one day seems harmless. Repeated for years, they add up to liver disease, kidney disease, heart disease or cancer, and families suffer. OrganTRACK should make people **notice their health every day**: see how today's small habits add up for each organ, change one thing at a time, and act on small warning signs before they become serious.
+**Small things, done every day, become big health problems.** OrganTRACK helps users notice daily habits, practice one small doable step at a time, watch real measurements smoothly over 7–30 days, and seek medical attention promptly when warning signs appear—without scary language, false reassurance, or fluid advice.
 
-- **Who:** everyone, with Myanmar as the main market (Burmese first, English second). Older users must be able to use it comfortably.
-- **What the app is not:** a diagnosis or a replacement for a doctor. It must not frighten people or give false reassurance, and its health claims must be evidence-based and checked by a clinician.
-- **Success means:** people keep checking in; their habits measurably improve over 30–90 days; people who report warning signs go to a doctor; users understand and trust why each score is what it is.
-
-Design consequences are in `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` (section 0).
+---
 
 ## 3. Target users and roles
 
 | Role | Exists in code? | Notes |
 |---|---|---|
-| Anonymous visitor | Yes | Can view `/Landing`, `/login`, `/register`, `/verify-email`, `/Terms` |
-| Registered user | Yes | The only authenticated role. All authenticated users share the same API permissions |
-| Administrator / content manager | **No** | There is no admin role, admin UI or admin API. Questions are not managed through the app (see §6) |
-| Clinician / reviewer | **No** | Not implemented |
+| Anonymous visitor / Caregiver | Yes | Can view public `/Landing`, auth/reset/verify pages, `/Terms`, and public revocable `/caregiver/:token` summaries |
+| Registered & verified user | Yes | Standard authenticated role (`auth:sanctum` + `verified`). All endpoints scope strictly by caller (`$request->user()` / `Auth::id()`) |
+| Administrator / Clinician portal | **No** | No admin role or API; reference banks (`check_in_bank.json`, `check_in_overlay.json`, `check_in_links.json`, `questions.json`) are managed through versioned seeders |
 
-Every user record carries a `gender` (`male` / `female`). Gender determines the 15th organ shown and scored: Prostate for male users, Uterus for female users.
+User `gender` (`male` / `female`) controls gender-specific questions (`GATE-PREG-*`, pregnancy gestational rules, `ACT-SLEEP-04` side-sleep `>= 28w`) and the 15th tracked organ (`Prostate` for men, `Uterus` for women).
+
+---
 
 ## 4. Main modules
 
-| Module | Frontend (organ-track-fe) | Backend (organ-track-be) |
+| Module | Frontend (`organ-track-fe`) | Backend (`organ-track-be`) |
 |---|---|---|
-| Authentication | `pages/Login.jsx`, `pages/Register.jsx`, `pages/VerifyEmail.jsx`, `pages/GoogleDone.jsx`, `components/PrivateRoute.jsx`, `context/UserContext.jsx` | `Api/AuthController` (register, login, logout), `Auth/EmailVerificationController`, `Auth/GoogleAuthController`, `Services/EmailVerificationService` |
-| Profile and settings | `pages/EditProfile.jsx`, `pages/Settings.jsx` | `Api/AuthController` (profile), `Api/MeController` (me, language) |
-| Questionnaire engine | `pages/Questions.jsx` (daily and symptom) | `Api/OrganController` (questions), `Api/AnswerController` (submissions) |
-| Daily check-in | `pages/Countdown.jsx`, `components/ReportBubble.jsx`, `components/ProgressRing.jsx` | `Api/AnswerController@submitDaily/check/reportStatus/retryReport`, `Services/DailyCheckInService`, `Jobs/GenerateDailyHealthReportJob`, `Services/AiReportService` |
-| Organ dashboard | `pages/Home.jsx`, `components/home/` | `OrganScoreController@getLatestOrganStatus` |
-| Organ detail | `pages/EachOrgan.jsx`, `components/organ/` | `Api/OrganReportController`, `Api/OrganChartController` |
-| Symptom tracking | `pages/TrackSyms.jsx`, `components/symptoms/`, `pages/Thanks.jsx`, `pages/Track.jsx` | `Api/AnswerController@submitAndGenerateReport/getReportById`, `Services/SymptomReportService`, `Api/TrackController` |
-| Marketing / legal | `pages/LandingPage.jsx` and its section components, `pages/Terms.jsx` | — |
+| Authentication & Account | `Login.jsx`, `Register.jsx`, `VerifyEmail.jsx`, `ForgotPassword.jsx`, `ResetPassword.jsx`, `GoogleDone.jsx`, `UserContext.jsx` | `AuthController`, `EmailVerificationController`, `GoogleAuthController`, `PasswordResetController`, `MeController`, `AccountController`, `AccountService`, `AuthTokenService` |
+| Profile, Preferences & Caregiver | `EditProfile.jsx`, `Settings.jsx`, `CaregiverShareCard.jsx`, `CaregiverView.jsx`, `displayPrefs.js`, `checkInClock.js`, `clearUserClientData.js` | `MeController@updateLanguage/updatePreferences`, `CaregiverShareController`, `CaregiverShareService`, `AccountController@export/destroy` |
+| Encrypted Health Profile | `HealthProfile.jsx`, `components/healthProfile/*` | `HealthProfileController`, `SaveHealthProfileSectionRequest`, `HealthProfileService`, `HealthProfileSummary` |
+| Daily Check-In (v3) | `Countdown.jsx`, `DailyCheckIn.jsx`, `components/checkin/*` | `CheckInController`, `AnswerController@submitDaily/updateDaily/check/reportStatus/retryReport`, `CheckInScheduleService`, `DailyCheckInService`, `CheckInAnswerParser`, `NumericWarningService`, `OpenSignController`, `OpenSignService`, `WarningFactory`, `PregnancyWeeks` |
+| Habit Build-Up & Small Step | `Home.jsx`, `EachOrgan.jsx`, `SmallStepCard.jsx`, `MeasurementSparkline.jsx`, `components/organ/*` | `BuildUpController`, `HabitBuildUpService`, `HabitLinks`, `SmallStepController`, `SmallStepService`, `GenerateDailyHealthReportJob`, `AiReportService` |
+| Clinic Summary | `ClinicSummary.jsx`, `components/clinic/*` | `ClinicSummaryController`, `ClinicSummaryService` |
+| Organ Symptom Tracker | `TrackSyms.jsx`, `Questions.jsx`, `Thanks.jsx`, `Track.jsx`, `components/symptoms/*` | `OrganController`, `AnswerController@submitAndGenerateReport/getReportById`, `SymptomReportService`, `SymptomRedFlagRules`, `SymptomHistoryService`, `TrackController`, `AiTranslationController` |
+| Landing, Legal & PWA | `LandingPage.jsx`, `Terms.jsx`, `public/manifest.webmanifest`, `public/sw.js` | `routes/web.php` (`GET /up`, auth redirects) |
+
+---
 
 ## 5. Feature summary
 
 | Feature | Status |
 |---|---|
-| Register, log in, log out, email verification, Google sign-in | Implemented |
-| Password reset by emailed link (`/forgot-password`, `/reset-password`) | Implemented |
-| View/edit profile, upload avatar | Implemented |
-| Language preference (`Eng` / `Bur`) | Implemented |
-| Daily check-in with asynchronous AI report and a progress bubble | Implemented |
-| Home dashboard of organ statuses | Implemented |
-| Organ detail by date, with week/month/year charts | Implemented |
-| Symptom tracking with AI risk report | Implemented |
-| Symptom history: list, rename, delete | Implemented |
-| Questionnaire draft auto-save and resume | Implemented |
-| Landing page and Terms page | Implemented (static content) |
-| Date-range Report Store | **Removed** 2026-12-05; rebuild recorded in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
-| Legacy organ status from the `tracks` table (`GET /api/me/organs`) | **Removed** 2026-11-20 (the `tracks` table never existed in the database) |
+| Register, log in, email verification, Google PKCE sign-in, forgot/reset password, change password | Implemented |
+| Encrypted optional Health Profile (`body`, `conditions`, `medicines`, `operations`, `sex_health`, `allergies`, `lifestyle`, `family`, `readings`) with consent switch | Implemented |
+| Check-in v3 scheduler, multi-row/unit/pair numeric inputs, conditional follow-up drills, same-day edit (`PUT /submit-daily`), night-shift day reset | Implemented |
+| Deterministic clinical warning evaluation + `user_open_signs` tracking + 30-day chronic snooze | Implemented |
+| Rule-based per-organ Habit Build-Up (**To watch / Helping / Enough**), 7-day improving badges, SVG measurement sparklines, async daily AI reflection note | Implemented |
+| One Small Step daily habit goal + 7-day streak (`GET/PUT /small-step*`) | Implemented |
+| 30-day printable Show-at-Clinic summary (`/clinic-summary`) with Privacy Mask unmount/print confirmation | Implemented |
+| Caregiver / Family Helper Mode (Viber/Messenger weekly summary copy + SHA-256 revocable `/caregiver/:token` links) | Implemented |
+| Per-organ Symptom Tracker with `Not sure` (`status: "unknown"`), all-`unknown` `No result` guard, deterministic red-flag floors, and Burmese translation | Implemented |
+| Senior accessibility (`17px`+/Large text, Burmese `1.85` line height, `48px+` targets), opt-in reminders, offline PWA shell (`sw.js` skips `/api/`) | Implemented |
+| Cross-device sync (`day_reset_hour`, `privacy_mask_default`), self-service JSON export (`GET /account/export`), permanent deletion (`DELETE /account`), shared-phone logout draft wipe | Implemented |
+| Legacy numeric organ score dashboard/charts (`/latest-organ-status`, `/organ-chart`, `/organ-report*`) & Report Store | **Retired** (score/chart endpoints retired 2026-12-10; Report Store removed 2026-12-05, see [FUTURE_WORK.md](FUTURE_WORK.md)) |
 
 Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md).
 
-## 6. Important business concepts
+---
+
+## 6. Key domain concepts
 
 | Concept | Definition | Source of truth |
 |---|---|---|
-| **Organ** | One of 16 seeded organs. 14 are `common`; Prostate is `male`; Uterus is `female`. IDs 1–16 are fixed. The frontend hard-codes them; the backend reads them from the table | `database/seeders/OrganSeeder.php`, `organ-track-fe/src/data/organ.js`, `Models/Organ` |
-| **Daily question** | A `questions` row with `category_type = 'Daily'` and `organ_id = NULL` | `questions` table |
-| **Symptom question** | A `questions` row with `category_type = 'Symptom'` linked to one organ | `questions` table |
-| **Question option** | An answer choice with English and Burmese text and a numeric `score` (0–3 in the development data). The `score` is **not used** by any backend logic; the AI receives only the English text | `question_options` table |
-| **Health report** (daily) | One per user per calendar day (`UNIQUE(user_id, report_date)` in the live DB). Lifecycle: `pending → processing → completed / failed` | `health_reports` |
-| **Organ score** | Integer 0–100 per organ per day. Defaults to **75** when no history exists. The AI prompt limits change to **±2 per day**, and the backend enforces it (and 0–100) before saving | `organ_score_histories`, `GenerateDailyHealthReportJob` prompt |
-| **Organ status** | Derived from the score: **≥ 75 Good**, **60–74 Moderate**, **< 60 Needs Attention** | `OrganScoreController::getLatestOrganStatus` |
-| **Track** (symptom report) | An `ai_reports` row with a user-editable `report_name` (default `Track - {id}`). The frontend calls these "tracks". Not the same thing as the legacy `tracks` table | `ai_reports` |
-| **Risk level** | AI-provided `Good`, `Moderate` or `High` for a symptom report; `Unknown` if the AI response was empty | `AnswerController::getReportById` |
-| **Answered today** | True when the user already has today's report, or when the user's count of today's non-symptom answers, to the questions that apply to their gender, is at least the number of active daily questions that apply to their gender (59 for men, 61 for women) | `AnswerController::check` |
-
-## 7. Project scope
-
-**In scope (implemented):** individual self-tracking, AI-generated lifestyle insights, bilingual UI, daily history and trends.
-
-**Not implemented (no code exists):**
-
-- Admin/content management for questions and options.
-- Notifications or reminders.
-- Sharing data with clinicians, or export.
-- Automated tests beyond the framework's example tests.
-- Deployment configuration (Docker, CI/CD, production web server config).
-
-## 8. Questionnaire content (development database snapshot)
-
-Question content is **not** seeded by the repository. Counts below are from the local development database (read-only query, 2026-11-20):
-
-| Category | Organ | Active questions |
-|---|---|---|
-| Daily | — | 62 |
-| Symptom | Stomach | 19 |
-| Symptom | Uterus | 17 |
-| Symptom | Brain, Heart, Lungs, Muscles | 14 each |
-| Symptom | Intestine | 12 |
-| Symptom | Pancreas, Prostate | 10 each |
-| Symptom | Kidney | 9 |
-| Symptom | Blood Vessels, Gall Bladder | 8 each |
-| Symptom | Bone, Skin | 7 each |
-| Symptom | Bladder, Liver | 5 each |
-
-All questions are currently `single` choice. 750 options exist.
-
-The question bank was created directly in the developer's XAMPP database. Since 2026-11-20 it is also in the repository as seeder data (`database/seeders/data/`), so `php artisan db:seed` recreates it (see [SETUP_AND_DEVELOPMENT.md §4](SETUP_AND_DEVELOPMENT.md#4-database-setup)).
-
-## 9. Team and history
-
-- Git history: 79 commits since 2026-02-13. Work happens on the `develop` branch, with feature branches merged through pull requests (e.g. `Symtoms`, `landingpage`, `editprofile`, `reportinput`, `symptonAi`).
-- Contributors appear under several author names in Git history.
-- Major milestones in Git history: symptom tracking (Feb–Mar 2026), daily check-in (Mar 2026), asynchronous report generation (Jul 2026), organ score UI work (Jul 2026 onward).
+| **Organ** | One of 16 seeded organs (`14` common + `Prostate` + `Uterus`), fixed IDs `1–16` matching frontend `src/data/organ.js` and seeded `organs` table | `OrganSeeder.php`, `organ-track-fe/src/data/organ.js` |
+| **Habit Build-Up (v3)** | Computed on demand per organ from 30-day answers + `check_in_links.json`: **`watch`** (strong/moderate harms), **`helping`** (helps), **`weak`**, **`not_enough`**, and **`enough`** (`true` when harm rules are answered/ruled out—never an all-clear from missing/`Not sure`) | `HabitBuildUpService`, `check_in_links.json` |
+| **Open Sign (`user_open_signs`)** | Persistent follow-up item created on serious warnings, 3-day post-fever dengue watches (`fever_watch`), or chronic `see_soon` numeric trends; stays open until doctor review, fever resolution, or 30-day chronic snooze (`snoozed_until`) | `OpenSignService`, `OpenSign` |
+| **Small Step (`user_small_steps`)** | One active daily habit goal chosen from priority suggestions or custom text, tracking `done` / `not_today` over a 7-day rolling streak | `SmallStepService`, `SmallStep` |
+| **Caregiver Share (`user_caregiver_shares`)** | Revocable, expiring read-only family link (`token_hash` SHA-256 stored, raw token shown once); public `/caregiver/:token` returns strict non-sensitive 7-day aggregates (`404` when invalid/revoked/expired) | `CaregiverShareService`, `CaregiverShare` |
+| **Track / Symptom Report (`ai_reports`)** | Single-organ symptom submission analyzed synchronously via `OpenRouterClient` + `SymptomRedFlagRules`, stored with `risk_level` (`Good` / `Moderate` / `High` / `Unknown`), strict no-water-advice filter | `SymptomReportService`, `AiReport` |

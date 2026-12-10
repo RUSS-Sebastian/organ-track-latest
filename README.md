@@ -1,8 +1,8 @@
 # OrganTRACK
 
-OrganTRACK is a bilingual (English / Burmese) web application that helps people keep an eye on their organ health. Users answer a daily lifestyle questionnaire, and AI turns the answers into health scores for 15 organs. They can also check symptoms for one organ and get an AI-generated risk report.
+OrganTRACK is a bilingual (English / Burmese) web application built especially for everyday and older-adult users in Myanmar to track daily lifestyle habits, health measurements, and per-organ symptoms. Daily check-ins map habits cleanly to 15 organs (**To watch / Helping** habit build-up — never diagnostic scores) alongside deterministic clinical warning checks, an optional encrypted Health Profile, a printable 30-day **Show-at-Clinic** doctor summary, a daily **"One Small Step"** habit loop, and privacy-safe **Caregiver / Family Helper** sharing links.
 
-> **Not a medical device.** The AI prompts used by the backend state explicitly that the output "is NOT a medical diagnosis".
+> **Not a medical diagnosis.** The app and every AI prompt explicitly state that outputs are wellness and self-tracking guidance only — not a medical diagnosis.
 
 ---
 
@@ -10,17 +10,18 @@ OrganTRACK is a bilingual (English / Burmese) web application that helps people 
 
 | Feature | Status | Summary |
 |---|---|---|
-| Account registration and login | Implemented | Email/password accounts, Laravel Sanctum bearer tokens (7-day expiry) |
-| Profile management | Implemented | Edit name, gender and password; upload a profile image |
-| Language preference | Implemented | `Eng` / `Bur` stored per user; most screens render both languages |
-| Daily habit check-in | Implemented | One questionnaire per day; the AI report is generated asynchronously by a queued job |
-| Home organ dashboard | Implemented | Organ grid with *Good / Moderate / Needs Attention* badges |
-| Per-organ detail | Implemented | Score ring, summary, habits, conditions, recommendations, and week/month/year charts |
-| Symptom tracking | Implemented | Pick an organ, answer symptom questions, receive an AI risk report; rename and delete history |
-| Questionnaire drafts | Implemented | Answers in progress are auto-saved to `localStorage` |
-| Report Store (date-range analysis) | **Incomplete** | UI exists; backend endpoint does not return a result and the list/detail screens use mock data |
+| Account registration, verification & Google sign-in | Implemented | Email/password signup with verification links, Sanctum bearer tokens (7-day expiry, keep-5-newest pruning), forgot/reset password, Google OAuth + Socialite PKCE |
+| Optional encrypted Health Profile | Implemented | Multi-step encrypted health context (Body with Myanmar `ft/in` & `lb` defaults + Age/Birth Year sync, Conditions, Medicines with details & `[No]`, Operations, Allergies, Pregnancy & Menopause, Family history, Readings) with explicit consent |
+| Daily check-in v3 & habit build-up | Implemented | Seeded question bank (`check_in_bank.json` + `check_in_overlay.json`), same-day edit (`PUT /submit-daily`), numeric BP/glucose/HbA1c/weight/waist checks, gestational week rules, mood screening, measurement sparklines, 7-day improvement badges, and an async queued AI daily reflection note |
+| Deterministic warnings & open signs | Implemented | Immediate warning banners for red-flag answers and 3-day dengue post-fever watches (`user_open_signs`) with 30-day doctor-known snooze for chronic numeric trends |
+| One Small Step daily habit loop | Implemented | Picks one concrete habit step (from watched habits or universal presets) with 7-day check-off streaks (`user_small_steps`) |
+| 30-day Show-at-Clinic summary (`/clinic-summary`) | Implemented | Printer-friendly OPD/clinic summary with Privacy Mask unmask confirmation, typed medicines, measurement trends, recent warnings, and habits |
+| Caregiver / Family Helper mode | Implemented | 1-tap bilingual weekly Viber/Messenger text copy + revocable, SHA-256-hashed, expiring (`/caregiver/:token`) read-only links that never leak private conditions, medicines, or raw sign details |
+| Symptom tracking | Implemented | Single-organ symptom questionnaires (with explicit `Not sure`, no auto-advance, deterministic red-flag floors, fluid-advice ban, and rename/delete history + on-demand Burmese AI translation) |
+| Senior accessibility & offline PWA | Implemented | `17px`/`18px` base & Normal/Large text sizing, `1.85` Burmese script line height, Home organ filter (`All \| To watch \| Helping`), opt-in daily check-in reminders, night-shift day reset hour, Web App Manifest, and network-only-API Service Worker |
+| Cross-device sync, data export & deletion | Implemented | Server-synced `day_reset_hour` & `privacy_mask_default`, downloadable JSON export (`GET /api/account/export`), permanent self-service deletion (`DELETE /api/account`), and full client draft cleanup on logout |
 
-For details, see [docs/FEATURES_AND_USER_FLOWS.md](docs/FEATURES_AND_USER_FLOWS.md).
+For step-by-step product rules and flows, see [docs/FEATURES_AND_USER_FLOWS.md](docs/FEATURES_AND_USER_FLOWS.md).
 
 ---
 
@@ -28,13 +29,13 @@ For details, see [docs/FEATURES_AND_USER_FLOWS.md](docs/FEATURES_AND_USER_FLOWS.
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 4, Axios, Recharts, GSAP |
-| Backend | Laravel 12 (PHP ^8.2), Laravel Sanctum 4 |
-| Database | MySQL-compatible (local development uses MariaDB 10.4 on port 3307) |
-| Background work | Laravel queue, `database` driver |
-| AI | OpenRouter Chat Completions API, called from the backend only |
+| Frontend | React 19, Vite 7, React Router 7, Tailwind CSS 4, Axios, GSAP, `lucide-react`, `date-fns`, PWA (`manifest.webmanifest`, `public/sw.js`) |
+| Backend | Laravel 12 (PHP ^8.2), Laravel Sanctum 4, Laravel Socialite 5 |
+| Database | MySQL-compatible / MariaDB (local dev via XAMPP; automated tests on SQLite) |
+| Background work | Laravel database queue (`php artisan queue:work`) for asynchronous daily reflection notes |
+| AI | OpenRouter Chat Completions API, called server-side only via `App\Services\OpenRouterClient` |
 
-Verified versions are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#2-technology-stack-verified-versions).
+Verified dependency versions and layer details are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#2-technology-stack-verified-versions).
 
 ---
 
@@ -42,52 +43,57 @@ Verified versions are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#2-te
 
 ```mermaid
 flowchart LR
-    U[Browser] --> FE["organ-track-fe<br/>React SPA (Vite, :5173)"]
-    FE -- "REST + Bearer token" --> BE["organ-track-be<br/>Laravel API (:8000/api)"]
-    BE --> DB[(MySQL / MariaDB)]
+    U[Browser / PWA] --> FE["organ-track-fe<br/>React SPA (Vite, :5173)"]
+    FE -- "REST + Bearer token<br/>(SW bypasses /api/)" --> BE["organ-track-be<br/>Laravel API (:8000/api)"]
+    BE --> DB[(MariaDB / MySQL)]
     BE -- "dispatch job" --> Q[["jobs table<br/>(database queue)"]]
-    W[Queue worker] --> Q
+    W["Queue worker<br/>php artisan queue:work"] --> Q
     W --> AI[OpenRouter API]
-    BE -- "symptom reports (synchronous)" --> AI
+    BE -- "symptom reports & Burmese translation" --> AI
 ```
 
-The repository holds two independent applications:
+The repository holds two independent applications plus documentation and CI:
 
 ```
 OrganTRACK/
-├── organ-track-fe/   React single-page application
-├── organ-track-be/   Laravel REST API, queue job, AI service
-└── docs/             Project documentation
+├── organ-track-fe/   React single-page application + unit tests
+├── organ-track-be/   Laravel REST API, rules engine, queue job, PHPUnit tests
+├── docs/             Architecture, DB schema, API contracts, safety checklists & guides
+└── .github/          GitHub Actions CI (PHPUnit, ESLint, node --test, Vite build)
 ```
 
 ---
 
 ## Quick start
 
-Prerequisites: PHP 8.2+, Composer, Node.js and npm, a MySQL/MariaDB server, and an OpenRouter API key.
+Prerequisites: PHP 8.2+, Composer, Node.js 20.19+/22+ and npm, MySQL/MariaDB, and an OpenRouter API key.
 
 ```bash
-# Backend
+# 1. Backend
 cd organ-track-be
 composer install
-cp .env.example .env            # then set DB_* and OPENROUTER_API_KEY
+cp .env.example .env            # configure DB_*, OPENROUTER_API_KEY, SESSION_DRIVER=file
 php artisan key:generate
-php artisan storage:link        # see setup guide if "link already exists"
+php artisan migrate --seed        # creates tables + organs, question banks, and test user
+php artisan db:seed --class=CheckInQuestionSeeder   # seeds v3 check-in bank & overlay
+php artisan storage:link
 php artisan serve               # http://127.0.0.1:8000
 
-# Queue worker (second terminal) — required for daily reports
+# 2. Queue worker (second terminal — required for daily reflection notes)
 cd organ-track-be
-php artisan queue:work
+php artisan queue:work --timeout=300
 
-# Frontend (third terminal)
+# 3. Frontend (third terminal)
 cd organ-track-fe
 npm install
 npm run dev                     # http://localhost:5173
 ```
 
-> **Deploying check-in v3:** run `php artisan migrate`, then `php artisan db:seed --class=CheckInQuestionSeeder`, in that order (back up first; the seeder switches the old daily questions off). Details in [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md).
->
-> **Database:** `php artisan migrate --seed` creates every table plus the organs and the bilingual question bank. On the existing XAMPP database, `migrate` only records the migrations. See [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md#4-database-setup).
+Checks:
+- Backend tests: `cd organ-track-be && php artisan test`
+- Frontend checks: `cd organ-track-fe && npm run lint && npm test && npm run build`
+
+See [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md) for environment variable details, Google OAuth setup, MariaDB migration rules, and troubleshooting.
 
 ---
 
@@ -95,20 +101,16 @@ npm run dev                     # http://localhost:5173
 
 | Document | What it covers |
 |---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Purpose, users, modules, business concepts, scope |
+| [Project overview](docs/PROJECT_OVERVIEW.md) | Purpose, users, modules, business concepts (v3 habit build-up, open signs, small steps, caregiver shares) |
 | [Features and user flows](docs/FEATURES_AND_USER_FLOWS.md) | Every feature end to end: UI, API, data, rules, edge cases |
-| [Architecture](docs/ARCHITECTURE.md) | System design, layers, request lifecycle, data flows, directory structure |
-| [Database schema](docs/DATABASE_SCHEMA.md) | Tables, columns, keys, ER diagram, migration drift |
-| [API documentation](docs/API_DOCUMENTATION.md) | All endpoints with request and response details |
-| [Authentication and authorization](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sanctum tokens, guards, ownership checks, security notes |
-| [Setup and development](docs/SETUP_AND_DEVELOPMENT.md) | Onboarding, environment variables, commands, troubleshooting |
-| [Testing guide](docs/TESTING_GUIDE.md) | Current test tooling, results, gaps, suggested scenarios |
-| [Technical decisions](docs/TECHNICAL_DECISIONS.md) | Decision records established from code and Git history |
+| [Architecture](docs/ARCHITECTURE.md) | System design, layers, routes, services, PWA cache rules, directory structure |
+| [Database schema](docs/DATABASE_SCHEMA.md) | Live MariaDB tables, columns, keys, ER diagram, migration history |
+| [API documentation](docs/API_DOCUMENTATION.md) | All API endpoints with exact request/response schemas and errors |
+| [Authentication and authorization](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sanctum tokens, email verification, Google PKCE flow, CSP, ownership checks |
+| [Setup and development](docs/SETUP_AND_DEVELOPMENT.md) | Onboarding, environment variables, commands, deployment checklist, troubleshooting |
+| [Testing guide](docs/TESTING_GUIDE.md) | Test tooling, verified counts (`php artisan test`, `npm test`, `eslint`, browser QA), gaps |
+| [Technical decisions](docs/TECHNICAL_DECISIONS.md) | Decision records from initial architecture through Phase 3A |
+| [Clinician & Burmese review checklist](docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) | Sign-off status & clinical/Burmese items needing human review before public launch |
+| [User guide](docs/USER_GUIDE.md) | Non-technical, plain-English walkthrough of the application |
 
-Older design notes are kept in [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) and [docs/Daily-Habit-Submission-Proess-new -Architecture.md](<docs/Daily-Habit-Submission-Proess-new -Architecture.md>). Parts of them no longer match the code. The documents above take precedence.
-
----
-
-## Screenshots and demo
-
-No screenshots or demo links are in the repository yet.
+Older design notes are kept in [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) and [docs/Daily-Habit-Submission-Proess-new -Architecture.md](<docs/Daily-Habit-Submission-Proess-new -Architecture.md>). They predate Check-in v3 and no longer reflect current behavior.
