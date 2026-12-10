@@ -19,7 +19,11 @@ import {
   cleanSection,
   readingErrors,
   stripPaths,
+  defaultUnitForField,
+  ageFromBirthYear,
+  birthYearFromAge,
 } from "./profileLogic.js";
+import { STEPS } from "./profileSchema.js";
 
 test("unit conversions round to one decimal", () => {
   assert.equal(ftInToCm(5, 5), 165.1);
@@ -269,4 +273,32 @@ test("sugar typed in mmol/L is stored as whole mg/dL so the warning matches the 
   assert.equal(sugarWarning(sugarToMgDl(22.2, "mmol_l")), "today");
   assert.equal(sugarWarning(sugarToMgDl(3.9, "mmol_l")), null);
   assert.equal(sugarWarning(sugarToMgDl(13.9, "mmol_l")), "soon");
+});
+
+test("defaultUnitForField picks mmDefaultUnit in Burmese and default/first unit otherwise", () => {
+  const body = STEPS.find((s) => s.key === "body").items;
+  const height = body.find((i) => i.key === "height_cm");
+  const weight = body.find((i) => i.key === "weight_kg");
+  const waist = body.find((i) => i.key === "waist_cm");
+
+  assert.equal(defaultUnitForField(height, "en"), "cm");
+  assert.equal(defaultUnitForField(height, "mm"), "ft_in");
+  assert.equal(defaultUnitForField(weight, "en"), "kg");
+  assert.equal(defaultUnitForField(weight, "mm"), "lb");
+  assert.equal(defaultUnitForField(waist, "en"), "inch");
+  assert.equal(defaultUnitForField(waist, "mm"), "inch");
+  assert.equal(defaultUnitForField(null, "mm"), null);
+});
+
+test("ageFromBirthYear and birthYearFromAge convert cleanly including Burmese digits", () => {
+  assert.equal(ageFromBirthYear(1960, 2026), 66);
+  assert.equal(ageFromBirthYear("၁၉၆၀", 2026), 66);
+  assert.equal(ageFromBirthYear(2030, 2026), null);
+  assert.equal(ageFromBirthYear(null, 2026), null);
+
+  assert.equal(birthYearFromAge(66, 1900, 2008, 2026), 1960);
+  assert.equal(birthYearFromAge("၆၆", 1900, 2008, 2026), 1960);
+  assert.equal(birthYearFromAge(15, 1900, 2008, 2026), null);
+  assert.equal(birthYearFromAge(150, 1900, 2008, 2026), null);
+  assert.equal(birthYearFromAge("abc", 1900, 2008, 2026), null);
 });

@@ -4,7 +4,12 @@ import "./index.css";
 import App from "./App.jsx";
 import { UserProvider } from "./context/UserContext";
 import { OrganProvider } from "./context/OrganContext.jsx";
-import "@fortawesome/fontawesome-free/css/all.min.css";
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

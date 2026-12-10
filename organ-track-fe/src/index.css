@@ -30,22 +30,36 @@
   }
 }
 
-.public-page {
+.public-page,
+.app-shell {
   font-size: 1.0625rem; /* 17px base: easier to read for older visitors */
 }
 
 @media (min-width: 1024px) {
-  .public-page {
+  .public-page,
+  .app-shell {
     font-size: 1.125rem;
   }
 }
 
+.app-shell[data-text-size="large"] {
+  font-size: 1.1875rem;
+}
+
+@media (min-width: 1024px) {
+  .app-shell[data-text-size="large"] {
+    font-size: 1.25rem;
+  }
+}
+
 /* Burmese script needs more line height than Latin text to stay readable. */
-.public-page[data-lang="mm"] :is(p, li) {
+.public-page[data-lang="mm"] :is(p, li),
+.app-shell[data-lang="mm"] :is(p, li) {
   line-height: 1.85;
 }
 
-.public-page[data-lang="mm"] :is(h1, h2, h3) {
+.public-page[data-lang="mm"] :is(h1, h2, h3),
+.app-shell[data-lang="mm"] :is(h1, h2, h3) {
   line-height: 1.6;
   letter-spacing: 0;
 }

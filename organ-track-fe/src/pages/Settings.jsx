@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Clock, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2 } from "lucide-react";
+import { Bell, Check, ChevronRight, Clock, FileText, HeartPulse, Info, Languages, Loader2, LogOut, Mail, PencilLine, Trash2, Type } from "lucide-react";
 import api from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { DAY_RESET_PRESETS, formatResetHour, getDayResetHour, setDayResetHour } from "../utils/checkInClock";
+import {
+  REMINDER_HOURS,
+  TEXT_SIZE_OPTIONS,
+  formatReminderHour,
+  getReminderPrefs,
+  getTextSize,
+  setReminderPrefs,
+  setTextSize,
+} from "../utils/displayPrefs";
 import { UserAvatar } from "../components/app/AppNav";
 import GoogleBadge from "../components/auth/GoogleBadge";
 import { btnSecondary } from "../components/landing/styles";
@@ -216,6 +225,52 @@ export default function Settings() {
   const [resetOverride, setResetOverride] = useState(null); // { userId, hour } | null
   const resetHour = resetOverride && resetOverride.userId === user?.id ? resetOverride.hour : getDayResetHour(user?.id);
   const resetSaved = Boolean(resetOverride && resetOverride.userId === user?.id);
+
+  const [textSizeOverride, setTextSizeOverride] = useState(null); // { userId, size } | null
+  const textSize =
+    textSizeOverride && textSizeOverride.userId === user?.id ? textSizeOverride.size : getTextSize(user?.id);
+  const textSizeSaved = Boolean(textSizeOverride && textSizeOverride.userId === user?.id);
+
+  const [reminderOverride, setReminderOverride] = useState(null); // { userId, prefs } | null
+  const reminderPrefs =
+    reminderOverride && reminderOverride.userId === user?.id ? reminderOverride.prefs : getReminderPrefs(user?.id);
+  const reminderSaved = Boolean(reminderOverride && reminderOverride.userId === user?.id);
+
+  const hasNotificationApi = typeof window !== "undefined" && "Notification" in window;
+  const [notifPerm, setNotifPerm] = useState(() => (hasNotificationApi ? window.Notification.permission : "unsupported"));
+  const [notifStatus, setNotifStatus] = useState("idle"); // idle | sent | denied | error
+
+  const chooseTextSize = (size) => {
+    const next = setTextSize(user?.id, size);
+    setTextSizeOverride({ userId: user?.id, size: next });
+  };
+
+  const updateReminder = (patch) => {
+    const next = setReminderPrefs(user?.id, { ...reminderPrefs, ...patch });
+    setReminderOverride({ userId: user?.id, prefs: next });
+  };
+
+  const testBrowserNotification = async () => {
+    if (!hasNotificationApi) return;
+    try {
+      let perm = window.Notification.permission;
+      if (perm === "default") {
+        perm = await window.Notification.requestPermission();
+      }
+      setNotifPerm(perm);
+      if (perm === "granted") {
+        new window.Notification(tr(stText.reminderTestTitle, lang), {
+          body: tr(stText.reminderTestBody, lang),
+          icon: "/favicon.svg",
+        });
+        setNotifStatus("sent");
+      } else if (perm === "denied") {
+        setNotifStatus("denied");
+      }
+    } catch {
+      setNotifStatus("error");
+    }
+  };
 
   const chooseResetHour = (hour) => {
     const next = setDayResetHour(user?.id, hour);
@@ -442,6 +497,176 @@ export default function Settings() {
               {tr(stText.dayResetSaved, lang, { time: formatResetHour(resetHour, lang) })}
             </p>
           )}
+        </section>
+
+        {/* Text size */}
+        <section aria-labelledby="text-size-title" className={card}>
+          <div className="flex items-start gap-4">
+            <RowIcon icon={Type} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h2 id="text-size-title" className="text-lg font-bold text-ink">
+                  {tr(stText.textSizeTitle, lang)}
+                </h2>
+                {textSizeSaved && (
+                  <p role="status" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                    <Check size={16} aria-hidden="true" />
+                    {tr(stText.saved, lang)}
+                  </p>
+                )}
+              </div>
+              <p className={`mt-1 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+                {tr(stText.textSizeHint, lang)}
+              </p>
+            </div>
+          </div>
+
+          <div role="radiogroup" aria-labelledby="text-size-title" className="mt-5 grid gap-3 sm:grid-cols-2">
+            {TEXT_SIZE_OPTIONS.map((size) => {
+              const selected = textSize === size;
+              const label = tr(size === "large" ? stText.textSizeLarge : stText.textSizeNormal, lang);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => chooseTextSize(size)}
+                  className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-colors ${
+                    selected ? "border-brand-600 bg-brand-50 text-ink" : "border-line bg-white text-ink hover:border-brand-300"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${
+                      selected ? "border-brand-700 bg-brand-700 text-white" : "border-[#B9C8C0]"
+                    }`}
+                  >
+                    {selected && <Check size={14} strokeWidth={3} />}
+                  </span>
+                  <span className={`font-bold ${size === "large" ? "text-lg" : ""} ${isMm ? "leading-[1.7]" : "leading-snug"}`}>
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {textSizeSaved && (
+            <p className={`mt-3 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-900 ${isMm ? "leading-[1.8]" : ""}`}>
+              {tr(stText.textSizeSaved, lang, {
+                size: tr(textSize === "large" ? stText.textSizeLarge : stText.textSizeNormal, lang),
+              })}
+            </p>
+          )}
+        </section>
+
+        {/* Daily check-in reminder */}
+        <section aria-labelledby="reminder-title" className={card}>
+          <div className="flex items-start gap-4">
+            <RowIcon icon={Bell} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <h2 id="reminder-title" className="text-lg font-bold text-ink">
+                  {tr(stText.reminderTitle, lang)}
+                </h2>
+                {reminderSaved && (
+                  <p role="status" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                    <Check size={16} aria-hidden="true" />
+                    {tr(stText.saved, lang)}
+                  </p>
+                )}
+              </div>
+              <p className={`mt-1 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+                {tr(stText.reminderHint, lang)}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={reminderPrefs.enabled}
+              onClick={() => updateReminder({ enabled: !reminderPrefs.enabled })}
+              className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left font-bold transition-colors ${
+                reminderPrefs.enabled
+                  ? "border-brand-600 bg-brand-50 text-brand-900"
+                  : "border-line bg-white text-ink hover:border-brand-300"
+              }`}
+            >
+              <span>{tr(reminderPrefs.enabled ? stText.reminderToggleOn : stText.reminderToggleOff, lang)}</span>
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                  reminderPrefs.enabled ? "bg-brand-700" : "bg-[#C7D4CD]"
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                    reminderPrefs.enabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          <div className="mt-4">
+            <p id="reminder-time-label" className="text-sm font-bold text-ink">
+              {tr(stText.reminderTimeLabel, lang)}
+            </p>
+            <div role="group" aria-labelledby="reminder-time-label" className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {REMINDER_HOURS.map((h) => {
+                const selected = reminderPrefs.hour === h;
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => updateReminder({ hour: h })}
+                    className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 text-center font-bold transition-colors ${
+                      selected ? "border-brand-600 bg-brand-50 text-brand-900" : "border-line bg-white text-ink hover:border-brand-300"
+                    }`}
+                  >
+                    {selected && <Check size={15} strokeWidth={3} className="shrink-0" aria-hidden="true" />}
+                    <span>{formatReminderHour(h, lang)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {hasNotificationApi && (
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={testBrowserNotification}
+                className={`${btnSecondary} w-full sm:w-auto`}
+              >
+                <Bell size={18} aria-hidden="true" />
+                {tr(notifPerm === "granted" ? stText.reminderNotifTest : stText.reminderNotifEnable, lang)}
+              </button>
+            </div>
+          )}
+
+          {notifStatus === "sent" && (
+            <p role="status" className="mt-3 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-sm font-semibold text-brand-900">
+              {tr(stText.reminderNotifSent, lang)}
+            </p>
+          )}
+          {(notifStatus === "denied" || (hasNotificationApi && notifPerm === "denied")) && (
+            <p className="mt-3 rounded-2xl bg-[#FFF8E6] px-3.5 py-2.5 text-sm font-semibold text-[#7A5200]">
+              {tr(stText.reminderNotifDenied, lang)}
+            </p>
+          )}
+          {!hasNotificationApi && (
+            <p className="mt-3 rounded-2xl bg-[#F4F8F6] px-3.5 py-2.5 text-sm text-body">
+              {tr(stText.reminderNotifUnsupported, lang)}
+            </p>
+          )}
+
+          <p className={`mt-3 text-sm text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+            {tr(stText.reminderHomeNote, lang)}
+          </p>
         </section>
 
         {/* About */}

@@ -6,15 +6,17 @@ import { ArrowRight, EyeOff, FileText, Info, RotateCcw, WifiOff, X } from "lucid
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
+import { getReminderPrefs, isReminderDueToday } from "../utils/displayPrefs";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { FormAlert } from "../components/auth/FormControls";
+import { formatNumber } from "../components/landing/content";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
-import { CheckinCard, HealthReminder, HomeSkeleton, OpenSignsBanner, OrganCard, RecentMeasurementsSection, SummaryCard } from "../components/home/HomeParts";
+import { CheckinCard, DailyCheckinReminderBanner, HealthReminder, HomeSkeleton, OpenSignsBanner, OrganCard, RecentMeasurementsSection, SummaryCard } from "../components/home/HomeParts";
 import { formatLongDate, greetingKey, hText } from "../components/home/homeText";
 import { hasRecentHomeMeasurements } from "../components/clinic/clinicSummaryLogic";
-import { overviewText } from "../components/organ/buildUpLogic";
+import { filterAndSortOrgans, overviewText } from "../components/organ/buildUpLogic";
 import AgeNote from "../components/healthProfile/AgeNote";
 import SmallStepCard from "../components/checkin/SmallStepCard";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
@@ -55,6 +57,20 @@ export default function Home() {
   // Health profile: reminder and under-18 note. A failed request means "no profile".
   const [profile] = useHealthProfile();
   const [reminderHidden, setReminderHidden] = useState(false);
+  const [organFilter, setOrganFilter] = useState("all");
+  const [reminderPrefsOverride, setReminderPrefsOverride] = useState(null);
+  const reminderPrefs =
+    reminderPrefsOverride && reminderPrefsOverride.userId === user?.id
+      ? reminderPrefsOverride.prefs
+      : getReminderPrefs(user?.id);
+
+  useEffect(() => {
+    const onPrefsChanged = () => {
+      setReminderPrefsOverride({ userId: user?.id, prefs: getReminderPrefs(user?.id) });
+    };
+    window.addEventListener("reminderPrefsChanged", onPrefsChanged);
+    return () => window.removeEventListener("reminderPrefsChanged", onPrefsChanged);
+  }, [user?.id]);
 
   // The habit counts per organ and today's check-in status. Refreshes when a
   // report finishes (ReportBubble fires "reportCompleted") or day reset changes.
@@ -128,6 +144,20 @@ export default function Home() {
     [organData, lang],
   );
 
+  const organCounts = useMemo(
+    () => ({
+      all: organList.length,
+      watch: organList.filter((o) => !o.removed && o.enough && o.watch > 0).length,
+      helping: organList.filter((o) => !o.removed && o.helping > 0).length,
+    }),
+    [organList],
+  );
+
+  const filteredOrgans = useMemo(
+    () => filterAndSortOrgans(organList, organFilter),
+    [organList, organFilter],
+  );
+
   // Cards fade up once when results arrive (skipped for reduced motion).
   useGSAP(
     () => {
@@ -151,6 +181,7 @@ export default function Home() {
 
   const reminder = reminderHidden ? null : reminderToShow(profile.data, user?.gender);
   const reminderTo = reminder === "pregnancy" ? `/health-profile?step=${PREGNANCY_STEP}` : "/health-profile";
+  const showDailyReminder = isReminderDueToday(reminderPrefs, checkin, new Date());
   const dismissReminder = () => {
     // Hide at once; if the request fails the reminder simply comes back next time.
     setReminderHidden(true);
@@ -246,6 +277,11 @@ export default function Home() {
                 <OpenSignsBanner signs={openSigns} lang={lang} maskOn={maskOn} onSnooze={handleSnoozeSign} />
               </div>
             )}
+            {showDailyReminder && (
+              <div className="mb-5">
+                <DailyCheckinReminderBanner lang={lang} hour={reminderPrefs.hour} />
+              </div>
+            )}
             {reminder && (
               <div ref={reminderRef} className="mb-5">
                 <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} />
@@ -287,18 +323,68 @@ export default function Home() {
             </div>
 
             <section aria-labelledby="organs-title" className="mt-10">
-              <h2 id="organs-title" className={`font-bold text-ink ${isMm ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
-                {tr(hText.allOrgans, lang)}
-              </h2>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 id="organs-title" className={`font-bold text-ink ${isMm ? "text-[1.3rem]" : "text-[1.45rem]"}`}>
+                  {tr(hText.allOrgans, lang)}
+                </h2>
+                <div
+                  role="group"
+                  aria-label={tr(hText.organFilterLabel, lang)}
+                  className="flex flex-wrap gap-2"
+                >
+                  {["all", "watch", "helping"].map((key) => {
+                    const active = organFilter === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setOrganFilter(key)}
+                        className={`inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-4 font-semibold transition-colors ${
+                          active
+                            ? "border-brand-700 bg-brand-700 text-white"
+                            : "border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50"
+                        }`}
+                      >
+                        <span>{tr(hText.organFilters[key], lang)}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                            active ? "bg-white/20 text-white" : "bg-[#EEF2F0] text-ink"
+                          }`}
+                        >
+                          {formatNumber(organCounts[key], lang)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               <div ref={gridRef}>
-                <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-                  {organList.map((organ) => (
-                    <li key={organ.id}>
-                      <OrganCard lang={lang} organ={organ} />
-                    </li>
-                  ))}
-                </ul>
+                {filteredOrgans.length === 0 ? (
+                  <div className="mt-5 rounded-3xl border border-line bg-white p-6 text-center">
+                    <p className="font-semibold text-body">
+                      {tr(hText.organFilterEmpty[organFilter] ?? hText.organFilterEmpty.all, lang)}
+                    </p>
+                    {organFilter !== "all" && (
+                      <button
+                        type="button"
+                        onClick={() => setOrganFilter("all")}
+                        className={`${btnSecondary} mt-4`}
+                      >
+                        {tr(hText.organFilterShowAll, lang)}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+                    {filteredOrgans.map((organ) => (
+                      <li key={organ.id}>
+                        <OrganCard lang={lang} organ={organ} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <AgeNote lang={lang} note={ageNote} className="mt-6" />

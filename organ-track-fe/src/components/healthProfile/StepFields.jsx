@@ -4,9 +4,12 @@ import { tr } from "../questions/questionsText";
 import { formatReportDate } from "../symptoms/symptomText";
 import { COMMON, CONDITION_GROUP_LABELS, CONDITION_GROUPS, MESSAGES, TEXT_MAX } from "./profileSchema";
 import {
+  ageFromBirthYear,
   ageNote,
+  birthYearFromAge,
   bpWarning,
   cholesterolWarning,
+  defaultUnitForField,
   fromStoredUnit,
   parseNumberText,
   sugarWarning,
@@ -218,7 +221,7 @@ function evaluate(field, unit, text, unitLabel) {
  */
 function NumberField({ id, field, value, onValue, extError, lang, label, hint, big = false }) {
   const units = field.unitOptions;
-  const [unit, setUnit] = useState(field.defaultUnit ?? units?.[0]?.key ?? null);
+  const [unit, setUnit] = useState(() => defaultUnitForField(field, lang));
   const [text, setText] = useState(() => displayText(unit, value, field.key));
   const [error, setError] = useState(null);
 
@@ -315,6 +318,104 @@ function NumberField({ id, field, value, onValue, extError, lang, label, hint, b
         )}
       </div>
       <ErrorText id={`${id}-error`}>{errorText}</ErrorText>
+    </div>
+  );
+}
+
+/** Birth year with a paired "Or enter age (years)" input synced in both directions. */
+function BirthYearField({ id, item, value, onValue, extError, lang }) {
+  const currentYear = new Date().getFullYear();
+  const [yearSyncKey, setYearSyncKey] = useState(0);
+  const [ageText, setAgeText] = useState(() => {
+    const age = ageFromBirthYear(value, currentYear);
+    return age === null ? "" : String(age);
+  });
+  const [ageError, setAgeError] = useState(null);
+
+  const handleYearValue = (nextYear) => {
+    onValue(nextYear);
+    setAgeError(null);
+    const computed = ageFromBirthYear(nextYear, currentYear);
+    setAgeText(computed === null ? "" : String(computed));
+  };
+
+  const handleAgeChange = (raw) => {
+    setAgeText(raw);
+    const parsed = parseNumberText(raw);
+    if (parsed === null) {
+      setAgeError(null);
+      onValue(undefined);
+      setYearSyncKey((k) => k + 1);
+      return;
+    }
+    if (Number.isNaN(parsed)) {
+      setAgeError(pText.errNumber);
+      return;
+    }
+    if (!Number.isInteger(parsed)) {
+      setAgeError(pText.errWhole);
+      return;
+    }
+    const computedYear = birthYearFromAge(parsed, item.min, item.max, currentYear);
+    if (computedYear === null) {
+      setAgeError({
+        en: pText.errRange.en,
+        mm: pText.errRange.mm,
+        values: {
+          min: String(currentYear - item.max),
+          max: String(currentYear - item.min),
+          unit: pText.yearsUnit,
+        },
+      });
+      return;
+    }
+    setAgeError(null);
+    onValue(computedYear);
+    setYearSyncKey((k) => k + 1);
+  };
+
+  const ageId = `${id}-age`;
+  const ageErrorText = ageError ? errorMessage(ageError, lang) : null;
+  const badAge = Boolean(ageErrorText);
+
+  return (
+    <div className="space-y-4">
+      <NumberField
+        key={yearSyncKey}
+        id={id}
+        field={item}
+        value={value}
+        onValue={handleYearValue}
+        extError={extError}
+        lang={lang}
+        big
+        label={tr(item.label, lang)}
+        hint={item.hint ? tr(item.hint, lang) : tr(pText.numberHint, lang)}
+      />
+      <div>
+        <label htmlFor={ageId} className="block font-semibold text-ink">
+          {tr(pText.ageLabel, lang)}
+        </label>
+        <div className="mt-2 flex">
+          <div className="relative min-w-0 flex-1 sm:max-w-[11rem]">
+            <input
+              id={ageId}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={ageText}
+              onChange={(e) => handleAgeChange(e.target.value)}
+              aria-invalid={badAge ? "true" : undefined}
+              aria-describedby={badAge ? `${ageId}-error` : undefined}
+              className={`${inputBase} pr-16 ${inputState(badAge)}`}
+            />
+            <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-semibold text-muted">
+              {tr(pText.yearsUnit, lang)}
+            </span>
+          </div>
+        </div>
+        <ErrorText id={`${ageId}-error`}>{ageErrorText}</ErrorText>
+      </div>
     </div>
   );
 }
@@ -435,7 +536,18 @@ export default function StepFields({ step, data, onChange, lang, gender, birthYe
       case "number":
         return (
           <div key={item.key} className={rowBorder}>
-            {numberField(item, item, item.key, value, (v) => setKey(item.key, v), true)}
+            {item.key === "birth_year" ? (
+              <BirthYearField
+                id={id}
+                item={item}
+                value={value}
+                onValue={(v) => setKey(item.key, v)}
+                extError={errorFor(item.key)}
+                lang={lang}
+              />
+            ) : (
+              numberField(item, item, item.key, value, (v) => setKey(item.key, v), true)
+            )}
             {item.key === "birth_year" && age && (
               <>
                 {age === "under13" && <Note tone="warn">{tr(MESSAGES.under13, lang)}</Note>}

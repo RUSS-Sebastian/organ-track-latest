@@ -103,7 +103,7 @@ const tick = (key, en, mm) => ({
   key,
   kind: "tick",
   label: L(en, mm),
-  choices: YES_NOT_SURE,
+  choices: YES_NO_NOT_SURE,
   extras: [textExtra("detail", "Name and dose (optional)", "ဆေးအမည်နှင့် ပမာဏ (ဖြည့်လိုလျှင်)")],
 });
 
@@ -111,7 +111,7 @@ const allergy = (key, en, mm) => ({
   key,
   kind: "allergy",
   label: L(en, mm),
-  choices: YES_NOT_SURE,
+  choices: YES_NO_NOT_SURE,
   extras: [
     textExtra("detail", "Which one? (optional)", "ဘာလဲ။ (ဖြည့်လိုလျှင်)"),
     {
@@ -190,6 +190,7 @@ export const STEPS = [
         min: 50,
         max: 250,
         store: "cm",
+        mmDefaultUnit: "ft_in",
         label: L("Height", "အရပ်"),
         unitOptions: [
           { key: "cm", label: L("cm", "စင်တီမီတာ") },
@@ -202,6 +203,7 @@ export const STEPS = [
         min: 10,
         max: 300,
         store: "kg",
+        mmDefaultUnit: "lb",
         label: L("Weight", "ကိုယ်အလေးချိန်"),
         unitOptions: [
           { key: "kg", label: L("kg", "ကီလို") },

@@ -70,6 +70,9 @@ export const shellText = {
   mainNav: { en: "Main navigation", my: "ပင်မ လမ်းညွှန်" },
   account: { en: "Your account", my: "သင့်အကောင့်" },
   openSettings: { en: "Open settings", my: "ဆက်တင်များ ဖွင့်ရန်" },
+  switchLang: { en: "Switch language", my: "ဘာသာစကား ပြောင်းရန်" },
+  switchToEn: { en: "Switch to English", my: "အင်္ဂလိပ်ဘာသာသို့ ပြောင်းရန်" },
+  switchToMy: { en: "Switch to Burmese", my: "မြန်မာဘာသာသို့ ပြောင်းရန်" },
   checkinTitle: { en: "Today's check-in", my: "ယနေ့ စစ်ဆေးမှု" },
   checkinText: {
     en: "Answer today's questions to keep your habit picture up to date.",

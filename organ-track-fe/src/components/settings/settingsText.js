@@ -39,6 +39,51 @@ export const stText = {
     mm: "ဤစက်ပေါ်တွင် နေ့စဉ် စစ်ဆေးမှု နေ့သစ်ကို {time} တွင် ပြောင်းလဲပါမည်။",
   },
 
+  // Text size & daily reminder (drafted Burmese needs native check)
+  textSizeTitle: { en: "Text size", mm: "စာလုံးအရွယ်အစား" },
+  textSizeHint: {
+    en: "Make text larger across the app for easier reading.",
+    mm: "ပိုမိုဖတ်ရှုရလွယ်ကူစေရန် အက်ပ်တစ်ခုလုံးတွင် စာလုံးအရွယ်အစားကို ကြီးနိုင်ပါသည်။",
+  },
+  textSizeNormal: { en: "Normal", mm: "ပုံမှန်" },
+  textSizeLarge: { en: "Large text", mm: "စာလုံးကြီး" },
+  textSizeSaved: {
+    en: "Text size set to {size} on this device.",
+    mm: "ဤစက်ပေါ်တွင် စာလုံးအရွယ်အစားကို {size} အဖြစ် သတ်မှတ်ပြီးပါပြီ။",
+  },
+
+  reminderTitle: { en: "Daily check-in reminder", mm: "နေ့စဉ် စစ်ဆေးမှု သတိပေးချက်" },
+  reminderHint: {
+    en: "Get a gentle reminder on Home when your check-in is still due after your chosen time.",
+    mm: "သင်ရွေးချယ်ထားသော အချိန်နောက်ပိုင်း နေ့စဉ် စစ်ဆေးမှု မဖြေရသေးပါက ပင်မစာမျက်နှာတွင် ညင်သာသော သတိပေးချက် ပြသပေးပါမည်။",
+  },
+  reminderToggleOn: { en: "Reminder on", mm: "သတိပေးချက် ဖွင့်ထားသည်" },
+  reminderToggleOff: { en: "Reminder off", mm: "သတိပေးချက် ပိတ်ထားသည်" },
+  reminderTimeLabel: { en: "Remind me after", mm: "သတိပေးမည့် အချိန်" },
+  reminderHomeNote: {
+    en: "Even if browser notifications are off or blocked, an in-app reminder banner appears on Home whenever your check-in is due.",
+    mm: "ဘရောက်ဇာ အသိပေးချက် ပိတ်ထားလျှင်ပင် နေ့စဉ် စစ်ဆေးမှု ဖြေရန် ကျန်ရှိနေပါက ပင်မစာမျက်နှာတွင် သတိပေးစာတန်း အမြဲပြသပေးပါမည်။",
+  },
+  reminderNotifEnable: { en: "Allow & test browser notification", mm: "ဘရောက်ဇာ အသိပေးချက် ခွင့်ပြု၍ စမ်းသပ်ရန်" },
+  reminderNotifTest: { en: "Send test browser notification", mm: "စမ်းသပ် အသိပေးချက် ပို့ရန်" },
+  reminderNotifSent: {
+    en: "Test notification sent. Browser notifications are allowed.",
+    mm: "စမ်းသပ် အသိပေးချက် ပို့ပြီးပါပြီ။ ဘရောက်ဇာ အသိပေးချက်ကို ခွင့်ပြုထားပါသည်။",
+  },
+  reminderNotifDenied: {
+    en: "Browser notifications are blocked in your browser settings. The in-app reminder banner on Home will still show.",
+    mm: "သင့်ဘရောက်ဇာ ဆက်တင်တွင် အသိပေးချက်ကို ပိတ်ထားပါသည်။ ပင်မစာမျက်နှာရှိ သတိပေးစာတန်းကို ဆက်လက် ပြသပေးပါမည်။",
+  },
+  reminderNotifUnsupported: {
+    en: "Browser notifications are unavailable here, so only the in-app reminder banner on Home will show.",
+    mm: "ဤနေရာတွင် ဘရောက်ဇာ အသိပေးချက် မရနိုင်သောကြောင့် ပင်မစာမျက်နှာရှိ သတိပေးစာတန်းကိုသာ ပြသပေးပါမည်။",
+  },
+  reminderTestTitle: { en: "OrganTrack reminder", mm: "OrganTrack သတိပေးချက်" },
+  reminderTestBody: {
+    en: "Your daily check-in reminder is ready.",
+    mm: "သင့်နေ့စဉ် စစ်ဆေးမှု သတိပေးချက် အသင့်ဖြစ်ပါပြီ။",
+  },
+
   healthTitle: { en: "Health profile", mm: "ကျန်းမာရေး မှတ်တမ်း" },
   healthHint: {
     en: "Illnesses, medicines, operations and readings. Only you can see it.",

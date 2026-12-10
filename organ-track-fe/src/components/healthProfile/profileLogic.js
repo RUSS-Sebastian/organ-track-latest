@@ -308,3 +308,36 @@ export function stripPaths(data, paths) {
   }
   return copy;
 }
+
+/** Pick the initial display unit for a number field (uses Burmese defaults like ft/in and lb when lang === "mm"). */
+export function defaultUnitForField(field, lang) {
+  if (!field) return null;
+  if (lang === "mm" && field.mmDefaultUnit) return field.mmDefaultUnit;
+  return field.defaultUnit ?? field.unitOptions?.[0]?.key ?? null;
+}
+
+/** Age in years from a birth year, or null if missing/invalid/negative. */
+export function ageFromBirthYear(birthYear, currentYear = new Date().getFullYear()) {
+  const born = typeof birthYear === "string" ? parseNumberText(birthYear) : toNumber(birthYear);
+  const year = toNumber(currentYear);
+  if (born === null || Number.isNaN(born) || !Number.isInteger(born) || year === null) return null;
+  const age = Math.trunc(year) - born;
+  return age >= 0 ? age : null;
+}
+
+/** Birth year from an entered age (Latin or Burmese digits), clamped to [minYear, maxYear] or null. */
+export function birthYearFromAge(
+  age,
+  minYear = 1900,
+  maxYear = new Date().getFullYear() - 18,
+  currentYear = new Date().getFullYear(),
+) {
+  const parsed = typeof age === "string" ? parseNumberText(age) : toNumber(age);
+  const yearNow = toNumber(currentYear);
+  if (parsed === null || Number.isNaN(parsed) || !Number.isInteger(parsed) || parsed < 0 || yearNow === null) {
+    return null;
+  }
+  const birthYear = Math.trunc(yearNow) - parsed;
+  if (birthYear < minYear || birthYear > maxYear) return null;
+  return birthYear;
+}

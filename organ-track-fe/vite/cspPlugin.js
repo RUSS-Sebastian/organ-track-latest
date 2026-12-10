@@ -9,6 +9,8 @@ export default function cspPlugin(apiOrigin) {
     "font-src 'self' data: https://fonts.gstatic.com",
     `img-src 'self' data: blob: ${apiOrigin}`,
     `connect-src 'self' ${apiOrigin}`,
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

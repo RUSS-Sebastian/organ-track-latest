@@ -47,6 +47,8 @@ export const pText = {
   unit: { en: "Unit", mm: "ယူနစ်" },
   feet: { en: "ft", mm: "ပေ" },
   inches: { en: "in", mm: "လက်မ" },
+  ageLabel: { en: "Or enter age (years)", mm: "သို့မဟုတ် အသက် (နှစ်) ထည့်ပါ" },
+  yearsUnit: { en: "yrs", mm: "နှစ်" },
   clearAnswer: { en: "Tap again to clear", mm: "ဖျက်ရန် ထပ်နှိပ်ပါ" },
   numberHint: {
     en: "Leave it empty if you don't know.",

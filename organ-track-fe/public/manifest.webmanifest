@@ -1,0 +1,21 @@
+{
+  "name": "OrganTrack",
+  "short_name": "OrganTrack",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0b7a3e",
+  "background_color": "#f7faf8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -13,6 +13,7 @@ export const qText = {
   answered: { en: "{n} of {total} answered", mm: "{total} ခုအနက် {n} ခု ဖြေပြီး" },
   chooseOne: { en: "Choose one answer", mm: "အဖြေတစ်ခု ရွေးပါ" },
   chooseMany: { en: "You can choose more than one answer", mm: "အဖြေများစွာ ရွေးချယ်နိုင်ပါသည်" },
+  notSure: { en: "Not sure", mm: "မသေချာပါ" },
   previous: { en: "Previous", mm: "နောက်သို့" },
   next: { en: "Next", mm: "ရှေ့သို့" },
   submit: { en: "Submit answers", mm: "အဖြေများ တင်ပြရန်" },

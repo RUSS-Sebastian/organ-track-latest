@@ -630,7 +630,7 @@ Periods: Monday to Sunday week, calendar month, or calendar year, with all bound
 
 `AnswerController@submitAndGenerateReport`: saves the answers and **synchronously** generates one AI report per organ represented in the answers.
 
-**Body:** same shape as `/submit-daily` (`answers[]`, optional `timezone`).
+**Body:** same shape as `/submit-daily` (`answers[]`, optional `timezone`). Items may also carry `status: "unknown"` (`{ "question_id": 5, "status": "unknown" }`) when the user picks **"Not sure"**, stored with `option_id = null, answer_status = "unknown"` and passed to the AI prompt as `"Not sure"` (never treated as an all-clear).
 
 **200**
 ```json
@@ -745,7 +745,7 @@ Every endpoint answers **200** with the same shape (even the first save that cre
 - **JSON numbers only** (strict): `"170"` for `height_cm` is rejected, `170` is accepted.
 - **Unknown keys are rejected at every level**, so a typo or an extra field never reaches the database. `due_date` is never accepted: the server works it out from `pregnancy_weeks` (weeks given, today plus the weeks left to 40) and keeps the stored date when the same weeks are sent again.
 - Ranges: `birth_year` 1900 to this year; `height_cm` 50 to 250; `weight_kg` 10 to 300; `waist_cm` 40 to 200; `pregnancy_weeks` 1 to 42; `menopause_age` 20 to 70; alcohol `days_per_week` 0 to 7; blood pressure systolic 60 to 260, diastolic 30 to 160 and lower than the systolic value; `readings.sugar.fasting_mg_dl` 20 to 900; `hba1c` 3 to 20; `readings.cholesterol.total_mg_dl` 50 to 1000 (readings are stored in mg/dL and %; the app converts mmol/L).
-- Yes/no items accept `yes`, `no`, `not_sure`; free text is limited to 120 characters; reading dates must be `Y-m-d` and not in the future.
+- Yes/no items (including `medicines.*.status` and `allergies.*.status`) accept `yes`, `no`, `not_sure`; free text is limited to 120 characters; reading dates must be `Y-m-d` and not in the future.
 - The error message names the field, never the value that was sent.
 
 ## 11. Diagnostics (public)

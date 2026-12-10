@@ -81,6 +81,34 @@ export function OptionList({ question, value, lang, onSelect }) {
   );
 }
 
+/** Optional "Not sure" button rendered below symptom checker options. */
+export function NotSureButton({ selected, lang, onClick }) {
+  return (
+    <div className="mt-3">
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={onClick}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[1.0625rem] font-semibold transition-[border-color,background-color,box-shadow] duration-200 sm:px-5 ${
+          selected
+            ? "border-brand-600 bg-brand-50 text-brand-900 shadow-[0_8px_20px_-14px_rgba(11,122,62,0.6)]"
+            : "border-dashed border-line bg-white text-body hover:border-brand-300 hover:bg-brand-50/40 hover:text-ink"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200 ${
+            selected ? "border-brand-600 bg-brand-600 text-white" : "border-[#b9c9c0] bg-white text-transparent"
+          }`}
+        >
+          <Check size={14} strokeWidth={3} />
+        </span>
+        <span className="leading-snug">{tr(qText.notSure, lang)}</span>
+      </button>
+    </div>
+  );
+}
+
 /** Numbered grid to jump to any question: answered, current, not answered. */
 export function QuestionMap({ lang, questions, currentIndex, isAnswered, onJump, compact = false }) {
   // `compact` (laptop side panel): 6 smaller columns so even 62 questions fit without scrolling.

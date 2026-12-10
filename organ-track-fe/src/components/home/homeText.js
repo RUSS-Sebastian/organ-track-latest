@@ -34,6 +34,36 @@ export const hText = {
   openCheckin: { en: "Open check-in", mm: "စစ်ဆေးမှုသို့" },
   overviewTitle: { en: "Your habits and your organs", mm: "သင့်အလေ့အထနှင့် ကိုယ်တွင်းအင်္ဂါများ" },
   allOrgans: { en: "All organs", mm: "ကိုယ်အင်္ဂါအားလုံး" },
+  organFilterLabel: { en: "Filter organs", mm: "ကိုယ်အင်္ဂါများ စစ်ထုတ်ရန်" },
+  organFilters: {
+    all: { en: "All", mm: "အားလုံး" },
+    watch: { en: "To watch", mm: "သတိထားရန်" },
+    helping: { en: "Helping", mm: "အကျိုးပြု" },
+  },
+  organFilterEmpty: {
+    watch: {
+      en: "No organs have habits to watch right now.",
+      mm: "ယခု သတိထားရန် အလေ့အထရှိသော ကိုယ်အင်္ဂါ မရှိပါ။",
+    },
+    helping: {
+      en: "No organs have helping habits recorded yet.",
+      mm: "အကျိုးပြု အလေ့အထ မှတ်တမ်းတင်ထားသော ကိုယ်အင်္ဂါ မရှိသေးပါ။",
+    },
+    all: {
+      en: "No organs to show right now.",
+      mm: "ယခု ပြသရန် ကိုယ်အင်္ဂါ မရှိပါ။",
+    },
+  },
+  organFilterShowAll: { en: "Show all organs", mm: "ကိုယ်အင်္ဂါအားလုံး ပြရန်" },
+  dailyReminderTitle: {
+    en: "Time for today's check-in",
+    mm: "ယနေ့ စစ်ဆေးမှု ဖြေဆိုရန် အချိန်ရောက်ပါပြီ",
+  },
+  dailyReminderText: {
+    en: "Your reminder for {time} is due, and today's questions are still waiting.",
+    mm: "{time} အတွက် သတိပေးချိန် ရောက်ရှိပြီး ယနေ့ မေးခွန်းများ မဖြေရသေးပါ။",
+  },
+  dailyReminderAction: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
   organAria: { en: "{name}: {status}. Open details.", mm: "{name}: {status}။ အသေးစိတ် ကြည့်ရန်။" },
   errorTitle: { en: "We couldn't load your organ health.", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်၍ မရပါ။" },
   errorText: {

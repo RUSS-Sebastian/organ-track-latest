@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   fallbackNote,
+  filterAndSortOrgans,
   habitTitle,
   habitTitles,
   improvingBadgeText,
@@ -111,4 +112,29 @@ test("isImprovingHabit detects explicit improving flag or 0 recent_7_days with d
   assert.equal(isImprovingHabit(null), false);
   assert.equal(improvingBadgeText("en"), "0 of last 7 days — improving");
   assert.equal(improvingBadgeText("mm"), "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်");
+});
+
+test("filterAndSortOrgans orders all organs and filters watch / helping cleanly", () => {
+  const organs = [
+    { id: 1, removed: false, enough: false, watch: 0, helping: 0 },
+    { id: 2, removed: true, enough: true, watch: 1, helping: 1 },
+    { id: 3, removed: false, enough: true, watch: 0, helping: 2 },
+    { id: 4, removed: false, enough: true, watch: 2, helping: 0 },
+    { id: 5, removed: false, enough: true, watch: 1, helping: 1 },
+    { id: 6, removed: false, enough: false, watch: 0, helping: 1 },
+  ];
+
+  assert.deepEqual(
+    filterAndSortOrgans(organs, "all").map((o) => o.id),
+    [4, 5, 3, 6, 1, 2],
+  );
+  assert.deepEqual(
+    filterAndSortOrgans(organs, "watch").map((o) => o.id),
+    [4, 5],
+  );
+  assert.deepEqual(
+    filterAndSortOrgans(organs, "helping").map((o) => o.id),
+    [3, 5, 6],
+  );
+  assert.deepEqual(filterAndSortOrgans(null, "all"), []);
 });

@@ -26,6 +26,7 @@ import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { formatNumber } from "../components/landing/content";
 import {
   Dialog,
+  NotSureButton,
   OptionList,
   ProgressHeader,
   QuestionMap,
@@ -39,9 +40,11 @@ gsap.registerPlugin(useGSAP);
 
 // After choosing a single answer, move on by itself so the choice is still
 // visible for a moment first. Set to 0 to turn it off.
-const AUTO_ADVANCE_MS = 450;
+const AUTO_ADVANCE_MS = 0;
+const UNKNOWN_VALUE = "__unknown__";
 
 function hasAnswer(question, value) {
+  if (value === UNKNOWN_VALUE) return true;
   if (value === undefined || value === null) return false;
   if (question.question_type === "multiple") return Array.isArray(value) && value.length > 0;
   return true;
@@ -253,6 +256,18 @@ export default function Questions() {
     }
   };
 
+  const handleToggleUnknown = (question) => {
+    setNotice(null);
+    setAnswers((prev) => {
+      if (prev[question.id] === UNKNOWN_VALUE) {
+        const next = { ...prev };
+        delete next[question.id];
+        return next;
+      }
+      return { ...prev, [question.id]: UNKNOWN_VALUE };
+    });
+  };
+
   const clearDraft = () => {
     const draftKey = getDraftKey(organId);
     if (draftKey) localStorage.removeItem(draftKey);
@@ -270,10 +285,16 @@ export default function Questions() {
     const payload = {
       // Only the questions asked now: a leftover draft answer to a question
       // that is no longer shown (e.g. after a gender change) is never sent.
-      answers: questions.map((q) => ({
-        question_id: q.id,
-        option_ids: answers[q.id],
-      })),
+      answers: questions.map((q) => {
+        const val = answers[q.id];
+        if (val === UNKNOWN_VALUE) {
+          return { question_id: q.id, status: "unknown" };
+        }
+        return {
+          question_id: q.id,
+          option_ids: val,
+        };
+      }),
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     };
 
@@ -433,6 +454,13 @@ export default function Questions() {
                     lang={lang}
                     onSelect={handleSelect}
                   />
+                  {isOrgan && (
+                    <NotSureButton
+                      selected={answers[currentQuestion.id] === UNKNOWN_VALUE}
+                      lang={lang}
+                      onClick={() => handleToggleUnknown(currentQuestion)}
+                    />
+                  )}
                 </fieldset>
 
                 {notice && (

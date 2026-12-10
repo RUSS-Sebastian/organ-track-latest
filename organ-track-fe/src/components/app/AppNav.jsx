@@ -40,13 +40,50 @@ function Reveal({ show, className = "", children }) {
   );
 }
 
+const LANG_OPTIONS = [
+  { code: "en", short: "EN", full: "EN", name: "English", htmlLang: "en" },
+  { code: "my", short: "မြန်", full: "မြန်မာ", name: "မြန်မာ", htmlLang: "my" },
+];
+
+function ShellLangToggle({ lang, onChangeLang, busy, compact = false }) {
+  return (
+    <div
+      role="group"
+      aria-label={shellText.switchLang[lang]}
+      className="flex shrink-0 items-center rounded-full border border-line bg-white p-0.5"
+    >
+      {LANG_OPTIONS.map((option) => {
+        const active = lang === option.code;
+        return (
+          <button
+            key={option.code}
+            type="button"
+            lang={option.htmlLang}
+            aria-pressed={active}
+            aria-label={option.name}
+            disabled={busy}
+            onClick={() => onChangeLang?.(option.code)}
+            className={`min-h-12 rounded-full font-bold transition-colors duration-200 disabled:opacity-70 ${
+              compact ? "px-2.5 text-xs sm:px-3 sm:text-sm" : "flex-1 px-3 text-sm"
+            } ${active ? "bg-brand-700 text-white" : "text-body hover:bg-brand-50 hover:text-ink"}`}
+          >
+            {compact ? option.short : option.full}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Desktop sidebar (1024px and up). `collapsed` turns it into an 88px icon
  * rail; names then show as tooltips. Spacing is fixed so icons never move.
  */
-export function SideNav({ user, lang, pathname, collapsed, onToggle }) {
+export function SideNav({ user, lang, pathname, collapsed, onToggle, onChangeLang, langBusy }) {
   const open = !collapsed;
   const toggleLabel = collapsed ? shellText.expand[lang] : shellText.collapse[lang];
+  const nextLang = lang === "my" ? "en" : "my";
+  const nextLangLabel = nextLang === "my" ? shellText.switchToMy[lang] : shellText.switchToEn[lang];
 
   return (
     <aside
@@ -154,7 +191,23 @@ export function SideNav({ user, lang, pathname, collapsed, onToggle }) {
         </div>
       </nav>
 
-      <div className="shrink-0 border-t border-line px-[14px] py-5">
+      <div className="shrink-0 border-t border-line px-[14px] py-4">
+        <div className="mb-3">
+          {open ? (
+            <ShellLangToggle lang={lang} onChangeLang={onChangeLang} busy={langBusy} />
+          ) : (
+            <button
+              type="button"
+              disabled={langBusy}
+              onClick={() => onChangeLang?.(nextLang)}
+              aria-label={nextLangLabel}
+              title={nextLangLabel}
+              className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-line bg-white text-xs font-bold text-ink transition-colors hover:bg-brand-50 disabled:opacity-70"
+            >
+              {lang === "my" ? "EN" : "မြန်"}
+            </button>
+          )}
+        </div>
         <Link
           to="/settings"
           aria-label={`${shellText.account[lang]}: ${user?.name ?? ""}. ${shellText.openSettings[lang]}`}
@@ -189,8 +242,8 @@ export function SideNav({ user, lang, pathname, collapsed, onToggle }) {
   );
 }
 
-/** Phone and tablet top bar: logo and account button. */
-export function TopBar({ user, lang, scrolled }) {
+/** Phone and tablet top bar: logo, language switch, and account button. */
+export function TopBar({ user, lang, scrolled, onChangeLang, langBusy }) {
   return (
     <header
       className={`sticky top-0 z-30 border-b transition-[background-color,border-color,box-shadow] duration-300 lg:hidden ${
@@ -199,20 +252,23 @@ export function TopBar({ user, lang, scrolled }) {
           : "border-transparent bg-white"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 rounded-lg">
-          <img src={logo} alt="" width="41" height="58" className="h-9 w-auto" />
-          <span className="text-[1.05rem] font-extrabold tracking-tight text-ink">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-3 sm:px-6">
+        <Link to="/" className="flex min-w-0 items-center gap-2 rounded-lg">
+          <img src={logo} alt="" width="41" height="58" className="h-9 w-auto shrink-0" />
+          <span className="truncate text-[1.05rem] font-extrabold tracking-tight text-ink">
             Organ<span className="text-brand-700">Track</span>
           </span>
         </Link>
-        <Link
-          to="/settings"
-          aria-label={`${shellText.account[lang]}: ${user?.name ?? ""}. ${shellText.openSettings[lang]}`}
-          className="grid h-12 w-12 place-items-center rounded-full transition-colors duration-200 hover:bg-brand-50"
-        >
-          <UserAvatar user={user} size="sm" />
-        </Link>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <ShellLangToggle lang={lang} onChangeLang={onChangeLang} busy={langBusy} compact />
+          <Link
+            to="/settings"
+            aria-label={`${shellText.account[lang]}: ${user?.name ?? ""}. ${shellText.openSettings[lang]}`}
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full transition-colors duration-200 hover:bg-brand-50"
+          >
+            <UserAvatar user={user} size="sm" />
+          </Link>
+        </div>
       </div>
     </header>
   );

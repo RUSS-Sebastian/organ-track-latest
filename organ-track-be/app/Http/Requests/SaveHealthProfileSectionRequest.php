@@ -81,7 +81,7 @@ class SaveHealthProfileSectionRequest extends FormRequest
             'medicines' => $this->items($keys, [
                 'none' => ['boolean'],
             ], [
-                'status' => $this->in(['yes', 'not_sure']),
+                'status' => $this->in(self::YES_NO),
                 'detail' => $this->text(),
             ]),
             'operations' => $this->items($keys, [
@@ -99,7 +99,7 @@ class SaveHealthProfileSectionRequest extends FormRequest
             'allergies' => $this->items($keys, [
                 'none' => ['boolean'],
             ], [
-                'status' => $this->in(['yes', 'not_sure']),
+                'status' => $this->in(self::YES_NO),
                 'detail' => $this->text(),
                 'reaction' => $this->in(['rash', 'swelling', 'not_sure']),
             ]),

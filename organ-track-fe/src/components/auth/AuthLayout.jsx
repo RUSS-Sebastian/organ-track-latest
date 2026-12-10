@@ -7,9 +7,9 @@ import AnimatedLogo from "../landing/AnimatedLogo";
 import { LanguageToggle } from "../landing/LandingHeader";
 import { content } from "../landing/content";
 import { tileText } from "../organ/buildUpLogic";
-import heartImg from "../../assets/landing/heart.png";
-import kidneyImg from "../../assets/landing/kidney.png";
-import liverImg from "../../assets/landing/liver.png";
+import heartImg from "../../assets/landing/heart.webp";
+import kidneyImg from "../../assets/landing/kidney.webp";
+import liverImg from "../../assets/landing/liver.webp";
 import { common } from "./authText";
 
 gsap.registerPlugin(useGSAP);

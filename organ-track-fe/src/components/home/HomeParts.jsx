@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowRight,
   Baby,
+  Bell,
   Check,
   ChevronRight,
   CircleCheckBig,
@@ -18,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { formatResetHour } from "../../utils/checkInClock";
+import { formatReminderHour } from "../../utils/displayPrefs";
 import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
 import MeasurementSparkline from "../clinic/MeasurementSparkline";
@@ -101,7 +103,7 @@ export function OrganCard({ lang, organ }) {
       <div className="flex items-start justify-between gap-2">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-50">
           {organ.image ? (
-            <img src={organ.image} alt="" width="52" height="52" loading="lazy" decoding="async" className="h-[52px] w-[52px] object-contain transition-transform duration-300 group-hover:scale-105" />
+            <img src={organ.image} alt="" width="52" height="52" decoding="async" className="h-[52px] w-[52px] object-contain transition-transform duration-300 group-hover:scale-105" />
           ) : (
             Icon && <Icon size={28} className="text-brand-700" aria-hidden="true" />
           )}
@@ -134,7 +136,7 @@ function RemovedOrganCard({ lang, organ }) {
       <div className="flex items-start justify-between gap-2">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/80">
           {organ.image ? (
-            <img src={organ.image} alt="" width="52" height="52" loading="lazy" decoding="async" className="h-[52px] w-[52px] object-contain opacity-45 grayscale" />
+            <img src={organ.image} alt="" width="52" height="52" decoding="async" className="h-[52px] w-[52px] object-contain opacity-45 grayscale" />
           ) : (
             Icon && <Icon size={28} className="text-muted" aria-hidden="true" />
           )}
@@ -399,6 +401,39 @@ export function RecentMeasurementsSection({ measurements, lang }) {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Calm in-app reminder banner shown on Home when user's daily reminder is due. */
+export function DailyCheckinReminderBanner({ lang, hour }) {
+  const isMm = lang === "mm";
+  return (
+    <section
+      role="status"
+      aria-labelledby="daily-reminder-banner-title"
+      className="flex flex-col gap-4 rounded-3xl border border-brand-200 bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-700">
+          <Bell size={24} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="daily-reminder-banner-title" className={`text-lg font-bold text-ink ${isMm ? "leading-[1.7]" : "leading-snug"}`}>
+            {tr(hText.dailyReminderTitle, lang)}
+          </h2>
+          <p className={`mt-1 text-body ${isMm ? "leading-[1.8]" : "leading-relaxed"}`}>
+            {tr(hText.dailyReminderText, lang, { time: formatReminderHour(hour, lang) })}
+          </p>
+        </div>
+      </div>
+      <Link
+        to="/checkin"
+        className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-brand-700 px-6 font-semibold text-white transition-colors duration-200 hover:bg-brand-800 sm:w-auto"
+      >
+        {tr(hText.dailyReminderAction, lang)}
+        <ArrowRight size={19} aria-hidden="true" />
+      </Link>
     </section>
   );
 }

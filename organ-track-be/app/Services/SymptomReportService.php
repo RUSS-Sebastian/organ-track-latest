@@ -71,7 +71,9 @@ class SymptomReportService
             foreach ($qaPairs as $qa) {
                 $formattedQA .= "Q{$count}: {$qa['question']}\n";
                 $formattedQA .= "Answer: {$qa['answer']}\n\n";
-                $pairs[] = ['question_id' => $qa['question_id'], 'option_id' => $qa['option_id']];
+                if ($qa['option_id'] !== null) {
+                    $pairs[] = ['question_id' => $qa['question_id'], 'option_id' => $qa['option_id']];
+                }
                 $count++;
             }
 
@@ -114,6 +116,7 @@ class SymptomReportService
                     'ai_report_id' => $reportId,
                     'question_id' => $qa['question_id'],
                     'option_id' => $qa['option_id'],
+                    'answer_status' => $qa['answer_status'],
                     'answered_date' => $now,
                 ]);
             }
@@ -164,7 +167,7 @@ class SymptomReportService
     }
 
     /**
-     * @return array<string, array<int, array{question: string, answer: string}>>
+     * @return array<string, array<int, array{question_id: int, option_id: ?int, answer_status: string, question: string, answer: string}>>
      */
     private function groupByOrgan(array $answers): array
     {
@@ -172,7 +175,7 @@ class SymptomReportService
 
         // Collect question & option IDs
         $questionIds = collect($answers)->pluck('question_id');
-        $optionIds = collect($answers)->pluck('option_ids')->flatten()->all();
+        $optionIds = collect($answers)->pluck('option_ids')->filter()->flatten()->all();
 
         $questions = Question::with('organ')->whereIn('id', $questionIds)->get()->keyBy('id');
         $options = QuestionOption::whereIn('id', $optionIds)->get()->keyBy('id');
@@ -182,15 +185,28 @@ class SymptomReportService
             if (! $question) {
                 continue;
             }
+            $organName = $question->organ?->name ?? 'General';
+
+            if (($answer['status'] ?? null) === 'unknown') {
+                $organGroups[$organName][] = [
+                    'question_id' => $question->id,
+                    'option_id' => null,
+                    'answer_status' => 'unknown',
+                    'question' => $question->question_text_en,
+                    'answer' => 'Not sure',
+                ];
+
+                continue;
+            }
+
             $pickedIds = array_values(array_unique((array) ($answer['option_ids'] ?? [])));
             foreach ($pickedIds as $optionId) {
                 $option = $options[$optionId] ?? null;
                 if ($option) {
-                    $organName = $question->organ?->name ?? 'General';
-
                     $organGroups[$organName][] = [
                         'question_id' => $question->id,
                         'option_id' => $option->id,
+                        'answer_status' => 'answered',
                         'question' => $question->question_text_en,
                         'answer' => $option->option_text_en,
                     ];

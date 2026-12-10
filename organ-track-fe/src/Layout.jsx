@@ -2,10 +2,12 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import api from "./api/axios";
 import { useUser } from "./context/UserContext";
 import { SideNav, TabBar, TopBar } from "./components/app/AppNav";
 import RouteFallback from "./components/app/RouteFallback";
 import { shellText, userLang } from "./components/app/navItems";
+import { getTextSize } from "./utils/displayPrefs";
 
 gsap.registerPlugin(useGSAP);
 
@@ -26,12 +28,32 @@ function readCollapsed() {
  * the page area moves.
  */
 export default function Layout() {
-  const { user } = useUser();
+  const { user, refreshUser } = useUser();
   const { pathname } = useLocation();
-  const lang = userLang(user);
+  const [pendingLang, setPendingLang] = useState(null);
+  const [langBusy, setLangBusy] = useState(false);
+  const serverLang = userLang(user);
+  const lang = pendingLang && pendingLang.prevPref === user?.language_preference ? pendingLang.target : serverLang;
   const pageRef = useRef(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 4);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  const [textSizeOverride, setTextSizeOverride] = useState(null);
+  const textSize =
+    textSizeOverride && textSizeOverride.userId === user?.id ? textSizeOverride.size : getTextSize(user?.id);
+
+  const handleLanguageChange = async (nextLang) => {
+    if (!nextLang || nextLang === lang || langBusy) return;
+    setPendingLang({ target: nextLang, prevPref: user?.language_preference });
+    setLangBusy(true);
+    try {
+      await api.put("/user/language", { language_preference: nextLang === "my" ? "Bur" : "Eng" });
+      refreshUser();
+    } catch {
+      setPendingLang(null);
+    } finally {
+      setLangBusy(false);
+    }
+  };
 
   const toggleSidebar = () => {
     setCollapsed((was) => {
@@ -50,6 +72,14 @@ export default function Layout() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const onTextSizeChanged = () => {
+      setTextSizeOverride({ userId: user?.id, size: getTextSize(user?.id) });
+    };
+    window.addEventListener("textSizeChanged", onTextSizeChanged);
+    return () => window.removeEventListener("textSizeChanged", onTextSizeChanged);
+  }, [user?.id]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -72,7 +102,11 @@ export default function Layout() {
   );
 
   return (
-    <div data-lang={lang === "my" ? "mm" : "en"} className="app-shell min-h-screen bg-[#F7FAF8] font-display text-body antialiased">
+    <div
+      data-lang={lang === "my" ? "mm" : "en"}
+      data-text-size={textSize}
+      className="app-shell min-h-screen bg-[#F7FAF8] font-display text-body antialiased"
+    >
       <a
         href="#app-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-700 focus:px-5 focus:py-3 focus:font-semibold focus:text-white"
@@ -80,8 +114,16 @@ export default function Layout() {
         {shellText.skip[lang]}
       </a>
 
-      <SideNav user={user} lang={lang} pathname={pathname} collapsed={collapsed} onToggle={toggleSidebar} />
-      <TopBar user={user} lang={lang} scrolled={scrolled} />
+      <SideNav
+        user={user}
+        lang={lang}
+        pathname={pathname}
+        collapsed={collapsed}
+        onToggle={toggleSidebar}
+        onChangeLang={handleLanguageChange}
+        langBusy={langBusy}
+      />
+      <TopBar user={user} lang={lang} scrolled={scrolled} onChangeLang={handleLanguageChange} langBusy={langBusy} />
 
       {/* Page area widens together with the sidebar */}
       <main

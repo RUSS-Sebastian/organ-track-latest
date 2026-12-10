@@ -1,8 +1,8 @@
 import { CircleCheck, Lightbulb } from "lucide-react";
-import heartImg from "../../assets/landing/heart.png";
-import kidneyImg from "../../assets/landing/kidney.png";
-import liverImg from "../../assets/landing/liver.png";
-import stomachImg from "../../assets/landing/stomach.png";
+import heartImg from "../../assets/landing/heart.webp";
+import kidneyImg from "../../assets/landing/kidney.webp";
+import liverImg from "../../assets/landing/liver.webp";
+import stomachImg from "../../assets/landing/stomach.webp";
 import { lineCountText, tileText } from "../organ/buildUpLogic";
 
 // Example data only, in the same words the app uses.

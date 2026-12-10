@@ -110,3 +110,30 @@ export function improvingBadgeText(lang) {
     ? "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်"
     : "0 of last 7 days — improving";
 }
+
+function organSortBucket(organ) {
+  if (organ.removed) return 3;
+  if (organ.enough && organ.watch > 0) return 0;
+  if (organ.helping > 0) return 1;
+  return 2;
+}
+
+/**
+ * Filter and sort Home organ tiles.
+ * - "all": enough && watch > 0 first, then helping > 0, then remaining active, then removed last.
+ * - "watch": !removed && enough && watch > 0.
+ * - "helping": !removed && helping > 0.
+ */
+export function filterAndSortOrgans(organs, filter = "all") {
+  if (!Array.isArray(organs)) return [];
+  if (filter === "watch") {
+    return organs.filter((o) => !o.removed && o.enough && o.watch > 0);
+  }
+  if (filter === "helping") {
+    return organs.filter((o) => !o.removed && o.helping > 0);
+  }
+  return organs
+    .map((organ, index) => ({ organ, index, bucket: organSortBucket(organ) }))
+    .sort((a, b) => a.bucket - b.bucket || a.index - b.index)
+    .map((entry) => entry.organ);
+}
