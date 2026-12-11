@@ -120,44 +120,41 @@ Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-### 4.1 Edit `organ-track-be\.env`
-Open `organ-track-be\.env` in Notepad or VS Code and update these lines:
+### 4.1 Edit `organ-track-be\.env` (Never Share Your Real `.env`)
+`.env.example` already pre-fills all shared team settings (`mysql` on `organ_track`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `APP_URL=http://localhost:8000`, `FRONTEND_URL=http://localhost:5173`).
 
-```env
-APP_NAME=OrganTrack
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://localhost:8000
+> **Never share or commit your own `.env` file.** Each developer copies `.env.example` to `.env`, runs `php artisan key:generate`, and fills in **only their own personal keys/credentials**:
 
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=organ_track
-DB_USERNAME=root
-DB_PASSWORD=
+| Setting in `.env` | Already pre-filled? | What you should put in yours |
+|---|---|---|
+| `APP_KEY` | Generated | Run `php artisan key:generate` once (also encrypts Health Profiles) |
+| `DB_*` (`mysql`, `organ_track`, `root`) | Yes | Keep defaults; only change `DB_PORT=3307` if your XAMPP MySQL runs on `3307` |
+| `OPENROUTER_API_KEY` | Blank | Paste your own free key from [openrouter.ai/keys](https://openrouter.ai/keys) *(leave empty temporarily if you don't have one yet — non-AI features still work)* |
+| `OPENROUTER_MODEL` | Yes (`inclusionai/ling-3.0-flash:free`) | Keep default or set your preferred OpenRouter model |
+| `MAIL_MAILER`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | `smtp.gmail.com:465` template | Choose **Option A (real inbox)** or **Option B (local log file)** below |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Blank | *(Optional)* Add your own Google Cloud OAuth Web Client if testing **Continue with Google** |
 
-SESSION_DRIVER=file
-QUEUE_CONNECTION=database
-CACHE_STORE=database
+#### How to set up Email Verification (`MAIL_MAILER`)
+Choose **one** of these two options in `organ-track-be\.env`:
 
-# Writes email verification and password reset links into storage/logs/laravel.log
-# so you can click them locally without configuring SMTP email!
-MAIL_MAILER=log
-
-# Frontend URL for CORS & redirects (keep localhost, not 127.0.0.1)
-FRONTEND_URL=http://localhost:5173
-GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
-
-# Optional: Needed for AI daily reflection notes, symptom analysis & Burmese translation
-OPENROUTER_API_KEY=your-openrouter-api-key-here
-```
-
-> **Important notes on `.env`:**
-> - **Never commit `.env` to Git.** It is already in `.gitignore`.
-> - If XAMPP MySQL is on port `3307`, change `DB_PORT=3307`.
-> - If you don't have an OpenRouter API key yet, leave `OPENROUTER_API_KEY` empty while setting up — check-ins, warnings, habits, clinic summary, and caregiver links all still work; only AI-written text falls back cleanly. To get a free key later, create one at [openrouter.ai/keys](https://openrouter.ai/keys).
-> - Keep `SESSION_DRIVER=file` (there is no `sessions` table in the database).
-> - Keep `APP_KEY` safe if you store real Health Profiles, because Health Profiles are encrypted with `APP_KEY`.
+- **Option A — Send real emails to Gmail inboxes (matches production/owner setup):**
+  1. Turn on **2-Step Verification** on a Gmail account, then go to Google Account → **Security** → **App passwords** and generate a 16-character App Password (for "OrganTrack Dev").
+  2. Set these lines in `organ-track-be\.env` (no spaces in the 16-character App Password):
+     ```env
+     MAIL_MAILER=smtp
+     MAIL_SCHEME=smtps
+     MAIL_HOST=smtp.gmail.com
+     MAIL_PORT=465
+     MAIL_USERNAME=yourname@gmail.com
+     MAIL_PASSWORD=your16charapppassword
+     MAIL_FROM_ADDRESS="yourname@gmail.com"
+     ```
+- **Option B — Quick offline/local testing (no Gmail setup needed):**
+  1. Change one line in `organ-track-be\.env`:
+     ```env
+     MAIL_MAILER=log
+     ```
+  2. Whenever someone registers or requests a password reset, open `organ-track-be\storage\logs\laravel.log` and copy the signed verification URL at the bottom of the file.
 
 ### 4.2 Run Migrations, Seed Reference Data & Create Storage Link
 
