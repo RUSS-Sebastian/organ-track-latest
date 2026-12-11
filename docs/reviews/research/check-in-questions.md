@@ -3,14 +3,14 @@
 Status: Task 6 complete and independently re-checked; awaiting clinician and native-speaker sign-off.
 
 **How to read this document:**
-1. **Question bank (68 entries)** replaces the 62 old "daily" questions (`IDs 174–235` in `organ-track-be/database/seeders/data/questions.json`) with sourced check-in questions for adults (18+) in Myanmar, grouped into five areas: daily habits (`ACT-*`), mood screens (`MOOD-*`), alarm warning signs (`SIGN-*`), body measurements (`TREND-*`), and profile gaps (`GATE-*`), following `docs/superpowers/specs/2026-12-01-check-in-questions-design.md`.
+1. **Question bank (68 entries)** replaces the 62 old "daily" questions (`IDs 174–235` in `organ-track-be/database/seeders/data/questions.json`) with sourced check-in questions for adults (18+) in Myanmar, grouped into five areas: daily habits (`ACT-*`), mood screens (`MOOD-*`), alarm warning signs (`SIGN-*`), body measurements (`TREND-*`), and profile gaps (`GATE-*`), following `docs/archive/superpowers/specs/2026-12-01-check-in-questions-design.md`.
 2. **Old questions mapping** tracks every old daily ID `174–235` (`keep 0, change 31, drop 31`) and pairs 1:1 with each entry's `Replaces` row.
 3. **Suggested profile additions** lists profile fields (`P1–P8`) and fixes (`F1–F5`) for `profileSchema.js`.
 4. **Open questions** separates recorded owner decisions (`OQ01–OQ07`), remaining evidence gaps (`OQ08–OQ42`, `OQ50`), and organs/systems absent from the 16-organ model (`OQ43–OQ49`, `OQ51`).
 5. **Doctor sign-off checklist** lists every whole-bank rule (`Section A`), all `needs a doctor's check` entries (`Section B`), every warning rule (`Section C`), and every bank choice without a direct source (`Section D`) for clinician and native-speaker review before launch.
 
 Bank rules:
-- Every question, option, threshold, organ link and warning sign cites a source ID (`S001`, `S002`, …) from `docs/research/check-in-questions-sources.md`. Anything that could not be sourced is left out or listed under "Open questions".
+- Every question, option, threshold, organ link and warning sign cites a source ID (`S001`, `S002`, …) from `docs/reviews/research/check-in-questions-sources.md`. Anything that could not be sourced is left out or listed under "Open questions".
 - Every entry carries a confidence mark: `strong source`, `reasonable`, or `needs a doctor's check`.
 - Burmese is Unicode and must be checked by a native speaker. Each entry carries that mark once, after its Burmese wording; the mark covers the Burmese option labels in the entry's option table too.
 - The bank is a pool. How often and in what order questions are asked is decided later; each entry only gives its time window and a suggested cadence.

@@ -17,10 +17,10 @@ survives the code. Read the linked feature document before rebuilding anything h
 - Pregnancy Gestational Weeks & Side-Sleep (`GATE-PREG-01B`, `ACT-SLEEP-04`, `ACT-PAIN-01` `>= 20w`) (`2026-12-08-pregnancy-weeks-sleep-design.md`)
 - Remaining 22 `SIGN-*` Follow-Up Drills (`SIGN-STROKE-01`, `SIGN-CHEST-01`, `SIGN-BREATH-01`, `SIGN-COUGH-01`, `SIGN-MOUTH-01`, `SIGN-THROAT-01`, `SIGN-BOWEL-01`, `SIGN-URINE-01`, `SIGN-LIVER-01`, `SIGN-SWELL-01`, `SIGN-SKIN-01`, `SIGN-WEIGHT-01`, `SIGN-SUGAR-01`, `SIGN-SUGAR-02`, `SIGN-HEAT-01`, `SIGN-FAINT-01`, `SIGN-PREG-01`, `SIGN-WOMEN-01`, `SIGN-WOMEN-02`, `SIGN-BREAST-01`, `SIGN-MEN-01`, `SIGN-GENITAL-01` — 17 single-card + 5 `A`/`B` two-part drills = 27 active `follow_up_only` cards triggered from `SIGN-SCREEN-01` and recheck mode) (`2026-12-08-sign-followup-drills-design.md`)
 - Show-at-Clinic / 30-Day Doctor Summary (`2026-12-09-clinic-summary-design.md`)
-- Same-Day Edit (`GET /check-in/today?edit=1`, `PUT /submit-daily`), Night-Shift Day-Boundary Clock (`checkInClock.js`, Settings `00:00`/`04:00`/`06:00`/`12:00`), `48px` `LanguageToggle` polish, and Clinician + Burmese Sign-off Tracker (`docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`, `2026-12-09-same-day-edit-shift-clock-design.md`)
+- Same-Day Edit (`GET /check-in/today?edit=1`, `PUT /submit-daily`), Night-Shift Day-Boundary Clock (`checkInClock.js`, Settings `00:00`/`04:00`/`06:00`/`12:00`), `48px` `LanguageToggle` polish, and Clinician + Burmese Sign-off Tracker (`docs/reviews/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`, `2026-12-09-same-day-edit-shift-clock-design.md`)
 
 **Human review sign-off remaining:**
-1. **Clinician & Native Burmese Review:** Medical & native Burmese linguistic sign-off across the checklist in [`docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`](CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md).
+1. **Clinician & Native Burmese Review:** Medical & native Burmese linguistic sign-off across the checklist in [`docs/reviews/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md`](CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md).
 
 ---
 
@@ -28,7 +28,7 @@ survives the code. Read the linked feature document before rebuilding anything h
 
 **Status:** removed 2026-12-05. Not reachable from the UI since the initial build (the nav tab was
 hidden while the feature was unfinished). Rebuild as the 30-day "summary to show your doctor"
-described in [PROJECT_ANALYSIS_AND_ROADMAP.md §3.3](PROJECT_ANALYSIS_AND_ROADMAP.md#33-basic-gaps).
+described in [PROJECT_ANALYSIS_AND_ROADMAP.md §3.3](../archive/PROJECT_ANALYSIS_AND_ROADMAP.md#33-basic-gaps).
 
 > **Update (2026-12-09):** The 30-day doctor summary replacement has been implemented as the deterministic `/clinic-summary` (`GET /api/clinic-summary`) without needing a new `health_range_reports` table.
 
@@ -63,7 +63,7 @@ and recommendations, with a saved list of past range reports and a detail page.
 7. The `health_range_reports` table never existed in migrations or the development database.
 
 The endpoint also had no throttle and no cap on the date range (see
-[DEEPSEEK.md §2.2](../DEEPSEEK.md)), so it was an AI cost/DoS risk as well as a broken feature.
+[DEEPSEEK.md §2.2](../../DEEPSEEK.md)), so it was an AI cost/DoS risk as well as a broken feature.
 
 ### Rebuild plan
 
@@ -92,7 +92,7 @@ The endpoint also had no throttle and no cap on the date range (see
 - Persist to a new `health_range_reports` table (`user_id`, `start_date`, `end_date`,
   `overall_score`, `ai_report`, timestamps).
 - This needs owner approval and a migration that matches the live `organ_track` database
-  (`CLAUDE.md`, [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)). Do not create the table without that
+  (`CLAUDE.md`, [DATABASE_SCHEMA.md](../reference/DATABASE_SCHEMA.md)). Do not create the table without that
   approval.
 
 **Frontend**
@@ -111,6 +111,6 @@ The endpoint also had no throttle and no cap on the date range (see
 
 ### References
 
-- [FEATURES_AND_USER_FLOWS.md §9](FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--removed-2026-12-05)
-- [TECHNICAL_DECISIONS.md TD-18](TECHNICAL_DECISIONS.md#td-18-report-store-built-ui-first-with-mock-data)
-- [PROJECT_ANALYSIS_AND_ROADMAP.md](PROJECT_ANALYSIS_AND_ROADMAP.md)
+- [FEATURES_AND_USER_FLOWS.md §9](../reference/FEATURES_AND_USER_FLOWS.md#9-report-store-date-range-health-analysis--removed-2026-12-05)
+- [TECHNICAL_DECISIONS.md TD-18](../reference/TECHNICAL_DECISIONS.md#td-18-report-store-built-ui-first-with-mock-data)
+- [PROJECT_ANALYSIS_AND_ROADMAP.md](../archive/PROJECT_ANALYSIS_AND_ROADMAP.md)

@@ -21,7 +21,7 @@ OrganTRACK is a bilingual (English / Burmese) web application built especially f
 | Senior accessibility & offline PWA | Implemented | `17px`/`18px` base & Normal/Large text sizing, `1.85` Burmese script line height, Home organ filter (`All \| To watch \| Helping`), opt-in daily check-in reminders, night-shift day reset hour, Web App Manifest, and network-only-API Service Worker |
 | Cross-device sync, data export & deletion | Implemented | Server-synced `day_reset_hour` & `privacy_mask_default`, downloadable JSON export (`GET /api/account/export`), permanent self-service deletion (`DELETE /api/account`), and full client draft cleanup on logout |
 
-For step-by-step product rules and flows, see [docs/FEATURES_AND_USER_FLOWS.md](docs/FEATURES_AND_USER_FLOWS.md).
+For step-by-step product rules and flows, see [docs/reference/FEATURES_AND_USER_FLOWS.md](docs/reference/FEATURES_AND_USER_FLOWS.md).
 
 ---
 
@@ -35,7 +35,7 @@ For step-by-step product rules and flows, see [docs/FEATURES_AND_USER_FLOWS.md](
 | Background work | Laravel database queue (`php artisan queue:work`) for asynchronous daily reflection notes |
 | AI | OpenRouter Chat Completions API, called server-side only via `App\Services\OpenRouterClient` |
 
-Verified dependency versions and layer details are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#2-technology-stack-verified-versions).
+Verified dependency versions and layer details are listed in [docs/reference/ARCHITECTURE.md](docs/reference/ARCHITECTURE.md#2-technology-stack-verified-versions).
 
 ---
 
@@ -93,25 +93,28 @@ Checks:
 - Backend tests: `cd organ-track-be && php artisan test`
 - Frontend checks: `cd organ-track-fe && npm run lint && npm test && npm run build`
 
-See [docs/WINDOWS_SETUP_GUIDE.md](docs/WINDOWS_SETUP_GUIDE.md) for a step-by-step **Windows from-scratch** walkthrough, or [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md) for environment variable details, Google OAuth setup, MariaDB migration rules, and troubleshooting.
+See [docs/guides/WINDOWS_SETUP_GUIDE.md](docs/guides/WINDOWS_SETUP_GUIDE.md) for a step-by-step **Windows from-scratch** walkthrough, or [docs/guides/SETUP_AND_DEVELOPMENT.md](docs/guides/SETUP_AND_DEVELOPMENT.md) for environment variable details, Google OAuth setup, MariaDB migration rules, and troubleshooting.
 
 ---
 
 ## Documentation
 
+Browse the full organized index in [docs/README.md](docs/README.md), or jump directly to a guide or reference below:
+
 | Document | What it covers |
 |---|---|
-| [Project overview](docs/PROJECT_OVERVIEW.md) | Purpose, users, modules, business concepts (v3 habit build-up, open signs, small steps, caregiver shares) |
-| [Features and user flows](docs/FEATURES_AND_USER_FLOWS.md) | Every feature end to end: UI, API, data, rules, edge cases |
-| [Architecture](docs/ARCHITECTURE.md) | System design, layers, routes, services, PWA cache rules, directory structure |
-| [Database schema](docs/DATABASE_SCHEMA.md) | Live MariaDB tables, columns, keys, ER diagram, migration history |
-| [API documentation](docs/API_DOCUMENTATION.md) | All API endpoints with exact request/response schemas and errors |
-| [Authentication and authorization](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sanctum tokens, email verification, Google PKCE flow, CSP, ownership checks |
-| [Windows setup guide](docs/WINDOWS_SETUP_GUIDE.md) | Step-by-step setup from a clean Windows PC (Git, XAMPP/PHP/MariaDB, Composer, Node, `git clone` & `git pull`) |
-| [Setup and development](docs/SETUP_AND_DEVELOPMENT.md) | Onboarding, environment variables, commands, deployment checklist, troubleshooting |
-| [Testing guide](docs/TESTING_GUIDE.md) | Test tooling, verified counts (`php artisan test`, `npm test`, `eslint`, browser QA), gaps |
-| [Technical decisions](docs/TECHNICAL_DECISIONS.md) | Decision records from initial architecture through Phase 3A |
-| [Clinician & Burmese review checklist](docs/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) | Sign-off status & clinical/Burmese items needing human review before public launch |
-| [User guide](docs/USER_GUIDE.md) | Non-technical, plain-English walkthrough of the application |
+| [Project overview](docs/reference/PROJECT_OVERVIEW.md) | Purpose, users, modules, business concepts (v3 habit build-up, open signs, small steps, caregiver shares) |
+| [Features and user flows](docs/reference/FEATURES_AND_USER_FLOWS.md) | Every feature end to end: UI, API, data, rules, edge cases |
+| [System design](docs/reference/SYSTEM_DESIGN.md) | High-level system design overview (stack, features, API, DB, flows, gaps) |
+| [Architecture](docs/reference/ARCHITECTURE.md) | System layers, routes, services, PWA cache rules, directory structure |
+| [Database schema](docs/reference/DATABASE_SCHEMA.md) | Live MariaDB tables, columns, keys, ER diagram, migration history |
+| [API documentation](docs/reference/API_DOCUMENTATION.md) | All API endpoints with exact request/response schemas and errors |
+| [Authentication and authorization](docs/reference/AUTHENTICATION_AND_AUTHORIZATION.md) | Sanctum tokens, email verification, Google PKCE flow, CSP, ownership checks |
+| [Windows setup guide](docs/guides/WINDOWS_SETUP_GUIDE.md) | Step-by-step setup from a clean Windows PC (Git, XAMPP/PHP/MariaDB, Composer, Node, `git clone` & `git pull`) |
+| [Setup and development](docs/guides/SETUP_AND_DEVELOPMENT.md) | Onboarding, environment variables, commands, deployment checklist, troubleshooting |
+| [Testing guide](docs/guides/TESTING_GUIDE.md) | Test tooling, verified counts (`php artisan test`, `npm test`, `eslint`, browser QA), gaps |
+| [Technical decisions](docs/reference/TECHNICAL_DECISIONS.md) | Decision records from initial architecture through Phase 3A |
+| [Clinician & Burmese review checklist](docs/reviews/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) | Sign-off status & clinical/Burmese items needing human review before public launch |
+| [User guide](docs/guides/USER_GUIDE.md) | Non-technical, plain-English walkthrough of the application |
 
-Older design notes are kept in [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) and [docs/Daily-Habit-Submission-Proess-new -Architecture.md](<docs/Daily-Habit-Submission-Proess-new -Architecture.md>). They predate Check-in v3 and no longer reflect current behavior.
+Historical notes and completed Nov–Dec 2026 specs/plans are kept in [docs/archive/](docs/archive/).

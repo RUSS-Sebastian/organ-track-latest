@@ -32,7 +32,7 @@ OrganTRACK is in a **dramatic transitional state**: its newly built **Check-in v
 
 ## 3. Goal Alignment Scorecard (Against Owner's Nov 24 Vision)
 
-Measuring the live system against the owner's stated goals in [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md) and [`PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md`](PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md):
+Measuring the live system against the owner's stated goals in [`PROJECT_OVERVIEW.md`](../reference/PROJECT_OVERVIEW.md) and [`PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md`](../archive/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md):
 
 | Owner Product Goal | Verdict | Code-Verified Reality |
 |---|---|---|

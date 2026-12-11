@@ -2,7 +2,7 @@
 
 OrganTRACK is a bilingual (English / Burmese) organ-health tracking web application that helps users monitor daily lifestyle habits and track organ-specific symptoms. Deterministic clinical rules drive daily habit build-up (**Helping** / **To watch** / **No result yet**), warning signs, and small daily goals, while OpenRouter writes short non-diagnostic reflection notes and symptom guidance. AI output is explicitly **not a medical diagnosis**.
 
-> **Related deep-dive docs:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md), [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md), and [WINDOWS_SETUP_GUIDE.md](WINDOWS_SETUP_GUIDE.md).
+> **Related deep-dive docs:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md), [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md), and [WINDOWS_SETUP_GUIDE.md](../guides/WINDOWS_SETUP_GUIDE.md).
 
 ---
 
@@ -247,7 +247,7 @@ Users pick an organ, answer organ-specific symptom questions, run deterministic 
 
 ### 5.7 Report Store (Removed 2026-12-05)
 
-The incomplete date-range analysis (`POST /health-report/generate`, `health_range_reports`) was removed. Its rebuild plan is documented in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
+The incomplete date-range analysis (`POST /health-report/generate`, `health_range_reports`) was removed. Its rebuild plan is documented in [FUTURE_WORK.md](../reviews/FUTURE_WORK.md#report-store-date-range-health-analysis).
 
 ### 5.8 Navigation
 
@@ -435,7 +435,7 @@ All AI calls run **server-side** through `App\Services\OpenRouterClient`, readin
 | Daily reflection note | `DailyNotePrompt` | `AiReportService` (via `GenerateDailyHealthReportJob`) | Asynchronous queue job (`health_reports.note`) |
 | Symptom guidance | `SymptomReportPrompt` | `SymptomReportService` | Synchronous during `POST /submit-and-generate-report` |
 | Burmese symptom translation | `BurmeseTranslationPrompt` | `AiTranslationService` | Synchronous on-demand (`POST /ai-report/{report}/translate`) |
-| Date-range analysis | — | Removed 2026-12-05 | See [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
+| Date-range analysis | — | Removed 2026-12-05 | See [FUTURE_WORK.md](../reviews/FUTURE_WORK.md#report-store-date-range-health-analysis) |
 
 ### Configuration (`config/services.php`)
 
@@ -475,7 +475,7 @@ All pages load via `React.lazy` with `<Suspense fallback={<RouteFallback />}>`.
 
 ### Local Development
 
-For zero-to-running Windows instructions (XAMPP MariaDB, `.env` setup, seeding, SMTP/Google OAuth), see [WINDOWS_SETUP_GUIDE.md](WINDOWS_SETUP_GUIDE.md) and [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md).
+For zero-to-running Windows instructions (XAMPP MariaDB, `.env` setup, seeding, SMTP/Google OAuth), see [WINDOWS_SETUP_GUIDE.md](../guides/WINDOWS_SETUP_GUIDE.md) and [SETUP_AND_DEVELOPMENT.md](../guides/SETUP_AND_DEVELOPMENT.md).
 
 ```bash
 # Backend API + required queue worker for daily AI notes
@@ -507,7 +507,7 @@ npm run dev      # http://localhost:5173
 | Automated checks | PHPUnit suite (`php artisan test`), ESLint (`npm run lint`), Vite build (`npm run build`) |
 | HTTPS & CORS | Configured via env (`APP_URL`, `FRONTEND_URL`, `VITE_API_URL`, `config/cors.php`) for production origins |
 | Health check | `GET /up` (Laravel) and `GET /api/test` |
-| Docker / Supervised Queue / CI | Remaining optional Phase 3B steps (see [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](SYSTEM_REVIEW_AND_STRATEGY_2026-12.md)) |
+| Docker / Supervised Queue / CI | Remaining optional Phase 3B steps (see [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](../reviews/SYSTEM_REVIEW_AND_STRATEGY_2026-12.md)) |
 
 ---
 
@@ -523,10 +523,10 @@ npm run dev      # http://localhost:5173
 
 | Issue | Impact | Reference |
 |-------|--------|-----------|
-| **Clinician & Burmese review pending** | Check-in v3 warning rules and Burmese copy are provisional until reviewed by a clinician and native speaker | [CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md](CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) |
-| **Phase 3B infrastructure optional** | Docker Compose, supervised `queue:work`, and CI MariaDB/Playwright jobs are not yet configured | [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](SYSTEM_REVIEW_AND_STRATEGY_2026-12.md) |
+| **Clinician & Burmese review pending** | Check-in v3 warning rules and Burmese copy are provisional until reviewed by a clinician and native speaker | [CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md](../reviews/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) |
+| **Phase 3B infrastructure optional** | Docker Compose, supervised `queue:work`, and CI MariaDB/Playwright jobs are not yet configured | [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](../reviews/SYSTEM_REVIEW_AND_STRATEGY_2026-12.md) |
 | **Legacy score fallback retained** | `organ_score_histories` table & `OrganScoreService` remain in place for historical compatibility | `app/Services/OrganScoreService.php` |
-| **Report Store deferred** | Incomplete date-range analysis removed 2026-12-05; rebuild plan documented | [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
+| **Report Store deferred** | Incomplete date-range analysis removed 2026-12-05; rebuild plan documented | [FUTURE_WORK.md](../reviews/FUTURE_WORK.md#report-store-date-range-health-analysis) |
 | **No RBAC** | Single user tier by design (no admin/clinician portal) | `routes/api.php` |
 
 ---

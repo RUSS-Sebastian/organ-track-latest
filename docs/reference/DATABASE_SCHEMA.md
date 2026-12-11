@@ -49,7 +49,7 @@
 | `tracks` | Legacy symptom tracking (invalid) | ❌ removed 2026-11-20 | ❌ **absent** | — (removed) | — |
 | `health_range_reports` | Date-range reports (removed 2026-12-05; future work) | ❌ | ❌ **absent** | — (removed) | — |
 
-There is no `sessions` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
+There is no `sessions` table (the users migration was trimmed from the Laravel default). See [SETUP_AND_DEVELOPMENT.md](../guides/SETUP_AND_DEVELOPMENT.md#8-common-setup-problems) for why this matters for `SESSION_DRIVER`.
 
 ---
 
@@ -219,7 +219,7 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 | `config` | JSON | yes | | Check-in v3 settings: `cadence_days`, `priority`, `eligible_if`, `number {unit,min,max,step}`, `exclusive`, `private`, `sensitive`, `skippable`, `option_gender`, `option_requires`, `option_areas`. NULL on old rows |
 | `is_active` | tinyint(1) | no | 1 | Inactive questions are not served |
 
-**Check-in v3 questions (2026-12-07).** `CheckInQuestionSeeder` adds the 68 bank entries as `category_type = 'Daily'` rows with a `code` (31 active, 37 switched off until Phase 2) and switches the 62 old daily questions (IDs 174–235) off. Nothing is deleted. See `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md`.
+**Check-in v3 questions (2026-12-07).** `CheckInQuestionSeeder` adds the 68 bank entries as `category_type = 'Daily'` rows with a `code` (31 active, 37 switched off until Phase 2) and switches the 62 old daily questions (IDs 174–235) off. Nothing is deleted. See `docs/archive/superpowers/specs/2026-12-06-question-delivery-v3-design.md`.
 
 ### 4.5 `question_options`
 
@@ -391,7 +391,7 @@ Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unic
 | Table | Referenced by | State |
 |---|---|---|
 | `tracks` | Nothing (since 2026-11-20) | Declared invalid by the owner. Its migration, the `Track` model, `TrackFactory` and `GET /me/organs` were removed on 2026-11-20 |
-| `health_range_reports` | Nothing (since 2026-12-05) | No migration, no table; the unused model was removed with the Report Store (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
+| `health_range_reports` | Nothing (since 2026-12-05) | No migration, no table; the unused model was removed with the Report Store (see [FUTURE_WORK.md](../reviews/FUTURE_WORK.md#report-store-date-range-health-analysis)) |
 
 ---
 

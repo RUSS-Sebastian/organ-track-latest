@@ -78,7 +78,7 @@ User `gender` (`male` / `female`) controls gender-specific questions (`GATE-PREG
 | Per-organ Symptom Tracker with `Not sure` (`status: "unknown"`), all-`unknown` `No result` guard, deterministic red-flag floors, and Burmese translation | Implemented |
 | Senior accessibility (`17px`+/Large text, Burmese `1.85` line height, `48px+` targets), opt-in reminders, offline PWA shell (`sw.js` skips `/api/`) | Implemented |
 | Cross-device sync (`day_reset_hour`, `privacy_mask_default`), self-service JSON export (`GET /account/export`), permanent deletion (`DELETE /account`), shared-phone logout draft wipe | Implemented |
-| Legacy numeric organ score dashboard/charts (`/latest-organ-status`, `/organ-chart`, `/organ-report*`) & Report Store | **Retired** (score/chart endpoints retired 2026-12-10; Report Store removed 2026-12-05, see [FUTURE_WORK.md](FUTURE_WORK.md)) |
+| Legacy numeric organ score dashboard/charts (`/latest-organ-status`, `/organ-chart`, `/organ-report*`) & Report Store | **Retired** (score/chart endpoints retired 2026-12-10; Report Store removed 2026-12-05, see [FUTURE_WORK.md](../reviews/FUTURE_WORK.md)) |
 
 Step-by-step details for every feature are in [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md).
 

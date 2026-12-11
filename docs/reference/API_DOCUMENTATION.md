@@ -695,13 +695,13 @@ Both GET endpoints below include `"translations": {"mm": {...} | null}`: the sav
 
 ## 9. Health analysis (removed)
 
-`POST /health-report/generate` was removed on 2026-12-05 together with the incomplete Report Store. The rebuild plan is in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
+`POST /health-report/generate` was removed on 2026-12-05 together with the incomplete Report Store. The rebuild plan is in [FUTURE_WORK.md](../reviews/FUTURE_WORK.md#report-store-date-range-health-analysis).
 
 ---
 
 ## 10. Health profile
 
-`HealthProfileController`, all inside `auth:sanctum` and scoped to the caller (no id in any route). One shared throttle bucket, `throttle:60,1,health-profile` (60 requests per minute), because the form autosaves about once a second. Design: `docs/superpowers/specs/2026-11-23-health-profile-design.md`; rules: [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented). **The table does not exist in the live DB until the owner runs the migration** ([DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile)).
+`HealthProfileController`, all inside `auth:sanctum` and scoped to the caller (no id in any route). One shared throttle bucket, `throttle:60,1,health-profile` (60 requests per minute), because the form autosaves about once a second. Design: `docs/archive/superpowers/specs/2026-11-23-health-profile-design.md`; rules: [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented). **The table does not exist in the live DB until the owner runs the migration** ([DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile)).
 
 Every endpoint answers **200** with the same shape (even the first save that creates the row):
 

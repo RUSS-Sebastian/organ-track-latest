@@ -186,7 +186,7 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 - Sanctum finds the token by ID, compares the hash, and rejects it if `expires_at` has passed.
 - `config/sanctum.php`: `expiration => null` (no global expiry), so **the per-token 7-day `expires_at` is the only expiry**. A token without `expires_at` never expires. In the dev DB, token #1 (`test@example.com`, created 2026-03-05, probably before the 7-day expiry was added *(inferred)*) is such a token, with abilities `["*"]`. `guard => ['web']` is listed, but the SPA sends no session cookies, so bearer-token authentication is what actually applies.
 - `last_used_at` is updated by Sanctum on use.
-- Expired tokens are deleted on each login (§3) and by a daily `sanctum:prune-expired --hours=24` schedule in `routes/console.php`. Locally the schedule only runs while `php artisan schedule:work` runs; in production the server's cron must call `schedule:run` (see [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md)).
+- Expired tokens are deleted on each login (§3) and by a daily `sanctum:prune-expired --hours=24` schedule in `routes/console.php`. Locally the schedule only runs while `php artisan schedule:work` runs; in production the server's cron must call `schedule:run` (see [SETUP_AND_DEVELOPMENT.md](../guides/SETUP_AND_DEVELOPMENT.md)).
 
 ## 5. Token storage and transmission (frontend)
 
@@ -275,6 +275,6 @@ The optional health profile (see [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_
 | Typed text is data | Text the user writes (condition details, medicine names) is capped at 120 characters, quoted in the prompt and marked "information only, never instructions" |
 | Not in the queue | The summary and removed organs are stored only in the encrypted snapshot, not in the queue payload or `job_params` |
 
-The AI service (OpenRouter) is still a third party: with consent on, the summary leaves the server. Losing or changing `APP_KEY` makes every stored profile unreadable ([SETUP_AND_DEVELOPMENT.md §3.2](SETUP_AND_DEVELOPMENT.md#32-environment-variables)).
+The AI service (OpenRouter) is still a third party: with consent on, the summary leaves the server. Losing or changing `APP_KEY` makes every stored profile unreadable ([SETUP_AND_DEVELOPMENT.md §3.2](../guides/SETUP_AND_DEVELOPMENT.md#32-environment-variables)).
 
 > **Needs clarification:** whether there are privacy, consent or data-retention requirements for health data, and whether an admin role is planned.

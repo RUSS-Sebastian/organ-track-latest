@@ -30,7 +30,7 @@
 | `BCRYPT_ROUNDS` | `4` | Faster hashing |
 | `APP_URL` | `http://localhost` | Keeps test request URLs independent of the developer's `.env`; Laravel 12.75 resolves relative test URLs with `url()` |
 
-> Tests that use the database (`RefreshDatabase`) build the schema from migrations. Since 2026-11-20 the migrations create every table, and `migrate --seed` succeeds on in-memory SQLite (see [DATABASE_SCHEMA.md §5](DATABASE_SCHEMA.md#5-migrations-vs-live-database)). Call `$this->seed()` (or `OrganSeeder` / `QuestionSeeder`) in tests that need organs or questions. SQLite does not enforce MariaDB enums or JSON checks.
+> Tests that use the database (`RefreshDatabase`) build the schema from migrations. Since 2026-11-20 the migrations create every table, and `migrate --seed` succeeds on in-memory SQLite (see [DATABASE_SCHEMA.md §5](../reference/DATABASE_SCHEMA.md#5-migrations-vs-live-database)). Call `$this->seed()` (or `OrganSeeder` / `QuestionSeeder`) in tests that need organs or questions. SQLite does not enforce MariaDB enums or JSON checks.
 
 > ⚠️ With `QUEUE_CONNECTION=sync`, `POST /submit-daily` would call OpenRouter during the test. Use `Queue::fake()` or `Http::fake()`.
 
@@ -104,7 +104,7 @@ Recommended priorities, based on the risk found in the code. Rows marked ✅ exi
 
 ## 6. Manual test checklist (until automation exists)
 
-**Before release: health profile review (required).** A Burmese-speaking clinician must review all Burmese medical wording in the profile form (everyday word first, formal term in brackets) and the warning thresholds (see [FEATURES_AND_USER_FLOWS.md §16](FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented), spec section 9). Both are provisional until then. The live database migration for the profile is also still an owner step.
+**Before release: health profile review (required).** A Burmese-speaking clinician must review all Burmese medical wording in the profile form (everyday word first, formal term in brackets) and the warning thresholds (see [FEATURES_AND_USER_FLOWS.md §16](../reference/FEATURES_AND_USER_FLOWS.md#16-health-profile--implemented), spec section 9). Both are provisional until then. The live database migration for the profile is also still an owner step.
 
 Health profile by hand (after the live migration): sign up a new account and reach `/health-profile`; fill a step, reload, and see it saved; turn consent on and submit a check-in; turn consent off and confirm past snapshots are gone; mark the gallbladder as removed and check Home shows "Removed (operation)"; enter a blood pressure of 185/95 and see the "today" warning; use Clear all health information; check the page in English and Burmese at phone width.
 

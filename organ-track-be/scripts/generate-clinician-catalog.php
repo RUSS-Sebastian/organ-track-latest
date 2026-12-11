@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Generates docs/CLINICIAN_REVIEW_CATALOG.md directly from the seeded check-in JSONs
+ * Generates docs/reviews/CLINICIAN_REVIEW_CATALOG.md directly from the seeded check-in JSONs
  * and deterministic clinical rule files so clinicians and native Burmese reviewers can
  * sign off without reading raw PHP/JSON.
  */
@@ -104,5 +104,5 @@ foreach ($links as $code => $entry) {
 }
 $out[] = '';
 
-file_put_contents($root.'/docs/CLINICIAN_REVIEW_CATALOG.md', implode("\n", $out));
+file_put_contents($root.'/docs/reviews/CLINICIAN_REVIEW_CATALOG.md', implode("\n", $out));
 echo "CATALOG_GENERATED total_cards={$cards} active_cards={$activeCount}\n";
