@@ -45,6 +45,7 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 | `README.md` | A quick human-oriented introduction and quick start |
 | `docs/PROJECT_OVERVIEW.md` | Purpose, users, modules, business concepts (scores, statuses, tracks) |
 | `docs/FEATURES_AND_USER_FLOWS.md` | End-to-end behavior of a feature, its rules, edge cases and known defects |
+| `docs/SYSTEM_DESIGN.md` | High-level system design overview (stack, features, API, DB, flows, gaps) |
 | `docs/ARCHITECTURE.md` | Layers, routes, state management, request lifecycle, data flows, directory map |
 | `docs/DATABASE_SCHEMA.md` | Tables, columns, keys, ER diagram, migration vs. live-DB drift |
 | `docs/API_DOCUMENTATION.md` | Exact endpoint contracts (params, bodies, responses, errors) |
@@ -62,4 +63,4 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 | `docs/CLINICIAN_REVIEW_CATALOG.md` | Auto-generated side-by-side EN/MM catalog of all check-in cards, warnings, and habit links (`organ-track-be/scripts/generate-clinician-catalog.php`) |
 | `docs/research/` | Researched bilingual check-in question bank (`check-in-questions.md`), cited sources (`check-in-questions-sources.md`), and independent check report (`check-in-questions-check-report.md`) — draft only, not yet doctor- or native-speaker-approved |
 
-`docs/SYSTEM_DESIGN.md` and `docs/Daily-Habit-Submission-Proess-new -Architecture.md` are older design notes and partly out of date; prefer the documents above when they conflict.
+`docs/Daily-Habit-Submission-Proess-new -Architecture.md` is an older design note and partly out of date; prefer the documents above when they conflict.

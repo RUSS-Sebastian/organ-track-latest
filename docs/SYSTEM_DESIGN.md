@@ -1,6 +1,8 @@
 # OrganTRACK — System Design Documentation
 
-OrganTRACK is a health-tracking web application that helps users monitor organ health through daily habit check-ins and symptom-based questionnaires. AI-generated reports provide per-organ scores, risk assessments, and personalized recommendations.
+OrganTRACK is a bilingual (English / Burmese) organ-health tracking web application that helps users monitor daily lifestyle habits and track organ-specific symptoms. Deterministic clinical rules drive daily habit build-up (**Helping** / **To watch** / **No result yet**), warning signs, and small daily goals, while OpenRouter writes short non-diagnostic reflection notes and symptom guidance. AI output is explicitly **not a medical diagnosis**.
+
+> **Related deep-dive docs:** [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [API_DOCUMENTATION.md](API_DOCUMENTATION.md), [AUTHENTICATION_AND_AUTHORIZATION.md](AUTHENTICATION_AND_AUTHORIZATION.md), [FEATURES_AND_USER_FLOWS.md](FEATURES_AND_USER_FLOWS.md), and [WINDOWS_SETUP_GUIDE.md](WINDOWS_SETUP_GUIDE.md).
 
 ---
 
@@ -28,18 +30,20 @@ OrganTRACK is a health-tracking web application that helps users monitor organ h
 
 OrganTRACK enables users to:
 
-- Complete **daily habit check-ins** that produce AI-scored health reports across 15 organs
-- **Track symptoms** for a specific organ and receive a focused AI risk report
-- View **per-organ dashboards** with historical scores, charts, and recommendations
-- Manage a **profile** with bilingual support (English / Burmese)
+- Complete a **daily check-in v3** questionnaire (`check_in_bank.json` + `check_in_overlay.json`) backed by deterministic rules that track per-organ habit build-up (**Helping** / **To watch**), open warning signs, and a queued non-diagnostic AI daily reflection note
+- **Track symptoms** for a specific organ with red-flag safety triage (`SymptomRedFlagRules`), OpenRouter guidance, and on-demand Burmese translation
+- View **per-organ dashboards** with habit build-up cards, unsnoozed open warning signs (with 30-day doctor-known snooze), inline SVG measurement sparklines, and linked symptom reports
+- Maintain an optional **encrypted Health Profile** (`health_profiles`) that enriches warning rules, pregnancy context, and AI summaries
+- Track **One Small Step Today** daily goals (`user_small_steps`), view/print a **30-day Clinic Summary** (`/clinic-summary`), and generate revocable **Caregiver Share Links** (`/caregiver/:token`)
+- Use the app bilingually (**Eng** / **Bur**) with an all-ages accessible UI and PWA app-shell support
 
 ### Users
 
-Single user type — all authenticated users share the same API access. There is no role-based access control (RBAC).
+Single user type — all authenticated, email-verified users share the same API access, scoped strictly to `Auth::id()`. There is no role-based access control (RBAC).
 
 ### Organs Tracked
 
-16 organs are seeded in the database; 15 are shown per user based on gender:
+16 organs are seeded in the database (`OrganSeeder`); 15 are active per user based on gender:
 
 | Common (14) | Gender-Specific |
 |-------------|-----------------|
@@ -51,42 +55,50 @@ Single user type — all authenticated users share the same API access. There is
 
 OrganTRACK uses a **decoupled client–server architecture** with two independent applications in one Git repository.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        User (Browser)                           │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ HTTPS / HTTP
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              organ-track-fe  (React SPA — Vite)                 │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐  │
-│  │  Pages   │  │ Context  │  │  Axios   │  │ localStorage │  │
-│  └──────────┘  └──────────┘  └──────────┘  └──────────────┘  │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ REST API (Bearer token)
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              organ-track-be  (Laravel 12 API)                   │
-│  ┌──────────┐  ┌──────────────┐  ┌──────────┐  ┌───────────┐ │
-│  │  Routes  │→ │ Controllers  │→ │  Models  │→ │  Database │ │
-│  └──────────┘  └──────────────┘  └──────────┘  └───────────┘ │
-└────────────┬────────────────────────────────────────────────────┘
-             │
-             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                   OpenRouter API (AI)                           │
-│         stepfun/step-3.5-flash:free  |  openrouter/owl-alpha   │
-└─────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Client["Browser / PWA (organ-track-fe)"]
+        SPA["React 19 SPA<br/>(Vite 7 + Tailwind CSS 4)"]
+        SW["Service Worker (public/sw.js)<br/>Caches static shell & assets ONLY;<br/>strictly bypasses /api/"]
+        ST[("localStorage / sessionStorage<br/>Sanctum token, prefs, per-user drafts<br/>(wiped by clearUserClientData)")]
+        SPA <--> ST
+        SPA --- SW
+    end
+
+    subgraph Server["organ-track-be (Laravel 12 REST API)"]
+        MW["Middleware<br/>HandleCors → auth:sanctum → verified"]
+        C["14 Thin API Controllers + Auth Controllers<br/>& FormRequests"]
+        S["31 Domain Services<br/>DailyCheckInService, HabitBuildUpService,<br/>NumericWarningService, SymptomRedFlagRules,<br/>ClinicSummaryService, CaregiverShareService, ..."]
+        M["13 Eloquent Models"]
+        J["GenerateDailyHealthReportJob<br/>(app/Jobs)"]
+        MW --> C --> S --> M
+        S -- dispatch --> QT
+        WK["Queue Worker<br/>php artisan queue:work --timeout=300"] --> QT
+        WK --> J --> S
+    end
+
+    DB[("MariaDB / MySQL<br/>organ_track")]
+    QT[["jobs / failed_jobs tables"]]
+    FS[("storage/app/public/profiles<br/>(served via public/storage)")]
+    OR["OpenRouter Chat Completions<br/>/api/v1/chat/completions"]
+
+    SPA -- "HTTP/HTTPS JSON + Bearer token<br/>(VITE_API_URL)" --> MW
+    M --> DB
+    QT --- DB
+    S -- "symptom guidance & Burmese translation<br/>(synchronous)" --> OR
+    S -- "daily reflection notes<br/>(queued job)" --> OR
+    S --> FS
 ```
 
 ### Communication
 
 | Aspect | Detail |
 |--------|--------|
-| Protocol | REST over HTTP |
-| API base URL | `http://127.0.0.1:8000/api` (dev) |
-| Auth header | `Authorization: Bearer <sanctum_token>` |
-| CORS | Allows `http://localhost:5173` with credentials |
+| Protocol | REST over HTTP / HTTPS |
+| API base URL | `VITE_API_URL` (defaults to `http://localhost:8000/api` in `src/api/axios.js` — must use the same host as `GOOGLE_REDIRECT_URI` so OAuth session cookies match) |
+| Auth header | Attached automatically by Axios request interceptor: `Authorization: Bearer <sanctum_token>` |
+| 401 handling | Interceptor calls `clearUserClientData()` and redirects to `/login` (except credential endpoints) |
+| CORS | Allows `http://localhost:5173` (configured in `config/cors.php`) with credentials |
 
 ---
 
@@ -96,485 +108,366 @@ OrganTRACK uses a **decoupled client–server architecture** with two independen
 
 | Layer | Technology |
 |-------|------------|
-| Framework | React 19 |
-| Build tool | Vite 7 |
-| Routing | React Router DOM 7 |
-| Styling | Tailwind CSS 4 |
-| HTTP client | Axios |
-| Charts | Recharts |
-| Animation | GSAP, Anime.js |
-| Icons | Font Awesome, Lucide, React Icons |
-| Date handling | react-datepicker, date-fns |
+| Framework | React `^19.2.0` (`React.lazy` code splitting) |
+| Build tool & CSP | Vite `^7.3.8`, `@vitejs/plugin-react` `^5.1.1`, inline build-time CSP (`vite/cspPlugin.js`) |
+| Routing | React Router DOM `^7.18.7` |
+| Styling | Tailwind CSS `^4.1.18` |
+| HTTP client | Axios `^1.22.0` (`src/api/axios.js`) |
+| Charts | Zero-dependency inline SVG `<MeasurementSparkline />` (Recharts removed in Phase 2A) |
+| Animation | GSAP `^3.15.0` / `@gsap/react` `^2.1.2` (respecting `prefers-reduced-motion`; Anime.js removed) |
+| Icons & dates | `lucide-react` `^0.563.0`, `date-fns` `^4.1.0` (Font Awesome CSS/fonts removed) |
+| PWA | `public/manifest.webmanifest` + `public/sw.js` |
+| Linting | ESLint `^9.39.1` (`eslint.config.js`) |
 
 ### Backend (`organ-track-be`)
 
 | Layer | Technology |
 |-------|------------|
-| Framework | Laravel 12 |
-| Language | PHP 8.2+ |
-| Authentication | Laravel Sanctum 4 (API tokens) |
-| HTTP client | Laravel HTTP (Guzzle) |
-| Default database | SQLite |
-| Queue / cache / session | Database drivers |
-| File storage | Local `public` disk (profile images) |
-| Testing | PHPUnit |
+| Framework | Laravel `^12.0` |
+| Language | PHP `^8.2` |
+| Authentication | Laravel Sanctum `^4.3` (API bearer tokens) + Laravel Socialite `^5.31` (Google OAuth) |
+| HTTP client | Laravel HTTP (`OpenRouterClient`) |
+| Live database | MariaDB / MySQL (`mysql` connection in `.env.example`, database `organ_track`); PHPUnit tests run on SQLite `:memory:` by default |
+| Queue & cache | Database drivers (`QUEUE_CONNECTION=database`, `CACHE_STORE=database`) |
+| Session driver | `SESSION_DRIVER=file` (required for Google OAuth; there is no `sessions` table) |
+| Mailer | `smtp` (e.g., Gmail App Password) or `log` for offline local dev |
+| File storage | Local `public` disk (`storage/app/public/profiles/`) |
+| Testing & lint | PHPUnit `^11.5.3`, Mockery `^1.6`, Laravel Pint `^1.24` |
 
 ### External Services
 
 | Service | Purpose |
 |---------|---------|
-| OpenRouter | AI report generation |
-| AWS S3 | Configured but unused (images stored locally) |
+| OpenRouter | Non-diagnostic daily reflection notes, symptom guidance, and Burmese report translation |
+| Google OAuth | Session-based Socialite sign-in (with PKCE + tab-bound SHA-256 nonce) |
+| AWS S3 | Env placeholders exist in Laravel defaults, but unused (avatars stored on local `public` disk) |
 
 ---
 
 ## 4. Project Structure
 
-```
-OrganTRACK/
-├── docs/
-│   └── SYSTEM_DESIGN.md          # This document
-├── organ-track-fe/               # React frontend
+```text
+organ-track-latest/
+├── docs/                                 # Architecture, schema, API, flows, setup, & checklists
+├── organ-track-fe/                       # React 19 SPA
+│   ├── public/                           # manifest.webmanifest, sw.js, PWA icons
 │   ├── src/
-│   │   ├── api/                  # Axios instance
-│   │   ├── components/           # Reusable UI components
-│   │   ├── context/              # React context providers
-│   │   ├── pages/                # Route-level page components
-│   │   ├── utils/                # Helpers (e.g. draft storage)
-│   │   ├── data/                 # Static organ data
-│   │   ├── App.jsx               # Route definitions
-│   │   └── Layout.jsx            # Shell with bottom nav
-│   ├── package.json
-│   └── vite.config.js
-├── organ-track-be/               # Laravel API
-│   ├── app/
-│   │   ├── Http/Controllers/     # API controllers
-│   │   └── Models/               # Eloquent models
-│   ├── database/
-│   │   ├── migrations/           # Schema migrations
-│   │   └── seeders/              # Organ seeder
-│   ├── routes/api.php            # API route definitions
-│   ├── config/                   # App, CORS, Sanctum, services
-│   └── composer.json
-└── .gitignore
+│   │   ├── api/axios.js                  # Shared Axios client + Bearer + 401 wipe interceptor
+│   │   ├── components/                   # Shared UI, FormControls, MeasurementSparkline, Layout parts
+│   │   ├── context/                      # UserContext, OrganContext
+│   │   ├── data/organ.js                 # 16 organ definitions (synced with OrganSeeder)
+│   │   ├── pages/                        # Lazy-loaded route pages (Home, DailyCheckIn, EachOrgan, ...)
+│   │   ├── utils/                        # checkInClock, clearUserClientData, completeLogin, displayPrefs, draftStorage, ...
+│   │   ├── App.jsx                       # Route definitions (public, caregiver, verified private)
+│   │   └── Layout.jsx                    # Authenticated shell (SideNav, TopBar, TabBar, EN/မြန် switcher)
+│   ├── vite/cspPlugin.js                 # Build-time Content Security Policy injector
+│   └── package.json
+└── organ-track-be/                       # Laravel 12 REST API
+    ├── app/
+    │   ├── Http/Controllers/Api/         # 14 thin API controllers
+    │   ├── Http/Controllers/Auth/        # EmailVerificationController, GoogleAuthController, PasswordResetController
+    │   ├── Http/Requests/                # Input validation (FormRequests)
+    │   ├── Http/Resources/               # API response shaping
+    │   ├── Jobs/                         # GenerateDailyHealthReportJob
+    │   ├── Models/                       # 13 Eloquent models
+    │   ├── Prompts/                      # DailyNotePrompt, SymptomReportPrompt, BurmeseTranslationPrompt
+    │   ├── Services/                     # 31 domain & AI services
+    │   └── Support/                      # HealthProfileSchema
+    ├── database/
+    │   ├── migrations/                   # 27 migrations matching live MariaDB schema
+    │   └── seeders/data/                 # organs.json, questions.json, question_options.json, check_in_*.json
+    ├── routes/
+    │   ├── api.php                       # Public auth/caregiver + auth:sanctum + verified API routes
+    │   └── web.php                       # Google redirect/callback & email verification link
+    └── config/                           # app, cors, sanctum, services (openrouter, google)
 ```
 
 ---
 
 ## 5. Core Features
 
-### 5.1 Authentication & Profile
+### 5.1 Authentication, Verification & Account Lifecycle
 
 | Feature | Frontend | Backend |
 |---------|----------|---------|
-| Register | `Register.jsx` | `AuthController@register` |
-| Login | `Login.jsx` | `AuthController@login` |
-| Logout | Settings | `AuthController@logout` |
-| View / edit profile | `EditProfile.jsx` | `AuthController@profile`, `updateProfile` |
-| Upload avatar | `EditProfile.jsx` | `AuthController@updateImage` |
-| Language preference | `Settings1.jsx` | `MeController@updateLanguage` |
+| Register & resend verification | `Register.jsx`, `VerifyEmail.jsx` | `AuthController@register`, `EmailVerificationController@resend` |
+| Verify email link | `/verify-email` | `EmailVerificationController@verify` (`routes/web.php`) |
+| Login & Logout | `Login.jsx`, `Settings.jsx` | `AuthController@login`, `AuthController@logout` |
+| Google Sign-In | `Login.jsx`, `GoogleDone.jsx` | `GoogleAuthController` (`web.php` + `/api/auth/google/*`), `GoogleAuthService` |
+| Forgot / Reset Password | `ForgotPassword.jsx`, `ResetPassword.jsx` | `PasswordResetController@sendLink`, `PasswordResetController@reset` |
+| View / edit profile & password | `EditProfile.jsx` | `AuthController@profile`, `updateProfile`, `updatePassword`, `updateImage` |
+| Language & cross-device prefs | `Layout.jsx`, `Settings.jsx` | `MeController@updateLanguage`, `MeController@updatePreferences` |
+| Export data / delete account | `Settings.jsx` | `AccountController@export`, `AccountController@destroy` (`AccountService`) |
 
 ### 5.2 Home Dashboard
 
-The home screen displays a grid of organs with health status badges (Good / Moderate / Needs Attention), driven by the latest daily AI report.
+Displays the user's 15 active organs grouped/badged by deterministic habit build-up (**To watch** / **Helping** / **No result yet**), unsnoozed open warning signs, inline measurement sparklines, the **One Small Step Today** widget, and optional privacy masking (`privacy_mask_default`).
 
-- **Route:** `/`
-- **Frontend:** `Home.jsx`
-- **API:** `GET /latest-organ-status`
+- **Route:** `/` (`Home.jsx`)
+- **APIs:** `GET /organs/build-up`, `GET /small-step/today`, `POST /small-step/check`
+- Tapping an organ navigates to `/each-organ/:organId`.
 
-Tapping an organ navigates to `/each-organ/:organId`.
+### 5.3 Daily Check-In v3
 
-### 5.3 Daily Habit Check-In
-
-Users answer daily lifestyle questions once per day. Answers are sent to AI, which generates scores for all 15 organs.
+Users complete a rotating bank of daily habit, sleep, substance, and optional numeric measurement questions (`check_in_bank.json` + `check_in_overlay.json`), using a customizable night-shift day boundary (`day_reset_hour`).
 
 | Step | Detail |
 |------|--------|
-| Entry | `/checkin` → `Countdown.jsx` |
-| Gate | `GET /daily-check?today=YYYY-MM-DD` |
-| Questions | `/questions/daily` → `Questions.jsx` |
-| Submit | `POST /submit-daily` |
-| Result | Redirect to Home with updated organ statuses |
+| Gate & countdown | `/checkin` → `Countdown.jsx` (`GET /daily-check?today=...`) |
+| Question plan & pre-fill | `/questions/daily` → `DailyCheckIn.jsx` (`GET /check-in/today`) |
+| Live warning preview | `POST /check-in/warnings` (`NumericWarningService` + `WarningFactory`) |
+| Submit / Edit same day | `POST /submit-daily` / `PUT /submit-daily` (`DailyCheckInService`, dispatches `GenerateDailyHealthReportJob`) |
+| Reflection note polling | `GET /report-status/{id}`, `POST /retry-report/{id}` |
 
-A countdown timer resets at midnight if the user has already completed today's check-in.
+### 5.4 Per-Organ Detail
 
-### 5.4 Symptom Tracking
+Deep-dive view for a single organ showing habit build-up drivers (**Helping** and **To watch** items from `check_in_links.json`), unsnoozed open warning signs (with 30-day doctor-known snooze), inline SVG measurement trend sparklines, and linked symptom reports.
 
-Users select an organ, answer symptom questions, and receive a per-organ AI risk report.
+- **Route:** `/each-organ/:organId` (`EachOrgan.jsx`)
+- **APIs:** `GET /organs/{organId}/build-up`, `POST /open-signs/{id}/snooze`
+- *(Legacy `/organ-report-specific`, `/organ-chart`, `/latest-organ-status`, and `/me/organs` were retired in Phase 3A.)*
+
+### 5.5 Symptom Tracking
+
+Users pick an organ, answer organ-specific symptom questions, run deterministic red-flag triage rules (`SymptomRedFlagRules`), and synchronously receive an OpenRouter guidance report with on-demand Burmese translation.
 
 | Step | Detail |
 |------|--------|
-| Entry | `/track` → `TrackSyms.jsx` |
-| Organ selection | `OrganSelectOverlay.jsx` |
-| Questions | `/questions/:organId` |
-| Submit | `POST /submit-and-generate-report` |
-| Result | `/trackResult/:reportId` → `Track.jsx` |
-| History | Rename / delete via `GET/PUT/DELETE /tracks` |
+| Entry & organ selection | `/track` → `TrackSyms.jsx` (`OrganSelectOverlay`) |
+| Questions | `/questions/:organId` → `Questions.jsx` (`GET /organs/{id}`) |
+| Submit | `POST /submit-and-generate-report` (`SymptomReportService`) |
+| Result & translation | `/thanks/syms/:reportId` → `/trackResult/:reportId` (`Track.jsx`, `GET /ai-report/{report}`, `POST /ai-report/{report}/translate`) |
+| History | Rename / delete via `GET /tracks`, `PUT /tracks/{id}`, `DELETE /tracks/{id}` (`SymptomHistoryService`) |
 
-### 5.5 Per-Organ Detail
+### 5.6 Clinic Summary, Health Profile & Caregiver Sharing
 
-Deep-dive view for a single organ with score ring, summary, habits, conditions, recommendations, and historical charts.
+- **Show-at-Clinic Summary:** `/clinic-summary` (`ClinicSummary.jsx`, `GET /clinic-summary`) compiles a 30-day printable clinical summary of open signs, habits, measurements, and symptom highlights.
+- **Optional Encrypted Health Profile:** `/health-profile` (`HealthProfile.jsx`, `/api/health-profile/*`) stores conditions, medications, lifestyle flags, consent, and pregnancy weeks using Laravel encrypted casts.
+- **Caregiver Share Links:** Managed in `Settings.jsx` (`GET/POST /caregiver/shares`, `DELETE /caregiver/shares/{id}`) and viewed publicly at `/caregiver/:token` (`CaregiverView.jsx` → `GET /caregiver/view/{token}`).
 
-- **Route:** `/each-organ/:organId`
-- **Frontend:** `EachOrgan.jsx`
-- **APIs:**
-  - `GET /organ-report-specific/:organId?date=`
-  - `GET /organ-chart/:organId?range=week|month|year`
+### 5.7 Report Store (Removed 2026-12-05)
 
-### 5.6 Report Store (Removed 2026-12-05)
+The incomplete date-range analysis (`POST /health-report/generate`, `health_range_reports`) was removed. Its rebuild plan is documented in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
 
-The incomplete date-range analysis was removed. The routes, endpoint, prompt and unused model no longer exist. The rebuild plan is in [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis).
+### 5.8 Navigation
 
-### 5.7 Navigation
-
-Authenticated pages use a shared layout with a bottom navigation bar:
+Authenticated pages share `Layout.jsx` (`SideNav`, `TopBar`, `TabBar`, persistent `EN | မြန်` switcher, accessible text size & Burmese line-height support):
 
 | Tab | Route | Page |
 |-----|-------|------|
 | Home | `/` | `Home.jsx` |
 | Check-in | `/checkin` | `Countdown.jsx` |
 | Track Symptoms | `/track` | `TrackSyms.jsx` |
-| Settings | `/settings` | `Settings1.jsx` |
+| Settings | `/settings` | `Settings.jsx` |
+
+*(Plus direct navigation to `/clinic-summary`, `/health-profile`, `/each-organ/:organId`, and `/EditProfile`.)*
 
 ---
 
 ## 6. Authentication & Authorization
 
-### Flow
+### Standard & Google Flows
 
-```
-┌────────┐    POST /register     ┌─────────┐
-│ Client │ ──────────────────► │ Laravel │  → Create user (bcrypt password)
-└────────┘                       └─────────┘  → 201 (no token)
+```text
+Register / Email Verification:
+  Client ── POST /register ──────────────► Laravel (creates unverified user + queues/sends signed link)
+  User clicks email link (/auth/email/verify/{id}/{hash}) ──► marks email_verified_at ──► redirects to SPA /verify-email
 
-┌────────┐    POST /login        ┌─────────┐
-│ Client │ ──────────────────► │ Laravel │  → Verify credentials
-└────────┘                       └─────────┘  → Create Sanctum token (7 days)
-       ◄──────────────────────               → { user, token }
-       │  Store token in localStorage
+Password Login:
+  Client ── POST /login ─────────────────► Laravel (validates credentials + email_verified_at)
+         ◄── { user, token } ────────────── AuthTokenService issues Sanctum token (7-day expiry, max 5 active/user)
 
-┌────────┐  GET /me (Bearer token)  ┌─────────┐
-│ Client │ ──────────────────────► │ Laravel │  → Sanctum validates token
-└────────┘                          └─────────┘  → User profile
+Google Sign-In (Socialite + PKCE + tab-bound SHA-256 nonce):
+  Browser ─ GET /auth/google/redirect ───► Google OAuth ──► GET /auth/google/callback (session) ──► SPA /auth/google/done
+  SPA ───── POST /api/auth/google/exchange (or /complete for gender) ──► AuthTokenService token
 
-┌────────┐    POST /logout         ┌─────────┐
-│ Client │ ──────────────────► │ Laravel │  → Delete current token
-└────────┘                       └─────────┘
+Authenticated Requests & Logout:
+  Client ── GET /api/me (Bearer token) ──► auth:sanctum + verified middleware ──► 200 User + prefs
+  Client ── POST /api/logout ────────────► Revokes current token; client calls clearUserClientData()
 ```
 
-### Client-Side Guard
+### Guards & Token Storage
 
-`PrivateRoute.jsx` checks for `localStorage.token`. If absent, the user is redirected to `/login`.
-
-### Server-Side Guard
-
-Protected routes are wrapped in `auth:sanctum` middleware in `routes/api.php`.
-
-### Token Storage
-
-| Location | Key | Lifetime |
-|----------|-----|----------|
-| Browser `localStorage` | `token` | 7 days (server-enforced) |
-| Database | `personal_access_tokens` | Managed by Sanctum |
+- **Client-Side Guard:** `PrivateRoute.jsx` checks `localStorage.token` (redirecting `/` to `/Landing`, other private routes to `/login`); Axios response interceptor triggers `clearUserClientData()` on `401` (outside credential endpoints).
+- **Server-Side Guards:** `auth:sanctum` wraps `/logout`, and `['auth:sanctum', 'verified']` wraps all health, check-in, symptom, profile, caregiver management, and account export/delete endpoints in `routes/api.php`. Every query scopes by `Auth::id()`.
+- **Token Storage:** `localStorage["token"]` on the client; `personal_access_tokens` table on the server (7-day lifetime, up to 5 concurrent tokens per user via `AuthTokenService`).
 
 ---
 
 ## 7. API Design
 
-Base path: `/api`
+Base path: `/api` (plus browser auth routes in `routes/web.php`). Full request/response schemas live in [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
 
-### Public Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/register` | Create a new user account |
-| `POST` | `/login` | Authenticate and receive a token |
-| `GET` | `/test` | Health check |
-
-### Protected Endpoints (`auth:sanctum`)
-
-#### User & Profile
+### Public & Auth Endpoints (`routes/api.php` & `routes/web.php`)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/me` | Current user profile |
-| `PUT` | `/user/language` | Update language preference |
-| `GET` | `/me/organs` | Legacy organ status from `tracks` table |
-| `GET` | `/profile` | Read profile |
-| `PUT` | `/profile` | Update profile |
-| `POST` | `/profile/image` | Upload profile image |
-| `POST` | `/logout` | Revoke current token |
+| `POST` | `/api/register` | Create user & send verification email (throttled) |
+| `POST` | `/api/login` | Authenticate verified user & issue Sanctum token |
+| `POST` | `/api/email/verification-notification` | Resend verification link |
+| `POST` | `/api/forgot-password` / `/api/reset-password` | Password reset flow |
+| `GET` | `/auth/google/redirect`, `/auth/google/callback` (`web.php`) | Socialite Google OAuth browser leg |
+| `POST` | `/api/auth/google/exchange`, `/api/auth/google/complete` | Exchange OAuth session / complete gender onboarding for token |
+| `GET` | `/auth/email/verify/{id}/{hash}` (`web.php`) | Signed email verification link |
+| `GET` | `/api/caregiver/view/{token}` | Public `404`-safe weekly caregiver summary |
+| `GET` | `/api/test`, `/up` | API health checks |
 
-#### Organs & Questions
+### Protected (`auth:sanctum`) & Verified (`auth:sanctum`, `verified`) Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/organs?gender=` | List organs (common + gender-specific) |
-| `GET` | `/organs/{id}` | Symptom questions for an organ |
-| `GET` | `/daily-questions` | Daily habit questions |
-
-#### Daily Check-In
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/daily-check?today=` | Whether user completed daily questions today |
-| `POST` | `/submit-daily` | Submit answers and generate daily organ report |
-
-#### Symptom Tracking
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/submit-and-generate-report` | Submit symptom answers and generate AI report |
-| `GET` | `/ai-report/{report}` | Fetch a symptom track report |
-| `GET` | `/tracks` | Paginated symptom track history |
-| `PUT` | `/tracks/{id}` | Rename a track |
-| `DELETE` | `/tracks/{id}` | Delete a track |
-
-#### Organ Reports & Charts
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/latest-organ-status` | Home dashboard organ statuses |
-| `GET` | `/organ-report/{organId}` | Latest daily report for one organ |
-| `GET` | `/organ-report-specific/{organId}?date=` | Report for organ on a specific date |
-| `GET` | `/organ-chart/{organId}?range=` | Score time series (week / month / year) |
-
-#### Health Analysis
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/health-report/generate` | Removed 2026-12-05 (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
+| Group | Method & Endpoints | Description |
+|-------|--------------------|-------------|
+| **Session & Account** | `POST /logout` (`auth:sanctum` only); `GET /me`, `PUT /user/language`, `PUT /user/preferences`, `GET /account/export`, `DELETE /account` | Current user, language/prefs sync, JSON export, permanent account wipe |
+| **Profile** | `GET /profile`, `PUT /profile`, `PUT /profile/password`, `POST /profile/image` | Basic user profile, password change, local avatar upload |
+| **Health Profile** | `GET /health-profile`, `PUT /health-profile/sections/{section}`, `PUT /health-profile/consent`, `DELETE /health-profile`, `POST /health-profile/reminder/dismiss` | Encrypted optional health profile (60/min autosave throttle) |
+| **Organs & Check-In v3** | `GET /organs`, `GET /organs/build-up`, `GET /organs/{organId}/build-up`, `GET /daily-questions`, `GET /check-in/today`, `POST /check-in/warnings`, `POST /open-signs/{id}/snooze` | Active organs, habit build-up cards, v3 question bank scheduler, warning checks, 30-day open-sign snooze |
+| **Daily Submission & Reflection** | `GET /daily-check`, `POST /submit-daily`, `PUT /submit-daily`, `GET /report-status/{id}`, `POST /retry-report/{id}` | Daily completion gate, check-in save/edit + queued AI reflection job, polling & retry |
+| **Small Steps & Clinic** | `GET /small-step/today`, `PUT /small-step`, `POST /small-step/check`, `GET /clinic-summary` | Daily habit goal & streaks; 30-day doctor summary |
+| **Symptom Tracking** | `GET /organs/{id}`, `POST /submit-and-generate-report`, `GET /ai-report/{report}`, `POST /ai-report/{report}/translate`, `GET /tracks`, `PUT /tracks/{id}`, `DELETE /tracks/{id}` | Symptom questions, synchronous AI report + red flags, on-demand Burmese translation, report history |
+| **Caregiver Sharing** | `GET /caregiver/shares`, `POST /caregiver/shares`, `DELETE /caregiver/shares/{id}` | Create, list, and revoke hashed weekly summary links |
 
 ---
 
 ## 8. Database Design
 
-### Entity Relationship Diagram
+### Tables in Live MariaDB Schema (`organ_track`) & Migrations
 
-```
-┌──────────┐       ┌──────────────┐       ┌─────────────────┐
-│   User   │───<───│  UserAnswer  │──────>│ QuestionOption  │
-└──────────┘       └──────────────┘       └─────────────────┘
-     │                    │                        │
-     │                    │                        │
-     │                    ▼                        ▼
-     │             ┌──────────────┐          ┌──────────┐
-     │             │   AiReport   │          │ Question │
-     │             └──────────────┘          └──────────┘
-     │                                                │
-     │             ┌──────────────┐                   │
-     ├────────────>│ HealthReport │                   │
-     │             └──────────────┘                   │
-     │                    │                          │
-     │                    ▼                          ▼
-     │         ┌──────────────────┐           ┌──────────┐
-     │         │ HealthReportOrgan│──────────>│  Organ   │
-     │         └──────────────────┘           └──────────┘
-     │
-     │             ┌──────────────────┐
-     └────────────>│OrganScoreHistory │
-                   └──────────────────┘
-```
+All 27 checked-in migrations match the live MariaDB schema (full column & ER details in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)):
 
-### Tables with Migrations
+| Table | Eloquent Model | Purpose |
+|-------|----------------|---------|
+| `users` | `User` | Accounts, `email_verified_at`, `google_id`, `gender`, `image`, `language_preference`, preferences (`day_reset_hour`, `privacy_mask_default`) |
+| `personal_access_tokens` | Sanctum | API bearer tokens |
+| `password_reset_tokens` | — | Forgot-password reset tokens |
+| `organs` | `Organ` | 16 organ definitions (`common` / `male` / `female`) |
+| `questions` | `Question` | Daily v3 (`Daily`) and symptom (`Symptom`) questions (`question_text_en/mm`) |
+| `question_options` | `QuestionOption` | Answer choices (`option_text_en/mm`, legacy score/metadata) |
+| `user_answers` | `UserAnswer` | Submitted daily & symptom answers (plus optional numeric/note values & `ai_report_id`) |
+| `health_reports` | `HealthReport` | One daily check-in report per user/day, async AI `note`, status, encrypted `profile_snapshot` |
+| `health_report_organs` | `HealthReportOrgan` | Per-organ daily records attached to `HealthReport` |
+| `organ_score_histories` | `OrganScoreHistory` | Historical per-organ daily time series (retained for backward compatibility) |
+| `health_profiles` | `HealthProfile` | Optional per-user health profile (`APP_KEY` encrypted JSON/fields) |
+| `user_open_signs` | `OpenSign` | Serious signs, chronic trends, and fever watches with doctor-known 30-day snooze |
+| `user_small_steps` | `SmallStep` | Active/past "One Small Step Today" goals & 7-day completion streaks |
+| `user_caregiver_shares` | `CaregiverShare` | Revocable SHA-256-hashed caregiver weekly summary tokens |
+| `ai_reports` | `AiReport` | Per-organ symptom tracking reports (`ai_response` JSON, `report_name`, `organ_name`) |
+| `jobs`, `failed_jobs`, `cache`, `cache_locks`, `migrations` | Laravel framework | Database queue, cache store, and migration history |
 
-| Table | Key Columns | Purpose |
-|-------|-------------|---------|
-| `users` | name, email, gender, password, image | User accounts |
-| `personal_access_tokens` | tokenable_id, token, abilities | Sanctum API tokens |
-| `organs` | name, gender (common/male/female) | Organ definitions |
-| `questions` | category_type, organ_id, question_text_en/mm, question_type | Daily and symptom questions |
-| `question_options` | question_id, option_text_en/mm, score | Answer choices |
-| `user_answers` | user_id, question_id, option_id, answered_date | Stored user responses |
-| `ai_reports` | user_id, answered_date, ai_response (JSON) | Symptom track AI reports |
-| `tracks` | user_id, name, organ, date | Legacy track records |
+*(Removed/absent tables: `tracks` removed 2026-11-20; `health_range_reports` removed 2026-12-05.)*
 
-### Tables Referenced in Code (No Migration in Repo)
+### Daily Evaluation Rules (v3 Habit Build-Up)
 
-These tables/columns are used by application code but lack checked-in migrations. A fresh `php artisan migrate` may not support full app behavior.
-
-| Table / Column | Used By |
-|----------------|---------|
-| `health_reports` | `HealthReport` model, daily check-in flow |
-| `health_report_organs` | `HealthReportOrgan` model |
-| `organ_score_histories` | `OrganScoreHistory`, charts, home dashboard |
-| `health_range_reports` | Removed 2026-12-05 (table never existed; see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
-| `user_answers.ai_report_id` | Links answers to symptom reports |
-| `ai_reports.report_name`, `organ_name` | Track history display |
-| `users.language_preference` | Bilingual UI |
-
-### Scoring Rules (Daily AI)
-
-- Default score: **75** when no history exists
-- Score range: **0–100**
-- Daily change cap: **±2** per organ per day
-- 15 organs scored per daily report (14 common + 1 gender-specific)
+- **Deterministic results, never scores or grades:** `HabitBuildUpService` combines recent daily answers via `HabitLinks` (`check_in_links.json`) into **Helping**, **To watch**, or **No result yet** (never shows an all-clear from empty or `"Not sure"` answers).
+- **Deterministic warnings & open signs:** `NumericWarningService`, `WarningFactory`, and `OpenSignService` evaluate numeric readings (BP, glucose, weight, waist, temperature) and persistent symptoms into `user_open_signs`.
+- **Legacy score fallback:** `OrganScoreService` remains only as a legacy fallback; v3 UI surfaces habit build-up and open signs instead of 0–100 grades.
 
 ---
 
 ## 9. Data Flows
 
-### Flow 1: Daily Habit Check-In
+### Flow 1: Daily Check-In v3
 
-```
-User opens /checkin
+```text
+User opens /checkin → GET /daily-check?today=YYYY-MM-DD (using day_reset_hour)
     │
-    ▼
-GET /daily-check?today=YYYY-MM-DD
+    ├── Already completed today → Show countdown & option to edit today's check-in
     │
-    ├── Already answered → Show countdown until midnight
-    │
-    └── Not answered → Navigate to /questions/daily
+    └── Start / Edit → /questions/daily (DailyCheckIn.jsx)
                           │
                           ▼
-                    GET /daily-questions
+                    GET /check-in/today → CheckInScheduleService builds rotating plan + pre-fills
                           │
                           ▼
-                    User answers questions
-                    (auto-saved to localStorage draft)
+                    User answers cards (auto-saved to draftStorage in localStorage)
+                    Optional POST /check-in/warnings for live numeric/warning feedback
                           │
                           ▼
-                    POST /submit-daily { answers, timezone }
-                          │
-                          ├── Save UserAnswer rows
-                          ├── Fetch previous scores
-                          ├── Call OpenRouter AI
-                          ├── Create HealthReport
-                          ├── Create HealthReportOrgan (×15)
-                          └── Create OrganScoreHistory entries
+                    POST /submit-daily (or PUT /submit-daily)
+                          ├── CheckInSubmission / DailyCheckInService saves UserAnswer rows
+                          ├── OpenSignService updates user_open_signs
+                          ├── Creates/updates HealthReport (deterministic results saved immediately)
+                          └── Dispatches GenerateDailyHealthReportJob to database queue
                           │
                           ▼
-                    Redirect to Home
+                    /thanks/daily → polls GET /report-status/{id} until queued AI reflection note settles (or retry via POST /retry-report/{id})
                           │
                           ▼
-                    GET /latest-organ-status → Render organ grid
+                    Home (/) → GET /organs/build-up renders Helping / To watch / Open signs / Sparklines
 ```
 
 ### Flow 2: Symptom Track
 
-```
-User opens /track
+```text
+User opens /track → Select organ → /questions/:organId → GET /organs/:id
     │
     ▼
-Select organ (OrganSelectOverlay)
+User submits answers → POST /submit-and-generate-report
+    ├── SymptomRedFlagRules evaluates urgent red flags deterministically
+    ├── SymptomReportService calls OpenRouterClient (SymptomReportPrompt) synchronously
+    ├── Creates AiReport & links UserAnswers via ai_report_id
     │
     ▼
-Navigate to /questions/:organId
-    │
-    ▼
-GET /organs/:id (symptom questions)
-    │
-    ▼
-User answers questions
-    │
-    ▼
-POST /submit-and-generate-report
-    │
-    ├── Group answers by organ
-    ├── Call OpenRouter AI (per organ)
-    ├── Create AiReport record
-    └── Link UserAnswers via ai_report_id
-    │
-    ▼
-/thanks/syms/:reportId → /trackResult/:reportId
-    │
-    ▼
-GET /ai-report/:reportId → Display risk report
+/thanks/syms/:reportId → /trackResult/:reportId (GET /ai-report/:report)
+    └── Optional on-demand Burmese translation → POST /ai-report/:report/translate (AiTranslationService)
 ```
 
 ### Flow 3: Per-Organ Deep Dive
 
-```
-Home → Tap organ
+```text
+Home → Tap organ → /each-organ/:organId (EachOrgan.jsx)
     │
-    ▼
-/each-organ/:organId
-    │
-    ├── GET /organ-report-specific/:id?date=YYYY-MM-DD
-    │       → Score ring, summary, habits, recommendations
-    │
-    └── GET /organ-chart/:id?range=week|month|year
-            → Recharts line chart of historical scores
+    ├── GET /organs/:organId/build-up → Habit drivers (Helping / To watch), unsnoozed OpenSigns, SVG sparklines, symptom links
+    └── Optional "Doctor knows" snooze → POST /open-signs/:id/snooze (30 days for chronic allowlisted codes)
 ```
 
-### Flow 4: Client-Side Draft Persistence
+### Flow 4: Client-Side Drafts & Shared-Device Wipe
 
-Question progress is auto-saved to `localStorage` so users can resume later:
-
-| Key Pattern | Used For |
-|-------------|----------|
-| `draft_daily_user_{userId}` | Daily check-in draft |
-| `draft_organ_{organId}_user_{userId}` | Symptom question draft |
-
-Managed by `src/utils/draftStorage.js`.
+- Auto-saved drafts live under `localStorage` (`draft_daily_user_{userId}`, `draft_organ_{organId}_user_{userId}`) via `src/utils/draftStorage.js`.
+- Logout, `401` token expiration, password reset, and account deletion run `clearUserClientData()` (`src/utils/clearUserClientData.js`), wiping tokens, preferences, drafts, and session masks so shared-phone users leave no residual health data.
 
 ---
 
 ## 10. AI Integration
 
-All production AI calls are made **server-side** through the OpenRouter API.
+All AI calls run **server-side** through `App\Services\OpenRouterClient`, reading configuration strictly via `config('services.openrouter')` (never `env()` in app code).
 
-| Use Case | Model | Controller Method |
-|----------|-------|-------------------|
-| Daily organ health report | `stepfun/step-3.5-flash:free` | `AnswerController::generateDailyHealthReportAI` |
-| Symptom track report | `openrouter/owl-alpha` | `AnswerController::callOpenRouter` |
-| Date-range health analysis | — | Removed 2026-12-05 (see [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis)) |
+| Use Case | Prompt Class | Caller Service | Execution |
+|----------|--------------|----------------|-----------|
+| Daily reflection note | `DailyNotePrompt` | `AiReportService` (via `GenerateDailyHealthReportJob`) | Asynchronous queue job (`health_reports.note`) |
+| Symptom guidance | `SymptomReportPrompt` | `SymptomReportService` | Synchronous during `POST /submit-and-generate-report` |
+| Burmese symptom translation | `BurmeseTranslationPrompt` | `AiTranslationService` | Synchronous on-demand (`POST /ai-report/{report}/translate`) |
+| Date-range analysis | — | Removed 2026-12-05 | See [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
 
-### Configuration
+### Configuration (`config/services.php`)
 
-| Setting | Location |
-|---------|----------|
-| API URL | `https://openrouter.ai/api/v1/chat/completions` |
-| API key | `OPENROUTER_API_KEY` env variable |
-| Config reference | `config/services.php` → `openrouter.api_key` |
-| Request timeout | Up to 240 seconds (`set_time_limit(240)`) |
+| Setting | Env Variable / Default |
+|---------|------------------------|
+| API URL | `OPENROUTER_URL` (default `https://openrouter.ai/api/v1/chat/completions`) |
+| API key | `OPENROUTER_API_KEY` |
+| Primary model | `OPENROUTER_MODEL` (default `inclusionai/ling-3.0-flash:free`) |
+| Translation model | `OPENROUTER_TRANSLATION_MODEL` (falls back to `OPENROUTER_MODEL`) |
+| Timeouts | `OPENROUTER_TIMEOUT` (`240`s) and `OPENROUTER_CONNECT_TIMEOUT` (`30`s) |
 
-### AI Output Structure (Daily Report)
-
-The daily AI prompt instructs the model to return JSON with per-organ data including:
-
-- `score` (0–100)
-- `status` (Good / Moderate / Needs Attention)
-- `summary`, `habits`, `conditions`, `recommendations`
-
-This is persisted in `health_report_organs` and `organ_score_histories`.
+`OpenRouterClient` strips Markdown fences/control characters, rejects truncated outputs, and returns `null` on upstream errors so deterministic clinical warnings, red flags, and habit build-up cards always save and render cleanly even if OpenRouter fails.
 
 ---
 
 ## 11. Frontend Architecture
 
-### Routing
+### Routing (`src/App.jsx`)
 
-Defined in `src/App.jsx`:
+All pages load via `React.lazy` with `<Suspense fallback={<RouteFallback />}>`.
 
-| Type | Routes |
-|------|--------|
-| Public | `/login`, `/register`, `/Terms`, `/Landing`, `/ai` |
-| Protected (with Layout + bottom nav) | `/`, `/checkin`, `/track`, `/settings`, `/each-organ/:organId`, `/questions/:organId`, `/trackResult/:reportId`, `/report`, etc. |
+| Access | Routes |
+|--------|--------|
+| **Public (no shell)** | `/Landing`, `/Terms`, `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`, `/auth/google/done`, `/caregiver/:token` |
+| **Protected (`PrivateRoute` + `Layout`)** | `/`, `/checkin`, `/questions/daily`, `/track`, `/questions/:organId`, `/thanks/:type/:reportId?`, `/trackResult/:reportId`, `/each-organ/:organId`, `/clinic-summary`, `/health-profile`, `/settings`, `/EditProfile` |
 
-### State Management
+### State Management & API Client
 
-| Mechanism | Usage |
-|-----------|-------|
-| React Context | `LanguageContext` for bilingual UI (EN / MM) |
-| `localStorage` | Auth token, question drafts |
-| Component state | Page-level data fetching and UI state |
-
-### API Client
-
-```js
-// src/api/axios.js
-const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api",
-  withCredentials: true,
-});
-```
-
-Authenticated requests attach the Bearer token from `localStorage` at the call site.
-
-### Bilingual Support
-
-Questions and options store both `question_text_en` / `question_text_mm` and `option_text_en` / `option_text_mm`. The UI language is controlled by `LanguageContext` and the user's `language_preference`.
+- **React Context:** `UserContext` (fetches `/api/me`, syncs `day_reset_hour` & session `privacy_mask_default`) and `OrganContext` (organ metadata & language state).
+- **Axios (`src/api/axios.js`):** Single shared client using `VITE_API_URL`, attaching `Bearer` tokens from `localStorage` and calling `clearUserClientData()` on `401`.
+- **Service Worker (`public/sw.js`) & CSP (`vite/cspPlugin.js`):** Caches static app-shell assets only, strictly bypasses `/api/` and cross-origin URLs, and injects strict production CSP directives (`worker-src 'self'`, `manifest-src 'self'`, `connect-src 'self' <VITE_API_URL origin>`).
+- **Accessibility & Bilingual UI:** Inline `translations` objects (`Eng` / `Bur`), `17px`/Large text toggle (`data-text-size`), `1.85` Burmese line height, and 48px+ tap targets.
 
 ---
 
@@ -582,74 +475,59 @@ Questions and options store both `question_text_en` / `question_text_mm` and `op
 
 ### Local Development
 
-**Backend:**
+For zero-to-running Windows instructions (XAMPP MariaDB, `.env` setup, seeding, SMTP/Google OAuth), see [WINDOWS_SETUP_GUIDE.md](WINDOWS_SETUP_GUIDE.md) and [SETUP_AND_DEVELOPMENT.md](SETUP_AND_DEVELOPMENT.md).
 
 ```bash
+# Backend API + required queue worker for daily AI notes
 cd organ-track-be
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
-# Set OPENROUTER_API_KEY in .env
-php artisan serve          # http://127.0.0.1:8000
-```
+php artisan serve
+php artisan queue:work --timeout=300
 
-Or use the combined dev script:
-
-```bash
-composer dev   # Runs server + queue + logs + Vite concurrently
-```
-
-**Frontend:**
-
-```bash
+# Frontend SPA
 cd organ-track-fe
-npm install
 npm run dev      # http://localhost:5173
 ```
 
-### Environment Variables
+### Key Environment Variables
 
 | Variable | App | Purpose |
 |----------|-----|---------|
-| `APP_KEY` | BE | Laravel encryption key |
-| `DB_CONNECTION` | BE | Database driver (default: `sqlite`) |
-| `OPENROUTER_API_KEY` | BE | OpenRouter AI API key |
-| `QUEUE_CONNECTION` | BE | Queue driver (default: `database`) |
+| `APP_KEY`, `APP_URL` | BE | Laravel encryption key (used for encrypted `HealthProfile` & snapshots) and backend origin |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE` | BE | MariaDB/MySQL settings (`mysql`, `organ_track`, port `3306` or XAMPP `3307`) |
+| `SESSION_DRIVER`, `QUEUE_CONNECTION` | BE | `file` sessions (Google OAuth requirement) and `database` queue |
+| `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | BE | `smtp` (real emails) or `log` (offline dev links in `storage/logs/laravel.log`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `FRONTEND_URL` | BE | Google Socialite sign-in and frontend redirect target (`http://localhost:5173`) |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | BE | OpenRouter API credentials & model selection |
+| `VITE_API_URL` | FE | Backend `/api` base URL (`http://localhost:8000/api`) |
 
-### Production Considerations
+### Deployment Readiness
 
 | Area | Current State |
 |------|---------------|
-| Docker | Not configured |
-| CI/CD | Not configured |
-| HTTPS | Not configured (dev URLs hardcoded) |
-| File storage | Local disk (S3 configured but unused) |
-| Email | `MAIL_MAILER=log` (no email flows) |
-| Health check | Laravel `/up` endpoint available |
-
-### Recommended Production Setup
-
-1. Deploy Laravel API behind a reverse proxy (Nginx / Apache) with HTTPS
-2. Build React SPA (`npm run build`) and serve as static files or via CDN
-3. Switch database to MySQL or PostgreSQL
-4. Set `OPENROUTER_API_KEY` as a secure environment variable
-5. Update CORS origins and Axios `baseURL` to production domains
-6. Add missing database migrations for tables referenced in code
+| Automated checks | PHPUnit suite (`php artisan test`), ESLint (`npm run lint`), Vite build (`npm run build`) |
+| HTTPS & CORS | Configured via env (`APP_URL`, `FRONTEND_URL`, `VITE_API_URL`, `config/cors.php`) for production origins |
+| Health check | `GET /up` (Laravel) and `GET /api/test` |
+| Docker / Supervised Queue / CI | Remaining optional Phase 3B steps (see [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](SYSTEM_REVIEW_AND_STRATEGY_2026-12.md)) |
 
 ---
 
 ## 13. Known Gaps & Technical Debt
 
-| Issue | Impact | Location |
-|-------|--------|----------|
-| **Schema drift** | Fresh migrations won't create all tables/columns the app expects | Models vs `database/migrations/` |
-| **Dual tracking systems** | Legacy `tracks` table coexists with `ai_reports` + `organ_score_histories` | `MeController` vs `TrackController` |
-| **Report Store removed** | Incomplete code deleted 2026-12-05; rebuild plan recorded | [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
-| **Hardcoded API URLs** | Some components bypass the shared Axios instance | `TrackHistory.jsx` |
-| **Hardcoded API key** | OpenRouter key exposed in browser (dev test page) | `AiTest.jsx` |
-| **No RBAC** | All users have identical API access | `routes/api.php` |
-| **No production deploy config** | Manual deployment required | No Docker, CI/CD, or README |
+### Resolved Since Original Design
+
+- **Schema drift closed:** All 27 migrations mirror the live MariaDB schema; legacy `tracks` table removed.
+- **Hardcoded secrets/URLs removed:** `AiTest.jsx` deleted; all frontend calls route through `src/api/axios.js` (`VITE_API_URL`) and AI calls stay server-side in `OpenRouterClient`.
+- **Legacy score/status endpoints retired:** Phase 3A removed `/organ-report-specific`, `/organ-chart`, `/latest-organ-status`, and `/me/organs`.
+
+### Remaining Open Items
+
+| Issue | Impact | Reference |
+|-------|--------|-----------|
+| **Clinician & Burmese review pending** | Check-in v3 warning rules and Burmese copy are provisional until reviewed by a clinician and native speaker | [CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md](CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) |
+| **Phase 3B infrastructure optional** | Docker Compose, supervised `queue:work`, and CI MariaDB/Playwright jobs are not yet configured | [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](SYSTEM_REVIEW_AND_STRATEGY_2026-12.md) |
+| **Legacy score fallback retained** | `organ_score_histories` table & `OrganScoreService` remain in place for historical compatibility | `app/Services/OrganScoreService.php` |
+| **Report Store deferred** | Incomplete date-range analysis removed 2026-12-05; rebuild plan documented | [FUTURE_WORK.md](FUTURE_WORK.md#report-store-date-range-health-analysis) |
+| **No RBAC** | Single user tier by design (no admin/clinician portal) | `routes/api.php` |
 
 ---
 
@@ -657,17 +535,16 @@ npm run dev      # http://localhost:5173
 
 | Area | Path |
 |------|------|
-| API routes | `organ-track-be/routes/api.php` |
-| Auth controller | `organ-track-be/app/Http/Controllers/Api/AuthController.php` |
-| Answer / AI controller | `organ-track-be/app/Http/Controllers/Api/AnswerController.php` |
-| Organ score controller | `organ-track-be/app/Http/Controllers/OrganScoreController.php` |
-| Frontend routes | `organ-track-fe/src/App.jsx` |
-| API client | `organ-track-fe/src/api/axios.js` |
-| Auth guard | `organ-track-fe/src/components/PrivateRoute.jsx` |
-| Organ seeder | `organ-track-be/database/seeders/OrganSeeder.php` |
-| CORS config | `organ-track-be/config/cors.php` |
-| OpenRouter config | `organ-track-be/config/services.php` |
+| API & web routes | `organ-track-be/routes/api.php`, `organ-track-be/routes/web.php` |
+| Auth & verification controllers | `organ-track-be/app/Http/Controllers/Api/AuthController.php`, `app/Http/Controllers/Auth/*` |
+| Check-in & symptom controllers | `Api/CheckInController.php`, `Api/AnswerController.php`, `Api/BuildUpController.php`, `Api/ClinicSummaryController.php` |
+| Core domain & AI services | `app/Services/DailyCheckInService.php`, `HabitBuildUpService.php`, `NumericWarningService.php`, `SymptomReportService.php`, `OpenRouterClient.php` |
+| Async daily job & prompts | `app/Jobs/GenerateDailyHealthReportJob.php`, `app/Prompts/*` |
+| Frontend routes & shell | `organ-track-fe/src/App.jsx`, `organ-track-fe/src/Layout.jsx` |
+| API client & auth guard | `organ-track-fe/src/api/axios.js`, `organ-track-fe/src/components/PrivateRoute.jsx` |
+| Check-in & symptom seeders | `organ-track-be/database/seeders/OrganSeeder.php`, `database/seeders/data/*.json` |
+| Config & CSP | `organ-track-be/config/cors.php`, `organ-track-be/config/services.php`, `organ-track-fe/vite/cspPlugin.js` |
 
 ---
 
-*Last updated: July 2026*
+*Last updated: December 2026*
