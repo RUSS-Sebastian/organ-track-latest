@@ -93,7 +93,7 @@ Checks:
 - Backend tests: `cd organ-track-be && php artisan test`
 - Frontend checks: `cd organ-track-fe && npm run lint && npm test && npm run build`
 
-See [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md) for environment variable details, Google OAuth setup, MariaDB migration rules, and troubleshooting.
+See [docs/WINDOWS_SETUP_GUIDE.md](docs/WINDOWS_SETUP_GUIDE.md) for a step-by-step **Windows from-scratch** walkthrough, or [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md) for environment variable details, Google OAuth setup, MariaDB migration rules, and troubleshooting.
 
 ---
 
@@ -107,6 +107,7 @@ See [docs/SETUP_AND_DEVELOPMENT.md](docs/SETUP_AND_DEVELOPMENT.md) for environme
 | [Database schema](docs/DATABASE_SCHEMA.md) | Live MariaDB tables, columns, keys, ER diagram, migration history |
 | [API documentation](docs/API_DOCUMENTATION.md) | All API endpoints with exact request/response schemas and errors |
 | [Authentication and authorization](docs/AUTHENTICATION_AND_AUTHORIZATION.md) | Sanctum tokens, email verification, Google PKCE flow, CSP, ownership checks |
+| [Windows setup guide](docs/WINDOWS_SETUP_GUIDE.md) | Step-by-step setup from a clean Windows PC (Git, XAMPP/PHP/MariaDB, Composer, Node, `git clone` & `git pull`) |
 | [Setup and development](docs/SETUP_AND_DEVELOPMENT.md) | Onboarding, environment variables, commands, deployment checklist, troubleshooting |
 | [Testing guide](docs/TESTING_GUIDE.md) | Test tooling, verified counts (`php artisan test`, `npm test`, `eslint`, browser QA), gaps |
 | [Technical decisions](docs/TECHNICAL_DECISIONS.md) | Decision records from initial architecture through Phase 3A |
