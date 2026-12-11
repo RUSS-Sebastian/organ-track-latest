@@ -15,7 +15,7 @@
 |---|---|
 | Driver | `mysql` (`DB_CONNECTION=mysql` in the local `.env`) |
 | Server (dev) | MariaDB 10.4.32, `127.0.0.1:3307`, database `organ_track` |
-| Default when `DB_CONNECTION` is unset | `sqlite` (`config/database.php`; `.env.example` also says `sqlite`) |
+| Default when `DB_CONNECTION` is unset | `sqlite` (`config/database.php`); `.env.example` defaults to `mysql` (`organ_track`) since 2026-12-11 |
 | Tests | SQLite in-memory (`phpunit.xml`) |
 | Engine / charset | InnoDB, `utf8mb4` (`utf8mb4_general_ci` for `user_answers`, `health_reports`, `health_report_organs`, `organ_score_histories`; `utf8mb4_unicode_ci` for the rest). The migrations set the same collations |
 | JSON columns | Stored by MariaDB as `LONGTEXT … CHECK (json_valid(...))` |
@@ -37,8 +37,8 @@
 | `health_reports` | One daily report per user per day | ✅ | ✅ | `HealthReport` | 18 |
 | `health_report_organs` | Per-organ AI output of a daily report | ✅ | ✅ | `HealthReportOrgan` | 225 |
 | `organ_score_histories` | Per-organ daily score time series | ✅ | ✅ | `OrganScoreHistory` | 1 635 |
-| `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ❌ **pending** (owner runs the migration) | `HealthProfile` | — |
-| `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ❌ **pending** (owner runs the migration) | — | — |
+| `health_profiles` | Optional personal health profile, one row per user (encrypted) | ✅ | ✅ | `HealthProfile` | — |
+| `password_reset_tokens` | Forgot-password reset tokens, one row per email | ✅ | ✅ | — | — |
 | `user_open_signs` | Serious warning signs, chronic trends, and fever watches kept open until the user saw a doctor or snoozed (30d) | ✅ | ✅ | `OpenSign` | — |
 | `user_small_steps` | Active and past "One Small Step Today" habit goals and 7-day completion streaks | ✅ | ✅ | `SmallStep` | — |
 | `user_caregiver_shares` | Revocable SHA-256-hashed caregiver weekly summary share links and view/expiry metadata | ✅ | ✅ | `CaregiverShare` | — |
@@ -165,7 +165,7 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 |---|---|---|---|---|
 | `name` | varchar(255) | no | | |
 | `email` | varchar(255) | no | | **Unique** `users_email_unique` |
-| `email_verified_at` | timestamp | yes | NULL | When the user verified their email. Added 2026-11-26 (`add_email_verified_at_to_users_table`, **pending** on live DB until owner runs `php artisan migrate`; backfills existing users so they are not locked out). Set automatically on Google sign-up/linking |
+| `email_verified_at` | timestamp | yes | NULL | When the user verified their email. Added 2026-11-26 (`add_email_verified_at_to_users_table`, applied on dev DB; backfills existing users so they are not locked out). Set automatically on Google sign-up/linking |
 | `google_id` | varchar(255) | yes | NULL | Google account id (`sub`); **unique** `users_google_id_unique`, collation `utf8mb4_unicode_ci`; hidden from JSON. Added 2026-11-22 (`add_google_id_to_users_table`) |
 | `gender` | enum('male','female') | no | | Selects the gender-specific organ |
 | `password` | varchar(255) | yes | NULL | bcrypt hash; hidden from JSON. `NULL` for accounts that sign in with Google only (nullable since 2026-11-22) |
@@ -454,11 +454,15 @@ Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unic
 | `2026_07_11_080258_add_job_params_to_health_reports_table` | 3 | `health_reports.job_params` |
 | `2026_07_11_101438_create_cache_table` | 4 | Cache tables |
 | `2026_07_29_082754_create_failed_jobs_table` | 5 | Failed jobs |
-| `2026_11_23_000000_add_gender_to_questions_table` | not yet run on the dev DB (owner step) | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
-| `2026_11_24_000000_create_health_profiles_table` | not yet run on the dev DB (owner step) | `health_profiles` table and `health_reports.profile_snapshot` |
-| `2026_11_26_000000_add_email_verified_at_to_users_table` | not yet run on the dev DB (owner step) | `users.email_verified_at` + backfills existing rows with `now()` |
-| `2026_11_30_000000_create_password_reset_tokens_table` | not yet run on the dev DB (owner step) | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
-| `2026_12_09_000001_add_note_to_health_reports` | not yet run on the dev DB (owner step) | `health_reports.note` |
+| `2026_11_23_000000_add_gender_to_questions_table` | applied on dev DB | `questions.gender`; marks questions 208, 214, 216 (female) and 235 (male); switches off options 748–750 |
+| `2026_11_24_000000_create_health_profiles_table` | applied on dev DB | `health_profiles` table and `health_reports.profile_snapshot` |
+| `2026_11_26_000000_add_email_verified_at_to_users_table` | applied on dev DB | `users.email_verified_at` + backfills existing rows with `now()` |
+| `2026_11_30_000000_create_password_reset_tokens_table` | applied on dev DB | `password_reset_tokens` table (`email` PK, hashed `token`, `created_at`) |
+| `2026_12_07_000001_add_check_in_columns` | applied on dev DB | Check-in v3 columns (`questions.code`, `cadence_days`, `config`, `user_answers.answer_status`, etc.) |
+| `2026_12_08_000001_create_user_open_signs_table` | applied on dev DB | `user_open_signs` |
+| `2026_12_09_000001_add_note_to_health_reports` | applied on dev DB | `health_reports.note` |
+| `2026_12_10_000001_create_user_small_steps_table` | applied on dev DB | `user_small_steps` |
+| `2026_12_10_000002_add_snoozed_until_to_user_open_signs_table` | applied on dev DB | `user_open_signs.snoozed_until` |
 | `2026_12_10_000003_create_user_caregiver_shares_table` | applied on dev DB (2026-12-10) | `user_caregiver_shares` (Caregiver / Family Helper Mode links) |
 | `2026_12_10_000004_add_preferences_to_users_table` | applied on dev DB (2026-12-10) | `users.day_reset_hour`, `users.privacy_mask_default` (cross-device preference sync) |
 

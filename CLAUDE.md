@@ -1,6 +1,6 @@
 # OrganTRACK
 
-Bilingual (English/Burmese) organ-health tracking web app. Users complete a daily habit questionnaire or a per-organ symptom questionnaire; the backend sends the answers to an AI model (OpenRouter) and stores per-organ scores and reports. AI output is explicitly "not a medical diagnosis".
+Bilingual (English/Burmese) organ-health tracking web app. Users complete a daily check-in v3 questionnaire or a per-organ symptom questionnaire; deterministic rules track per-organ habit build-up (To watch / Helping), open warning signs, and small steps, while OpenRouter writes short non-diagnostic daily reflection notes and symptom guidance. AI output is explicitly "not a medical diagnosis".
 
 ## Repository layout
 
@@ -30,11 +30,11 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 - **Organ IDs:** the backend reads them from the `organs` table (the daily job matches organs by name). The frontend still hard-codes IDs 1–16 in `organ-track-fe/src/data/organ.js`; keep that file in sync with the seeded organs.
 - Google sign-in uses session-based Socialite: its two browser routes (`/auth/google/redirect`, `/auth/google/callback`) are in `routes/web.php`, the JSON routes (`/api/auth/google/exchange`, `/complete`) in `routes/api.php`. The SPA finishes on `/auth/google/done`. Needs `SESSION_DRIVER=file` and the `GOOGLE_*` env vars (`docs/SETUP_AND_DEVELOPMENT.md`). Issue API tokens only through `AuthTokenService`.
 - Protected endpoints go inside the `auth:sanctum` group and must scope data with `Auth::id()`. There are no roles.
-- Frontend calls go through `src/api/axios.js` only. Its interceptor attaches the bearer token from `localStorage["token"]` and sends the user to `/login` on any 401 (except `/login` and `/register`). Do not add `Authorization` headers by hand. The base URL comes from `VITE_API_URL`.
+- Frontend calls go through `src/api/axios.js` only. Its interceptor attaches the bearer token from `localStorage["token"]`, calls `clearUserClientData()` on any 401 (except credential endpoints), and sends the user to `/login`. Do not add `Authorization` headers by hand. The base URL comes from `VITE_API_URL`.
 - UI text is bilingual through inline `translations` objects and `user.language_preference` (`Eng`/`Bur`). New UI strings need both languages.
 - AI calls are server-side only and go through `App\Services\OpenRouterClient`, which reads key, URL, model and timeouts from `config('services.openrouter')` (never `env()` in app code). Prompts live in `app/Prompts/`. Never expose secrets or `.env` values in code, docs or logs.
-- Keep controllers thin. Business logic lives in `app/Services/` (`DailyCheckInService`, `SymptomReportService`, `SymptomHistoryService`, `AiTranslationService`, `CheckInScheduleService`, `CheckInAnswerParser`, `OpenSignService`, `WarningFactory`, `HabitLinks`, `HabitBuildUpService`, `OrganScoreService`, `OrganTrendService`, `AiReportService`, `OpenRouterClient`, `GoogleAuthService`, `AuthTokenService`), input checks in `app/Http/Requests/`, response shaping in `app/Http/Resources/`. Do not call one controller from another. Only `AnswerController` has been slimmed down so far; the other controllers still hold their own queries.
-- **Daily check-in questions** (v3, since 2026-12-07) come from the seeded bank (`check_in_bank.json` + `check_in_overlay.json`, design in `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md`). Never make a warning level less cautious than the bank states, never show an all-clear from empty or "Not sure" answers, and keep questions with numeric warning rules (blood pressure, sugar, paracetamol) switched off until their rules are built (Phase 2). No clinician has reviewed the bank or the Burmese.
+- Keep controllers thin. Business logic lives in `app/Services/` (`AccountService`, `CaregiverShareService`, `DailyCheckInService`, `SymptomReportService`, `SymptomRedFlagRules`, `SymptomHistoryService`, `AiTranslationService`, `CheckInScheduleService`, `CheckInAnswerParser`, `NumericWarningService`, `PregnancyWeeks`, `OpenSignService`, `WarningFactory`, `HabitLinks`, `HabitBuildUpService`, `SmallStepService`, `ClinicSummaryService`, `AiReportService`, `OpenRouterClient`, `GoogleAuthService`, `AuthTokenService`, `OrganScoreService` legacy fallback), input checks in `app/Http/Requests/`, response shaping in `app/Http/Resources/`. Do not call one controller from another.
+- **Daily check-in questions** (v3, since 2026-12-07) come from the seeded bank (`check_in_bank.json` + `check_in_overlay.json`, design in `docs/superpowers/specs/2026-12-06-question-delivery-v3-design.md`). Never make a warning level less cautious than the bank states, and never show an all-clear from empty or "Not sure" answers. No clinician has reviewed the bank or the Burmese yet.
 - **Results are habit build-up, never scores or grades** (since 2026-12-07, design in `docs/superpowers/specs/2026-12-07-habit-build-up-results-design.md`). Organ links live in `check_in_links.json` and must match the bank. Never show an all-clear without enough answers, and never advise drinking water.
 - Distinguish verified behavior from assumptions; several known defects are listed in `docs/FEATURES_AND_USER_FLOWS.md`.
 
@@ -50,6 +50,7 @@ Checks: `php artisan test` (be), `npm run lint` and `npm run build` (fe).
 | `docs/API_DOCUMENTATION.md` | Exact endpoint contracts (params, bodies, responses, errors) |
 | `docs/AUTHENTICATION_AND_AUTHORIZATION.md` | Sanctum token flow, Google sign-in, CSP, guards, ownership checks, security notes |
 | `docs/SETUP_AND_DEVELOPMENT.md` | Environment variables, DB provisioning, commands, troubleshooting |
+| `docs/WINDOWS_SETUP_GUIDE.md` | Step-by-step zero-to-running Windows install guide + `.env` / `git pull` checklist |
 | `docs/TESTING_GUIDE.md` | Test tooling, current results, gaps, scenarios to cover |
 | `docs/TECHNICAL_DECISIONS.md` | Why things are built the way they are, and open questions |
 | `docs/PRODUCT_REVIEW_DAILY_QUESTIONS_AND_RESULTS.md` | Product review of the daily questions and organ results, proposed new scoring/check-in, priority order |

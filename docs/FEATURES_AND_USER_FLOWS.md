@@ -23,7 +23,7 @@ Paths are relative to `organ-track-fe/src/` (frontend) or `organ-track-be/` (bac
 3. [Logout](#3-logout--implemented)
 4. [Profile and avatar](#4-profile-and-avatar--implemented)
 5. [Language preference](#5-language-preference--implemented)
-6. [Daily habit check-in](#6-daily-habit-check-in--implemented-with-known-gaps)
+6. [Daily habit check-in](#6-daily-habit-check-in--implemented-with-known-gaps) ✅ Implemented (v3)
 7. [Home organ dashboard](#7-home-organ-dashboard--implemented)
 8. [Organ detail](#8-organ-detail--implemented)
 9. [Report Store (removed, future work)](#9-report-store-date-range-health-analysis--removed-2026-12-05)
@@ -348,7 +348,7 @@ Home shows a greeting, the privacy-mask button, the health-profile reminder, a *
 - With the privacy mask on, alcohol, tobacco and betel lines read "A private habit" until tapped; in the not-enough list they collapse into one line.
 - Footer: this shows habits, not a medical test of the organ.
 
-The score ring, date bar, AI summary, four insight cards and trend chart were removed on 2026-12-07. Their endpoints (`/organ-report-specific`, `/organ-chart`, `/latest-organ-status`) and the stored scores remain, unused by the app.
+The score ring, date bar, AI summary, four insight cards and trend chart were removed on 2026-12-07. Their legacy backend endpoints (`/organ-report-specific`, `/organ-chart`, `/latest-organ-status`) were retired in Phase 3A (2026-12-10; requests now return `404`).
 
 ---
 
@@ -441,10 +441,9 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 **Question page (redesigned 2026-11-21, `pages/Questions.jsx` + `components/questions/`)**
 
 - One question at a time with large answer cards backed by real radio buttons (checkboxes for `multiple`), progress bar with answered count, and a question map (side panel on laptops, folding panel on phones) to jump to any question.
-- After a single-choice answer the page moves to the next question by itself after 450 ms (`AUTO_ADVANCE_MS`; 0 turns it off). ← / → keys also move between questions, except when an answer has focus.
-- No browser alerts: unanswered questions, errors (with Try again, answers kept), success (daily: "Thank you" screen) and the 409 "already submitted today" case are shown in the page. Symptom submissions go straight to `/thanks/syms/{id}`.
-- A loading skeleton replaces the old "Loading…" text; questions slide in gently (no motion with reduced motion).
-- A daily draft from a previous calendar day (device local time) is discarded.
+- After a single-choice answer on Symptom Tracker (`Questions.jsx`), the page waits calmly for the user to tap **Next** (`AUTO_ADVANCE_MS = 0` since Phase 2A; ← / → keys also move between questions), and offers an explicit **`Not sure`** toggle (`status: "unknown"`).
+- No browser alerts: unanswered questions, errors (with Try again, answers kept), success and the 409 "already submitted today" case are shown in the page. Symptom submissions go straight to `/thanks/syms/{id}` (`All "Not sure"` submits short-circuit safely to `risk_level: "Unknown"`).
+- A daily draft from a previous calendar day (device local time) is discarded, and `clearUserClientData()` wipes all `draft_organ_*`, `draft_daily_user_*`, and `checkin-v3-draft-*` keys on logout, password reset, `401`, and account deletion.
 - The draft is removed after a successful submit, or when all answers are cleared.
 - `/track` lists symptom drafts in progress (`utils/draftStorage.js → getUserDrafts`), with **Resume** and **Delete**.
 
@@ -460,7 +459,7 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 
 ## 14. Legacy organ status (removed)
 
-`GET /me/organs` (`MeController::organs`) derived organ statuses from the legacy `tracks` table, which does not exist. Nothing in the frontend called it. At the project owner's request, the endpoint, the `Track` model, `TrackFactory` and the `tracks` migration were removed on 2026-11-20. Organ statuses come from `GET /latest-organ-status` (§7).
+`GET /me/organs` (`MeController::organs`) derived organ statuses from the legacy `tracks` table, which does not exist. Nothing in the frontend called it. At the project owner's request, the endpoint, the `Track` model, `TrackFactory` and the `tracks` migration were removed on 2026-11-20. The later v1 `OrganScoreController` (`GET /latest-organ-status`), `OrganReportController`, and `OrganChartController` were also retired in Phase 3A (2026-12-10), leaving v3 Habit Build-Up (`/api/organs/build-up`) as the live source.
 
 ---
 
@@ -473,7 +472,7 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 1. On `/login` or `/register` the user taps **Continue with Google** (`components/auth/GoogleButton.jsx`, bilingual, our own button with `GoogleIcon`). On click it keeps a random nonce in this tab's `sessionStorage["googleNonce"]` and navigates the whole page to `{API origin}/auth/google/redirect?lang=en|my&nonce=<sha256 of the nonce>`, built from `VITE_API_URL` without `/api`. If storage or WebCrypto is unavailable it shows the "didn't work" message instead. If the API is reached on another host than `GOOGLE_REDIRECT_URI` (e.g. `127.0.0.1` vs `localhost`), the API first moves the browser to that host.
 2. Google asks for consent; the API callback checks state and PKCE, caches the Google identity with the nonce hash under a one-time code (120 s) without touching the database, and sends the browser to `/auth/google/done?code=...` (`pages/GoogleDone.jsx`).
 3. The page reads and deletes `googleNonce`, then calls `POST /api/auth/google/exchange {code, nonce}` once (a ref guard stops React StrictMode's second effect, which would get 410). Matching and linking happen here, not at the callback.
-4. Existing or linked user: save the token, validate `pendingReportId` like `Login.jsx`, go to `/`. If `password_removed` is true, Home shows a one-time notice that the account is now connected to Google and to use the Google button from now on.
+4. Existing or linked user: save the token via `completeLogin()`, go to `/`. If `password_removed` is true, Home shows a one-time notice that the account is now connected to Google and to use the Google button from now on.
 5. New user: **Finish sign-up** on the same page: name and email from Google (read-only), gender (`GenderChoice`), "I agree to the Terms" with the Terms link, then `POST /api/auth/google/complete` with the page's current language; the user lands on `/`. That language (`en` → `Eng`, `my` → `Bur`) becomes `language_preference`.
 
 **Rules**
@@ -506,7 +505,7 @@ Answers in progress are saved to `localStorage` on every change by `pages/Questi
 
 ## 16. Health profile ✅ Implemented
 
-**Purpose:** an optional, bilingual personal health history that lets the AI fit its advice to the person (age, conditions, medicines, allergies, pregnancy, exercise limits, removed organs). **Roles:** any signed-in user. Design and owner decisions: `docs/superpowers/specs/2026-11-23-health-profile-design.md`. Endpoints: [API_DOCUMENTATION.md §10](API_DOCUMENTATION.md#10-health-profile); table: [DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile); privacy: [AUTHENTICATION_AND_AUTHORIZATION.md §11](AUTHENTICATION_AND_AUTHORIZATION.md#11-health-profile-privacy). **The live database needs the migration first** (owner step, pending).
+**Purpose:** an optional, bilingual personal health history that lets the AI fit its advice to the person (age, conditions, medicines, allergies, pregnancy, exercise limits, removed organs). **Roles:** any signed-in user. Design and owner decisions: `docs/superpowers/specs/2026-11-23-health-profile-design.md`. Endpoints: [API_DOCUMENTATION.md §10](API_DOCUMENTATION.md#10-health-profile); table: [DATABASE_SCHEMA.md §4.8a](DATABASE_SCHEMA.md#48a-health_profiles-optional-personal-health-profile); privacy: [AUTHENTICATION_AND_AUTHORIZATION.md §11](AUTHENTICATION_AND_AUTHORIZATION.md#11-health-profile-privacy).
 
 **It is never required.** No page is blocked and nothing waits for it. If the profile cannot be read, Home and the check-in still work.
 

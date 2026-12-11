@@ -10,7 +10,7 @@ Release-readiness checklist consolidating all provisional clinical warning rules
 
 - [ ] **Paracetamol & Painkillers (`ACT-PAIN-01`, `ACT-PAIN-02`, `ACT-PAIN-02B`):**
   - [ ] `ACT-PAIN-02B#901` (`see_soon`): Doubling paracetamol-containing cold/flu/pain products.
-  - [ ] `ACT-PAIN-02#902` (`see_soon`): Paracetamol dosing caution when weight `< 50 kg`, liver/kidney condition in profile (`fatty_liver`, `cirrhosis`, `hepatitis_b`, `hepatitis_c`, `kidney_disease`), or regular/heavy alcohol intake (`ACT-ALC-01 >= 3` or `ACT-ALC-02 >= 5` or profile `alcohol.status === "current"`).
+  - [ ] `ACT-PAIN-02#902` (`see_soon` / `watch`): Paracetamol dosing caution — isolated weight `< 50 kg` without other risks emits calm `watch` (adjusted Phase 1); `< 50 kg` or liver/kidney condition (`fatty_liver`, `cirrhosis`, `hepatitis_b`, `hepatitis_c`, `kidney_disease`) or regular/heavy alcohol (`ACT-ALC-01 >= 3`, `ACT-ALC-02 >= 5`, or profile `alcohol.status === "current"`) with liver/kidney/alcohol risks emits `see_soon`.
   - [ ] `ACT-PAIN-01#901` (`see_soon`): NSAID use in pregnancy `>= 20` weeks (or unknown weeks).
   - [ ] `ACT-PAIN-01#902` (`watch`): NSAID use in pregnancy `< 20` weeks.
   - [ ] `ACT-PAIN-01#904` (`watch`): NSAID use when pregnancy status is `"unknown"` (female user without known status).
@@ -46,7 +46,8 @@ Release-readiness checklist consolidating all provisional clinical warning rules
 ### 1.2 Warning Signs & Open Signs (`SIGN-*` in `check_in_bank.json`, `check_in_overlay.json`, `config/check_in.php`)
 
 - [ ] Review all `SIGN-*` sweep items (`SIGN-SCREEN-01`) and follow-up drill chains (`SIGN-STROKE-01`, `SIGN-CHEST-01A`, `SIGN-COUGH-01A`, `SIGN-FEVER-01` / `SIGN-FEVER-01A` / `SIGN-FEVER-01B`, `SIGN-HEAT-01A`, `SIGN-PREG-01A`, `SIGN-WOMEN-02A`, etc.) and their `warning_level` mappings (`emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon`, `watch`).
-- [ ] Review `fever_days_after = 3` (`config/check_in.php`) and `open_signs` persistence until `"I saw a doctor"`.
+- [ ] Review `fever_days_after = 3` (`config/check_in.php`) and `open_signs` persistence until `"I saw a doctor"` (or 30-day doctor-known snooze limited strictly to `OpenSignService::SNOOZEABLE_CODES`).
+- [ ] Review `organ-track-be/app/Services/SymptomRedFlagRules.php` deterministic Symptom Tracker red-flag rules (`#1`, `#2`, `#73`, `#132`, `#135`, etc.) and all-`"Not sure"` → `Unknown` non-all-clear guard (`SymptomReportService.php`).
 
 ### 1.3 Health Profile Reading Warnings (`organ-track-fe/src/components/healthProfile/profileLogic.js` & `profileSchema.js`)
 
@@ -80,4 +81,7 @@ Release-readiness checklist consolidating all provisional clinical warning rules
 - [ ] `organ-track-fe/src/components/organ/organText.js` — Habit build-up labels, evidence-strength badges, removed-organ card, and non-diagnostic footer.
 - [ ] `organ-track-fe/src/components/settings/settingsText.js` — Settings copy, clinic-summary link strings, and night-shift day-reset strings (`dayResetTitle`, `dayResetHint`, `dayResetSaved`).
 - [ ] `organ-track-fe/src/components/checkin/checkinText.js` — Check-in start/countdown copy, quick check-in fallback labels, v3 draft progress, night-shift reset time messages, and edit button label.
+- [ ] `organ-track-be/app/Services/CaregiverShareService.php` — Burmese weekly summary text and privacy/non-diagnosis disclaimers (`DISCLAIMER_MM`, `formatWeeklyTextMm`).
 - [ ] `organ-track-fe/src/components/healthProfile/profileSchema.js` — All 9 health-profile step labels, everyday-first medical terms, and reading warnings (`warnToday`, `warnSoon`).
+- [ ] `organ-track-fe/src/components/checkin/smallStepText.js` — "One Small Step Today" daily prompts and 7-day streak labels.
+- [ ] `organ-track-fe/src/components/caregiver/caregiverText.js` — Settings caregiver card and public `/caregiver/:token` Burmese copy.

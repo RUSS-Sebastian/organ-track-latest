@@ -171,10 +171,11 @@ default-src 'self'; script-src 'self';
 style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
 font-src 'self' data: https://fonts.gstatic.com;
 img-src 'self' data: blob: <API origin>; connect-src 'self' <API origin>;
+worker-src 'self'; manifest-src 'self';
 object-src 'none'; base-uri 'self'; form-action 'self'
 ```
 
-- `script-src 'self'` only: injected inline or third-party scripts do not run. `style-src` needs `'unsafe-inline'` because Font Awesome injects `<style>` tags at runtime.
+- `script-src 'self'` only: injected inline or third-party scripts do not run. `worker-src 'self'` and `manifest-src 'self'` (added Phase 2A) allow only same-origin PWA manifest and Service Worker (`public/sw.js`). Font Awesome was removed in Phase 2A.
 - `<API origin>` is the origin of `VITE_API_URL` **at build time**. When it is unset or empty the build uses `http://localhost:8000` (the same `||` fallback as `src/api/axios.js`), so **production builds must set `VITE_API_URL`**, or the built site cannot reach its API.
 - `frame-ancestors` cannot be set in a meta tag. Once hosting is chosen, send it as an HTTP header from the host (it needs a host header).
 - The full-page redirect to the API's `/auth/google/redirect` is a navigation, not a `connect-src` request, so the policy does not affect it.
@@ -195,7 +196,7 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 | Attaching the token | A request interceptor in `src/api/axios.js` adds `Authorization: Bearer <token>` to every call (since 2026-11-20; before, each call site set it by hand) |
 | `withCredentials` | `true` on the Axios instance (cookies are allowed but not used for auth) |
 | Session restore | `UserProvider` calls `GET /api/me` on load and whenever the token or `refreshKey` changes |
-| Expired or invalid token | Any 401 response (except from `/login`, `/register`, `/auth/google/exchange` and `/auth/google/complete`, where a 401 would mean wrong credentials) makes the response interceptor remove `token` and `pendingReportId` and load `/login` |
+| Expired or invalid token | Any 401 response (except from credential endpoints `/login`, `/register`, `/auth/google/exchange`, `/auth/google/complete`) makes the response interceptor run `clearUserClientData()` (removing `token`, `privacyMask`, `sessionStorage["privacyMaskHydratedFor"]`, and all `draft_*`/`checkin-v3-draft-*` keys) and load `/login` |
 
 ## 6. Protected routes
 
@@ -207,7 +208,7 @@ object-src 'none'; base-uri 'self'; form-action 'self'
 
 ### Client
 
-Public SPA routes include `/verify-email` (`pages/VerifyEmail.jsx`: pending inbox prompt, expired/invalid/failed link recovery, verified banner, and 60s-cooldown resend) and `/auth/google/done` (`pages/GoogleDone.jsx`: exchanges the code once with the tab's nonce, guarded against React StrictMode's double effect, then logs in or shows Finish sign-up). `PrivateRoute` wraps every route inside `Layout` (`/`, `/checkin`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/thanks/...`). With no token it shows an alert ("You are not logged in…") and redirects to `/login`. It does **not** validate the token.
+Public SPA routes include `/Landing`, `/Terms`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email` (`pages/VerifyEmail.jsx`), `/auth/google/done` (`pages/GoogleDone.jsx`), and `/caregiver/:token` (`pages/CaregiverView.jsx`, public read-only weekly view returning `404` — never `401` — on invalid/revoked/expired tokens so `axios.js` never redirects to `/login`). `PrivateRoute` wraps authenticated routes (`/`, `/checkin`, `/checkin/daily`, `/clinic-summary`, `/health-profile`, `/track`, `/questions/:organId`, `/trackResult/:reportId`, `/each-organ/:organId`, `/settings`, `/EditProfile`, `/thanks/...`). With no token it redirects to `/login`. It does **not** validate the token.
 
 ## 7. Authorization (ownership)
 
@@ -227,9 +228,10 @@ There are no roles, policies or gates. Each controller restricts data to the aut
 
 | Event | Server | Client |
 |---|---|---|
-| Logout (`POST /logout`) | Deletes **only the current** token | Removes `token` and `pendingReportId` from `localStorage`, then navigates to `/login`. Skipped if the API call fails |
-| Token reaches 7 days | Sanctum rejects with 401 | No automatic handling (see §5) |
+| Logout (`POST /logout`) | Deletes **only the current** token | Runs `clearUserClientData()` (clears `token`, `privacyMask`, `sessionStorage["privacyMaskHydratedFor"]`, and all questionnaire drafts from `localStorage`), then navigates to `/login`. Skipped if the API call fails |
+| Token reaches 7 days | Sanctum rejects with 401 | `axios.js` runs `clearUserClientData()` and sends the user to `/login` |
 | Password change (`PUT /profile/password`) | Requires `current_password`, complexity rules, and `different:current_password` (rate-limited 5/min per user). All of the user's **other** tokens are deleted in a transaction; the token that made the request stays valid | Other devices get 401 and are sent to `/login` |
+| Account deletion (`DELETE /account`) | Requires `current_password` (or `confirm_text: "DELETE"` for Google-only accounts), throttled `5/min`. Atomically revokes all Sanctum tokens, deletes `password_reset_tokens`, all user-owned health/check-in/symptom/step/sign/share rows, `users` row, and public avatar file (`AccountService::deleteAccount`) | Runs `clearUserClientData()`, clears auth token in memory, and redirects to `/Landing` |
 
 ## 9. CORS
 
