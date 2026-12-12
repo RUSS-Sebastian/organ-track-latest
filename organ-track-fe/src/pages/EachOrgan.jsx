@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarX, EyeOff, Info, RotateCcw, Scissors, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarX, Info, RotateCcw, Scissors, WifiOff } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
@@ -13,7 +13,7 @@ import { OrganSkeleton } from "../components/organ/OrganParts";
 import { habitTitles } from "../components/organ/buildUpLogic";
 import { oText } from "../components/organ/organText";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
+import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import AgeNote from "../components/healthProfile/AgeNote";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import { OPERATIONS_STEP, profileAgeNote } from "../components/healthProfile/profileEntry";
@@ -150,15 +150,7 @@ export default function EachOrgan() {
 
         {data && !data.removed && (
           <>
-            <button
-              type="button"
-              aria-pressed={maskOn}
-              onClick={() => setMaskOn(!maskOn)}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50"
-            >
-              <EyeOff size={20} aria-hidden="true" />
-              {ciT(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
-            </button>
+            <PrivacyMaskToggle maskOn={maskOn} onToggle={setMaskOn} lang={lang} showHelp showActiveHint />
 
             {!data.enough && (
               <div className="mt-6 rounded-3xl border border-dashed border-brand-300 bg-white p-8 text-center">

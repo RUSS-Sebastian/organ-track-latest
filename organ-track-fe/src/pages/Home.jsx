@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, EyeOff, FileText, Info, RotateCcw, WifiOff, X } from "lucide-react";
+import { ArrowRight, FileText, Info, RotateCcw, WifiOff, X } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
@@ -20,7 +20,7 @@ import { filterAndSortOrgans, overviewText } from "../components/organ/buildUpLo
 import AgeNote from "../components/healthProfile/AgeNote";
 import SmallStepCard from "../components/checkin/SmallStepCard";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
+import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import { PREGNANCY_STEP, profileAgeNote, reminderToShow } from "../components/healthProfile/profileEntry";
 
@@ -231,16 +231,7 @@ export default function Home() {
         </h1>
         <p className="mt-2 max-w-2xl text-lg leading-relaxed text-body">{tr(hText.subtitle, lang)}</p>
         <div className="mt-4">
-          <button
-            type="button"
-            aria-pressed={maskOn}
-            onClick={() => setMaskOn(!maskOn)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
-          >
-            <EyeOff size={20} aria-hidden="true" />
-            {ciT(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
-          </button>
-          <p className="mt-1 text-sm text-body">{ciT(ciText.maskNote, lang)}</p>
+          <PrivacyMaskToggle maskOn={maskOn} onToggle={setMaskOn} lang={lang} showHelp showActiveHint />
         </div>
       </header>
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
 import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setMoodItem, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
@@ -436,78 +436,146 @@ export function MultiNumberCard({ card, entry, onChange, lang, maskOn }) {
 }
 
 /**
- * The warning-signs list, split by body area over several screens. The last
- * screen has the optional private panel, "None of these" and "Not sure".
- * A "Not sure" or empty answer is never shown or sent as "none".
+ * The weekly / anytime warning-signs list: every body area appears as an
+ * expandable section on one screen, with the optional private panel, "None of
+ * these" and "Not sure" always reachable at the bottom without clicking through
+ * 8 separate pages. A "Not sure" or empty answer is never shown or sent as "none".
  */
-export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn, busy = false }) {
+const MY_DIGITS = ["၀", "၁", "၂", "၃", "၄", "၅", "၆", "၇", "၈", "၉"];
+const fmtCount = (n, lang) => (lang === "mm" ? String(n).replace(/[0-9]/g, (d) => MY_DIGITS[d]) : String(n));
+
+export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn, busy = false, weeklyDue = false, hasMoreCards = true }) {
   const { groups, privateOptions, noneOption } = groupOptions(card);
-  const [page, setPage] = useState(0);
-  const [privateOpen, setPrivateOpen] = useState(false);
-  const total = groups.length + 1;
-  const last = page === total - 1;
   const picked = entry?.optionNos ?? [];
+  const [openAreas, setOpenAreas] = useState(() => {
+    const initial = {};
+    for (const g of groups) {
+      if (g.options.some((opt) => picked.includes(opt.option_no))) initial[g.area] = true;
+    }
+    return initial;
+  });
+  const [privateOpen, setPrivateOpen] = useState(() => privateOptions.some((opt) => picked.includes(opt.option_no)));
   const privateSkipNo = (card.private ?? []).slice(-1)[0];
   const pick = (no) => onChange({ optionNos: toggleOption(card, picked, no) });
   const summary = sweepSummary(card, entry);
+  const isMm = lang === "mm";
+  const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
 
-  const next = () => (last ? onDone() : setPage(page + 1));
-  const prev = () => (page === 0 ? onBack() : setPage(page - 1));
+  const toggleArea = (area) => setOpenAreas((prev) => ({ ...prev, [area]: !prev[area] }));
 
   return (
     <section aria-labelledby="sweep-title">
-      <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{t(ciText.sweepPart, lang, { n: page + 1, total })}</p>
-      <h2 id="sweep-title" className="mt-1 text-2xl font-extrabold text-ink">
-        {last ? t(ciText.sweepLast, lang) : t(areaText[groups[page].area] ?? { en: groups[page].area }, lang)}
+      <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">
+        {t(weeklyDue ? ciText.sweepWeeklyBadge : ciText.sweepTitle, lang)}
+      </p>
+      <h2 id="sweep-title" className={`mt-1 text-2xl font-extrabold text-ink ${isMm ? "leading-[1.6]" : "leading-tight"}`}>
+        {weeklyDue ? t(ciText.sweepWeeklyTitle, lang) : pickText(card, lang)}
       </h2>
-      <p className="mt-1 text-base text-body">{pickText(card, lang)}</p>
+      <p className={`mt-2 text-base text-body ${leading}`}>
+        {t(weeklyDue ? ciText.sweepWeeklyHint : ciText.sweepTapHint, lang)}
+      </p>
 
-      {!last && (
-        <div className="mt-5 space-y-3">
-          {groups[page].options.map((option) => (
-            <OptionRow key={option.id} card={card} option={option} selected={picked.includes(option.option_no)} multiple lang={lang} onPick={pick} />
-          ))}
-        </div>
-      )}
+      <div className="mt-5 space-y-2.5">
+        {groups.map((group) => {
+          const isOpen = Boolean(openAreas[group.area]);
+          const selectedCount = group.options.filter((opt) => picked.includes(opt.option_no)).length;
+          const areaLabel = t(areaText[group.area] ?? { en: group.area }, lang);
+          return (
+            <div
+              key={group.area}
+              className={`overflow-hidden rounded-2xl border-2 transition-colors duration-200 ${
+                selectedCount > 0
+                  ? "border-brand-600 bg-brand-50/30"
+                  : isOpen
+                    ? "border-brand-300 bg-white"
+                    : "border-line bg-white"
+              }`}
+            >
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => toggleArea(group.area)}
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-brand-50/40"
+              >
+                <span className={`font-bold text-ink ${isMm ? "leading-[1.7]" : "leading-snug"}`}>{areaLabel}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {selectedCount > 0 ? (
+                    <span className="inline-flex items-center rounded-full bg-brand-700 px-2.5 py-0.5 text-xs font-bold text-white">
+                      {t(ciText.sweepAreaSelected, lang, { n: fmtCount(selectedCount, lang) })}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold text-muted">
+                      {t(ciText.sweepAreaCount, lang, { n: fmtCount(group.options.length, lang) })}
+                    </span>
+                  )}
+                  <ChevronDown
+                    size={20}
+                    aria-hidden="true"
+                    className={`shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${isOpen ? "rotate-180 text-brand-700" : ""}`}
+                  />
+                </span>
+              </button>
 
-      {last && (
-        <div className="mt-5 space-y-5">
-          {privateOptions.length > 0 && (
-            <div className="rounded-2xl border border-line bg-white p-4">
-              <h3 className="text-lg font-bold text-ink">{maskOn ? t({ en: "General wellness questions (optional)", mm: "ယေဘုယျ ကျန်းမာရေး မေးခွန်းများ (ရွေးချယ်ခွင့်)" }, lang) : t(ciText.privateTitle, lang)}</h3>
-              <p className="mt-1 text-base text-body">{t(ciText.privateHint, lang)}</p>
-              {!privateOpen ? (
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <button type="button" className={`${btnSecondary} !min-h-12`} onClick={() => setPrivateOpen(true)}>
-                    {t(ciText.privateOpen, lang)}
-                  </button>
-                  <button type="button" className={`${btnSecondary} !min-h-12`} onClick={() => { setPrivateOpen(false); onChange({ optionNos: [...picked.filter((n) => !card.private.includes(n)), privateSkipNo] }); }}>
-                    {t(ciText.privateSkip, lang)}
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-3 space-y-3">
-                  {privateOptions.map((option) => (
+              {isOpen && (
+                <div className="space-y-2.5 border-t border-line bg-white px-3 py-3 sm:px-4">
+                  {group.options.map((option) => (
                     <OptionRow key={option.id} card={card} option={option} selected={picked.includes(option.option_no)} multiple lang={lang} onPick={pick} />
                   ))}
                 </div>
               )}
             </div>
-          )}
-          {noneOption && (
-            <OptionRow card={card} option={{ ...noneOption, text_en: t(ciText.none, "en"), text_mm: t(ciText.none, "mm") }} selected={picked.includes(noneOption.option_no)} multiple lang={lang} onPick={pick} />
-          )}
-          <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
-          {summary === "none" && <p className="text-base text-body">{t(ciText.noneNote, lang)}</p>}
-        </div>
-      )}
+          );
+        })}
 
-      <div className="mt-8 flex flex-wrap justify-between gap-3">
-        <button type="button" className={btnSecondary} onClick={prev}>
-          {t(ciText.back, lang)}
-        </button>
-        <button type="button" className={btnPrimary} onClick={next} disabled={busy}>
-          {t(ciText.next, lang)}
+        {privateOptions.length > 0 && (
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <h3 className={`text-lg font-bold text-ink ${isMm ? "leading-[1.6]" : ""}`}>
+              {maskOn ? t({ en: "General wellness questions (optional)", mm: "ယေဘုယျ ကျန်းမာရေး မေးခွန်းများ (ရွေးချယ်ခွင့်)" }, lang) : t(ciText.privateTitle, lang)}
+            </h3>
+            <p className={`mt-1 text-base text-body ${leading}`}>{t(ciText.privateHint, lang)}</p>
+            {!privateOpen ? (
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button type="button" className={`${btnSecondary} !min-h-12`} onClick={() => setPrivateOpen(true)}>
+                  {t(ciText.privateOpen, lang)}
+                </button>
+                <button type="button" className={`${btnSecondary} !min-h-12`} onClick={() => { setPrivateOpen(false); onChange({ optionNos: [...picked.filter((n) => !card.private.includes(n)), privateSkipNo] }); }}>
+                  {t(ciText.privateSkip, lang)}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {privateOptions.map((option) => (
+                  <OptionRow key={option.id} card={card} option={option} selected={picked.includes(option.option_no)} multiple lang={lang} onPick={pick} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-6 space-y-3 border-t border-line pt-5">
+        {noneOption && (
+          <OptionRow
+            card={card}
+            option={{ ...noneOption, text_en: t(ciText.none, "en"), text_mm: t(ciText.none, "mm") }}
+            selected={picked.includes(noneOption.option_no)}
+            multiple
+            lang={lang}
+            onPick={pick}
+          />
+        )}
+        <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
+        {summary === "none" && <p className={`text-base text-body ${leading}`}>{t(ciText.noneNote, lang)}</p>}
+      </div>
+
+      <div className={`mt-8 flex flex-wrap gap-3 ${onBack ? "justify-between" : "justify-end"}`}>
+        {onBack && (
+          <button type="button" className={btnSecondary} onClick={onBack}>
+            {t(ciText.back, lang)}
+          </button>
+        )}
+        <button type="button" className={btnPrimary} onClick={onDone} disabled={busy}>
+          {t(hasMoreCards ? ciText.sweepContinue : ciText.next, lang)}
         </button>
       </div>
     </section>

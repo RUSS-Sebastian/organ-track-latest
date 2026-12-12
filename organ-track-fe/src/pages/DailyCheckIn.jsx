@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, CircleCheck, ClipboardCheck, EyeOff, House, Info, LayoutGrid, Loader2, PencilLine, Send } from "lucide-react";
+import { ArrowLeft, CircleCheck, ClipboardCheck, House, Info, LayoutGrid, Loader2, PencilLine, Send } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
@@ -10,6 +10,7 @@ import { StatusCard } from "../components/questions/QuestionParts";
 import { ChoiceCard, MoodCard, MoodSupportNote, MultiNumberCard, NumberCard, PairNumberCard, PregnancyNotice, SignFollowUps, SweepFlow } from "../components/checkin/CheckInCards";
 import WarningBanner from "../components/checkin/WarningBanner";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import SmallStepCard from "../components/checkin/SmallStepCard";
 import CheckInResults from "../components/organ/CheckInResults";
 import { oText } from "../components/organ/organText";
@@ -103,7 +104,7 @@ export default function DailyCheckIn() {
           setEditing(false);
           if (data.already_submitted) setResult({ reportId: data.health_report_id });
           setEntries(loadDraft(key));
-          setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : "step1");
+          setPhase(data.already_submitted ? "already" : (data.follow_ups ?? []).length > 0 ? "signs" : data.sweep_due ? "sweep" : "step1");
         }
       })
       .catch(() => {
@@ -282,11 +283,7 @@ export default function DailyCheckIn() {
       </div>
 
       <div className="mt-4">
-        <button type="button" aria-pressed={maskOn} onClick={() => setMaskOn(!maskOn)} className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-white px-4 py-2 text-left leading-relaxed font-semibold text-ink hover:bg-brand-50 sm:rounded-full">
-          <EyeOff size={20} className="shrink-0" aria-hidden="true" />
-          <span>{t(maskOn ? ciText.maskOff : ciText.maskOn, lang)}</span>
-        </button>
-        <p className="mt-1 text-sm text-body">{t(ciText.maskNote, lang)}</p>
+        <PrivacyMaskToggle maskOn={maskOn} onToggle={setMaskOn} lang={lang} showHelp showActiveHint />
       </div>
 
       <div className="mt-8">
@@ -347,7 +344,7 @@ export default function DailyCheckIn() {
               signs={plan.follow_ups}
               entries={entries}
               onChange={(sign, entry) => change({ id: `sign-${sign.id}` }, entry)}
-              onDone={() => setPhase("step1")}
+              onDone={() => setPhase(plan.sweep_due ? "sweep" : "step1")}
               lang={lang}
               maskOn={maskOn}
             />
@@ -381,10 +378,20 @@ export default function DailyCheckIn() {
               entry={entries[sweep.id]}
               onChange={(entry) => change(sweep, entry)}
               onDone={afterSweep}
-              onBack={() => setPhase(recheck ? "already" : "step1")}
+              onBack={
+                recheck
+                  ? () => setPhase("already")
+                  : plan.sweep_due
+                    ? (plan.follow_ups ?? []).length > 0
+                      ? () => setPhase("signs")
+                      : undefined
+                    : () => setPhase("step1")
+              }
               lang={lang}
               maskOn={maskOn}
               busy={submitting}
+              weeklyDue={!recheck && Boolean(plan.sweep_due)}
+              hasMoreCards={cards.length > 0}
             />
             {notice && !submitting && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
           </div>
@@ -419,7 +426,7 @@ export default function DailyCheckIn() {
             </div>
             {noticeText && <p role="alert" className="mt-4 font-semibold text-red-700">{t(noticeText, lang)}</p>}
             <div className="mt-6 flex flex-wrap justify-between gap-3">
-              <button type="button" className={btnSecondary} onClick={() => (safeIndex === 0 ? (setNotice(null), setPhase(recheck || sweepDrills.length > 0 ? "sweep" : "step1")) : (setNotice(null), setIndex(safeIndex - 1)))}>
+              <button type="button" className={btnSecondary} onClick={() => (safeIndex === 0 ? (setNotice(null), setPhase(recheck || plan?.sweep_due || sweepDrills.length > 0 ? "sweep" : "step1")) : (setNotice(null), setIndex(safeIndex - 1)))}>
                 {t(ciText.back, lang)}
               </button>
               <button type="button" className={btnPrimary} onClick={next} disabled={submitting}>

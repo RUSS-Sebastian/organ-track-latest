@@ -125,20 +125,20 @@ export const stText = {
   },
 
   accountTitle: { en: "Account", mm: "အကောင့်" },
-  privacyMaskTitle: { en: "Privacy mask by default", mm: "ကိုယ်ရေးကိုယ်တာ မျက်နှာပြင် ဖုံးကွယ်မှု (မူလ)" },
+  privacyMaskTitle: { en: "Privacy shield by default", mm: "ကိုယ်ရေးကိုယ်တာ ဖုံးကွယ်မှု (မူလ)" },
   privacyMaskHint: {
-    en: "Hide sensitive health questions and signs from nearby eyes when you open the app. Syncs across your devices.",
-    mm: "အက်ပ်ဖွင့်ချိန်တိုင်း အရေးကြီးသော ကျန်းမာရေး မေးခွန်းနှင့် လက္ခဏာများကို ဘေးလူ မမြင်စေရန် ဖုံးကွယ်ထားပါမည်။ သင့်စက်အားလုံးတွင် တူညီစွာ သိမ်းဆည်းပေးပါမည်။",
+    en: "Automatically hide sensitive details (smoking, betel, alcohol, mood, and private signs) from nearby eyes when you open the app. Syncs across your devices.",
+    mm: "အက်ပ်ဖွင့်ချိန်တိုင်း အရေးကြီးသော အချက်အလက်များ (ဆေးလိပ်၊ ကွမ်း၊ အရက်၊ စိတ်ခံစားချက်နှင့် ကိုယ်ရေးကိုယ်တာ လက္ခဏာများ) ကို ဘေးလူ မမြင်စေရန် အလိုအလျောက် ဖုံးထားပါမည်။ သင့်စက်အားလုံးတွင် တူညီစွာ သိမ်းဆည်းပေးပါမည်။",
   },
-  privacyMaskOn: { en: "Privacy mask on by default", mm: "မူလအားဖြင့် ဖုံးကွယ်ထားမည်" },
-  privacyMaskOff: { en: "Privacy mask off by default", mm: "မူလအားဖြင့် ပြသထားမည်" },
+  privacyMaskOn: { en: "Privacy shield on by default", mm: "မူလအားဖြင့် ဖွင့်ထားမည်" },
+  privacyMaskOff: { en: "Privacy shield off by default", mm: "မူလအားဖြင့် ပိတ်ထားမည်" },
   privacyMaskNote: {
-    en: "You can still show or hide screens anytime on Home. This hides screens from nearby eyes; it is not a password lock.",
-    mm: "ပင်မစာမျက်နှာတွင် အချိန်မရွေး ပြန်ဖော်/ပြန်ဖုံးနိုင်ပါသည်။ ဤသည်မှာ ဘေးလူ မမြင်စေရန်သာ ဖြစ်ပြီး စကားဝှက်လော့ခ် မဟုတ်ပါ။",
+    en: "You can still turn Privacy shield on or off anytime on Home. This hides details from nearby eyes; it is not a password lock.",
+    mm: "ပင်မစာမျက်နှာတွင် အချိန်မရွေး အဖွင့်/အပိတ် ပြောင်းနိုင်ပါသည်။ ဤသည်မှာ ဘေးလူ မမြင်စေရန်သာ ဖြစ်ပြီး စကားဝှက်လော့ခ် မဟုတ်ပါ။",
   },
   privacyMaskSaveFailed: {
-    en: "Could not save your privacy mask preference. Please try again.",
-    mm: "ကိုယ်ရေးကိုယ်တာ မျက်နှာပြင် ဆက်တင်ကို သိမ်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
+    en: "Could not save your privacy shield preference. Please try again.",
+    mm: "ကိုယ်ရေးကိုယ်တာ ဖုံးကွယ်မှု ဆက်တင်ကို သိမ်း၍ မရပါ။ ထပ်မံ ကြိုးစားပါ။",
   },
 
   exportBtn: { en: "Download my data (JSON)", mm: "ကျွန်ုပ်၏ အချက်အလက်များ ဒေါင်းလုဒ်လုပ်ရန် (JSON)" },

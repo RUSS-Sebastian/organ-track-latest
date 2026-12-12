@@ -11,7 +11,6 @@ import {
   CalendarDays,
   Check,
   Eye,
-  EyeOff,
   FileText,
   HeartPulse,
   Info,
@@ -30,7 +29,7 @@ import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import usePrivacyMask from "../components/checkin/usePrivacyMask";
-import { ciText, t as ciT } from "../components/checkin/checkinV3Text";
+import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import { improvingBadgeText, isImprovingHabit } from "../components/organ/buildUpLogic";
 import MeasurementSparkline from "../components/clinic/MeasurementSparkline";
 import {
@@ -913,15 +912,7 @@ export default function ClinicSummary() {
             })}
           </div>
 
-          <button
-            type="button"
-            aria-pressed={maskOn}
-            onClick={() => setMaskOn(!maskOn)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-50"
-          >
-            <EyeOff size={18} aria-hidden="true" />
-            {ciT(maskOn ? ciText.maskOff : ciText.maskOn, lang)}
-          </button>
+          <PrivacyMaskToggle maskOn={maskOn} onToggle={setMaskOn} lang={lang} compact />
 
           <button
             type="button"
