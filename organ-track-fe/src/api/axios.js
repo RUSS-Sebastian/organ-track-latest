@@ -32,7 +32,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const isCredentialRequest = CREDENTIAL_ENDPOINTS.includes(error.config?.url);
-    if (error.response?.status === 401 && !isCredentialRequest) {
+    if (error.response?.status === 401 && !isCredentialRequest && !error.config?.skipAuthRedirect) {
       clearUserClientData();
       if (window.location.pathname !== "/login") {
         window.location.assign("/login");

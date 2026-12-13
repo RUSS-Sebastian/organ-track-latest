@@ -3,7 +3,7 @@
 // or account deletion so a shared phone never leaks the previous user's data.
 // Zero React dependencies so it can be unit-tested with node --test.
 
-const EXACT_KEYS = ["token", "pendingReportId", "pendingReportStartedAt", "privacyMask"];
+const EXACT_KEYS = ["token", "pendingReportId", "pendingReportStartedAt", "privacyMask", "emergencyRegion"];
 const DRAFT_PREFIXES = ["draft_organ_", "draft_daily_user_", "checkin-v3-draft-"];
 const STORAGE_PROPS = new Set(["getItem", "setItem", "removeItem", "clear", "key", "length"]);
 

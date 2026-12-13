@@ -6,6 +6,7 @@
 4. **Always record what was done and changed:** Whenever behavior, schema, APIs, or test/lint figures change, update the relevant documentation in `docs/`, and always provide a clear record of what was done, every file changed, and the verification results (and update/create a walkthrough artifact when applicable).
 5. **Commit message format:** Whenever you make a `git commit`, always include `"Gemini committed ..."` in the commit message (e.g., `Gemini committed <short summary of changes>`).
 6. **Ask on rule conflicts:** Whenever a user prompt contradicts an existing rule in `GEMINI.md` or `CLAUDE.md`, pause and ask the user to confirm before proceeding.
+7. **Explain in simple, user-focused language:** Whenever explaining features, flows, reviews, or ideas to the user, always use plain, everyday words from the user's point of view—never technical or code implementation details—unless the user explicitly asks for code details.
 
 ## Orchestration & Model Routing
 

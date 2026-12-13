@@ -54,7 +54,7 @@ class AiReportService
             }
             $aiResult[$key] = array_values(array_filter(
                 $aiResult[$key],
-                fn ($line) => ! is_string($line) || ! self::advisesWaterText($line)
+                fn ($line) => ! is_string($line) || ! self::advisesWaterText($line, $line)
             ));
         }
 

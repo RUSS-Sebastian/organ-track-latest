@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AiReport;
 use App\Models\HealthReport;
 use App\Models\Question;
+use App\Models\SymptomCheck;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,7 @@ class ClinicSummaryService
             'open_signs' => $signSummary['open_signs'],
             'snoozed_count' => $signSummary['snoozed_count'],
             'recent_warnings' => $this->recentWarnings($user, $start, $end),
+            'recent_symptom_checks' => $this->recentSymptomChecks($user, $start, $end),
             ...$this->measurementsAndMood($user, $start, $end),
             'medication_adherence' => $this->medicationAdherence($user, $start, $end),
             'habits' => $this->habitHighlights($user, $end),
@@ -309,7 +311,34 @@ class ClinicSummaryService
             }
         }
 
-        // Include deterministic red-flag warnings from Symptom Tracker reports in the window.
+        // Include Symptom Check v2 warnings in the window (properly scoped & masked).
+        $v2Checks = SymptomCheck::where('user_id', $user->id)
+            ->whereDate('checked_date', '>=', $start)
+            ->whereDate('checked_date', '<=', $end)
+            ->orderByDesc('checked_date')
+            ->orderByDesc('id')
+            ->get(['checked_date', 'sensitive', 'triage_result']);
+
+        foreach ($v2Checks as $check) {
+            $date = $check->checked_date?->toDateString() ?? substr((string) $check->checked_date, 0, 10);
+            foreach ($check->triage_result['warnings'] ?? [] as $w) {
+                if (! is_array($w) || empty($w['level'])) {
+                    continue;
+                }
+                $signKey = (string) ($w['sign_code'] ?? (($w['code'] ?? 'SCV2').'#'.($w['option_no'] ?? 0)));
+                $sKey = "{$signKey}@{$date}";
+                if (isset($seen[$sKey])) {
+                    continue;
+                }
+                $seen[$sKey] = true;
+                $warnings[] = $w + [
+                    'date' => $date,
+                    'sensitive' => (bool) (($w['sensitive'] ?? false) || $check->sensitive),
+                ];
+            }
+        }
+
+        // Include deterministic red-flag warnings from legacy Symptom Tracker reports in the window.
         $symptomReports = AiReport::where('user_id', $user->id)
             ->whereDate('answered_date', '>=', $start)
             ->whereDate('answered_date', '<=', $end)
@@ -347,6 +376,30 @@ class ClinicSummaryService
         ]);
 
         return array_slice($warnings, 0, 20);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function recentSymptomChecks(User $user, string $start, string $end): array
+    {
+        return SymptomCheck::where('user_id', $user->id)
+            ->whereDate('checked_date', '>=', $start)
+            ->whereDate('checked_date', '<=', $end)
+            ->orderByDesc('checked_at')
+            ->orderByDesc('id')
+            ->limit(15)
+            ->get()
+            ->map(fn (SymptomCheck $check) => [
+                'id' => $check->id,
+                'date' => $check->checked_date?->toDateString() ?? substr((string) $check->checked_date, 0, 10),
+                'title_en' => $check->title_en,
+                'title_mm' => $check->title_mm,
+                'urgency_level' => $check->urgency_level,
+                'status' => $check->status,
+                'sensitive' => (bool) $check->sensitive,
+                'saw_doctor_at' => $check->saw_doctor_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
     }
 
     /** @return array{measurements: array<string, list<array<string, mixed>>>, mood: list<array<string, mixed>>} */

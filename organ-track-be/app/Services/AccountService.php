@@ -4,10 +4,12 @@ namespace App\Services;
 
 use App\Models\AiReport;
 use App\Models\CaregiverShare;
+use App\Models\EmergencyContact;
 use App\Models\HealthReport;
 use App\Models\HealthReportOrgan;
 use App\Models\OpenSign;
 use App\Models\SmallStep;
+use App\Models\SymptomCheck;
 use App\Models\User;
 use App\Models\UserAnswer;
 use Illuminate\Support\Facades\DB;
@@ -38,10 +40,12 @@ class AccountService
             'health_profile' => $this->exportHealthProfile($user),
             'daily_reports' => $this->exportDailyReports($user),
             'daily_answers' => $this->exportDailyAnswers($user),
+            'symptom_checks' => $this->exportSymptomChecks($user),
             'symptom_reports' => $this->exportSymptomReports($user),
             'open_signs' => $this->exportOpenSigns($user),
             'small_steps' => $this->exportSmallSteps($user),
             'caregiver_shares' => $this->exportCaregiverShares($user),
+            'emergency_contacts' => $this->exportEmergencyContacts($user),
         ];
     }
 
@@ -58,8 +62,10 @@ class AccountService
             }
 
             DB::table('user_caregiver_shares')->where('user_id', $user->id)->delete();
+            DB::table('user_emergency_contacts')->where('user_id', $user->id)->delete();
             DB::table('user_small_steps')->where('user_id', $user->id)->delete();
             DB::table('user_open_signs')->where('user_id', $user->id)->delete();
+            DB::table('symptom_checks')->where('user_id', $user->id)->delete();
             DB::table('health_profiles')->where('user_id', $user->id)->delete();
             DB::table('user_answers')->where('user_id', $user->id)->delete();
             DB::table('ai_reports')->where('user_id', $user->id)->delete();
@@ -146,6 +152,30 @@ class AccountService
     }
 
     /** @return list<array<string, mixed>> */
+    private function exportSymptomChecks(User $user): array
+    {
+        return SymptomCheck::where('user_id', $user->id)
+            ->orderByDesc('checked_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (SymptomCheck $check) => [
+                'id' => $check->id,
+                'title_en' => $check->title_en,
+                'title_mm' => $check->title_mm,
+                'urgency_level' => $check->urgency_level,
+                'status' => $check->status,
+                'checked_date' => $check->checked_date?->toDateString(),
+                'checked_at' => $check->checked_at?->toIso8601String(),
+                'saw_doctor_at' => $check->saw_doctor_at?->toIso8601String(),
+                'answers_snapshot' => $check->answers_snapshot,
+                'triage_result' => $check->triage_result,
+                'ai_guidance' => $check->ai_guidance,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
     private function exportSymptomReports(User $user): array
     {
         $reports = AiReport::where('user_id', $user->id)
@@ -217,6 +247,24 @@ class AccountService
                 'last_outcome' => $step->last_outcome,
                 'streak_7d' => (int) $step->streak_7d,
                 'recent_outcomes' => $step->recent_outcomes ?? [],
+            ])
+            ->values()
+            ->all();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function exportEmergencyContacts(User $user): array
+    {
+        return EmergencyContact::where('user_id', $user->id)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (EmergencyContact $contact) => [
+                'id' => $contact->id,
+                'label' => $contact->label,
+                'phone' => $contact->phone,
+                'category' => $contact->category,
+                'note' => $contact->note,
+                'created_at' => $contact->created_at?->toIso8601String(),
             ])
             ->values()
             ->all();

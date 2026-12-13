@@ -12,11 +12,13 @@ use App\Http\Controllers\Api\AnswerController;
 use App\Http\Controllers\Api\BuildUpController;
 use App\Http\Controllers\Api\CheckInController;
 use App\Http\Controllers\Api\ClinicSummaryController;
+use App\Http\Controllers\Api\EmergencyHelpController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AiTranslationController;
 use App\Http\Controllers\Api\HealthProfileController;
 use App\Http\Controllers\Api\OpenSignController;
 use App\Http\Controllers\Api\SmallStepController;
+use App\Http\Controllers\Api\SymptomCheckController;
 use App\Http\Controllers\Api\CaregiverShareController;
 use App\Support\HealthProfileSchema;
 
@@ -30,6 +32,7 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middl
 Route::post('/auth/google/exchange', [GoogleAuthController::class, 'exchange'])->middleware('throttle:10,1,google-exchange');
 Route::post('/auth/google/complete', [GoogleAuthController::class, 'complete'])->middleware('throttle:10,1,google-complete');
 Route::get('/caregiver/view/{token}', [CaregiverShareController::class, 'showPublic'])->middleware('throttle:30,1,caregiver-view');
+Route::post('/emergency-directory/report', [EmergencyHelpController::class, 'reportBrokenNumber'])->middleware('throttle:10,1,emergency-report');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -64,9 +67,26 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/caregiver/shares', [CaregiverShareController::class, 'store']);
     Route::delete('/caregiver/shares/{id}', [CaregiverShareController::class, 'destroy'])->whereNumber('id');
 
+    Route::get('/emergency-contacts', [EmergencyHelpController::class, 'index']);
+    Route::post('/emergency-contacts', [EmergencyHelpController::class, 'store']);
+    Route::put('/emergency-contacts/{emergencyContact}', [EmergencyHelpController::class, 'update'])->whereNumber('emergencyContact');
+    Route::delete('/emergency-contacts/{emergencyContact}', [EmergencyHelpController::class, 'destroy'])->whereNumber('emergencyContact');
+
     Route::get('/tracks', [TrackController::class, 'index']);
     Route::put('/tracks/{id}', [TrackController::class, 'update']);
     Route::delete('/tracks/{id}', [TrackController::class, 'destroy']);
+
+    Route::prefix('symptom-checks')->group(function () {
+        Route::get('/catalog', [SymptomCheckController::class, 'catalog']);
+        Route::get('/', [SymptomCheckController::class, 'index']);
+        Route::post('/', [SymptomCheckController::class, 'store']);
+        Route::get('/{symptomCheck}', [SymptomCheckController::class, 'show'])->whereNumber('symptomCheck');
+        Route::post('/{symptomCheck}/guidance', [SymptomCheckController::class, 'guidance'])->whereNumber('symptomCheck')->middleware('throttle:20,1');
+        Route::post('/{symptomCheck}/translate', [SymptomCheckController::class, 'translate'])->whereNumber('symptomCheck')->middleware('throttle:20,1');
+        Route::post('/{symptomCheck}/saw-doctor', [SymptomCheckController::class, 'sawDoctor'])->whereNumber('symptomCheck');
+        Route::put('/{symptomCheck}', [SymptomCheckController::class, 'update'])->whereNumber('symptomCheck');
+        Route::delete('/{symptomCheck}', [SymptomCheckController::class, 'destroy'])->whereNumber('symptomCheck');
+    });
 
     Route::post('/submit-and-generate-report', [AnswerController::class, 'submitAndGenerateReport']);
     Route::get('/daily-check', [AnswerController::class, 'check']);

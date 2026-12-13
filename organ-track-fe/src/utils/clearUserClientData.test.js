@@ -43,6 +43,7 @@ describe("clearUserClientData", () => {
       pendingReportId: "42",
       pendingReportStartedAt: "1700000000000",
       privacyMask: "1",
+      emergencyRegion: "yangon",
       draft_organ_3_user_7: '{"answers":{}}',
       draft_organ_12_user_99: '{"answers":{}}',
       draft_daily_user_7: '{"answers":{}}',
@@ -66,6 +67,7 @@ describe("clearUserClientData", () => {
     assert.equal(local.has("pendingReportId"), false);
     assert.equal(local.has("pendingReportStartedAt"), false);
     assert.equal(local.has("privacyMask"), false);
+    assert.equal(local.has("emergencyRegion"), false);
     assert.equal(local.has("draft_organ_3_user_7"), false);
     assert.equal(local.has("draft_organ_12_user_99"), false);
     assert.equal(local.has("draft_daily_user_7"), false);

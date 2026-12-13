@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\OpenSign;
 use App\Models\Question;
 use App\Models\QuestionOption;
+use App\Models\SymptomCheck;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -61,10 +62,91 @@ class OpenSignService
                 }
             } elseif ($code === 'SYMPTOM' && $serious && isset($warning['question_id'])) {
                 $this->openSerious($user, 'SYMPTOM#'.(int) $warning['question_id'].'#'.$number, $date);
-            } elseif (($serious && in_array($code, $extraCodes, true)) || $chronicSeeSoon) {
+            } elseif (($serious && ($this->isSeriousCode($code, $sweepCode, $extraCodes, $config['fever_questions'] ?? []))) || $chronicSeeSoon) {
                 $this->openSerious($user, $signKey, $date);
             }
         }
+    }
+
+    /**
+     * Open serious follow-up signs and/or fever watch from a Symptom Check v2 submission.
+     *
+     * @param  array<string, mixed>  $triageResult
+     * @return list<int>
+     */
+    public function openFromSymptomCheck(User $user, SymptomCheck $check, array $triageResult, string $date): array
+    {
+        $seriousLevels = config('check_in.open_signs.serious_levels', ['emergency_now', 'urgent_today']);
+        $openedIds = [];
+
+        foreach ($triageResult['warnings'] ?? [] as $warning) {
+            if (! is_array($warning)) {
+                continue;
+            }
+            $level = (string) ($warning['level'] ?? '');
+            $signCode = (string) ($warning['sign_code'] ?? '');
+            if ($signCode === '' || ! in_array($level, $seriousLevels, true)) {
+                continue;
+            }
+
+            $existing = $this->openRow($user, $signCode);
+            if ($existing) {
+                $openedIds[] = $existing->id;
+                continue;
+            }
+
+            $created = OpenSign::create([
+                'user_id' => $user->id,
+                'sign_code' => mb_substr($signCode, 0, 32),
+                'source' => OpenSign::SOURCE_SYMPTOM_CHECK,
+                'symptom_check_id' => $check->id,
+                'status' => OpenSign::STATUS_ACTIVE,
+                'opened_on' => $date,
+                'last_asked_on' => $date,
+            ]);
+            $openedIds[] = $created->id;
+        }
+
+        if (! empty($triageResult['opens_fever_watch'])) {
+            $feverCode = (string) config('check_in.open_signs.fever_code', 'SIGN-FEVER-01');
+            $existingFever = $this->openRow($user, $feverCode);
+            if ($existingFever) {
+                $existingFever->update(['fever_ended_on' => null, 'last_asked_on' => $date]);
+                $openedIds[] = $existingFever->id;
+            } else {
+                $createdFever = OpenSign::create([
+                    'user_id' => $user->id,
+                    'sign_code' => $feverCode,
+                    'source' => OpenSign::SOURCE_SYMPTOM_CHECK,
+                    'symptom_check_id' => $check->id,
+                    'status' => OpenSign::STATUS_FEVER_WATCH,
+                    'opened_on' => $date,
+                    'last_asked_on' => $date,
+                ]);
+                $openedIds[] = $createdFever->id;
+            }
+        }
+
+        return array_values(array_unique($openedIds));
+    }
+
+    /** Close any active follow-up signs opened by a Symptom Check v2 when the user saw a doctor. */
+    public function markSymptomCheckSeenByDoctor(User $user, SymptomCheck $check, string $date): void
+    {
+        $ids = array_values(array_filter(array_map('intval', (array) ($check->open_sign_ids ?? []))));
+
+        OpenSign::open()
+            ->where('user_id', $user->id)
+            ->where(function ($q) use ($check, $ids) {
+                $q->where('symptom_check_id', $check->id);
+                if ($ids !== []) {
+                    $q->orWhereIn('id', $ids);
+                }
+            })
+            ->update([
+                'status' => OpenSign::STATUS_CLINIC_SEEN,
+                'resolved_on' => $date,
+            ]);
     }
 
     /**
@@ -92,7 +174,7 @@ class OpenSignService
                 $keepCodes[] = $config['fever_code'];
             } elseif ($code === $sweepCode && $serious) {
                 $keepCodes[] = $signKey;
-            } elseif (($serious && in_array($code, $extraCodes, true)) || $chronicSeeSoon) {
+            } elseif (($serious && $this->isSeriousCode($code, $sweepCode, $extraCodes, $config['fever_questions'] ?? [])) || $chronicSeeSoon) {
                 $keepCodes[] = $signKey;
             }
         }
@@ -100,9 +182,22 @@ class OpenSignService
         OpenSign::open()
             ->where('user_id', $user->id)
             ->whereDate('opened_on', $date)
+            ->where('source', OpenSign::SOURCE_CHECK_IN)
             ->where('sign_code', 'not like', 'SYMPTOM#%')
+            ->where('sign_code', 'not like', 'SCV2#%')
             ->when($keepCodes !== [], fn ($q) => $q->whereNotIn('sign_code', $keepCodes))
             ->delete();
+    }
+
+    private function isSeriousCode(string $code, string $sweepCode, array $extraCodes, array $feverQuestions): bool
+    {
+        if (in_array($code, $extraCodes, true)) {
+            return true;
+        }
+
+        return str_starts_with($code, 'SIGN-')
+            && $code !== $sweepCode
+            && ! in_array($code, $feverQuestions, true);
     }
 
     /**
@@ -302,6 +397,10 @@ class OpenSignService
     /** @return array{en: string, mm: ?string, sensitive: bool} */
     public function signText(OpenSign $sign): array
     {
+        if ($scv2 = $this->symptomCheckV2Text($sign)) {
+            return $scv2;
+        }
+
         if ($symptom = SymptomRedFlagRules::signLabel((string) $sign->sign_code)) {
             return $symptom;
         }
@@ -452,6 +551,22 @@ class OpenSignService
     /** @return array<string, mixed>|null */
     private function nonSweepStillThereWarning(OpenSign $sign): ?array
     {
+        if (str_starts_with((string) $sign->sign_code, 'SCV2#')) {
+            $catalogItem = app(SymptomCheckCatalog::class)->findCheckBySignCode((string) $sign->sign_code);
+            if ($catalogItem !== null) {
+                return WarningFactory::custom(
+                    'SCV2',
+                    $catalogItem['option_no'],
+                    $catalogItem['level'],
+                    $catalogItem['en'],
+                    $catalogItem['mm'],
+                );
+            }
+            $text = $this->signText($sign);
+
+            return WarningFactory::custom('SCV2', 990, 'urgent_today', $text['en'], $text['mm']);
+        }
+
         if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', (string) $sign->sign_code, $m)) {
             return null;
         }
@@ -467,6 +582,46 @@ class OpenSignService
         $text = $this->signText($sign);
 
         return WarningFactory::custom($code, $optNo, $level, $text['en'], $text['mm']);
+    }
+
+    /** @return array{en: string, mm: ?string, sensitive: bool}|null */
+    private function symptomCheckV2Text(OpenSign $sign): ?array
+    {
+        $code = (string) $sign->sign_code;
+        if (! str_starts_with($code, 'SCV2#')) {
+            return null;
+        }
+
+        if ($found = app(SymptomCheckCatalog::class)->findCheckBySignCode($code)) {
+            return [
+                'en' => $found['en'],
+                'mm' => $found['mm'],
+                'sensitive' => $found['sensitive'],
+            ];
+        }
+
+        if ($code === 'SCV2#NOTSURE_E') {
+            return [
+                'en' => 'Not sure about emergency warning signs during a symptom check',
+                'mm' => 'လက္ခဏာ စစ်ဆေးစဉ် အရေးပေါ် သတိပေး လက္ခဏာ ရှိ/မရှိ မသေချာခြင်း',
+                'sensitive' => (bool) ($sign->symptomCheck?->sensitive ?? false),
+            ];
+        }
+
+        $check = $sign->symptomCheck;
+        if ($check) {
+            return [
+                'en' => $check->title_en.' (symptom check follow-up)',
+                'mm' => $check->title_mm.' (လက္ခဏာ စစ်ဆေးမှု ဆက်လက်စောင့်ကြည့်ရန်)',
+                'sensitive' => (bool) $check->sensitive,
+            ];
+        }
+
+        return [
+            'en' => 'Symptom warning sign you checked earlier',
+            'mm' => 'ယခင်စစ်ဆေးခဲ့သည့် သတိပေး လက္ခဏာ',
+            'sensitive' => false,
+        ];
     }
 
     /** @return array{en: string, mm: ?string, sensitive: bool}|null */

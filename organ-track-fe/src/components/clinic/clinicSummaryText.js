@@ -100,6 +100,8 @@ export const csText = {
   // Open signs & warning levels
   openSignsSub: { en: "Open signs being followed", mm: "ဆက်လက် စောင့်ကြည့်နေသော လက္ခဏာများ" },
   recentWarningsSub: { en: "Recent warning signs", mm: "မကြာသေးမီက သတိပေး လက္ခဏာများ" },
+  recentSymptomChecksSub: { en: "Recent symptom checks", mm: "မကြာသေးမီက လက္ခဏာ စစ်ဆေးမှုများ" },
+  symptomCheckResolved: { en: "Saw a doctor", mm: "ဆရာဝန်နှင့် ပြပြီး" },
   openedOn: { en: "Opened {date}", mm: "{date} တွင် စတင်" },
   snoozeButton: {
     en: "Discussed with doctor (snooze 30 days)",

@@ -374,9 +374,41 @@ The score ring, date bar, AI summary, four insight cards and trend chart were re
 
 ---
 
-## 10. Symptom tracking ✅ Implemented
+## 10. Symptom tracking ✅ Implemented (Redesigned to Symptom Check v2 on 2026-12-13)
 
-**Purpose:** structured risk insight for one organ. **Routes:** `/track` → `/questions/:organId` → `/thanks/syms/:reportId` → `/trackResult/:reportId`.
+**Purpose:** help users who currently feel unwell quickly spot urgent/emergency red flags, understand when to seek care, and prepare clean doctor-visit notes without a 173-question test.
+
+**Routes:**
+- `/track` (`pages/TrackSyms.jsx`) — Symptom Check v2 Hub: prominent **Start a symptom check** CTA, persistent `192` / *ပရဟိတ* charity ambulance emergency banner, Privacy Shield toggle (`usePrivacyMask`), active/resolved v2 checks list with 1-tap **I saw a doctor** resolution & **Check again** shortcut, **Show at Clinic** link, and a collapsed **"Older past reports (previous version)"** accordion for legacy v1 `ai_reports`.
+- `/track/new` (`pages/SymptomCheckWizard.jsx`) — Guided tap-only 2-step flow:
+  1. **Step 1 (Pick body area & symptom):** choose 1–2 of 8 body areas (`head_brain`, `chest_heart`, `stomach_gut`, `urine_private`, `back_joints`, `skin_allergy`, `fever_general`, `women_men`) and the everyday symptom(s) (`14` everyday topics + gender-filtered women's/men's health), plus a **Quick emergency safety check** drawer right on Step 1.
+  2. **Step 2 (Quick safety check):** Card 1 lists up to 6 short one-idea emergency signs + `"None of these"` + `"Not sure"` (**immediate emergency short-circuit**: picking any emergency sign skips Cards 2–3 and lets the user jump straight to `192` / emergency instructions in 1 tap). Otherwise Card 2 asks urgent/clinic signs and Card 3 asks 3 tap-only context pills (`duration`, `severity`, `trend`). Zero free-text inputs.
+- `/track/check/:checkId` (`pages/SymptomCheckResult.jsx`) — Instant deterministic Action Card (`emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon`, `watch`), `WarningBanner` (Privacy Shield aware), deterministic modifier explanations, Myanmar-specific safety notices (e.g., avoid NSAIDs/*ဆေးစပ်* in fever, avoid unprescribed steroid eye drops), escalation red flags, **non-blocking** AI guidance card (`POST /api/symptom-checks/{id}/guidance` with EN/MM toggle, 1-tap Retry, zero `comfort_tips` on `emergency_now`, bilingual water & OTC medication filtering), collapsible **What I answered**, **I saw a doctor**, **Check again**, and **Show at Clinic**.
+
+**Clinical & architecture safeguards:**
+- Stored in dedicated `symptom_checks` table (`answers_snapshot`, `triage_result`, cached `ai_guidance`), completely separate from `user_answers` (daily habit build-up) and legacy `ai_reports`.
+- Deterministic triage (`SymptomTriageService`): strict `max()` urgency priority, `Not sure` on emergency cards floors at `urgent_today` (never `watch`), `severe + getting_worse` floors at `urgent_today`, `fever` + `better_then_worse` triggers `emergency_now` + opens 3-day `SIGN-FEVER-01` watch, and consented `HealthProfile` risks (age `65+`, pregnancy, diabetes, heart/kidney/liver disease, blood thinners, immunosuppression) raise caution without storing raw `HealthProfile` snapshots.
+- Serious findings open `user_open_signs` with `source = 'symptom_check'` and `symptom_check_id`, isolated from daily `OpenSignService::reconcileSameDay()`, and surfaced in `/clinic-summary` (`ClinicSummaryService::recentSymptomChecks` + deduped `recent_warnings` with `sensitive` masking).
+- Legacy v1 routes (`/trackResult/:reportId`, `/questions/:organId`, `/tracks`, `/ai-report/*`) remain functional for older archived reports, with `Track.jsx` updated to respect `usePrivacyMask()`.
+
+---
+
+## 10a. Emergency Help & Nearby ပရဟိတ Ambulance ✅ Implemented (2026-12-13)
+
+**Purpose:** give users instant access to national hotlines, their own saved emergency numbers, and nearby Myanmar *Parahita* (charity) ambulances, Red Cross branches, and emergency hospitals—working offline and even if a session has expired. **Route:** `/emergency` (`pages/EmergencyHelp.jsx`, public-capable outside `<PrivateRoute>`, cached by `public/sw.js`).
+
+- **Zero-wait & offline-first directory (`data/myanmarEmergencyDirectory.js`):** Renders national lines (`192`, `191`, `199`, `1830`, Myanmar Red Cross `09-957557000`) and verified city directories (Yangon with sub-zones, Mandalay, Naypyidaw, Taunggyi) right from bundled data—never AI-generated numbers. Honest notes clarify where 192 coverage or Red Cross hours are limited.
+- **Privacy-first voluntary location sort:** Does **not** auto-prompt GPS on mount. Tapping **"Find nearest using my location"** computes Haversine straight-line distances (`~X km`) strictly in browser memory (`enableHighAccuracy: false, timeout: 5000, maximumAge: 60000`) without ever sending coordinates to the server or persisting them. If GPS is off/denied/slow, 1-tap City/Region chips filter cleanly instead.
+- **Unlisted-town fallback:** Selecting Bago, Mawlamyine, Pathein, or Other (or GPS > 40 km from listed centers) shows an honest notice, nearest major-city backups, and a 1-tap external web search button with a clear disclaimer.
+- **Desktop/WebView resilient & fresh-list hygiene:** All phone numbers render in large ASCII digits (`0-9`) alongside both 1-tap `tel:` Call and Copy buttons. Entries older than 180 days automatically display a caution badge, and a **"Number didn't work?"** button logs anonymized reports via `POST /api/emergency-directory/report`.
+- **Saved personal emergency numbers (`Settings.jsx` + `/emergency`):** Logged-in users can pre-save up to 3 trusted numbers (`user_emergency_contacts`, exported and deleted with their account) via `EmergencyContactsCard.jsx`; saved numbers stay visible on `/emergency` even when Privacy Shield is ON, and `axios.js` skips 401 redirects (`skipAuthRedirect: true`) on `/emergency`.
+- **Entry points (zero duplicate CTAs):** Linked inside the mid-check alert in `SymptomCheckWizard.jsx`, the `/track` hub emergency banner, inside `SymptomCheckResult.jsx` (`urgency-action-card` on `emergency_now`, passing `showEmergencyCta={false}` to `WarningBanner`), and inside urgent `WarningBanner.jsx` alerts elsewhere.
+
+---
+
+### Legacy Symptom Tracker v1 (Archived)
+
+**Routes:** `/track` (collapsed archive) → `/questions/:organId` → `/thanks/syms/:reportId` → `/trackResult/:reportId`.
 
 **User journey**
 

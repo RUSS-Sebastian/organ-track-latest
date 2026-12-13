@@ -620,6 +620,36 @@ These unused v1 numeric score & chart endpoints (`OrganScoreController`, `OrganR
 
 ## 8. Symptom tracking
 
+### 8a. Symptom Check v2 (`/api/symptom-checks/*`)
+
+`SymptomCheckController` (all routes inside `auth:sanctum`, `verified`, and scoped to `Auth::id()`). Replaces the legacy 173-question v1 flow for new checks via instant `<300ms` deterministic triage followed by non-blocking AI guidance (`POST …/guidance`, no `queue:work` needed).
+
+| Method and path | Purpose | Notes |
+|---|---|---|
+| GET `/symptom-checks/catalog` | Guided wizard catalog | Returns 8 body areas (`quick_emergencies`), 14 everyday symptom topics + gender-filtered women's/men's health, and `context_options`, filtered by `user.gender` |
+| GET `/symptom-checks` | Paginated v2 history | Newest first (`?page=&perPage=10`). Includes `status`, `urgency_level`, `sensitive`, `title_en`, `title_mm`, `checked_at`, `saw_doctor_at` |
+| POST `/symptom-checks` | Submit & instant triage | Validates `area_ids` (max 2), `topic_ids`, `emergency_check_ids`, `urgent_check_ids`, `emergency_not_sure`, `urgent_not_sure`, `emergency_short_circuit`, `duration`, `severity`, `trend`, optional `checked_date`. Evaluates `SymptomTriageService`, persists `SymptomCheck`, opens `user_open_signs` (`source = 'symptom_check'`) + `SIGN-FEVER-01` watch on fever, returns **201** |
+| GET `/symptom-checks/{id}` | Fetch one check | Full deterministic triage, warnings, safety notices, watch-outs, cached `ai_guidance`, and structured EN/MM `answers` breakdown (**404** if not owned) |
+| POST `/symptom-checks/{id}/guidance` | Non-blocking AI guidance | Throttled `20/min`. Body `{ "lang": "en" \| "mm" }`. Reads consented `HealthProfile` live (never stored in snapshot), strips water & OTC NSAID/antibiotic/steroid/*ဆေးစပ်* advice in EN & MM, suppresses `comfort_tips` on `emergency_now`. Returns **503** (`ai_status: "failed"`) on upstream error so UI offers 1-tap Retry |
+| POST `/symptom-checks/{id}/translate` | Lazy EN ↔ MM translation | Throttled `20/min`. Body `{ "target_lang": "en" \| "mm" }`. Caches translated guidance under `ai_guidance[target_lang]` |
+| POST `/symptom-checks/{id}/saw-doctor` | Mark handled | Sets `symptom_checks.status = "resolved"`, stamps `saw_doctor_at`, and closes linked `user_open_signs` as `clinic_seen` |
+| PUT `/symptom-checks/{id}` | Rename episode | `{ "title": "…" }` |
+| DELETE `/symptom-checks/{id}` | Delete check | Unlinks `user_open_signs.symptom_check_id` and removes the row |
+
+### 8c. Emergency Help & Saved Contacts (`/api/emergency-contacts`, `/api/emergency-directory/report`)
+
+`EmergencyHelpController`:
+
+| Method and path | Auth | Purpose & Validation |
+|---|---|---|
+| GET `/emergency-contacts` | `auth:sanctum`, `verified` | Lists the caller's saved emergency numbers (ordered by `id`) plus `max_contacts: 3` |
+| POST `/emergency-contacts` | `auth:sanctum`, `verified` | Saves `{ label, phone, category (charity\|family\|clinic), note? }`. Strictly validates `phone` (`/^\+?[0-9][0-9\s\-]{2,19}$/`) to block `*`, `#`, `,`, `;`, letters, and non-ASCII digits; rejects a 4th contact with **422** |
+| PUT `/emergency-contacts/{id}` | `auth:sanctum`, `verified` | Updates an owned saved contact (**404** if owned by another user) |
+| DELETE `/emergency-contacts/{id}` | `auth:sanctum`, `verified` | Removes an owned saved contact (**404** if owned by another user) |
+| POST `/emergency-directory/report` | Public (`throttle:10,1`) | Logs an anonymized broken-number report (`entry_id`, `reason` in `no_answer\|disconnected\|wrong_number\|other`, timestamp — no GPS or PII) and returns **200** `{"recorded": true}` |
+
+### 8b. Legacy Symptom Tracker v1 (`/tracks`, `/ai-report/*` — Read-only Archive)
+
 ### POST `/submit-and-generate-report`
 
 `AnswerController@submitAndGenerateReport`: saves the answers and **synchronously** generates one AI report per organ represented in the answers.

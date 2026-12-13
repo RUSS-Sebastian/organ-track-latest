@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { TriangleAlert } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Phone, TriangleAlert } from "lucide-react";
 import { maskWarning, sortWarnings } from "./checkinLogic";
 import { ciText, t } from "./checkinV3Text";
+import { eText, eTr } from "../emergency/emergencyText";
 
 const URGENT = ["emergency_now", "urgent_today"];
 
@@ -10,12 +12,13 @@ const URGENT = ["emergency_now", "urgent_today"];
  * hidden: with the privacy mask on, the level phrase stays visible and only the
  * wording of the sign waits behind a tap.
  */
-export default function WarningBanner({ warnings, lang, maskOn }) {
+export default function WarningBanner({ warnings, lang, maskOn, showEmergencyCta = true }) {
   const [revealed, setRevealed] = useState({});
   const list = sortWarnings(warnings ?? []).map((w) => maskWarning(w, maskOn));
   if (list.length === 0) return null;
 
   const urgent = list.filter((w) => URGENT.includes(w.level));
+  const hasEmergencyNow = urgent.some((w) => w.level === "emergency_now");
   const other = list.filter((w) => !URGENT.includes(w.level));
 
   const sign = (w) => {
@@ -44,6 +47,18 @@ export default function WarningBanner({ warnings, lang, maskOn }) {
               </li>
             ))}
           </ul>
+          {showEmergencyCta && hasEmergencyNow && (
+            <div className="mt-4 pt-3 border-t border-red-200 flex flex-wrap gap-2.5">
+              <Link
+                to="/emergency"
+                data-testid="banner-emergency-link"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#DC2626] px-5 text-sm font-bold text-white transition-colors hover:bg-[#B91C1C]"
+              >
+                <Phone size={18} aria-hidden="true" />
+                {eTr(eText.ctaButton, lang)}
+              </Link>
+            </div>
+          )}
         </section>
       )}
       {other.length > 0 && (

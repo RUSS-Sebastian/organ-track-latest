@@ -302,6 +302,7 @@ function PatientBackgroundSection({ profile, referenceDate, lang, maskOn, reveal
 function WarningsSection({
   openSigns,
   recentWarnings,
+  recentSymptomChecks = [],
   snoozedCount,
   lang,
   maskOn,
@@ -313,7 +314,7 @@ function WarningsSection({
 }) {
   const isMm = lang === "mm";
   const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
-  const hasAny = openSigns.length > 0 || recentWarnings.length > 0;
+  const hasAny = openSigns.length > 0 || recentWarnings.length > 0 || recentSymptomChecks.length > 0;
 
   return (
     <section aria-labelledby="clinic-warnings-title" className={cardCls}>
@@ -448,6 +449,55 @@ function WarningsSection({
                               <p className={`mt-1 text-sm text-body ${leading}`}>{adviceText}</p>
                             )}
                           </>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {recentSymptomChecks.length > 0 && (
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-[0.1em] text-muted">
+                {csTr(csText.recentSymptomChecksSub, lang)}
+              </h3>
+              <ul className="mt-3 space-y-3">
+                {recentSymptomChecks.map((sc) => {
+                  const key = `sc:${sc.id}`;
+                  const masked = shouldMaskItem(sc, maskOn, revealedKeys, key);
+                  const tone = warningTone(sc.urgency_level);
+                  const badgeCls = WARNING_BADGE_CLS[tone];
+                  const levelText =
+                    csTr(csText.warningLevels[sc.urgency_level], lang) || sc.urgency_level;
+                  const titleText = isMm && sc.title_mm ? sc.title_mm : sc.title_en;
+                  return (
+                    <li key={key} className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold ${badgeCls}`}>
+                            {tone === "red" && <AlertTriangle size={13} aria-hidden="true" />}
+                            {levelText}
+                          </span>
+                          {sc.status === "resolved" && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-100 px-2.5 py-0.5 text-xs font-bold text-brand-900">
+                              <Check size={12} aria-hidden="true" />
+                              {csTr(csText.symptomCheckResolved, lang)}
+                            </span>
+                          )}
+                        </div>
+                        {sc.date && (
+                          <span className="text-xs font-semibold text-muted">
+                            {formatClinicDate(sc.date, lang)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-2">
+                        {masked ? (
+                          <RevealButton lang={lang} onClick={() => onReveal(key)} />
+                        ) : (
+                          <p className={`font-bold text-ink ${leading}`}>{titleText}</p>
                         )}
                       </div>
                     </li>
@@ -1063,6 +1113,7 @@ export default function ClinicSummary() {
           <WarningsSection
             openSigns={summary.open_signs ?? []}
             recentWarnings={summary.recent_warnings ?? []}
+            recentSymptomChecks={summary.recent_symptom_checks ?? []}
             snoozedCount={Number(summary.snoozed_count ?? 0)}
             lang={lang}
             maskOn={activeMask}

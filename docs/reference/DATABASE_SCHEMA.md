@@ -339,7 +339,9 @@ Created by `2026_12_08_000001_create_user_open_signs_table` (skipped if the tabl
 |---|---|---|---|
 | `id` | bigint unsigned | no | PK |
 | `user_id` | bigint unsigned | no | FK `user_open_signs_user_id_foreign` → `users.id` ON DELETE CASCADE. Index `user_open_signs_user_status_index` (`user_id`, `status`) |
-| `sign_code` | varchar(32) | no | `SIGN-FEVER-01`, `SIGN-SCREEN-01#<no>`, `SYMPTOM#<qId>#<optId>`, or chronic numeric code |
+| `sign_code` | varchar(32) | no | `SIGN-FEVER-01`, `SIGN-SCREEN-01#<no>`, `SCV2#<CHECK_ID>`, `SYMPTOM#<qId>#<optId>`, or chronic numeric code |
+| `source` | varchar(24) | no | `check_in` (default) or `symptom_check`. Prevents `reconcileSameDay()` on daily revision from deleting `/track` v2 open signs. Added `2026_12_13_000002` |
+| `symptom_check_id` | bigint unsigned | yes | FK `user_open_signs_symptom_check_id_foreign` → `symptom_checks.id` ON DELETE SET NULL. Added `2026_12_13_000002` |
 | `status` | varchar(16) | no | `active` (open sign), `fever_watch`, `clinic_seen` (user saw a doctor), `resolved` (fever watch over). Default `active` |
 | `opened_on`, `last_asked_on`, `fever_ended_on`, `resolved_on`, `snoozed_until` | date | `opened_on` no, others yes | `fever_ended_on` is the day the fever went away; `snoozed_until` hides snoozeable chronic signs for 30 days after doctor discussion |
 | `created_at`, `updated_at` | timestamp | yes | |
@@ -375,6 +377,43 @@ Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unic
 | `expires_at` | timestamp | yes | Nullable expiry timestamp (default +7 / +30 / +90 days on creation) |
 | `revoked_at` | timestamp | yes | Non-null once the user revokes the link |
 | `last_viewed_at` | timestamp | yes | Updated each time the public `/api/caregiver/view/{token}` endpoint serves the link |
+| `created_at`, `updated_at` | timestamp | yes | |
+
+### 4.10d `symptom_checks` (Symptom Check v2)
+
+Created by `2026_12_13_000001_create_symptom_checks_table` (`utf8mb4_unicode_ci` on MySQL/MariaDB). Stores tap-only Symptom Check v2 episodes separately from daily habit answers (`user_answers`) and archived legacy v1 organ reports (`ai_reports`).
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | bigint unsigned | no | PK |
+| `user_id` | bigint unsigned | no | FK `symptom_checks_user_id_foreign` → `users.id` ON DELETE CASCADE. Composite indexes (`user_id`, `checked_date`), (`user_id`, `status`) |
+| `status` | varchar(16) | no | `active` (default) or `resolved` ("I saw a doctor") |
+| `urgency_level` | varchar(24) | no | `emergency_now`, `urgent_today`, `within_2_days`, `within_2_weeks`, `see_soon`, or `watch` |
+| `ai_status` | varchar(16) | no | `pending` (default), `ready`, or `failed` |
+| `sensitive` | tinyint(1) | no | `1` when any chosen body area, topic, or check item is marked sensitive (Privacy Shield) |
+| `title_en`, `title_mm` | varchar(160) / varchar(240) | no | Human-friendly EN/MM episode title |
+| `primary_areas` | json | no | Array of up to 2 body area IDs |
+| `checked_date` | date | no | User-local date of check |
+| `checked_at` | timestamp | no | Check timestamp |
+| `answers_snapshot` | json | no | Selected area IDs, topic IDs, checklist IDs, `"Not sure"` flags, and 3-tap context (`duration`, `severity`, `trend`). Never stores `HealthProfile` snapshots |
+| `triage_result` | json | no | Deterministic action level, `warnings[]`, `modifier_reasons[]`, `safety_notices[]`, `watch_for[]`, `opens_fever_watch` |
+| `ai_guidance` | json | yes | Cached `{ "en": {...}, "mm": {...} }` guidance written in user's active language + optional lazy translation |
+| `open_sign_ids` | json | yes | Array of linked `user_open_signs.id` values |
+| `saw_doctor_at` | timestamp | yes | Set when user marks `"I saw a doctor"` |
+| `created_at`, `updated_at` | timestamp | yes | |
+
+### 4.10e `user_emergency_contacts` (Saved Personal Emergency Numbers)
+
+Created by `2026_12_13_000003_create_user_emergency_contacts_table` (`utf8mb4_unicode_ci` on MySQL/MariaDB). Stores up to 3 user-saved trusted emergency contacts (local Parahita team, family helper, or clinic) for quick display at the top of `/emergency`.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | bigint unsigned | no | PK |
+| `user_id` | bigint unsigned | no | FK `user_emergency_contacts_user_id_foreign` → `users.id` ON DELETE CASCADE. Index (`user_id`, `id`) |
+| `label` | varchar(80) | no | Contact or charity team name |
+| `phone` | varchar(24) | no | Strictly ASCII digits, optional `+`, spaces, and `-` only (no `*`, `#`, `,`, `;`) |
+| `category` | varchar(24) | no | `charity` (default), `family`, or `clinic` |
+| `note` | varchar(120) | yes | Optional township or landmark note |
 | `created_at`, `updated_at` | timestamp | yes | |
 
 ### 4.11 Infrastructure tables
@@ -465,6 +504,9 @@ Created by `2026_12_10_000003_create_user_caregiver_shares_table` (`utf8mb4_unic
 | `2026_12_10_000002_add_snoozed_until_to_user_open_signs_table` | applied on dev DB | `user_open_signs.snoozed_until` |
 | `2026_12_10_000003_create_user_caregiver_shares_table` | applied on dev DB (2026-12-10) | `user_caregiver_shares` (Caregiver / Family Helper Mode links) |
 | `2026_12_10_000004_add_preferences_to_users_table` | applied on dev DB (2026-12-10) | `users.day_reset_hour`, `users.privacy_mask_default` (cross-device preference sync) |
+| `2026_12_13_000001_create_symptom_checks_table` | applied on dev DB (2026-12-13) | `symptom_checks` (Symptom Check v2 episodes, deterministic triage, cached AI guidance) |
+| `2026_12_13_000002_add_source_to_user_open_signs_table` | applied on dev DB (2026-12-13) | `user_open_signs.source`, `symptom_check_id` (isolates `/track` v2 signs from daily revision cleanup) |
+| `2026_12_13_000003_create_user_emergency_contacts_table` | applied on dev DB (2026-12-13) | `user_emergency_contacts` (up to 3 user-saved emergency/charity phone numbers) |
 
 **Conventions observed**
 

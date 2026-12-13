@@ -9,6 +9,8 @@ import { tr } from "../components/questions/questionsText";
 import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
 import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
 import { InsightCard } from "../components/organ/OrganParts";
+import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
+import usePrivacyMask from "../components/checkin/usePrivacyMask";
 import WarningBanner from "../components/checkin/WarningBanner";
 import { formatReportDate, RISK_STATUS, sText } from "../components/symptoms/symptomText";
 import { rText } from "../components/symptoms/resultText";
@@ -22,6 +24,7 @@ export default function TrackAnalysisPage() {
   const { user } = useUser();
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const isMm = lang === "mm";
+  const [maskOn, setMaskOn] = usePrivacyMask();
 
   // status: "loading" | "ready" | "notfound" | "error"
   const [state, setState] = useState({ id: null, status: "loading", data: null });
@@ -73,14 +76,18 @@ export default function TrackAnalysisPage() {
 
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[860px] font-display">
-      <button
-        type="button"
-        onClick={() => navigate("/track")}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
-      >
-        <ArrowLeft size={20} aria-hidden="true" />
-        {tr(rText.back, lang)}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => navigate("/track")}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+        >
+          <ArrowLeft size={20} aria-hidden="true" />
+          {tr(rText.back, lang)}
+        </button>
+
+        <PrivacyMaskToggle maskOn={maskOn} onToggle={setMaskOn} lang={lang} compact />
+      </div>
 
       <div className="mt-6">
         {loading && (
@@ -142,7 +149,7 @@ export default function TrackAnalysisPage() {
 
             {Array.isArray(data.warnings) && data.warnings.length > 0 && (
               <div className="mt-6">
-                <WarningBanner warnings={data.warnings} lang={lang} maskOn={false} />
+                <WarningBanner warnings={data.warnings} lang={lang} maskOn={maskOn} />
               </div>
             )}
 

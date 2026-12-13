@@ -24,6 +24,7 @@ import { LANGUAGES, stText } from "../components/settings/settingsText";
 import { applyPrivacyMask } from "../components/checkin/usePrivacyMask";
 import ConsentSwitch from "../components/healthProfile/ConsentSwitch";
 import CaregiverShareCard from "../components/settings/CaregiverShareCard";
+import EmergencyContactsCard from "../components/emergency/EmergencyContactsCard";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import { stepsDone } from "../components/healthProfile/profileEntry";
 import { STEPS } from "../components/healthProfile/profileSchema";
@@ -474,6 +475,8 @@ export default function Settings() {
         </section>
 
         <CaregiverShareCard lang={lang} />
+
+        <EmergencyContactsCard lang={lang} />
 
         {/* Language */}
         <section aria-labelledby="language-title" className={card}>

@@ -1,0 +1,1714 @@
+{
+  "areas": [
+    {
+      "id": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Head, eyes, ears & balance",
+      "label_mm": "ဦးခေါင်း၊ မျက်စိ၊ နားနှင့် မူးဝေခြင်း",
+      "hint_en": "Headache, spinning dizziness, vision, or ear pain",
+      "hint_mm": "ခေါင်းကိုက်၊ ချာချာလည်မူးဝေ၊ အမြင်အာရုံ သို့မဟုတ် နားကိုက်",
+      "quick_emergencies": ["HEAD_E1", "HEAD_E2", "DIZZ_E1", "EYE_E1"]
+    },
+    {
+      "id": "chest_heart",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Chest, breathing & heartbeat",
+      "label_mm": "ရင်ဘတ်၊ အသက်ရှူနှင့် နှလုံးခုန်",
+      "hint_en": "Cough, sore throat, short breath, or racing heart",
+      "hint_mm": "ချောင်းဆိုး၊ လည်ချောင်းနာ၊ အသက်ရှူမဝ သို့မဟုတ် ရင်တုန်",
+      "quick_emergencies": ["COUGH_E1", "COUGH_E2", "PALP_E1", "HEART_E1"]
+    },
+    {
+      "id": "stomach_gut",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Stomach, digestion & bowel",
+      "label_mm": "အစာအိမ်၊ ရင်ပူနှင့် ဝမ်းဗိုက်",
+      "hint_en": "Heartburn, belly pain, nausea, vomiting, or diarrhea",
+      "hint_mm": "ရင်ပူ၊ ဗိုက်အောင့်၊ ပျို့အန် သို့မဟုတ် ဝမ်းလျှောခြင်း",
+      "quick_emergencies": ["STOM_E1", "STOM_E2", "STOM_E3", "HEART_E2"]
+    },
+    {
+      "id": "urine_private",
+      "gender": "common",
+      "sensitive": true,
+      "label_en": "Peeing & bladder",
+      "label_mm": "ဆီးနှင့် ဆီးအိမ်",
+      "hint_en": "Burning, frequent peeing, blood, or less urine",
+      "hint_mm": "ဆီးပူ၊ ဆီးခဏခဏသွား၊ ဆီးသွေးပါ သို့မဟုတ် ဆီးနည်းခြင်း",
+      "quick_emergencies": ["URIN_E1", "URIN_E2"]
+    },
+    {
+      "id": "back_joints",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Back, neck, joints & legs",
+      "label_mm": "ခါး၊ လည်ပင်း၊ အဆစ်နှင့် ခြေထောက်",
+      "hint_en": "Back or neck pain, swollen calf, foot pain, or sore joints",
+      "hint_mm": "ခါးနာ၊ ဇက်တောင့်၊ ခြေသလုံးရောင် သို့မဟုတ် အဆစ်နာ",
+      "quick_emergencies": ["BACK_E1", "BACK_E3", "JOINT_E1", "JOINT_E2"]
+    },
+    {
+      "id": "skin_allergy",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Skin, rash & swelling",
+      "label_mm": "အရေပြား၊ အနီကွက်နှင့် ရောင်ရမ်းခြင်း",
+      "hint_en": "New rash, hives, itching, or hot spreading redness",
+      "hint_mm": "အနီကွက်၊ အင်ပျဉ်၊ ယားယံ သို့မဟုတ် ပူ၍ ပြန့်လာသော ရောင်ရမ်းမှု",
+      "quick_emergencies": ["SKIN_E1", "SKIN_E2", "SKIN_E3"]
+    },
+    {
+      "id": "fever_general",
+      "gender": "common",
+      "sensitive": false,
+      "label_en": "Fever, chills & tiredness",
+      "label_mm": "အဖျား၊ ချမ်းတုန်နှင့် နုံးခွေခြင်း",
+      "hint_en": "High fever, dengue checks, or deep weakness",
+      "hint_mm": "ဖျားခြင်း၊ သွေးလွန်တုပ်ကွေး သတိထားချက် သို့မဟုတ် အလွန်နုံးခြင်း",
+      "quick_emergencies": ["FEV_E1", "FEV_E2", "FEV_E3", "TIRE_E1"]
+    },
+    {
+      "id": "women_men",
+      "gender": "common",
+      "sensitive": true,
+      "label_en": "Women's or men's health",
+      "label_mm": "အမျိုးသမီး သို့မဟုတ် အမျိုးသား ကျန်းမာရေး",
+      "hint_en": "Periods, pregnancy signs, or private-area symptoms",
+      "hint_mm": "ရာသီ၊ ကိုယ်ဝန်ဆောင် လက္ခဏာ သို့မဟုတ် ကိုယ်ရေးကိုယ်တာ အစိတ်အပိုင်း",
+      "quick_emergencies": ["WOM_E1", "WOM_E2", "MEN_E1"]
+    }
+  ],
+  "topics": [
+    {
+      "id": "headache",
+      "area": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Headache",
+      "title_mm": "ခေါင်းကိုက်ခြင်း",
+      "hint_en": "New, throbbing, or bad head pain",
+      "hint_mm": "အသစ်ဖြစ်သော သို့မဟုတ် ပြင်းထန်သော ခေါင်းကိုက်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "HEAD_E1",
+          "option_no": 101,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden worst headache of your life (like a thunderclap)",
+          "mm": "တစ်သက်တာတွင် အဆိုးဆုံးလို ရုတ်တရက် ပြင်းပြင်းထန်ထန် ခေါင်းထိုးကိုက်ခြင်း"
+        },
+        {
+          "id": "HEAD_E2",
+          "option_no": 102,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Face drooping, weak arm/leg on one side, or trouble speaking",
+          "mm": "မျက်နှာရွဲ့ခြင်း၊ ကိုယ်တစ်ခြမ်း အားနည်းထုံကျင်ခြင်း သို့မဟုတ် စကားဗလုံးဗထွေး ဖြစ်ခြင်း"
+        },
+        {
+          "id": "HEAD_E3",
+          "option_no": 103,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Stiff neck, high fever, confusion, or drowsiness",
+          "mm": "ဇက်တောင့်ခြင်း၊ အဖျားကြီးခြင်း၊ စိတ်ရှုပ်ထွေးခြင်း သို့မဟုတ် ငိုက်မျဉ်းခြင်း"
+        },
+        {
+          "id": "HEAD_E4",
+          "option_no": 104,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Head injury recently (especially if taking blood thinners) or hot dry skin in heat",
+          "mm": "မကြာသေးမီက ခေါင်းထိခိုက်မိခြင်း (အထူးသဖြင့် သွေးကျဲဆေး သောက်နေလျှင်) သို့မဟုတ် အပူထဲတွင် အရေပြားပူခြောက်၍ မူးမေ့ခြင်း"
+        },
+        {
+          "id": "HEAD_E5",
+          "option_no": 105,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant or within 6 weeks after birth with blurry vision or severe headache",
+          "mm": "ကိုယ်ဝန်ဆောင် သို့မဟုတ် မီးဖွားပြီး ၆ ပတ်အတွင်း အမြင်ဝါးခြင်း သို့မဟုတ် ပြင်းထန်စွာ ခေါင်းကိုက်ခြင်း"
+        },
+        {
+          "id": "HEAD_E6",
+          "option_no": 106,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Blood pressure reading is 180/120 or higher right now",
+          "mm": "လက်ရှိ သွေးပေါင်ချိန် ၁၈၀/၁၂၀ သို့မဟုတ် ထို့ထက် မြင့်နေခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "HEAD_U1",
+          "option_no": 107,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Age 50+ with new temple soreness, jaw ache when chewing, or vision change",
+          "mm": "အသက် ၅၀ နှင့်အထက်တွင် နားထင်တင်းနာခြင်း၊ အစာဝါးလျှင် မေးရိုးနာခြင်း သို့မဟုတ် အမြင်ပြောင်းခြင်း"
+        },
+        {
+          "id": "HEAD_U2",
+          "option_no": 108,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Headache keeps getting worse over several days or wakes you from sleep",
+          "mm": "ခေါင်းကိုက်ခြင်းက ရက်အတန်ကြာ ဆက်တိုက် ပိုဆိုးလာခြင်း သို့မဟုတ် အိပ်နေရင်း နိုးလာခြင်း"
+        },
+        {
+          "id": "HEAD_U3",
+          "option_no": 109,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Needs pain medicine more than 2–3 days a week",
+          "mm": "တစ်ပတ်လျှင် ၂–၃ ရက်ထက်ပို၍ အကိုက်အခဲပျောက်ဆေး သောက်နေရခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "HEAD_N1",
+          "en": "If you take blood-thinning medicine or daily aspirin, never ignore a head bump even if it felt mild.",
+          "mm": "သွေးကျဲဆေး သို့မဟုတ် နေ့စဉ် အက်စပရင် သောက်နေသူဖြစ်ပါက ခေါင်းခိုက်မိခြင်း အသေးအမွှားကိုပင် လျစ်လျူမရှုပါနှင့်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Any weakness, slurred speech, vision change, stiff neck, or repeated vomiting",
+          "mm": "ကိုယ်တစ်ခြမ်း အားနည်းခြင်း၊ စကားပီသမှု ပျောက်ခြင်း၊ အမြင်ဝါးခြင်း၊ ဇက်တောင့်ခြင်း သို့မဟုတ် ထပ်ခါတလဲလဲ အန်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today",
+        "blood_thinner_min_level": "within_2_days"
+      }
+    },
+    {
+      "id": "dizziness",
+      "area": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Dizziness & spinning",
+      "title_mm": "မူးဝေခြင်းနှင့် ချာချာလည်ခြင်း",
+      "hint_en": "Room spinning, lightheaded, or unsteady",
+      "hint_mm": "ပတ်ဝန်းကျင် လည်နေသလို ခံစားရခြင်း သို့မဟုတ် ဟန်ချက်ပျက်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "DIZZ_E1",
+          "option_no": 111,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden severe spinning or unable to stand or walk safely",
+          "mm": "ရုတ်တရက် ပြင်းထန်စွာ ချာချာလည်မူး၍ ဘေးကင်းစွာ မတ်တပ်မရပ်နိုင် သို့မဟုတ် လမ်းမလျှောက်နိုင်ခြင်း"
+        },
+        {
+          "id": "DIZZ_E2",
+          "option_no": 112,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Fainted, chest pain, short breath, slurred speech, or one-sided weakness",
+          "mm": "သတိလစ်မေ့မြောခြင်း၊ ရင်ဘတ်အောင့်ခြင်း၊ အသက်ရှူမဝခြင်း၊ စကားဗလုံးဗထွေး ဖြစ်ခြင်း သို့မဟုတ် ကိုယ်တစ်ခြမ်း အားနည်းခြင်း"
+        },
+        {
+          "id": "DIZZ_E3",
+          "option_no": 113,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "With diabetes: shaking, cold sweat, or sudden confusion (possible low blood sugar)",
+          "mm": "ဆီးချိုရှိသူတွင် တုန်ရီခြင်း၊ ချွေးစေးပြန်ခြင်း သို့မဟုတ် ရုတ်တရက် စိတ်ရှုပ်ထွေးခြင်း (သွေးချိုကျ လက္ခဏာ ဖြစ်နိုင်)"
+        },
+        {
+          "id": "DIZZ_E4",
+          "option_no": 114,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Missed period or possible pregnancy with lower-belly pain and feeling faint",
+          "mm": "ရာသီနောက်ကျခြင်း သို့မဟုတ် ကိုယ်ဝန်ရှိနိုင်ခြေနှင့်အတူ ဆီးစပ်ဗိုက်အောက်ပိုင်းနာ၍ မူးမေ့ချင်သလို ဖြစ်ခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "DIZZ_U1",
+          "option_no": 115,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Blood pressure much lower than usual or dizziness after starting/changing medicine",
+          "mm": "သွေးပေါင်ချိန် ပုံမှန်ထက် များစွာကျနေခြင်း သို့မဟုတ် ဆေးအသစ်/ဆေးပြောင်းသောက်ပြီးနောက် မူးဝေခြင်း"
+        },
+        {
+          "id": "DIZZ_U2",
+          "option_no": 116,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Mainly happens when standing up from sitting or lying down",
+          "mm": "ထိုင်ရာ သို့မဟုတ် လှဲရာမှ ထရပ်လိုက်ချိန်တွင် အဓိက မူးဝေခြင်း"
+        },
+        {
+          "id": "DIZZ_U3",
+          "option_no": 117,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Repeated spinning spells or new ringing/hearing loss in one ear",
+          "mm": "မကြာခဏ ချာချာလည်မူးခြင်း သို့မဟုတ် နားတစ်ဖက်တွင် အူခြင်း/အကြားအာရုံ နည်းလာခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "DIZZ_N1",
+          "en": "Sit or lie down right away so you do not fall. Do not drive or climb stairs until steady.",
+          "mm": "လဲကျမသွားစေရန် ချက်ချင်း ထိုင်ချ သို့မဟုတ် လှဲချလိုက်ပါ။ တည်ငြိမ်မှု မရှိသေးမီ ကား/ဆိုင်ကယ် မမောင်းပါနှင့်၊ လှေကား မတက်ပါနှင့်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Double vision, trouble walking, fainting, chest tightness, or numbness",
+          "mm": "အမြင်နှစ်ထပ်ဖြစ်ခြင်း၊ လမ်းမလျှောက်နိုင်ခြင်း၊ သတိလစ်ခြင်း၊ ရင်ဘတ်ကျပ်ခြင်း သို့မဟုတ် ထုံကျင်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today",
+        "diabetes_min_level": "within_2_days"
+      }
+    },
+    {
+      "id": "eye",
+      "area": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Eye redness, pain or vision",
+      "title_mm": "မျက်စိနီ၊ နာကျင် သို့မဟုတ် အမြင်ပြောင်းခြင်း",
+      "hint_en": "Blurry sight, sticky eye, pain, or injury",
+      "hint_mm": "အမြင်ဝါး၊ မျက်ဝတ်ထွက်၊ မျက်စိနာ သို့မဟုတ် ထိခိုက်မိခြင်း",
+      "emergency_checks": [
+        {
+          "id": "EYE_E1",
+          "option_no": 121,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden blurry sight, loss of vision, or dark shadow/curtain in an eye",
+          "mm": "ရုတ်တရက် အမြင်ဝါးခြင်း၊ အမြင်ကွယ်ခြင်း သို့မဟုတ် မျက်စိရှေ့ ကန့်လန့်ကာလို အမည်းဖုံးလာခြင်း"
+        },
+        {
+          "id": "EYE_E2",
+          "option_no": 122,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Chemical, cleaner, or foreign object hit or splashed into the eye",
+          "mm": "ဓာတုပစ္စည်း၊ သန့်ရှင်းရေးဆေးရည် သို့မဟုတ် ပြင်ပအရာဝတ္ထု မျက်စိထဲ ဝင်ခြင်း/စဉ်ခြင်း"
+        },
+        {
+          "id": "EYE_E3",
+          "option_no": 123,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Severe eye pain with headache, nausea/vomiting, or halos around lights",
+          "mm": "မျက်စိအလွန်နာပြီး ခေါင်းကိုက်ခြင်း၊ ပျို့အန်ခြင်း သို့မဟုတ် မီးလုံးဘေး သက်တံရောင်ဝိုင်း မြင်ခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "EYE_U1",
+          "option_no": 124,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Painful blisters or rash on the forehead, eyelid, or tip of the nose",
+          "mm": "နဖူး၊ မျက်ခွံ သို့မဟုတ် နှာခေါင်းထိပ်တွင် ရေကြည်ဖု သို့မဟုတ် ရေယုန်အနီကွက် ထွက်ခြင်း"
+        },
+        {
+          "id": "EYE_U2",
+          "option_no": 125,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Deep eye pain, bright light hurts your eye, or you wear contact lenses",
+          "mm": "မျက်စိအတွင်းပိုင်း နာခြင်း၊ အလင်းရောင် မခံနိုင်ခြင်း သို့မဟုတ် မျက်ကပ်မှန် တပ်ထားသူ ဖြစ်ခြင်း"
+        },
+        {
+          "id": "EYE_U3",
+          "option_no": 126,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden new floating dots, cobwebs, or flashing lights",
+          "mm": "ရုတ်တရက် မျက်စိရှေ့ အမည်းစက်များ၊ ပင့်ကူမျှင်များ သို့မဟုတ် အလင်းတန်းများ လက်ခြင်း"
+        },
+        {
+          "id": "EYE_U4",
+          "option_no": 127,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sticky yellow/green discharge or mild redness not clearing after 2–3 days",
+          "mm": "မျက်ဝတ်စေးပျစ်များ ထွက်ခြင်း သို့မဟုတ် နီရဲခြင်း ၂–၃ ရက်ကျော် မသက်သာခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "EYE_N1",
+          "en": "If a chemical splashed in your eye, flush gently with clean running water right away while getting urgent help. Do not rub your eye.",
+          "mm": "မျက်စိထဲ ဓာတုဆေးရည် စဉ်ပါက အရေးပေါ် ကုသမှု သွားနေစဉ် သန့်ရှင်းသော ရေနှင့် ချက်ချင်း ဆေးချပါ။ မျက်စိကို မပွတ်ပါနှင့်။"
+        },
+        {
+          "id": "EYE_N2",
+          "en": "Avoid over-the-counter steroid eye drops unless an eye doctor checks your eye first — they can worsen infections.",
+          "mm": "မျက်စိဆရာဝန် မစစ်ဆေးဘဲ အပြင်မှ စတီးရွိုက်ပါသော မျက်စဉ်းဆေးများ မိမိဘာသာ ခတ်ခြင်း ရှောင်ကြဉ်ပါ — ပိုးဝင်ခြင်းကို ပိုဆိုးစေနိုင်သည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Worsening vision, spreading eyelid swelling, or increasing pain",
+          "mm": "အမြင်အာရုံ ပိုဝါးလာခြင်း၊ မျက်ခွံရောင်ရမ်းမှု ပြန့်လာခြင်း သို့မဟုတ် နာကျင်မှု ပိုဆိုးလာခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "diabetes_min_level": "within_2_days"
+      }
+    },
+    {
+      "id": "ear",
+      "area": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Ear pain, ringing or blocked ear",
+      "title_mm": "နားကိုက်၊ နားအူ သို့မဟုတ် နားအုံခြင်း",
+      "hint_en": "Earache, fluid, or sudden hearing change",
+      "hint_mm": "နားနာခြင်း၊ နားပြည်ယိုခြင်း သို့မဟုတ် အကြားအာရုံ ရုတ်တရက် ပြောင်းခြင်း",
+      "emergency_checks": [
+        {
+          "id": "EAR_E1",
+          "option_no": 131,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Red swelling behind the ear, ear pushed forward, or face droop",
+          "mm": "နားရွက်နောက်ဘက် နီ၍ ရောင်ခြင်း၊ နားရွက်ကော့ထွက်လာခြင်း သို့မဟုတ် မျက်နှာတစ်ခြမ်း ရွဲ့ခြင်း"
+        },
+        {
+          "id": "EAR_E2",
+          "option_no": 132,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Ear pain with high fever, severe headache, stiff neck, or confusion",
+          "mm": "နားကိုက်ခြင်းနှင့်အတူ အဖျားကြီးခြင်း၊ ပြင်းထန်ခေါင်းကိုက်ခြင်း၊ ဇက်တောင့်ခြင်း သို့မဟုတ် စိတ်ရှုပ်ထွေးခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "EAR_U1",
+          "option_no": 133,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden hearing loss in one ear over hours or a few days",
+          "mm": "နာရီပိုင်း သို့မဟုတ် ရက်အနည်းငယ်အတွင်း နားတစ်ဖက် ရုတ်တရက် အကြားအာရုံ ပျောက်ခြင်း/ကျခြင်း"
+        },
+        {
+          "id": "EAR_U2",
+          "option_no": 134,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Deep, severe ear pain (especially at night) if age 65+ or with diabetes",
+          "mm": "အသက် ၆၅ နှစ်နှင့်အထက် သို့မဟုတ် ဆီးချိုရှိသူတွင် နားအတွင်းပိုင်း ပြင်းထန်စွာ ကိုက်ခဲခြင်း (အထူးသဖြင့် ညဘက်)"
+        },
+        {
+          "id": "EAR_U3",
+          "option_no": 135,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "An object, insect, or battery stuck inside the ear",
+          "mm": "နားထဲသို့ ပြင်ပအရာဝတ္ထု၊ ပိုးကောင် သို့မဟုတ် ဓာတ်ခဲအသေး ဝင်နေခြင်း"
+        },
+        {
+          "id": "EAR_U4",
+          "option_no": 136,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Fluid/pus coming from the ear or mild pain lasting more than 2–3 days",
+          "mm": "နားမှ အရည် သို့မဟုတ် ပြည်ထွက်ခြင်း သို့မဟုတ် နားကိုက်ခြင်း ၂–၃ ရက်ကျော် မသက်သာခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "EAR_N1",
+          "en": "Do not put cotton buds, hairpins, oil, or unprescribed drops inside a painful or leaking ear.",
+          "mm": "နားကိုက်နေချိန် သို့မဟုတ် နားမှ အရည်ထွက်နေချိန်တွင် နားဖာကလော်၊ ဆီ သို့မဟုတ် ဆရာဝန်မညွှန်သော အစက်ချဆေးများ မထည့်ပါနှင့်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "High fever, severe spinning dizziness, swelling behind the ear, or spreading pain",
+          "mm": "အဖျားကြီးခြင်း၊ ပြင်းထန်စွာ ချာချာလည်မူးခြင်း၊ နားနောက်ရောင်ခြင်း သို့မဟုတ် နာကျင်မှု ပိုဆိုးလာခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "diabetes_min_level": "within_2_days",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "cough_throat",
+      "area": "chest_heart",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Cold, sore throat, cough or breath",
+      "title_mm": "အအေးမိ၊ လည်ချောင်းနာ၊ ချောင်းဆိုး သို့မဟုတ် အသက်ရှူကျပ်",
+      "hint_en": "Cough, phlegm, blocked nose, or breathing trouble",
+      "hint_mm": "ချောင်းဆိုး၊ သလိပ်ထွက်၊ နှာစေး သို့မဟုတ် အသက်ရှူမဝခြင်း",
+      "emergency_checks": [
+        {
+          "id": "COUGH_E1",
+          "option_no": 141,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Struggling to breathe, breathing fast at rest, or unable to speak full sentences",
+          "mm": "အသက်ရှူရ ခက်ခဲခြင်း၊ အနားယူနေစဉ် အသက်ရှူမြန်ခြင်း သို့မဟုတ် စကားဝါကျအပြည့် မပြောနိုင်ခြင်း"
+        },
+        {
+          "id": "COUGH_E2",
+          "option_no": 142,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Coughing up blood, or lips/tongue looking pale, blue, or grey",
+          "mm": "ချောင်းဆိုးသွေးပါခြင်း သို့မဟုတ် နှုတ်ခမ်း/လျှာများ ဖြူဖျော့ခြင်း၊ ပြာနှမ်းခြင်း"
+        },
+        {
+          "id": "COUGH_E3",
+          "option_no": 143,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Drooling, unable to swallow saliva, neck swelling, or cannot open your jaw",
+          "mm": "တံတွေးမျိုမချနိုင်၍ သွားရည်ကျခြင်း၊ လည်ပင်းရောင်ခြင်း သို့မဟုတ် ပါးစပ်မဟနိုင်ခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "COUGH_U1",
+          "option_no": 144,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pink frothy phlegm, or waking up gasping when lying flat",
+          "mm": "ပန်းရောင်အမြှုပ်ပါ သလိပ်ထွက်ခြင်း သို့မဟုတ် လှဲအိပ်လျှင် အသက်ရှူမဝ၍ နိုးလာခြင်း"
+        },
+        {
+          "id": "COUGH_U2",
+          "option_no": 145,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sharp chest pain when taking a breath (especially with a swollen calf)",
+          "mm": "အသက်ရှူသွင်းချိန် ရင်ဘတ်စူးအောင့်ခြင်း (အထူးသဖြင့် ခြေသလုံးရောင်ခြင်းနှင့် တွဲပါက)"
+        },
+        {
+          "id": "COUGH_U3",
+          "option_no": 146,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "High fever, fast breathing, or noisy wheezing that does not settle",
+          "mm": "အဖျားကြီးခြင်း၊ အသက်ရှူမြန်ခြင်း သို့မဟုတ် မသက်သာသော အသက်ရှူသံ တရွှီရွှီ မြည်ခြင်း"
+        },
+        {
+          "id": "COUGH_U4",
+          "option_no": 147,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Cough lasting 2 weeks or more (especially with night sweats or weight loss)",
+          "mm": "ချောင်းဆိုးခြင်း ၂ ပတ်နှင့်အထက် ကြာခြင်း (အထူးသဖြင့် ညဘက်ချွေးထွက်ခြင်း သို့မဟုတ် ကိုယ်အလေးချိန်ကျခြင်း)"
+        },
+        {
+          "id": "COUGH_U5",
+          "option_no": 148,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Hoarse voice for 3+ weeks, or a mouth/tongue sore that will not heal",
+          "mm": "အသံဝင်/ကွဲခြင်း ၃ ပတ်နှင့်အထက် ကြာခြင်း သို့မဟုတ် ပါးစပ်/လျှာအနာ မကျက်ခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "COUGH_N1",
+          "en": "A cough lasting 2 weeks or more needs a simple sputum test for TB at your local clinic — free in most Myanmar clinics.",
+          "mm": "ချောင်းဆိုး ၂ ပတ်ကျော်ပါက နီးစပ်ရာ ဆေးခန်းတွင် တီဘီရောဂါ သလိပ်စစ်ဆေးမှု ခံယူသင့်ပါသည်။"
+        },
+        {
+          "id": "COUGH_N2",
+          "en": "Do not take leftover antibiotics without a doctor's prescription.",
+          "mm": "ဆရာဝန် ညွှန်ကြားချက်မရှိဘဲ အရင်ကျန်သော ပဋိဇီဝ ပိုးသတ်ဆေးများကို မိမိဘာသာ မသောက်ပါနှင့်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Breathing becoming harder, bluish lips, high fever, or coughing blood",
+          "mm": "အသက်ရှူ ပိုကျပ်လာခြင်း၊ နှုတ်ခမ်းပြာလာခြင်း၊ အဖျားကြီးခြင်း သို့မဟုတ် ချောင်းဆိုးသွေးပါခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "within_2_days",
+        "heart_failure_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "palpitations",
+      "area": "chest_heart",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Racing or fluttering heartbeat",
+      "title_mm": "ရင်တုန်ခြင်း သို့မဟုတ် နှလုံးခုန်မြန်ခြင်း",
+      "hint_en": "Heart beating fast, pounding, or skipping beats",
+      "hint_mm": "နှလုံးခုန်မြန်ခြင်း၊ တဒိတ်ဒိတ် ခုန်ခြင်း သို့မဟုတ် ခုန်ချက်လွတ်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "PALP_E1",
+          "option_no": 151,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Racing heart WITH chest pain, tightness, or discomfort",
+          "mm": "ရင်တုန်/နှလုံးခုန်မြန်ခြင်းနှင့်အတူ ရင်ဘတ်အောင့်ခြင်း သို့မဟုတ် ကျပ်ခြင်း"
+        },
+        {
+          "id": "PALP_E2",
+          "option_no": 152,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "With dizziness right now, fainting, confusion, or severe breathlessness",
+          "mm": "လက်ရှိ မူးဝေခြင်း၊ သတိလစ်ခြင်း၊ စိတ်ရှုပ်ထွေးခြင်း သို့မဟုတ် အသက်ရှူအလွန်မဝခြင်းနှင့် တွဲဖြစ်ခြင်း"
+        },
+        {
+          "id": "PALP_E3",
+          "option_no": 153,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Very fast racing heartbeat lasting more than 10–15 minutes while resting",
+          "mm": "အနားယူနေသော်လည်း နှလုံးခုန် အလွန်မြန်ခြင်းက ၁၀–၁၅ မိနစ်ထက်ပို၍ ဆက်တိုက် ဖြစ်နေခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "PALP_U1",
+          "option_no": 154,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Known heart condition or stroke history with new racing or uneven beats",
+          "mm": "နှလုံးရောဂါ သို့မဟုတ် လေဖြတ်ဖူးသူတွင် နှလုံးခုန်မြန်ခြင်း သို့မဟုတ် စည်းချက်မမှန်ခြင်း အသစ်ဖြစ်ခြင်း"
+        },
+        {
+          "id": "PALP_U2",
+          "option_no": 155,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "New uneven/fluttering pulse, especially if age 65+ or with high blood pressure",
+          "mm": "သွေးခုန်နှုန်း စည်းချက်မမှန်/တဖျပ်ဖျပ်ဖြစ်ခြင်း (အထူးသဖြင့် အသက် ၆၅+ သို့မဟုတ် သွေးတိုးရှိသူ)"
+        },
+        {
+          "id": "PALP_U3",
+          "option_no": 156,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Brief racing/fluttering episodes that keep coming back over days",
+          "mm": "ခဏတာ ရင်တုန်ခြင်းများ ရက်အနည်းငယ်အတွင်း ထပ်ခါတလဲလဲ ဖြစ်နေခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "PALP_N1",
+          "en": "Rest quietly in a seated position and cut back on strong coffee, energy drinks, and smoking while getting checked.",
+          "mm": "ငြိမ်သက်စွာ ထိုင်နားပါ။ စစ်ဆေးမှု မခံယူမီ ကော်ဖီအပြင်းစား၊ အားဖြည့်အချိုရည်နှင့် ဆေးလိပ်သောက်ခြင်းကို လျှော့ချပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Chest pain, fainting, dizziness, shortness of breath, or racing lasting over 10 minutes",
+          "mm": "ရင်ဘတ်အောင့်ခြင်း၊ သတိလစ်ခြင်း၊ မူးဝေခြင်း၊ အသက်ရှူမဝခြင်း သို့မဟုတ် ၁၀ မိနစ်ကျော် ဆက်တိုက် ရင်တုန်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "heart_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "heartburn",
+      "area": "stomach_gut",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Heartburn & acid reflux",
+      "title_mm": "ရင်ပူခြင်းနှင့် အစာအိမ်အက်စစ်တက်ခြင်း",
+      "hint_en": "Burning in chest or upper belly, sour taste",
+      "hint_mm": "ရင်ဘတ် သို့မဟုတ် ဗိုက်အပေါ်ပိုင်း ပူခြင်း၊ ချဉ်တက်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "HEART_E1",
+          "option_no": 161,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pressure, squeezing, or burning spreading to arm, shoulder, jaw, neck, or back",
+          "mm": "ရင်ဘတ်/ဗိုက်အပေါ်ပိုင်း ဖိကျပ်ပူလောင်မှုက လက်မောင်း၊ ပခုံး၊ မေးရိုး၊ လည်ပင်း သို့မဟုတ် နောက်ကျောသို့ ပျံ့ခြင်း"
+        },
+        {
+          "id": "HEART_E2",
+          "option_no": 162,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Cold sweat, nausea, shortness of breath, or feeling faint with chest discomfort",
+          "mm": "ရင်ဘတ်မသက်မသာဖြစ်ခြင်းနှင့်အတူ ချွေးစေးပြန်ခြင်း၊ ပျို့အန်ခြင်း၊ အသက်ရှူမဝခြင်း သို့မဟုတ် မူးမေ့ချင်ခြင်း"
+        },
+        {
+          "id": "HEART_E3",
+          "option_no": 163,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Cannot swallow liquids, or vomiting blood / black coffee-ground material / black tarry stool",
+          "mm": "အရည်ပင် မျိုချမရခြင်း၊ သွေး/ကော်ဖီရောင် အန်ခြင်း သို့မဟုတ် ဝမ်းအမည်းစေး သွားခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "HEART_U1",
+          "option_no": 164,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Age 65+, diabetes, or heart disease with new upper-belly burning or tightness",
+          "mm": "အသက် ၆၅+၊ ဆီးချို သို့မဟုတ် နှလုံးရောဂါရှိသူတွင် ဗိုက်အပေါ်ပိုင်း/ရင်ညွန့် ပူခြင်း သို့မဟုတ် ကျပ်ခြင်း အသစ်ဖြစ်ခြင်း"
+        },
+        {
+          "id": "HEART_U2",
+          "option_no": 165,
+          "level": "urgent_today",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant or within 6 weeks after birth with strong upper-belly pain or severe heartburn",
+          "mm": "ကိုယ်ဝန်ဆောင် သို့မဟုတ် မီးဖွားပြီး ၆ ပတ်အတွင်း ဗိုက်အပေါ်ပိုင်း ပြင်းထန်စွာ အောင့်ခြင်း သို့မဟုတ် အလွန်ရင်ပူခြင်း"
+        },
+        {
+          "id": "HEART_U3",
+          "option_no": 166,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Persistent vomiting, yellow eyes/skin, or high fever along with heartburn",
+          "mm": "ရင်ပူခြင်းနှင့်အတူ ဆက်တိုက်အန်ခြင်း၊ မျက်လုံး/အရေပြား ဝါခြင်း သို့မဟုတ် အဖျားကြီးခြင်း"
+        },
+        {
+          "id": "HEART_U4",
+          "option_no": 167,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pain gets worse with regular painkillers, NSAIDs, steroids, or unlabeled mixed packets",
+          "mm": "အကိုက်အခဲပျောက်ဆေး၊ စတီးရွိုက် သို့မဟုတ် ဆေးစပ်ထုပ်များ သောက်ပြီးနောက် ပိုဆိုးလာခြင်း"
+        },
+        {
+          "id": "HEART_U5",
+          "option_no": 168,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Food feeling stuck when swallowing, or unplanned weight loss",
+          "mm": "အစာမျိုချလျှင် တစ်ဆို့သလို ခံစားရခြင်း သို့မဟုတ် အကြောင်းရင်းမရှိ ကိုယ်အလေးချိန် ကျခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "HEART_N1",
+          "en": "Heart attacks can feel just like strong indigestion or heartburn — especially in older adults, women, and people with diabetes.",
+          "mm": "အထူးသဖြင့် သက်ကြီးရွယ်အို၊ အမျိုးသမီးနှင့် ဆီးချိုရှိသူများတွင် နှလုံးသွေးကြောပိတ်ခြင်းသည် အစာမကြေ ရင်ပူသလိုမျိုး ခံစားရတတ်ပါသည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Spreading pain to arm/jaw/back, sweating, breathlessness, or black stool",
+          "mm": "လက်မောင်း/မေးရိုး/နောက်ကျောသို့ နာကျင်မှု ပျံ့ခြင်း၊ ချွေးထွက်ခြင်း၊ အသက်ရှူမဝခြင်း သို့မဟုတ် ဝမ်းအမည်းသွားခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "heart_min_level": "urgent_today",
+        "diabetes_min_level": "urgent_today",
+        "pregnant_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "stomach_gut",
+      "area": "stomach_gut",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Stomach ache, nausea or diarrhea",
+      "title_mm": "ဗိုက်အောင့်၊ ပျို့အန် သို့မဟုတ် ဝမ်းလျှောခြင်း",
+      "hint_en": "Belly pain, throwing up, loose stool, or constipation",
+      "hint_mm": "ဗိုက်နာ၊ အန်ခြင်း၊ ဝမ်းသွားများခြင်း သို့မဟုတ် ဝမ်းချုပ်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "STOM_E1",
+          "option_no": 171,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Vomiting blood / black material, black tarry stool, or large red bleeding from bottom",
+          "mm": "သွေး/အမည်းရောင် အန်ခြင်း၊ ဝမ်းအမည်းစေး သွားခြင်း သို့မဟုတ် စအိုမှ သွေးအများအပြား ဆင်းခြင်း"
+        },
+        {
+          "id": "STOM_E2",
+          "option_no": 172,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "With diabetes: vomiting or belly pain (urgent DKA check needed)",
+          "mm": "ဆီးချိုရှိသူတွင် အန်ခြင်း သို့မဟုတ် ဗိုက်အောင့်ခြင်း (အရေးပေါ် စစ်ဆေးရန် လို)"
+        },
+        {
+          "id": "STOM_E3",
+          "option_no": 173,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Green/yellow bitter vomit, swollen hard belly, or cannot pass poo or gas at all",
+          "mm": "အစိမ်း/အဝါ သည်းခြေရည် အန်ခြင်း၊ ဗိုက်ဖောင်းတင်းမာခြင်း သို့မဟုတ် ဝမ်းနှင့် လေ လုံးဝ မထွက်နိုင်ခြင်း"
+        },
+        {
+          "id": "STOM_E4",
+          "option_no": 174,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden severe belly pain, fainting, or profuse watery diarrhea with no urine for 8+ hours",
+          "mm": "ရုတ်တရက် ဗိုက်အလွန်အောင့်ခြင်း၊ မူးမေ့ခြင်း သို့မဟုတ် ဝမ်းအလွန်လျှော၍ ၈ နာရီကျော် ဆီးမသွားခြင်း"
+        },
+        {
+          "id": "STOM_E5",
+          "option_no": 175,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant or possibly pregnant with one-sided belly pain, bleeding, or shoulder-tip pain",
+          "mm": "ကိုယ်ဝန်ဆောင် သို့မဟုတ် ကိုယ်ဝန်ရှိနိုင်ခြေရှိသူတွင် ဗိုက်တစ်ခြမ်းနာခြင်း၊ သွေးဆင်းခြင်း သို့မဟုတ် ပခုံးထိပ်နာခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "STOM_U1",
+          "option_no": 176,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Belly pain with fever, yellowing eyes/skin, or pain moving to lower-right belly",
+          "mm": "ဗိုက်အောင့်ခြင်းနှင့်အတူ ဖျားခြင်း၊ မျက်လုံး/အရေပြား ဝါခြင်း သို့မဟုတ် ဗိုက်ညာဘက်အောက်ပိုင်းသို့ ရွှေ့နာခြင်း"
+        },
+        {
+          "id": "STOM_U2",
+          "option_no": 177,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Blood or mucus in diarrhea, or diarrhea with high fever",
+          "mm": "ဝမ်းထဲ သွေး သို့မဟုတ် ချွဲပါခြင်း သို့မဟုတ် အဖျားကြီးပြီး ဝမ်းလျှောခြင်း"
+        },
+        {
+          "id": "STOM_U3",
+          "option_no": 178,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Diarrhea lasting more than 3 days, or persistent vomiting unable to keep small sips down",
+          "mm": "ဝမ်းလျှော ၃ ရက်ကျော် ကြာခြင်း သို့မဟုတ် အန်လွန်း၍ ဘာမျှ မဝင်နိုင်ခြင်း"
+        },
+        {
+          "id": "STOM_U4",
+          "option_no": 179,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "New change in bowel habits or belly swelling for 2+ weeks (especially age 50+)",
+          "mm": "ဝမ်းသွားပုံ အသစ်ပြောင်းလဲခြင်း သို့မဟုတ် ဗိုက်ဖောင်းခြင်း ၂ ပတ်ကျော် ကြာခြင်း (အထူးသဖြင့် အသက် ၅၀+)"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "STOM_N1",
+          "en": "If you have kidney or heart failure, ask a clinic team how to manage fluid loss safely before taking large amounts of liquid.",
+          "mm": "ကျောက်ကပ် သို့မဟုတ် နှလုံးအားနည်းရောဂါ ရှိသူဖြစ်ပါက ဝမ်းလျှောချိန် အရည်ပမာဏ မည်မျှသောက်သင့်ကြောင်း ဆရာဝန်နှင့် ဦးစွာ တိုင်ပင်ပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Worsening belly pain, blood in vomit or stool, dizziness, or not passing urine",
+          "mm": "ဗိုက်ပိုအောင့်လာခြင်း၊ အန်ဖတ်/ဝမ်းထဲ သွေးပါခြင်း၊ မူးဝေခြင်း သို့မဟုတ် ဆီးမထွက်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "diabetes_min_level": "urgent_today",
+        "pregnant_min_level": "urgent_today",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "urine_bladder",
+      "area": "urine_private",
+      "gender": "common",
+      "sensitive": true,
+      "opens_fever_watch": false,
+      "title_en": "Peeing & bladder symptoms",
+      "title_mm": "ဆီးသွားခြင်းနှင့် ဆီးအိမ် လက္ခဏာများ",
+      "hint_en": "Burning, urgency, blood, or less pee than usual",
+      "hint_mm": "ဆီးပူခြင်း၊ မကြာခဏသွားခြင်း၊ သွေးပါခြင်း သို့မဟုတ် ဆီးနည်းခြင်း",
+      "emergency_checks": [
+        {
+          "id": "URIN_E1",
+          "option_no": 181,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Completely unable to pass pee with painful full lower belly",
+          "mm": "ဆီးအိမ်တင်းနာနေသော်လည်း ဆီးလုံးဝ သွားမရခြင်း"
+        },
+        {
+          "id": "URIN_E2",
+          "option_no": 182,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Shaking chills, high fever, fast breathing, or sudden confusion (especially age 65+)",
+          "mm": "ချမ်းတုန်ဖျားခြင်း၊ အဖျားကြီးခြင်း၊ အသက်ရှူမြန်ခြင်း သို့မဟုတ် ရုတ်တရက် စိတ်ရှုပ်ထွေးခြင်း (အထူးသဖြင့် အသက် ၆၅+)"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "URIN_U1",
+          "option_no": 183,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Passing much less pee than usual (or none for 8+ hours)",
+          "mm": "ပုံမှန်ထက် ဆီးပမာဏ များစွာ နည်းသွားခြင်း (သို့မဟုတ် ၈ နာရီကျော် မသွားခြင်း)"
+        },
+        {
+          "id": "URIN_U2",
+          "option_no": 184,
+          "level": "urgent_today",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant with burning, pain, or frequent peeing (needs prompt check)",
+          "mm": "ကိုယ်ဝန်ဆောင်နေစဉ် ဆီးပူခြင်း၊ နာကျင်ခြင်း သို့မဟုတ် ခဏခဏ ဆီးသွားခြင်း"
+        },
+        {
+          "id": "URIN_U3",
+          "option_no": 185,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Visible blood in pee (pink, red, or dark tea color) or fever with side/flank pain",
+          "mm": "ဆီးထဲ သွေးမြင်ရခြင်း (ပန်းရောင်/အနီ/လက်ဖက်ရည်ရင့်ရောင်) သို့မဟုတ် ဖျားပြီး ခါးဘေးနံကြား နာခြင်း"
+        },
+        {
+          "id": "URIN_U4",
+          "option_no": 186,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Very thirsty and peeing a lot more than usual (especially with tiredness/nausea)",
+          "mm": "ရေအလွန်ငတ်ပြီး ပုံမှန်ထက် ဆီးအများကြီး သွားခြင်း (အထူးသဖြင့် နုံးခွေ/ပျို့အန်ခြင်းနှင့် တွဲပါက)"
+        },
+        {
+          "id": "URIN_U5",
+          "option_no": 187,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Burning or stinging when peeing without fever or back pain",
+          "mm": "ဖျားခြင်း၊ ခါးနာခြင်း မရှိဘဲ ဆီးသွားလျှင် ပူစပ်နာကျင်ခြင်း"
+        },
+        {
+          "id": "URIN_U6",
+          "option_no": 188,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": true,
+          "en": "Very foamy/frothy pee that stays in the bowl, or waking multiple times a night",
+          "mm": "ဆီးထဲ အမြှုပ်များ မပျောက်ဘဲ ကျန်နေခြင်း သို့မဟုတ် ညဘက် ဆီးထသွားရ များလာခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "URIN_N1",
+          "en": "Do not take leftover antibiotics before a clinic checks a urine sample — they can hide the true cause.",
+          "mm": "ဆေးခန်းတွင် ဆီးစစ်ဆေးခြင်း မပြုမီ ပဋိဇီဝ ပိုးသတ်ဆေးများ မိမိဘာသာ ကြိုမသောက်ပါနှင့် — ရောဂါအကြောင်းရင်း စစ်ဆေးရ ခက်စေနိုင်သည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Fever, shaking chills, side/back pain, inability to pass urine, or confusion",
+          "mm": "ဖျားခြင်း၊ ချမ်းတုန်ခြင်း၊ ခါးဘေးနာခြင်း၊ ဆီးသွားမရခြင်း သို့မဟုတ် စိတ်ရှုပ်ထွေးခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "urgent_today",
+        "diabetes_min_level": "urgent_today",
+        "kidney_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "back_neck",
+      "area": "back_joints",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Back or neck pain",
+      "title_mm": "ခါးနာခြင်း သို့မဟုတ် ဇက်/လည်ပင်းနာခြင်း",
+      "hint_en": "Low back ache, side flank pain, or stiff neck",
+      "hint_mm": "ခါးအောက်ပိုင်းနာ၊ ခါးဘေးနာ သို့မဟုတ် ဇက်တောင့်နာ",
+      "emergency_checks": [
+        {
+          "id": "BACK_E1",
+          "option_no": 191,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Stiff neck with fever, headache, new spots on skin, or drowsiness/confusion",
+          "mm": "ဇက်တောင့်ခြင်းနှင့်အတူ ဖျားခြင်း၊ ခေါင်းကိုက်ခြင်း၊ အရေပြားအကွက်ထွက်ခြင်း သို့မဟုတ် ငိုက်မျဉ်းစိတ်ရှုပ်ခြင်း"
+        },
+        {
+          "id": "BACK_E2",
+          "option_no": 192,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden tearing back/between-shoulder pain, chest pressure, or feeling faint",
+          "mm": "ရုတ်တရက် ဆွဲဖြဲသလို ခါး/ပခုံးကြား အပြင်းအထန်နာခြင်း၊ ရင်ဘတ်ကျပ်ခြင်း သို့မဟုတ် မူးမေ့ချင်ခြင်း"
+        },
+        {
+          "id": "BACK_E3",
+          "option_no": 193,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Numbness around seat/private area, new loss of pee/poo control, or sudden weak legs",
+          "mm": "တင်ပါး/ကိုယ်ရေးကိုယ်တာ အစိတ်အပိုင်းတစ်ဝိုက် ထုံခြင်း၊ ဆီး/ဝမ်း မထိန်းနိုင်ခြင်း သို့မဟုတ် ခြေထောက် ရုတ်တရက် အားနည်းခြင်း"
+        },
+        {
+          "id": "BACK_E4",
+          "option_no": 194,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Back pain started after a fall, crash, or heavy blow to the spine",
+          "mm": "လဲကျခြင်း၊ ယာဉ်တိုက်မိခြင်း သို့မဟုတ် ကျောရိုးပြင်းထန်စွာ ထိခိုက်မိပြီးနောက် ခါးနာခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "BACK_U1",
+          "option_no": 195,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pain in one side/flank under the ribs with fever, chills, or burning pee",
+          "mm": "နံရိုးအောက် ခါးဘေးတစ်ခြမ်းနာခြင်းနှင့်အတူ ဖျားခြင်း၊ ချမ်းတုန်ခြင်း သို့မဟုတ် ဆီးပူခြင်း"
+        },
+        {
+          "id": "BACK_U2",
+          "option_no": 196,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Back pain waking you at night, unexplained weight loss, or past cancer/TB history",
+          "mm": "ညဘက်အိပ်နေစဉ် နိုးလောက်အောင် ခါးနာခြင်း၊ ကိုယ်အလေးချိန်ကျခြင်း သို့မဟုတ် ကင်ဆာ/တီဘီ ဖြစ်ဖူးခြင်း"
+        },
+        {
+          "id": "BACK_U3",
+          "option_no": 197,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Numbness, tingling, or shooting pain down one leg lasting more than a few days",
+          "mm": "ခြေထောက်တစ်ဖက်သို့ ထုံကျင်/ပစ်နာဆင်းခြင်းက ရက်အနည်းငယ်ကျော် ကြာနေခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "BACK_N1",
+          "en": "Avoid strong forceful back cracking or taking unlabeled pain-relief packets (ဆေးစပ်).",
+          "mm": "ခါးကို အားပြင်းပြင်း ချိုးနှိပ်ခြင်း သို့မဟုတ် အမည်မသိ ဆေးစပ်ထုပ်များ သောက်ခြင်း ရှောင်ကြဉ်ပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Weak legs, numbness around your bottom, trouble peeing, or new fever",
+          "mm": "ခြေထောက် အားနည်းလာခြင်း၊ တင်ပါးတစ်ဝိုက် ထုံခြင်း၊ ဆီးသွားရခက်ခြင်း သို့မဟုတ် ဖျားလာခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "within_2_days",
+        "age_65_severe_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "joints_legs",
+      "area": "back_joints",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Joint, muscle or leg pain/swelling",
+      "title_mm": "အဆစ်၊ ကြွက်သား သို့မဟုတ် ခြေထောက်နာ/ရောင်ခြင်း",
+      "hint_en": "Swollen calf, sore joint, cramp, or foot wound",
+      "hint_mm": "ခြေသလုံးရောင်၊ အဆစ်ရောင်နာ သို့မဟုတ် ခြေထောက်အနာ",
+      "emergency_checks": [
+        {
+          "id": "JOINT_E1",
+          "option_no": 201,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "One foot or leg suddenly turned cold, pale, very painful, or numb",
+          "mm": "ခြေထောက် သို့မဟုတ် ခြေဖဝါးတစ်ဖက် ရုတ်တရက် အေးစက်ဖြူဖျော့ပြီး အလွန်နာကျင် သို့မဟုတ် ထုံသွားခြင်း"
+        },
+        {
+          "id": "JOINT_E2",
+          "option_no": 202,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Swollen painful leg WITH shortness of breath or chest pain",
+          "mm": "ခြေထောက်ရောင်နာခြင်းနှင့်အတူ အသက်ရှူမဝခြင်း သို့မဟုတ် ရင်ဘတ်အောင့်ခြင်း"
+        },
+        {
+          "id": "JOINT_E3",
+          "option_no": 203,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Calf/muscle pain with high fever and yellow eyes or very dark urine",
+          "mm": "ခြေသလုံး/ကြွက်သားနာခြင်းနှင့်အတူ အဖျားကြီးခြင်း၊ မျက်လုံးဝါခြင်း သို့မဟုတ် ဆီးအရောင် အလွန်ရင့်ခြင်း"
+        },
+        {
+          "id": "JOINT_E4",
+          "option_no": 204,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "With diabetes: hot, red, pus/oozing foot sore WITH fever or spreading redness",
+          "mm": "ဆီးချိုရှိသူတွင် ခြေထောက်အနာ ပူနီပြည်ထွက်ပြီး ဖျားခြင်း သို့မဟုတ် အနီပြန့်လာခြင်း"
+        },
+        {
+          "id": "JOINT_E5",
+          "option_no": 205,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant or within 6 weeks after birth with sudden swelling of face, hands, or legs",
+          "mm": "ကိုယ်ဝန်ဆောင် သို့မဟုတ် မီးဖွားပြီး ၆ ပတ်အတွင်း မျက်နှာ၊ လက် သို့မဟုတ် ခြေထောက်များ ရုတ်တရက် ရောင်ရမ်းခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "JOINT_U1",
+          "option_no": 206,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "One calf or leg is swollen, warm, and tender to touch",
+          "mm": "ခြေသလုံး သို့မဟုတ် ခြေထောက်တစ်ဖက်တည်း ရောင်ရမ်း၍ ပူနွေးနာကျင်နေခြင်း"
+        },
+        {
+          "id": "JOINT_U2",
+          "option_no": 207,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "One joint suddenly very hot, swollen, and too painful to move (especially with fever)",
+          "mm": "အဆစ်တစ်ခု ရုတ်တရက် အလွန်ပူရောင်နာ၍ လှုပ်မရခြင်း (အထူးသဖြင့် ဖျားနေပါက)"
+        },
+        {
+          "id": "JOINT_U3",
+          "option_no": 208,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Both legs swelling up with breathlessness when walking or lying flat",
+          "mm": "ခြေထောက်နှစ်ဖက်လုံး ရောင်လာပြီး လမ်းလျှောက်လျှင် သို့မဟုတ် လှဲအိပ်လျှင် မောခြင်း"
+        },
+        {
+          "id": "JOINT_U4",
+          "option_no": 209,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "With diabetes: new blister, cut, or sore on the foot",
+          "mm": "ဆီးချိုရှိသူတွင် ခြေထောက်၌ အပူလောင်ဖု၊ ပွန်းပဲ့ဒဏ်ရာ သို့မဟုတ် အနာအသစ် ဖြစ်ခြင်း"
+        },
+        {
+          "id": "JOINT_U5",
+          "option_no": 210,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Joint stiffness or aching lasting more than 2 weeks",
+          "mm": "အဆစ်တောင့်တင်းနာကျင်ခြင်း ၂ ပတ်ကျော် ကြာနေခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "JOINT_N1",
+          "en": "Avoid unlabeled pain-relief mixed packets (ဆေးစပ်) — they often contain hidden steroids or strong NSAIDs that can harm your stomach, kidneys, and blood sugar.",
+          "mm": "အမည်မသိ ဆေးစပ်ထုပ်များ မသောက်ပါနှင့် — အစာအိမ်၊ ကျောက်ကပ်နှင့် သွေးချိုကို ထိခိုက်စေနိုင်သော စတီးရွိုက်နှင့် အကိုက်အခဲပျောက်ဆေးအပြင်းများ ပါဝင်တတ်သည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Chest pain, breathlessness, fever, cold pale foot, or rapidly spreading swelling",
+          "mm": "ရင်ဘတ်အောင့်ခြင်း၊ အသက်ရှူမဝခြင်း၊ ဖျားခြင်း၊ ခြေဖဝါးအေးဖြူခြင်း သို့မဟုတ် အရောင်မြန်မြန် တက်လာခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "diabetes_min_level": "within_2_days",
+        "heart_failure_min_level": "urgent_today",
+        "pregnant_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "skin_rash",
+      "area": "skin_allergy",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Skin rash, spots or swelling",
+      "title_mm": "အရေပြားအနီကွက်၊ အစက် သို့မဟုတ် ရောင်ရမ်းခြင်း",
+      "hint_en": "New spots, hives, itchy skin, or hot redness",
+      "hint_mm": "အစက်အပျောက်၊ အင်ပျဉ်၊ ယားယံခြင်း သို့မဟုတ် အနီကွက်",
+      "emergency_checks": [
+        {
+          "id": "SKIN_E1",
+          "option_no": 211,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Swollen lips, tongue, face, or throat, or trouble breathing/swallowing",
+          "mm": "နှုတ်ခမ်း၊ လျှာ၊ မျက်နှာ သို့မဟုတ် လည်ချောင်းရောင်ခြင်း သို့မဟုတ် အသက်ရှူ/မျိုချရ ခက်ခြင်း"
+        },
+        {
+          "id": "SKIN_E2",
+          "option_no": 212,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Spots that do not fade when pressed with a finger or clear glass, WITH fever or feeling unwell",
+          "mm": "လက်ချောင်း သို့မဟုတ် ဖန်ခွက်အကြည်နှင့် ဖိကြည့်လျှင် အရောင်မဖျော့သွားသော အစက်/အကွက်များနှင့်အတူ ဖျားခြင်း/နေမကောင်းခြင်း"
+        },
+        {
+          "id": "SKIN_E3",
+          "option_no": 213,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Painful rash or peeling skin WITH red eyes or mouth sores (especially after taking medicine)",
+          "mm": "ဆေးသောက်ပြီးနောက် နာကျင်သောအကွက်/အရေပြားကွာခြင်းနှင့်အတူ မျက်စိနီခြင်း သို့မဟုတ် ပါးစပ်အနာဖြစ်ခြင်း"
+        },
+        {
+          "id": "SKIN_E4",
+          "option_no": 214,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Hot, very painful, fast-spreading red skin with high fever or shaking chills",
+          "mm": "ပူ၍ အလွန်နာပြီး မြန်မြန်ပြန့်လာသော အရေပြားနီရဲမှုနှင့်အတူ အဖျားကြီးခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "SKIN_U1",
+          "option_no": 215,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Painful strip of blisters on one side of the face or near an eye",
+          "mm": "မျက်နှာတစ်ခြမ်း သို့မဟုတ် မျက်စိအနီးတွင် အတန်းလိုက် နာကျင်သော ရေကြည်ဖုများ ထွက်ခြင်း"
+        },
+        {
+          "id": "SKIN_U2",
+          "option_no": 216,
+          "level": "urgent_today",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant with strong itching (especially on palms or soles of feet)",
+          "mm": "ကိုယ်ဝန်ဆောင်စဉ် အလွန်ယားယံခြင်း (အထူးသဖြင့် လက်ဖဝါးနှင့် ခြေဖဝါးများ)"
+        },
+        {
+          "id": "SKIN_U3",
+          "option_no": 217,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Rash or mole changing shape, oozing, or not clearing after 1–2 weeks",
+          "mm": "အနီကွက် သို့မဟုတ် မှဲ့ပုံစံပြောင်းလဲခြင်း၊ အရည်ထွက်ခြင်း သို့မဟုတ် ၁–၂ ပတ်ကြာ မပျောက်ခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "SKIN_N1",
+          "en": "If the rash started after a new medicine or mixed packet, stop taking non-essential new products and tell a doctor today.",
+          "mm": "ဆေးအသစ် သို့မဟုတ် ဆေးစပ်သောက်ပြီးမှ အကွက်ထွက်ပါက ဆရာဝန်နှင့် ယနေ့ပင် ပြသပြီး သောက်ခဲ့သော ဆေးများကို ပြောပြပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Swollen lips/tongue, breathing trouble, blistering inside the mouth/eyes, or fever",
+          "mm": "နှုတ်ခမ်း/လျှာရောင်ခြင်း၊ အသက်ရှူမဝခြင်း၊ ပါးစပ်/မျက်စိထဲ အနာဖြစ်ခြင်း သို့မဟုတ် ဖျားခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "within_2_days"
+      }
+    },
+    {
+      "id": "fever",
+      "area": "fever_general",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": true,
+      "title_en": "Fever or chills",
+      "title_mm": "အဖျား သို့မဟုတ် ချမ်းတုန်ခြင်း",
+      "hint_en": "High temperature, dengue warning check, or rigors",
+      "hint_mm": "ကိုယ်ပူခြင်း၊ သွေးလွန်တုပ်ကွေး သတိထားစရာ စစ်ဆေးမှု",
+      "emergency_checks": [
+        {
+          "id": "FEV_E1",
+          "option_no": 221,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Severe belly pain or vomiting again and again",
+          "mm": "ဗိုက်အလွန်နာခြင်း သို့မဟုတ် ထပ်ခါတလဲလဲ အန်ခြင်း"
+        },
+        {
+          "id": "FEV_E2",
+          "option_no": 222,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Bleeding from gums, nose, vomit, or stool, or spots that do not fade when pressed",
+          "mm": "သွားဖုံး၊ နှာခေါင်း၊ အန်ဖတ် သို့မဟုတ် ဝမ်းထဲ သွေးပါခြင်း သို့မဟုတ် ဖိကြည့်လျှင် မပျောက်သော အနီစက်ထွက်ခြင်း"
+        },
+        {
+          "id": "FEV_E3",
+          "option_no": 223,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Extreme restlessness, severe drowsiness, confusion, or hard to wake up",
+          "mm": "အလွန်ဂနာမငြိမ်ဖြစ်ခြင်း၊ အလွန်ငိုက်မျဉ်းခြင်း၊ စိတ်ရှုပ်ထွေးခြင်း သို့မဟုတ် နှိုးရခက်ခြင်း"
+        },
+        {
+          "id": "FEV_E4",
+          "option_no": 224,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pale or cold palms/soles/lips, not peeing for 8+ hours, or trouble breathing",
+          "mm": "လက်ဖဝါး/ခြေဖဝါး/နှုတ်ခမ်း အေးဖြူခြင်း၊ ၈ နာရီကျော် ဆီးမသွားခြင်း သို့မဟုတ် အသက်ရှူမဝခြင်း"
+        },
+        {
+          "id": "FEV_E5",
+          "option_no": 225,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Fever just dropped, yet you feel much weaker or worse (key dengue warning sign)",
+          "mm": "အဖျားကျသွားသော်လည်း ကိုယ်ခန္ဓာ ပိုနုံးခွေ၍ ရုတ်တရက် ပိုဆိုးလာခြင်း (သွေးလွန်တုပ်ကွေး အရေးကြီး လက္ခဏာ)"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "FEV_U1",
+          "option_no": 226,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Fever lasting 3 or more days",
+          "mm": "အဖျား ၃ ရက် သို့မဟုတ် ထို့ထက်ပို၍ ကြာနေခြင်း"
+        },
+        {
+          "id": "FEV_U2",
+          "option_no": 227,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Pregnant, age 65+, or have diabetes, liver/kidney/heart disease, or weak immunity",
+          "mm": "ကိုယ်ဝန်ဆောင်၊ အသက် ၆၅+ သို့မဟုတ် ဆီးချို/အသည်း/ကျောက်ကပ်/နှလုံးရောဂါ/ခုခံအားနည်း ရှိသူဖြစ်ခြင်း"
+        },
+        {
+          "id": "FEV_U3",
+          "option_no": 228,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Fever with burning pee, side/flank pain, or a red hot skin wound",
+          "mm": "ဖျားခြင်းနှင့်အတူ ဆီးပူခြင်း၊ ခါးဘေးနာခြင်း သို့မဟုတ် ပူနီသော အရေပြားအနာ ရှိခြင်း"
+        },
+        {
+          "id": "FEV_U4",
+          "option_no": 229,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Shaking chills/sweating cycles, or visited/live in a forest or malaria area",
+          "mm": "ချမ်းတုန်ချွေးထွက်ခြင်း သို့မဟုတ် ငှက်ဖျားဖြစ်ပွားရာ/တောတောင်ဒေသသို့ သွားရောက်ခဲ့ခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "FEV_N1",
+          "en": "During any fever (especially possible dengue), DO NOT take ibuprofen, diclofenac, aspirin, steroids, or unlabeled mixed packets (ဆေးစပ်) — they raise bleeding risk. Only paracetamol (up to daily label limit, lower if liver disease) is safer.",
+          "mm": "ဖျားနေချိန်တွင် ibuprofen၊ diclofenac၊ aspirin၊ စတီးရွိုက် သို့မဟုတ် အမည်မသိ ဆေးစပ်ထုပ်များ လုံးဝ မသောက်ပါနှင့် — သွေးယိုစိမ့်မှု အန္တရာယ် များစေပါသည်။ ပါရာစီတမောကိုသာ သတ်မှတ်ပမာဏအတိုင်း (အသည်းရောဂါရှိလျှင် ပိုလျှော့၍) သုံးနိုင်ပါသည်။"
+        },
+        {
+          "id": "FEV_N2",
+          "en": "We will keep a gentle fever check open during your next check-ins until 3 days after your fever ends.",
+          "mm": "အဖျားပျောက်ပြီး ၃ ရက်အထိ နောက်နေ့စဉ် စစ်ဆေးမှုများတွင် စိတ်ချရစေရန် ဆက်လက် စောင့်ကြည့်မေးမြန်းပေးပါမည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Worse weakness right as fever drops, belly pain, repeated vomiting, bleeding, or cold palms",
+          "mm": "အဖျားကျချိန် ပိုနုံးခြင်း၊ ဗိုက်အောင့်ခြင်း၊ ထပ်ခါတလဲလဲ အန်ခြင်း၊ သွေးယိုခြင်း သို့မဟုတ် လက်ဖဝါး အေးစက်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "urgent_today",
+        "diabetes_min_level": "urgent_today",
+        "heart_failure_min_level": "urgent_today",
+        "kidney_min_level": "urgent_today",
+        "liver_min_level": "urgent_today",
+        "immunocompromised_min_level": "urgent_today",
+        "age_65_any_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "tiredness",
+      "area": "fever_general",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Unusual tiredness or weakness",
+      "title_mm": "ပုံမှန်မဟုတ်ဘဲ နုံးခွေ အားနည်းခြင်း",
+      "hint_en": "Deep fatigue, weak body, or feeling drained",
+      "hint_mm": "အားအင်ကုန်ခမ်းခြင်း သို့မဟုတ် ထူးထူးခြားခြား နုံးခြင်း",
+      "emergency_checks": [
+        {
+          "id": "TIRE_E1",
+          "option_no": 231,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden extreme weakness or drowsiness right after a fever just dropped",
+          "mm": "အဖျားကျပြီးချင်း ရုတ်တရက် အလွန်အမင်း အားနည်းခြင်း သို့မဟုတ် ငိုက်မျဉ်းခြင်း"
+        },
+        {
+          "id": "TIRE_E2",
+          "option_no": 232,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Shortness of breath at rest, chest tightness, fainting, or cold pale skin",
+          "mm": "အနားယူနေစဉ် အသက်ရှူမဝခြင်း၊ ရင်ဘတ်ကျပ်ခြင်း၊ သတိလစ်ခြင်း သို့မဟုတ် အရေပြား အေးဖြူခြင်း"
+        },
+        {
+          "id": "TIRE_E3",
+          "option_no": 233,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden confusion or sudden drop in strength (especially age 65+), or diabetic rapid breathing/vomiting",
+          "mm": "ရုတ်တရက် စိတ်ရှုပ်ထွေးခြင်း သို့မဟုတ် အားလျော့ကျခြင်း (အထူးသဖြင့် အသက် ၆၅+) သို့မဟုတ် ဆီးချိုရှိသူ အသက်ရှူမြန်/အန်ခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "TIRE_U1",
+          "option_no": 234,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Yellowing of eyes or skin, or very dark tea-colored urine",
+          "mm": "မျက်လုံးအဖြူသား သို့မဟုတ် အရေပြား ဝါခြင်း သို့မဟုတ် ဆီးအရောင် လက်ဖက်ရည်ရင့်ရောင် ဖြစ်ခြင်း"
+        },
+        {
+          "id": "TIRE_U2",
+          "option_no": 235,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Very thirsty and peeing much more than usual (urgent blood-sugar check)",
+          "mm": "ရေအလွန်ငတ်ပြီး ပုံမှန်ထက် ဆီးအများကြီး သွားခြင်း (သွေးချို အမြန်စစ်ရန် လို)"
+        },
+        {
+          "id": "TIRE_U3",
+          "option_no": 236,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Very pale palms/inner lower eyelids with dizziness or racing heart on light effort",
+          "mm": "လက်ဖဝါး/အောက်မျက်ခွံအတွင်း ဖြူဖျော့ပြီး အနည်းငယ်လှုပ်ရှားရုံနှင့် မူးခြင်း/ရင်တုန်ခြင်း"
+        },
+        {
+          "id": "TIRE_U4",
+          "option_no": 237,
+          "level": "urgent_today",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Both legs swelling or needing extra pillows to sleep comfortably",
+          "mm": "ခြေထောက်နှစ်ဖက် ရောင်ခြင်း သို့မဟုတ် ခေါင်းအုံးမြင့်မြင့်နှင့်မှ အိပ်ရအဆင်ပြေခြင်း"
+        },
+        {
+          "id": "TIRE_U5",
+          "option_no": 238,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Ongoing tiredness for more than 2 weeks, or unplanned weight loss",
+          "mm": "၂ ပတ်ကျော် ဆက်တိုက် နုံးခွေနေခြင်း သို့မဟုတ် အကြောင်းရင်းမရှိ ကိုယ်အလေးချိန် ကျခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "TIRE_N1",
+          "en": "Sudden weakness in older adults can be the only early sign of an infection or heart/sugar change even without a high fever.",
+          "mm": "သက်ကြီးရွယ်အိုများတွင် အဖျားမကြီးဘဲ ရုတ်တရက် နုံးခွေအားနည်းခြင်းသည် ပိုးဝင်ခြင်း သို့မဟုတ် နှလုံး/သွေးချိုပြောင်းလဲခြင်း၏ ရှေ့ပြေးလက္ခဏာ ဖြစ်နိုင်ပါသည်။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Yellow eyes, extreme thirst, breathlessness, leg swelling, or confusion",
+          "mm": "မျက်လုံးဝါခြင်း၊ အလွန်ရေငတ်ခြင်း၊ အသက်ရှူမဝခြင်း၊ ခြေထောက်ရောင်ခြင်း သို့မဟုတ် စိတ်ရှုပ်ထွေးခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "within_2_days",
+        "diabetes_min_level": "within_2_days",
+        "heart_failure_min_level": "urgent_today",
+        "liver_min_level": "within_2_days"
+      }
+    },
+    {
+      "id": "women_health",
+      "area": "women_men",
+      "gender": "female",
+      "sensitive": true,
+      "opens_fever_watch": false,
+      "title_en": "Periods, pregnancy or women's health",
+      "title_mm": "ရာသီ၊ ကိုယ်ဝန် သို့မဟုတ် အမျိုးသမီး ကျန်းမာရေး",
+      "hint_en": "Heavy bleeding, pregnancy warning signs, or pelvic pain",
+      "hint_mm": "သွေးဆင်းများခြင်း၊ ကိုယ်ဝန်ဆောင် သတိထားစရာ သို့မဟုတ် ဆီးစပ်နာ",
+      "emergency_checks": [
+        {
+          "id": "WOM_E1",
+          "option_no": 241,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Very heavy bleeding soaking a pad every 1–2 hours, or feeling faint",
+          "mm": "၁–၂ နာရီတိုင်း လစဉ်သုံးပစ္စည်း ရွှဲရလောက်အောင် သွေးအလွန်ဆင်းခြင်း သို့မဟုတ် မူးမေ့ချင်ခြင်း"
+        },
+        {
+          "id": "WOM_E2",
+          "option_no": 242,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Pregnant or within 6 weeks after birth: vaginal bleeding, sudden face/hand swelling, severe headache/vision change, or baby moving much less",
+          "mm": "ကိုယ်ဝန်ဆောင် သို့မဟုတ် မီးဖွားပြီး ၆ ပတ်အတွင်း သွေးဆင်းခြင်း၊ မျက်နှာ/လက် ရုတ်တရက်ရောင်ခြင်း၊ ခေါင်းအလွန်ကိုက်/အမြင်ဝါးခြင်း သို့မဟုတ် ကလေးအလှုပ်နည်းခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "WOM_U1",
+          "option_no": 243,
+          "level": "urgent_today",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Fever with lower-belly pain or strong-smelling discharge",
+          "mm": "ဖျားခြင်းနှင့်အတူ ဆီးစပ်အောက်ပိုင်းနာခြင်း သို့မဟုတ် အနံ့ပြင်းသော အဖြူ/အရည်ဆင်းခြင်း"
+        },
+        {
+          "id": "WOM_U2",
+          "option_no": 244,
+          "level": "within_2_weeks",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Bleeding between periods, after sex, or after periods stopped (menopause)",
+          "mm": "ရာသီစက်ဝန်းကြား၊ အတူနေပြီးနောက် သို့မဟုတ် သွေးဆုံးပြီးနောက် သွေးပြန်ဆင်းခြင်း"
+        },
+        {
+          "id": "WOM_U3",
+          "option_no": 245,
+          "level": "see_soon",
+          "gender": "female",
+          "sensitive": true,
+          "en": "New painful periods, irregular cycles, or unusual itching/discharge",
+          "mm": "ရာသီလာချိန် အသစ်နာကျင်ခြင်း၊ ရာသီမမှန်ခြင်း သို့မဟုတ် ယားယံ/အဖြူဆင်းခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "WOM_N1",
+          "en": "Never ignore any bleeding after menopause or during pregnancy — always get checked promptly.",
+          "mm": "သွေးဆုံးပြီးနောက် သို့မဟုတ် ကိုယ်ဝန်ဆောင်စဉ် သွေးဆင်းခြင်းကို မည်သည့်အခါမျှ ပေါ့ဆမနေဘဲ ဆရာဝန်နှင့် အမြန် စစ်ဆေးပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Heavy soaking bleeding, dizziness, fever, severe lower-belly pain, or pregnancy swelling",
+          "mm": "သွေးအလွန်ဆင်းခြင်း၊ မူးဝေခြင်း၊ ဖျားခြင်း၊ ဆီးစပ်အပြင်းအထန်နာခြင်း သို့မဟုတ် ကိုယ်ဝန်ရောင်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "pregnant_min_level": "urgent_today"
+      }
+    },
+    {
+      "id": "men_health",
+      "area": "women_men",
+      "gender": "male",
+      "sensitive": true,
+      "opens_fever_watch": false,
+      "title_en": "Men's health & private area",
+      "title_mm": "အမျိုးသား ကျန်းမာရေးနှင့် ကိုယ်ရေးကိုယ်တာ အစိတ်အပိုင်း",
+      "hint_en": "Testicle pain/swelling, groin bulge, or flow changes",
+      "hint_mm": "ဝှေးစေ့နာ/ရောင်၊ ပေါင်ခြံဖု သို့မဟုတ် ဆီးလမ်းကြောင်း",
+      "emergency_checks": [
+        {
+          "id": "MEN_E1",
+          "option_no": 251,
+          "level": "emergency_now",
+          "gender": "male",
+          "sensitive": true,
+          "en": "Sudden severe pain or swelling in a testicle (started within hours)",
+          "mm": "နာရီပိုင်းအတွင်း ရုတ်တရက် ဝှေးစေ့ အပြင်းအထန် နာကျင်ခြင်း သို့မဟုတ် ရောင်ရမ်းခြင်း"
+        },
+        {
+          "id": "MEN_E2",
+          "option_no": 252,
+          "level": "emergency_now",
+          "gender": "male",
+          "sensitive": true,
+          "en": "Unable to pass pee at all with painful lower belly, or high fever with chills",
+          "mm": "ဆီးအိမ်တင်းနာပြီး ဆီးလုံးဝသွားမရခြင်း သို့မဟုတ် ချမ်းတုန်၍ အဖျားကြီးခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "MEN_U1",
+          "option_no": 253,
+          "level": "urgent_today",
+          "gender": "male",
+          "sensitive": true,
+          "en": "Lump, swelling, or size change in a testicle, or blood in pee or semen",
+          "mm": "ဝှေးစေ့တွင် အကျိတ်/ရောင်ရမ်းမှု/အရွယ်အစားပြောင်းလဲခြင်း သို့မဟုတ် ဆီး/သုက်ရည်တွင် သွေးပါခြင်း"
+        },
+        {
+          "id": "MEN_U2",
+          "option_no": 254,
+          "level": "urgent_today",
+          "gender": "male",
+          "sensitive": true,
+          "en": "Painful groin bulge that has turned firm or will not go back when lying down",
+          "mm": "ပေါင်ခြံမှ အူကျ/အဖုက တင်းမာနာကျင်နေပြီး လှဲချသော်လည်း ပြန်မဝင်ခြင်း"
+        },
+        {
+          "id": "MEN_U3",
+          "option_no": 255,
+          "level": "see_soon",
+          "gender": "male",
+          "sensitive": true,
+          "en": "Slow/weak pee stream, straining, or waking often at night to pee",
+          "mm": "ဆီးအားနည်းခြင်း၊ ညှစ်ပေါက်ရခြင်း သို့မဟုတ် ညဘက် ဆီးထသွားရ များခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "MEN_N1",
+          "en": "Sudden testicle pain is time-critical — going to emergency within hours can save the testicle.",
+          "mm": "ရုတ်တရက် ဝှေးစေ့အပြင်းအထန်နာခြင်းသည် အချိန်မီ ကုသရန် အလွန်အရေးကြီးပါသည် — နာရီပိုင်းအတွင်း အရေးပေါ်ဌာနသို့ သွားပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Sudden sharp testicle pain, inability to pass urine, high fever, or hard groin bulge",
+          "mm": "ရုတ်တရက် ဝှေးစေ့နာခြင်း၊ ဆီးသွားမရခြင်း၊ အဖျားကြီးခြင်း သို့မဟုတ် ပေါင်ခြံအဖု တင်းမာနာကျင်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "age_65_severe_min_level": "urgent_today"
+      }
+    }
+  ],
+  "context_options": {
+    "duration": [
+      { "id": "today", "en": "Just today", "mm": "ဒီနေ့မှ စဖြစ်" },
+      { "id": "2_6_days", "en": "2–6 days", "mm": "၂–၆ ရက်" },
+      { "id": "1_2_weeks", "en": "1–2 weeks", "mm": "၁–၂ ပတ်" },
+      { "id": "over_2_weeks", "en": "Over 2 weeks", "mm": "၂ ပတ်ကျော်" }
+    ],
+    "severity": [
+      { "id": "mild", "en": "Mild", "mm": "အနည်းငယ်သာ" },
+      { "id": "moderate", "en": "Moderate", "mm": "အသင့်အတင့်" },
+      { "id": "severe", "en": "Severe", "mm": "အလွန်ပြင်းထန်" }
+    ],
+    "trend": [
+      { "id": "getting_better", "en": "Getting better", "mm": "သက်သာလာနေ" },
+      { "id": "staying_same", "en": "Staying the same", "mm": "ဒီအတိုင်းပဲ ရှိနေ" },
+      { "id": "getting_worse", "en": "Getting worse", "mm": "ပိုဆိုးလာနေ" },
+      { "id": "better_then_worse", "en": "Got better, then suddenly worse again", "mm": "သက်သာပြီးမှ ရုတ်တရက် ပိုဆိုးလာ" }
+    ]
+  }
+}

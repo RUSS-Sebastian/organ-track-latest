@@ -7,6 +7,8 @@ const Layout = lazy(() => import("./Layout"));
 const EachOrgan = lazy(() => import("./pages/EachOrgan"));
 const Home = lazy(() => import("./pages/Home"));
 const TrackSyms = lazy(() => import("./pages/TrackSyms"));
+const SymptomCheckWizard = lazy(() => import("./pages/SymptomCheckWizard"));
+const SymptomCheckResult = lazy(() => import("./pages/SymptomCheckResult"));
 const Settings = lazy(() => import("./pages/Settings"));
 const HealthProfile = lazy(() => import("./pages/HealthProfile"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -16,6 +18,7 @@ const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const GoogleDone = lazy(() => import("./pages/GoogleDone"));
+const EmergencyHelp = lazy(() => import("./pages/EmergencyHelp"));
 const Questions = lazy(() => import("./pages/Questions"));
 const DailyCheckIn = lazy(() => import("./pages/DailyCheckIn"));
 const Thanks = lazy(() => import("./pages/Thanks"));
@@ -41,6 +44,7 @@ function App() {
         <Route path="/Terms" element={<Terms />} />
         <Route path="/Landing" element={<LandingPage />} />
         <Route path="/caregiver/:token" element={<CaregiverView />} />
+        <Route path="/emergency" element={<EmergencyHelp />} />
         
 
         {/* Pages WITH Navbar */}
@@ -91,6 +95,22 @@ function App() {
             element={
               <PrivateRoute>
                 <TrackSyms />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/track/new"
+            element={
+              <PrivateRoute>
+                <SymptomCheckWizard />
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/track/check/:checkId"
+            element={
+              <PrivateRoute>
+                <SymptomCheckResult />
               </PrivateRoute>
             }
           />
