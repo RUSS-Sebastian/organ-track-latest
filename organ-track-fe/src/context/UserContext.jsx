@@ -81,13 +81,17 @@ export const UserProvider = ({ children }) => {
     setRefreshKey((prev) => prev + 1);
   }, []);
 
+  const updateUser = useCallback((patch) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
   // Block the app only while there is a token but no user data yet. Later
   // refreshes (e.g. after a language change) keep the current page on screen.
   if (loading && !user) {
     return <Splash />;
   }
 
-  return <UserContext.Provider value={{ user, setToken, refreshUser }}>{children}</UserContext.Provider>;
+  return <UserContext.Provider value={{ user, setToken, refreshUser, updateUser }}>{children}</UserContext.Provider>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components -- hook belongs with its provider

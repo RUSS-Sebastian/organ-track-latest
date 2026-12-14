@@ -217,11 +217,11 @@ function HealthProfileCard({ lang }) {
 /** /settings: profile summary, health profile, language, about and log out. */
 export default function Settings() {
   const navigate = useNavigate();
-  const { user, refreshUser, setToken } = useUser();
+  const { user, refreshUser, setToken, updateUser } = useUser();
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const isMm = lang === "mm";
 
-  // Language: show the choice at once, save it, then reload the user.
+  // Language: show the choice at once, save it, then update the user.
   const [pendingLang, setPendingLang] = useState(null);
   const [langStatus, setLangStatus] = useState("idle"); // idle | saving | saved | error
   const currentLang = pendingLang ?? user?.language_preference ?? "Eng";
@@ -383,6 +383,8 @@ export default function Settings() {
     api
       .put("/user/language", { language_preference: value })
       .then(() => {
+        updateUser({ language_preference: value });
+        setPendingLang(null);
         setLangStatus("saved");
         refreshUser();
       })

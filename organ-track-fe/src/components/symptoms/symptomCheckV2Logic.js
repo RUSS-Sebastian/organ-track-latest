@@ -128,6 +128,30 @@ export function collectQuickEmergencies(catalog, selectedAreas) {
   return out;
 }
 
+/** Prune Step 2 emergency and urgent selections when chosen body areas or topics change. */
+export function pruneStep2Selections(catalog, nextAreas, nextTopicIds, emergencyIds, urgentIds) {
+  const pickedTopics = new Set(Array.isArray(nextTopicIds) ? nextTopicIds : []);
+  const nextTopics = (catalog?.topics ?? []).filter((t) => pickedTopics.has(t.id));
+  const areasList = Array.isArray(nextAreas) ? nextAreas : [];
+
+  const quickAllowed =
+    areasList.length > 0
+      ? collectQuickEmergencies(catalog, areasList)
+      : collectQuickEmergencies(catalog, []).slice(0, 6);
+  const allowedEmergency = new Set([
+    ...quickAllowed.map((item) => item.id),
+    ...collectTopicChecks(nextTopics, "emergency_checks").map((item) => item.id),
+  ]);
+  const allowedUrgent = new Set(
+    collectTopicChecks(nextTopics, "urgent_checks").map((item) => item.id),
+  );
+
+  return {
+    emergencyIds: (Array.isArray(emergencyIds) ? emergencyIds : []).filter((id) => allowedEmergency.has(id)),
+    urgentIds: (Array.isArray(urgentIds) ? urgentIds : []).filter((id) => allowedUrgent.has(id)),
+  };
+}
+
 /** Whether any selected emergency sign immediately short-circuits Step 2. */
 export function hasEmergencyShortCircuit(selectedEmergencyIds) {
   return Array.isArray(selectedEmergencyIds) && selectedEmergencyIds.length > 0;

@@ -56,20 +56,20 @@ export default function SymptomCheckResult() {
   );
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [aiLang, setAiLang] = useState(lang);
+  const [aiLangOverride, setAiLangOverride] = useState(null); // { appLang, target } | null
+  const aiLang = aiLangOverride && aiLangOverride.appLang === lang ? aiLangOverride.target : lang;
+  const setAiLang = (nextLang) => setAiLangOverride({ appLang: lang, target: nextLang });
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(false);
   const [trStatus, setTrStatus] = useState("idle"); // "idle" | "loading" | "ready" | "error"
   const requestedGuidanceFor = useRef(null);
+  const requestedTranslateFor = useRef(null);
 
   const [answersOpen, setAnswersOpen] = useState(false);
   const [revealed, setRevealed] = useState({});
   const [sawDoctorBusy, setSawDoctorBusy] = useState(false);
+  const [sawDoctorError, setSawDoctorError] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState(null);
-
-  useEffect(() => {
-    setAiLang(lang);
-  }, [lang]);
 
   useEffect(() => {
     if (initial && reloadKey === 0) return undefined;
@@ -123,38 +123,11 @@ export default function SymptomCheckResult() {
     [checkId],
   );
 
-  // Kick off non-blocking AI guidance once result mounts when needed.
-  useEffect(() => {
-    if (state.status !== "ready" || !check) return;
-    const key = `${check.id}:${lang}`;
-    if (requestedGuidanceFor.current === key) return;
-
-    const existing = check.ai_guidance?.[lang];
-    const hasAny = Boolean(check.ai_guidance?.en || check.ai_guidance?.mm);
-    if (existing) {
-      requestedGuidanceFor.current = key;
-      return;
-    }
-    if (!hasAny && check.ai_status !== "failed") {
-      requestedGuidanceFor.current = key;
-      fetchGuidance(lang);
-    }
-  }, [state.status, check, lang, fetchGuidance]);
-
-  const handleAiLangChange = async (nextLang) => {
-    setAiLang(nextLang);
-    if (!check) return;
-    if (check.ai_guidance?.[nextLang]) {
-      setTrStatus("ready");
-      return;
-    }
-    if (!check.ai_guidance?.en && !check.ai_guidance?.mm) {
-      await fetchGuidance(nextLang);
-      return;
-    }
+  const translateGuidance = useCallback(async (targetId, targetLang) => {
+    if (!targetId) return;
     setTrStatus("loading");
     try {
-      const res = await axios.post(`/symptom-checks/${check.id}/translate`, { target_lang: nextLang });
+      const res = await axios.post(`/symptom-checks/${targetId}/translate`, { target_lang: targetLang });
       setState((prev) =>
         prev.data
           ? { ...prev, data: { ...prev.data, ai_guidance: res.data.ai_guidance } }
@@ -164,14 +137,58 @@ export default function SymptomCheckResult() {
     } catch {
       setTrStatus("error");
     }
+  }, []);
+
+  // Kick off non-blocking AI guidance (or translate existing guidance) when result mounts or aiLang changes.
+  useEffect(() => {
+    if (state.status !== "ready" || !check) return;
+    const key = `${check.id}:${aiLang}`;
+    const existing = check.ai_guidance?.[aiLang];
+    const hasAny = Boolean(check.ai_guidance?.en || check.ai_guidance?.mm);
+
+    if (existing) {
+      requestedGuidanceFor.current = key;
+      requestedTranslateFor.current = key;
+      return;
+    }
+
+    if (!hasAny) {
+      if (requestedGuidanceFor.current === key || check.ai_status === "failed") return;
+      requestedGuidanceFor.current = key;
+      fetchGuidance(aiLang);
+      return;
+    }
+
+    if (requestedTranslateFor.current === key) return;
+    requestedTranslateFor.current = key;
+    translateGuidance(check.id, aiLang);
+  }, [state.status, check, aiLang, fetchGuidance, translateGuidance]);
+
+  const handleAiLangChange = async (nextLang) => {
+    setAiLang(nextLang);
+    if (!check) return;
+    if (check.ai_guidance?.[nextLang]) {
+      setTrStatus("ready");
+      return;
+    }
+    if (!check.ai_guidance?.en && !check.ai_guidance?.mm) {
+      requestedGuidanceFor.current = `${check.id}:${nextLang}`;
+      await fetchGuidance(nextLang);
+      return;
+    }
+    requestedTranslateFor.current = `${check.id}:${nextLang}`;
+    await translateGuidance(check.id, nextLang);
   };
 
   const handleSawDoctor = async () => {
     if (!check || sawDoctorBusy) return;
     setSawDoctorBusy(true);
+    setSawDoctorError(false);
     try {
       const res = await axios.post(`/symptom-checks/${check.id}/saw-doctor`);
       setState((prev) => ({ ...prev, data: res.data }));
+    } catch {
+      setSawDoctorError(true);
     } finally {
       setSawDoctorBusy(false);
     }
@@ -437,7 +454,7 @@ export default function SymptomCheckResult() {
                     lang={lang}
                     value={aiLang}
                     onChange={handleAiLangChange}
-                    status={trStatus}
+                    status={check?.ai_guidance?.[aiLang] ? "ready" : trStatus}
                     onRetry={() => handleAiLangChange(aiLang)}
                   />
 
@@ -572,38 +589,48 @@ export default function SymptomCheckResult() {
             </section>
 
             {/* Bottom Actions */}
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/clinic-summary" className={`${btnPrimary} w-full sm:w-auto`}>
-                <FileText size={19} aria-hidden="true" />
-                {v2Tr(v2Text.clinicShortcut, lang)}
-              </Link>
+            <div className="space-y-3">
+              {sawDoctorError && (
+                <p
+                  role="alert"
+                  className={`rounded-2xl border border-[#F5C2C2] bg-[#FFF5F5] px-4 py-3 text-sm font-semibold text-[#8F1D1D] ${leading}`}
+                >
+                  {v2Tr(v2Text.sawDoctorError, lang)}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/clinic-summary" className={`${btnPrimary} w-full sm:w-auto`}>
+                  <FileText size={19} aria-hidden="true" />
+                  {v2Tr(v2Text.clinicShortcut, lang)}
+                </Link>
 
-              {meta.isSerious && check.status === "active" && (
+                {meta.isSerious && check.status === "active" && (
+                  <button
+                    type="button"
+                    disabled={sawDoctorBusy}
+                    data-testid="saw-doctor-btn"
+                    onClick={handleSawDoctor}
+                    className={`${btnSecondary} w-full sm:w-auto`}
+                  >
+                    {sawDoctorBusy ? <Loader2 size={19} className="animate-spin" aria-hidden="true" /> : <Stethoscope size={19} aria-hidden="true" />}
+                    {sawDoctorBusy ? v2Tr(v2Text.sawDoctorSaving, lang) : v2Tr(v2Text.sawDoctorBtn, lang)}
+                  </button>
+                )}
+
+                <Link to={checkAgainUrl} className={`${btnSecondary} w-full sm:w-auto`}>
+                  <RotateCcw size={18} aria-hidden="true" />
+                  {v2Tr(v2Text.checkAgain, lang)}
+                </Link>
+
                 <button
                   type="button"
-                  disabled={sawDoctorBusy}
-                  data-testid="saw-doctor-btn"
-                  onClick={handleSawDoctor}
-                  className={`${btnSecondary} w-full sm:w-auto`}
+                  onClick={() => setDeleteDialog({ busy: false, error: false })}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-[#B91C1C] transition-colors hover:border-[#F5C2C2] hover:bg-[#FFF5F5]"
                 >
-                  {sawDoctorBusy ? <Loader2 size={19} className="animate-spin" aria-hidden="true" /> : <Stethoscope size={19} aria-hidden="true" />}
-                  {sawDoctorBusy ? v2Tr(v2Text.sawDoctorSaving, lang) : v2Tr(v2Text.sawDoctorBtn, lang)}
+                  <Trash2 size={18} aria-hidden="true" />
+                  {v2Tr(v2Text.delete, lang)}
                 </button>
-              )}
-
-              <Link to={checkAgainUrl} className={`${btnSecondary} w-full sm:w-auto`}>
-                <RotateCcw size={18} aria-hidden="true" />
-                {v2Tr(v2Text.checkAgain, lang)}
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setDeleteDialog({ busy: false, error: false })}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-[#B91C1C] transition-colors hover:border-[#F5C2C2] hover:bg-[#FFF5F5]"
-              >
-                <Trash2 size={18} aria-hidden="true" />
-                {v2Tr(v2Text.delete, lang)}
-              </button>
+              </div>
             </div>
           </div>
         )}

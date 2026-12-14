@@ -830,7 +830,10 @@ function HabitsSection({ habits, lang, maskOn, revealedKeys, onReveal }) {
 export default function ClinicSummary() {
   const { user } = useUser();
   const navigate = useNavigate();
-  const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
+  const serverLang = user?.language_preference === "Bur" ? "mm" : "en";
+  const [langOverride, setLangOverride] = useState(null); // { pref, lang } | null
+  const lang = langOverride && langOverride.pref === user?.language_preference ? langOverride.lang : serverLang;
+  const setLang = (nextLang) => setLangOverride({ pref: user?.language_preference, lang: nextLang });
   const isMm = lang === "mm";
 
   const [days, setDays] = useState(30);

@@ -6,9 +6,17 @@ export const aText = {
     en: "Translating into Burmese. The first time can take a little while.",
     mm: "မြန်မာဘာသာသို့ ပြန်ဆိုနေသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်အနည်းငယ် ကြာနိုင်ပါသည်။",
   },
+  translatingEn: {
+    en: "Translating into English. The first time can take a little while.",
+    mm: "အင်္ဂလိပ်ဘာသာသို့ ပြန်ဆိုနေသည်။ ပထမဆုံးအကြိမ်တွင် အချိန်အနည်းငယ် ကြာနိုင်ပါသည်။",
+  },
   failed: {
     en: "The Burmese version could not be made right now. The English text is shown instead.",
     mm: "မြန်မာဘာသာ ဗားရှင်းကို ယခု မဖန်တီးနိုင်ပါ။ အင်္ဂလိပ်စာသားကို ပြသထားပါသည်။",
+  },
+  failedEn: {
+    en: "The English version could not be made right now. The Burmese text is shown instead.",
+    mm: "အင်္ဂလိပ်ဘာသာ ဗားရှင်းကို ယခု မဖန်တီးနိုင်ပါ။ မြန်မာစာသားကို ပြသထားပါသည်။",
   },
   retry: { en: "Try again", mm: "ထပ်မံ ကြိုးစားရန်" },
   burmeseNote: {

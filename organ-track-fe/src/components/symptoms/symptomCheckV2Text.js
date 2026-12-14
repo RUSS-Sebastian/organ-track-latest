@@ -83,6 +83,10 @@ export const v2Text = {
   checkAgain: { en: "Check again", mm: "ထပ်စစ်ဆေးရန်" },
   sawDoctorBtn: { en: "I saw a doctor", mm: "ဆရာဝန်နှင့် ပြပြီးပြီ" },
   sawDoctorSaving: { en: "Saving…", mm: "သိမ်းဆည်းနေသည်…" },
+  sawDoctorError: {
+    en: "Could not save right now. Please check your connection and try again.",
+    mm: "ယခုအချိန်တွင် သိမ်းဆည်း၍ မရပါ။ အင်တာနက် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။",
+  },
   statusActive: { en: "Following", mm: "စောင့်ကြည့်နေဆဲ" },
   statusResolved: { en: "Saw a doctor", mm: "ဆရာဝန်နှင့် ပြပြီး" },
   privateCheckLabel: {

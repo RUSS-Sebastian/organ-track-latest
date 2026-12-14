@@ -35,6 +35,7 @@ import {
   hasEmergencyShortCircuit,
   localYmd,
   normalizeUiLang,
+  pruneStep2Selections,
   shouldMaskSensitive,
   toggleAreaSelection,
   toggleTopicSelection,
@@ -190,21 +191,39 @@ export default function SymptomCheckWizard() {
 
   const reveal = (key) => setRevealed((prev) => ({ ...prev, [key]: true }));
 
+  const applyPrunedSelections = (nextAreas, nextTopicIds) => {
+    const pruned = pruneStep2Selections(catalog, nextAreas, nextTopicIds, emergencyIds, urgentIds);
+    if (pruned.emergencyIds.length !== emergencyIds.length) {
+      setEmergencyIds(pruned.emergencyIds);
+      if (pruned.emergencyIds.length === 0 && emergencyMode === "picked") {
+        setEmergencyMode("idle");
+      }
+    }
+    if (pruned.urgentIds.length !== urgentIds.length) {
+      setUrgentIds(pruned.urgentIds);
+      if (pruned.urgentIds.length === 0 && urgentMode === "picked") {
+        setUrgentMode("idle");
+      }
+    }
+  };
+
   const handleToggleArea = (areaId) => {
     setStepError("");
-    setSelectedAreas((prev) => {
-      const next = toggleAreaSelection(prev, areaId, MAX_PRIMARY_AREAS);
-      if (next !== prev) {
-        const allowedTopics = new Set(topicsForAreas(catalog, next).map((t) => t.id));
-        setSelectedTopics((ts) => ts.filter((id) => allowedTopics.has(id)));
-      }
-      return next;
-    });
+    const nextAreas = toggleAreaSelection(selectedAreas, areaId, MAX_PRIMARY_AREAS);
+    if (nextAreas === selectedAreas) return;
+    const allowedTopics = new Set(topicsForAreas(catalog, nextAreas).map((t) => t.id));
+    const nextTopicIds = selectedTopics.filter((id) => allowedTopics.has(id));
+    setSelectedAreas(nextAreas);
+    setSelectedTopics(nextTopicIds);
+    applyPrunedSelections(nextAreas, nextTopicIds);
   };
 
   const handleToggleTopic = (topicId) => {
     setStepError("");
-    setSelectedTopics((prev) => toggleTopicSelection(prev, topicId, MAX_SELECTED_TOPICS));
+    const nextTopicIds = toggleTopicSelection(selectedTopics, topicId, MAX_SELECTED_TOPICS);
+    if (nextTopicIds === selectedTopics) return;
+    setSelectedTopics(nextTopicIds);
+    applyPrunedSelections(selectedAreas, nextTopicIds);
   };
 
   const toggleEmergencyItem = (id) => {

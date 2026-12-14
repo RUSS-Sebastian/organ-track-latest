@@ -5,6 +5,7 @@ import {
   collectQuickEmergencies,
   collectTopicChecks,
   hasEmergencyShortCircuit,
+  pruneStep2Selections,
   shouldMaskSensitive,
   toggleAreaSelection,
   toggleTopicSelection,
@@ -90,4 +91,49 @@ test("shouldMaskSensitive hides sensitive checks until revealed", () => {
   assert.equal(shouldMaskSensitive(true, true, { item1: true }, "item1"), false);
   assert.equal(shouldMaskSensitive(true, false, {}, "item1"), false);
   assert.equal(shouldMaskSensitive(false, true, {}, "item1"), false);
+});
+
+test("pruneStep2Selections drops stale emergency and urgent checks when areas or topics change", () => {
+  const catalog = {
+    areas: [
+      { id: "head_brain", quick_emergencies: [{ id: "HEAD_QE" }] },
+      { id: "chest_heart", quick_emergencies: [{ id: "CHEST_QE" }] },
+    ],
+    topics: [
+      {
+        id: "headache",
+        area: "head_brain",
+        emergency_checks: [{ id: "HEAD_E1" }],
+        urgent_checks: [{ id: "HEAD_U1" }],
+      },
+      {
+        id: "chest_pain",
+        area: "chest_heart",
+        emergency_checks: [{ id: "CHEST_E1" }],
+        urgent_checks: [{ id: "CHEST_U1" }],
+      },
+    ],
+  };
+
+  // Switch from chest_heart/chest_pain to head_brain/headache: stale chest selections are pruned.
+  const switched = pruneStep2Selections(
+    catalog,
+    ["head_brain"],
+    ["headache"],
+    ["CHEST_QE", "CHEST_E1", "HEAD_E1"],
+    ["CHEST_U1", "HEAD_U1"],
+  );
+  assert.deepEqual(switched.emergencyIds, ["HEAD_E1"]);
+  assert.deepEqual(switched.urgentIds, ["HEAD_U1"]);
+
+  // Deselecting a topic drops topic-specific urgent & emergency checks while keeping area quick emergencies.
+  const topicRemoved = pruneStep2Selections(
+    catalog,
+    ["head_brain"],
+    [],
+    ["HEAD_QE", "HEAD_E1"],
+    ["HEAD_U1"],
+  );
+  assert.deepEqual(topicRemoved.emergencyIds, ["HEAD_QE"]);
+  assert.deepEqual(topicRemoved.urgentIds, []);
 });

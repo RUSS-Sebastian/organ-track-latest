@@ -46,6 +46,7 @@ export default function TrackSyms() {
   const [reloadKey, setReloadKey] = useState(0);
   const [checks, setChecks] = useState({ status: "loading", items: [], totalPages: 0, key: null });
   const [sawBusyId, setSawBusyId] = useState(null);
+  const [sawError, setSawError] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   // Collapsed legacy v1 archive state (lazy loaded only when user opens it)
@@ -112,6 +113,7 @@ export default function TrackSyms() {
   const handleSawDoctor = async (item) => {
     if (sawBusyId !== null) return;
     setSawBusyId(item.id);
+    setSawError(false);
     try {
       const res = await axios.post(`/symptom-checks/${item.id}/saw-doctor`);
       setChecks((prev) => ({
@@ -120,6 +122,8 @@ export default function TrackSyms() {
           it.id === item.id ? { ...it, status: res.data.status, saw_doctor_at: res.data.saw_doctor_at } : it,
         ),
       }));
+    } catch {
+      setSawError(true);
     } finally {
       setSawBusyId(null);
     }
@@ -293,6 +297,14 @@ export default function TrackSyms() {
 
               {!loading && checks.status === "ready" && checks.items.length > 0 && (
                 <>
+                  {sawError && (
+                    <p
+                      role="alert"
+                      className={`mb-3 rounded-2xl border border-[#F5C2C2] bg-[#FFF5F5] px-4 py-3 text-sm font-semibold text-[#8F1D1D] ${leading}`}
+                    >
+                      {v2Tr(v2Text.sawDoctorError, lang)}
+                    </p>
+                  )}
                   <ul className="space-y-3">
                     {checks.items.map((item) => {
                       const meta = urgencyMeta(item.urgency_level);
@@ -463,19 +475,50 @@ export default function TrackSyms() {
                   <p className={`text-body ${leading}`}>{v2Tr(v2Text.archiveEmpty, lang)}</p>
                 )}
                 {archive.key === archiveKey && archive.status === "ready" && archive.items.length > 0 && (
-                  <ul className="space-y-3">
-                    {archive.items.map((item) => (
-                      <li key={item.id}>
-                        <HistoryRow
-                          lang={lang}
-                          item={item}
-                          visual={item.organ_name ? organVisual(item.organ_name, lang) : null}
-                          onRename={() => setArchiveDialog({ type: "rename", item, busy: false, error: false })}
-                          onDelete={() => setArchiveDialog({ type: "delete", item, busy: false, error: false })}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    <ul className="space-y-3">
+                      {archive.items.map((item) => (
+                        <li key={item.id}>
+                          <HistoryRow
+                            lang={lang}
+                            item={item}
+                            visual={item.organ_name ? organVisual(item.organ_name, lang) : null}
+                            onRename={() => setArchiveDialog({ type: "rename", item, busy: false, error: false })}
+                            onDelete={() => setArchiveDialog({ type: "delete", item, busy: false, error: false })}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+
+                    {archive.totalPages > 1 && (
+                      <nav aria-label={v2Tr(v2Text.archiveTitle, lang)} className="mt-5 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          className={pager}
+                          disabled={archivePage <= 1}
+                          onClick={() => setArchivePage((p) => p - 1)}
+                        >
+                          <ChevronLeft size={18} aria-hidden="true" />
+                          {v2Tr(v2Text.previous, lang)}
+                        </button>
+                        <span className="text-sm font-semibold text-body">
+                          {v2Tr(v2Text.pageOf, lang, {
+                            page: formatNumber(archivePage, lang),
+                            total: formatNumber(archive.totalPages, lang),
+                          })}
+                        </span>
+                        <button
+                          type="button"
+                          className={pager}
+                          disabled={archivePage >= archive.totalPages}
+                          onClick={() => setArchivePage((p) => p + 1)}
+                        >
+                          {v2Tr(v2Text.next, lang)}
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </button>
+                      </nav>
+                    )}
+                  </>
                 )}
               </div>
             )}

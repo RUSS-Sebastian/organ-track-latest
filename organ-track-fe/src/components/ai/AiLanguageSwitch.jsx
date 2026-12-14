@@ -35,7 +35,7 @@ export default function AiLanguageSwitch({ lang, value, onChange, status, onRetr
         {status === "loading" && (
           <p className="mt-3 flex items-start gap-2 leading-relaxed text-body">
             <Loader2 size={18} className="mt-1 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            {tr(aText.translating, lang)}
+            {tr(value === "en" ? aText.translatingEn : aText.translating, lang)}
           </p>
         )}
         {status === "ready" && value === "mm" && (
@@ -49,7 +49,7 @@ export default function AiLanguageSwitch({ lang, value, onChange, status, onRetr
         <div role="alert" className="mt-3 flex flex-col gap-3 rounded-2xl bg-[#FFF5F5] p-3 text-[#B91C1C] sm:flex-row sm:items-center">
           <p className="flex flex-1 items-start gap-2 leading-relaxed">
             <WifiOff size={18} className="mt-1 shrink-0" aria-hidden="true" />
-            {tr(aText.failed, lang)}
+            {tr(value === "en" ? aText.failedEn : aText.failed, lang)}
           </p>
           <button
             type="button"

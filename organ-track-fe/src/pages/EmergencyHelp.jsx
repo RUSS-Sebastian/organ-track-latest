@@ -21,6 +21,9 @@ import {
   YANGON_ZONES,
 } from "../data/myanmarEmergencyDirectory";
 import {
+  copyTextSafe,
+} from "../components/caregiver/caregiverLogic";
+import {
   buildExternalSearchUrl,
   isStaleEntry,
   sanitizePhoneForTel,
@@ -53,7 +56,8 @@ function readInitialLang(user) {
   if (user?.language_preference === "Bur") return "mm";
   if (user?.language_preference === "Eng") return "en";
   try {
-    return localStorage.getItem("landingLang") === "my" ? "mm" : "en";
+    const saved = localStorage.getItem("landingLang");
+    return saved === "mm" || saved === "my" ? "mm" : "en";
   } catch {
     return "en";
   }
@@ -145,11 +149,12 @@ export default function EmergencyHelp() {
     setGpsStatus("idle");
   };
 
-  const handleCopy = (raw) => {
-    navigator.clipboard?.writeText(raw).then(() => {
+  const handleCopy = async (raw) => {
+    const ok = await copyTextSafe(raw);
+    if (ok) {
       setCopiedPhone(raw);
       window.setTimeout(() => setCopiedPhone(null), 2000);
-    }).catch(() => {});
+    }
   };
 
   const submitBrokenReport = async (entryId, reason) => {

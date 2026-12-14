@@ -28,6 +28,7 @@ const Countdown = lazy(() => import("./pages/Countdown"));
 const ClinicSummary = lazy(() => import("./pages/ClinicSummary"));
 const CaregiverView = lazy(() => import("./pages/CaregiverView"));
 const TrackAnalysisPage = lazy(() => import("./pages/Track"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function App() {
   return (
@@ -164,6 +165,8 @@ function App() {
             }
           />
         </Route>
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
       </Suspense>
     </BrowserRouter>

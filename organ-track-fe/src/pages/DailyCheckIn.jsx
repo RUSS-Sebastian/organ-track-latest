@@ -60,7 +60,10 @@ export default function DailyCheckIn() {
   const { user } = useUser();
   const location = useLocation();
   const navigate = useNavigate();
-  const [lang, setLang] = useState(user?.language_preference === "Bur" ? "mm" : "en");
+  const serverLang = user?.language_preference === "Bur" ? "mm" : "en";
+  const [langOverride, setLangOverride] = useState(null); // { pref, lang } | null
+  const lang = langOverride && langOverride.pref === user?.language_preference ? langOverride.lang : serverLang;
+  const setLang = (nextLang) => setLangOverride({ pref: user?.language_preference, lang: nextLang });
   const [maskOn, setMaskOn] = usePrivacyMask();
 
   const [phase, setPhase] = useState("loading"); // loading | error | already | signs | step1 | sweep | cards | empty | done

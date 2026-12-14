@@ -28,12 +28,11 @@ function readCollapsed() {
  * the page area moves.
  */
 export default function Layout() {
-  const { user, refreshUser } = useUser();
+  const { user, refreshUser, updateUser } = useUser();
   const { pathname } = useLocation();
   const [pendingLang, setPendingLang] = useState(null);
   const [langBusy, setLangBusy] = useState(false);
-  const serverLang = userLang(user);
-  const lang = pendingLang && pendingLang.prevPref === user?.language_preference ? pendingLang.target : serverLang;
+  const lang = pendingLang ?? userLang(user);
   const pageRef = useRef(null);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 4);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -43,14 +42,17 @@ export default function Layout() {
 
   const handleLanguageChange = async (nextLang) => {
     if (!nextLang || nextLang === lang || langBusy) return;
-    setPendingLang({ target: nextLang, prevPref: user?.language_preference });
+    const pref = nextLang === "my" ? "Bur" : "Eng";
+    setPendingLang(nextLang);
     setLangBusy(true);
     try {
-      await api.put("/user/language", { language_preference: nextLang === "my" ? "Bur" : "Eng" });
+      await api.put("/user/language", { language_preference: pref });
+      updateUser({ language_preference: pref });
       refreshUser();
     } catch {
-      setPendingLang(null);
+      // Keep server language if request fails.
     } finally {
+      setPendingLang(null);
       setLangBusy(false);
     }
   };
