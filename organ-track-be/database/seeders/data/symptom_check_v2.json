@@ -4,11 +4,11 @@
       "id": "head_brain",
       "gender": "common",
       "sensitive": false,
-      "label_en": "Head, eyes, ears & balance",
-      "label_mm": "ဦးခေါင်း၊ မျက်စိ၊ နားနှင့် မူးဝေခြင်း",
-      "hint_en": "Headache, spinning dizziness, vision, or ear pain",
-      "hint_mm": "ခေါင်းကိုက်၊ ချာချာလည်မူးဝေ၊ အမြင်အာရုံ သို့မဟုတ် နားကိုက်",
-      "quick_emergencies": ["HEAD_E1", "HEAD_E2", "DIZZ_E1", "EYE_E1"]
+      "label_en": "Head, eyes, ears & mouth",
+      "label_mm": "ဦးခေါင်း၊ မျက်စိ၊ နားနှင့် ခံတွင်း",
+      "hint_en": "Headache, dizziness, vision, ear pain, or mouth & teeth",
+      "hint_mm": "ခေါင်းကိုက်၊ မူးဝေ၊ အမြင်အာရုံ၊ နားကိုက် သို့မဟုတ် ခံတွင်းနှင့် သွား",
+      "quick_emergencies": ["HEAD_E1", "HEAD_E2", "DIZZ_E1", "EYE_E1", "MOUTH_E1"]
     },
     {
       "id": "chest_heart",
@@ -76,8 +76,8 @@
       "sensitive": true,
       "label_en": "Women's or men's health",
       "label_mm": "အမျိုးသမီး သို့မဟုတ် အမျိုးသား ကျန်းမာရေး",
-      "hint_en": "Periods, pregnancy signs, or private-area symptoms",
-      "hint_mm": "ရာသီ၊ ကိုယ်ဝန်ဆောင် လက္ခဏာ သို့မဟုတ် ကိုယ်ရေးကိုယ်တာ အစိတ်အပိုင်း",
+      "hint_en": "Periods, pregnancy, breast changes, or private-area symptoms",
+      "hint_mm": "ရာသီ၊ ကိုယ်ဝန်ဆောင်၊ ရင်သားပြောင်းလဲမှု သို့မဟုတ် ကိုယ်ရေးကိုယ်တာ အစိတ်အပိုင်း",
       "quick_emergencies": ["WOM_E1", "WOM_E2", "MEN_E1"]
     }
   ],
@@ -1699,6 +1699,184 @@
       "high_risk_modifiers": {
         "age_65_severe_min_level": "urgent_today"
       }
+    },
+    {
+      "id": "mouth_teeth",
+      "area": "head_brain",
+      "gender": "common",
+      "sensitive": false,
+      "opens_fever_watch": false,
+      "title_en": "Mouth, teeth & gums",
+      "title_mm": "ခံတွင်း၊ သွားနှင့် သွားဖုံး",
+      "hint_en": "Toothache, bleeding gums, mouth sore, or jaw stiffness",
+      "hint_mm": "သွားကိုက်၊ သွားဖုံးသွေးထွက်၊ ပါးစပ်အနာ သို့မဟုတ် ပါးစပ်ဟရခက်ခြင်း",
+      "emergency_checks": [
+        {
+          "id": "MOUTH_E1",
+          "option_no": 257,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Rapid swelling of the face, tongue, lips, or throat, or trouble breathing or swallowing saliva",
+          "mm": "မျက်နှာ၊ လျှာ၊ နှုတ်ခမ်း သို့မဟုတ် လည်ချောင်း ရုတ်တရက် ရောင်ရမ်းလာခြင်း သို့မဟုတ် အသက်ရှူနှင့် တံတွေးမျိုချရ ခက်ခဲခြင်း"
+        },
+        {
+          "id": "MOUTH_E2",
+          "option_no": 258,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Heavy bleeding from the mouth or gums that will not stop",
+          "mm": "ပါးစပ် သို့မဟုတ် သွားဖုံးမှ သွေးအများကြီးထွက်ပြီး မတိတ်ခြင်း"
+        },
+        {
+          "id": "MOUTH_E3",
+          "option_no": 259,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Bleeding gums after a recent fever (urgent dengue warning sign)",
+          "mm": "မကြာသေးမီက ဖျားပြီးနောက် သွားဖုံးမှ သွေးထွက်ခြင်း (သွေးလွန်တုပ်ကွေး အရေးပေါ် သတိပေးချက်)"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "MOUTH_U1",
+          "option_no": 260,
+          "level": "within_2_days",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Bleeding gums together with unexplained easy bruising on your skin",
+          "mm": "သွားဖုံးသွေးထွက်ခြင်းနှင့်အတူ အကြောင်းရင်းမရှိ အရေပြားတွင် အညိုအမည်းစွဲခြင်း"
+        },
+        {
+          "id": "MOUTH_U2",
+          "option_no": 261,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Mouth sore or ulcer not healed after 3 weeks, white or red patches that do not wipe away, or a persistent lump in the mouth, jaw, or neck",
+          "mm": "ပါးစပ်အနာ ၃ ပတ်ကျော် မပျောက်ခြင်း၊ သုတ်၍ မပျောက်သော အဖြူကွက် သို့မဟုတ် အနီကွက်များ သို့မဟုတ် ပါးစပ်၊ မေးရိုးနှင့် လည်ပင်းတွင် မပျောက်သော အကျိတ်ရှိခြင်း"
+        },
+        {
+          "id": "MOUTH_U3",
+          "option_no": 262,
+          "level": "within_2_weeks",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Harder than before to open your mouth wide, burning pain with spicy food (especially with betel quid), or painful swallowing",
+          "mm": "ယခင်ကထက် ပါးစပ် ကျယ်ကျယ်ဟရ ခက်လာခြင်း၊ အစပ်စားလျှင် ပါးစောင်ပူစပ်နာကျင်ခြင်း သို့မဟုတ် မျိုချရ နာကျင်ခက်ခဲခြင်း"
+        },
+        {
+          "id": "MOUTH_U4",
+          "option_no": 263,
+          "level": "see_soon",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Toothache lasting over 2 days, loose adult tooth, or gums bleeding regularly when brushing",
+          "mm": "သွားကိုက်ခြင်း ၂ ရက်ကျော်ကြာခြင်း၊ သွားချောင်လာခြင်း သို့မဟုတ် သွားတိုက်တိုင်း သွားဖုံးမှ မကြာခဏ သွေးထွက်ခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "MOUTH_N1",
+          "en": "Never ignore a mouth sore that has not healed after 3 weeks, or white/red patches inside the mouth — especially if you chew betel quid or smoke.",
+          "mm": "ပါးစပ်အနာ ၃ ပတ်ကျော် မပျောက်ခြင်း သို့မဟုတ် အဖြူ/အနီကွက်များကို မပေါ့ဆဘဲ သွားဆရာဝန် သို့မဟုတ် ဆရာဝန်နှင့် ပြသပါ — အထူးသဖြင့် ကွမ်းယာစားသူ သို့မဟုတ် ဆေးလိပ်သောက်သူ ဖြစ်ပါက ပိုမိုဂရုစိုက်ပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Swelling spreading to the face or neck, fever, trouble swallowing or breathing, or heavier bleeding",
+          "mm": "မျက်နှာ သို့မဟုတ် လည်ပင်းသို့ ရောင်ရမ်းမှု ပြန့်လာခြင်း၊ ဖျားခြင်း၊ အသက်ရှူနှင့် မျိုချရခက်ခြင်း သို့မဟုတ် သွေးပိုထွက်လာခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {
+        "blood_thinner_min_level": "urgent_today",
+        "diabetes_min_level": "see_soon"
+      }
+    },
+    {
+      "id": "breast_health",
+      "area": "women_men",
+      "gender": "female",
+      "sensitive": true,
+      "opens_fever_watch": false,
+      "title_en": "Breast lump, skin or pain",
+      "title_mm": "ရင်သားအကျိတ်၊ အရေပြား သို့မဟုတ် နာကျင်ခြင်း",
+      "hint_en": "New lump, skin dimpling, nipple change, or hot swelling",
+      "hint_mm": "အကျိတ်အသစ်၊ အရေပြားချိုင့်ခွက်၊ နို့သီးခေါင်းပြောင်းလဲမှု သို့မဟုတ် ပူနွေးရောင်ရမ်းခြင်း",
+      "emergency_checks": [
+        {
+          "id": "BREAST_E1",
+          "option_no": 264,
+          "level": "emergency_now",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Hot, rapidly spreading red or darker breast swelling with high fever, shivering, confusion, or feeling very faint",
+          "mm": "ရင်သားပူနွေး၍ နီရဲခြင်း သို့မဟုတ် ပုံမှန်ထက် ညို၍ အလျင်အမြန် ရောင်ရမ်းလာပြီး အဖျားကြီးခြင်း၊ ချမ်းတုန်ခြင်း၊ စိတ်ရှုပ်ထွေးခြင်း သို့မဟုတ် မူးလဲမလိုဖြစ်ခြင်း"
+        }
+      ],
+      "urgent_checks": [
+        {
+          "id": "BREAST_U1",
+          "option_no": 265,
+          "level": "urgent_today",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Part of the breast is hot, swollen, and very painful together with a fever or feeling unwell",
+          "mm": "ရင်သားတစ်နေရာ ပူနွေးရောင်ရမ်းနာကျင်ပြီး ဖျားခြင်း သို့မဟုတ် နေမကောင်းဖြစ်ခြင်း"
+        },
+        {
+          "id": "BREAST_U2",
+          "option_no": 266,
+          "level": "within_2_weeks",
+          "gender": "female",
+          "sensitive": true,
+          "en": "A new lump or firm thickened area in the breast or armpit",
+          "mm": "ရင်သား သို့မဟုတ် ချိုင်းအောက်တွင် အကျိတ်အသစ် သို့မဟုတ် မာကျောထူထဲလာသည့်နေရာ စမ်းမိခြင်း"
+        },
+        {
+          "id": "BREAST_U3",
+          "option_no": 267,
+          "level": "within_2_weeks",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Breast skin dimpling, orange-peel texture, redness, or skin turning darker than usual",
+          "mm": "ရင်သားအရေပြားတွင် ချိုင့်ခွက်ခြင်း၊ လိမ္မော်သီးအခွံလို အပေါက်သေးသေးလေးတွေ ချိုင့်နေခြင်း၊ နီလာခြင်း သို့မဟုတ် ပုံမှန်ထက် ညိုလာခြင်း"
+        },
+        {
+          "id": "BREAST_U4",
+          "option_no": 268,
+          "level": "within_2_weeks",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Nipple newly turning inward, persistent rash or crusting around the nipple, or bloody or spontaneous nipple discharge",
+          "mm": "နို့သီးခေါင်းက အရင်ကနှင့်မတူဘဲ အတွင်းသို့ ချိုင့်ဝင်သွားခြင်း၊ နို့သီးခေါင်းတစ်ဝိုက် အနာနှင့် အဖတ်မပျောက်ခြင်း သို့မဟုတ် သွေးနှင့် အရည်အလိုလိုထွက်ခြင်း"
+        },
+        {
+          "id": "BREAST_U5",
+          "option_no": 269,
+          "level": "see_soon",
+          "gender": "female",
+          "sensitive": true,
+          "en": "Noticeable new change in breast size or shape, or ongoing one-sided breast or armpit pain",
+          "mm": "ရင်သားတစ်ဖက် အရွယ်အစား သို့မဟုတ် ပုံသဏ္ဌာန် သိသာစွာ ပြောင်းလဲခြင်း သို့မဟုတ် တစ်ဖက်တည်း ဆက်တိုက် နာကျင်နေခြင်း"
+        }
+      ],
+      "safety_notices": [
+        {
+          "id": "BREAST_N1",
+          "en": "Most breast changes are not cancer, but getting checked early by a doctor matters most — do not wait for a routine check-up if you notice a new change.",
+          "mm": "ရင်သားပြောင်းလဲမှု အများစုသည် ကင်ဆာမဟုတ်တတ်သော်လည်း စောစောစစ်ဆေးခြင်းက အရေးကြီးဆုံးဖြစ်ပါသည်။ ပြောင်းလဲမှုအသစ် တွေ့ပါက ဆရာဝန်နှင့် စောစောပြသပါ။"
+        }
+      ],
+      "watch_for": [
+        {
+          "en": "Spreading warmth or redness/darker skin, rising fever, a growing lump, or bloody nipple discharge",
+          "mm": "ပူနွေးနီရဲခြင်း သို့မဟုတ် ပုံမှန်ထက် ညိုလာမှု ပြန့်လာခြင်း၊ အဖျားတက်လာခြင်း၊ အကျိတ်ကြီးလာခြင်း သို့မဟုတ် နို့သီးခေါင်းမှ သွေးထွက်ခြင်း"
+        }
+      ],
+      "high_risk_modifiers": {}
     }
   ],
   "context_options": {

@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** after adding Mouth & Teeth, Eyes, and Breasts (19 organs total) and completing all 29 audit fixes on 2026-12-15, the backend has **563** tests (`5313` assertions, `0` failures) and the frontend has **167** unit tests (`node --test`), `0` ESLint errors/warnings (`npm run lint`), and a clean Vite production build (`npm run build`). Results below include earlier Phase 3A baselines from 2026-12-10 alongside the latest 2026-12-15 full-suite run.
+> **Current state in one line:** after adding Mouth & Teeth, Eyes, and Breasts (19 organs total, 18 Symptom Check v2 topics) and completing all 29 audit fixes on 2026-12-15, the backend has **564** tests (`0` failures) and the frontend has **167** unit tests (`node --test`), `0` ESLint errors/warnings (`npm run lint`), and a clean Vite production build (`npm run build`). Results below include earlier Phase 3A baselines from 2026-12-10 alongside the latest 2026-12-15 full-suite run.
 
 ---
 
@@ -52,7 +52,7 @@ npm run build
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **563 passed** (`5313` assertions, `0` failed) on 2026-12-15 across all unit & feature suites (including `NewOrgansTest` gender visibility, `ACT-HEAT-02` `[1,2,3]` Eyes link, full-denture `ACT-HYG-02` option `4` exemption, and Audit Fix Tracker Items 1–29) |
+| `php artisan test` | ✅ **564 passed** (`0` failed) on 2026-12-15 across all unit & feature suites (including `SymptomCheckV2Test` `11/11` with `mouth_teeth` & `breast_health`, `NewOrgansTest` `5/5`, and Audit Fix Tracker Items 1–29) |
 | `npm test` (`node --test`) | ✅ **167 passed** (`0` failed) on 2026-12-15 |
 | `npm run lint` | ✅ **0 errors, 0 warnings** (`eslint .`) on 2026-12-15 |
 | `npm run build` | ✅ Vite production build succeeded in `37.50s` on 2026-12-15 |

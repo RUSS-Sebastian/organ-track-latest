@@ -444,4 +444,41 @@ class SymptomCheckV2Test extends TestCase
         $this->assertSame(OpenSign::STATUS_CLINIC_SEEN, $sign1->fresh()->status);
         $this->assertSame(OpenSign::STATUS_ACTIVE, $sign2->fresh()->status);
     }
+
+    public function test_mouth_teeth_and_breast_health_topics_triage_and_gender_filter(): void
+    {
+        $female = $this->makeUser('female');
+        $male = $this->makeUser('male');
+
+        $femaleTopics = collect($this->actingAs($female)->getJson('/api/symptom-checks/catalog')->assertOk()->json('topics'))->pluck('id')->all();
+        $maleTopics = collect($this->actingAs($male)->getJson('/api/symptom-checks/catalog')->assertOk()->json('topics'))->pluck('id')->all();
+
+        $this->assertContains('mouth_teeth', $femaleTopics);
+        $this->assertContains('mouth_teeth', $maleTopics);
+        $this->assertContains('breast_health', $femaleTopics);
+        $this->assertNotContains('breast_health', $maleTopics);
+
+        // Mouth emergency: bleeding gums after recent fever -> emergency_now
+        $mouthEmergency = $this->actingAs($male)->postJson('/api/symptom-checks', [
+            'checked_date' => '2026-12-15',
+            'area_ids' => ['head_brain'],
+            'topic_ids' => ['mouth_teeth'],
+            'emergency_check_ids' => ['MOUTH_E3'],
+            'emergency_short_circuit' => true,
+        ])->assertCreated();
+        $this->assertSame('emergency_now', $mouthEmergency->json('urgency_level'));
+
+        // Breast urgent: new breast lump -> within_2_weeks and marked sensitive
+        $breastCheck = $this->actingAs($female)->postJson('/api/symptom-checks', [
+            'checked_date' => '2026-12-15',
+            'area_ids' => ['women_men'],
+            'topic_ids' => ['breast_health'],
+            'urgent_check_ids' => ['BREAST_U2'],
+            'duration' => '2_6_days',
+            'severity' => 'mild',
+            'trend' => 'staying_same',
+        ])->assertCreated();
+        $this->assertSame('within_2_weeks', $breastCheck->json('urgency_level'));
+        $this->assertTrue($breastCheck->json('sensitive'));
+    }
 }
