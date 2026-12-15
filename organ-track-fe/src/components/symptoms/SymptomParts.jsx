@@ -142,7 +142,7 @@ export function HistoryRow({ lang, item, visual, onRename, onDelete }) {
   const name = item.report_name || `#${item.id}`;
   const organLabel = visual?.label ?? tr(sText.generalOrgan, lang);
   const iconBtn =
-    "grid h-11 w-11 shrink-0 place-items-center rounded-full text-body transition-colors hover:bg-[#F4F8F6] hover:text-ink";
+    "grid h-12 w-12 shrink-0 place-items-center rounded-full text-body transition-colors hover:bg-[#F4F8F6] hover:text-ink";
 
   return (
     <div className="flex items-center gap-1 rounded-3xl border border-line bg-white p-2 pr-2 transition-colors hover:border-brand-200 sm:gap-2">

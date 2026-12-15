@@ -84,7 +84,7 @@ export default function EachOrgan() {
       <button
         type="button"
         onClick={() => navigate("/")}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+        className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
       >
         <ArrowLeft size={20} aria-hidden="true" />
         {tr(oText.back, lang)}

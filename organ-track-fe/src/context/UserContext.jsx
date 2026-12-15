@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import axios from "../api/axios";
 import logo from "../assets/landing/organtrack-logo.svg";
 import { setDayResetHour } from "../utils/checkInClock";
+import { clearUserClientData } from "../utils/clearUserClientData";
+import { isPublicNoAuthRedirectPath } from "../utils/publicPaths";
 import { applyPrivacyMask } from "../components/checkin/usePrivacyMask";
 
 const UserContext = createContext();
@@ -37,6 +39,9 @@ export const UserProvider = ({ children }) => {
   useEffect(() => {
     let cancelled = false;
 
+    const onPublicStandalone =
+      typeof window !== "undefined" && isPublicNoAuthRedirectPath(window.location.pathname);
+
     const fetchUser = async () => {
       if (!token) {
         setUser(null);
@@ -45,7 +50,7 @@ export const UserProvider = ({ children }) => {
       }
       setLoading(true);
       try {
-        const response = await axios.get("/me");
+        const response = await axios.get("/me", onPublicStandalone ? { skipAuthRedirect: true } : undefined);
         if (!cancelled) {
           const data = response.data;
           setUser(data);
@@ -64,8 +69,14 @@ export const UserProvider = ({ children }) => {
             }
           }
         }
-      } catch {
-        if (!cancelled) setUser(null);
+      } catch (err) {
+        if (!cancelled) {
+          if (onPublicStandalone && err?.response?.status === 401) {
+            clearUserClientData();
+            setToken(null);
+          }
+          setUser(null);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -85,9 +96,12 @@ export const UserProvider = ({ children }) => {
     setUser((prev) => (prev ? { ...prev, ...patch } : prev));
   }, []);
 
-  // Block the app only while there is a token but no user data yet. Later
+  // Block the app only while there is a token but no user data yet (except on
+  // public standalone routes like /caregiver/:token and /emergency). Later
   // refreshes (e.g. after a language change) keep the current page on screen.
-  if (loading && !user) {
+  const onPublicStandalone =
+    typeof window !== "undefined" && isPublicNoAuthRedirectPath(window.location.pathname);
+  if (loading && !user && !onPublicStandalone) {
     return <Splash />;
   }
 

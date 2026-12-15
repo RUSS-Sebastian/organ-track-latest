@@ -166,6 +166,9 @@ class CheckInScheduleService
         $byCode = $questions;
         $latest = $this->latestAnswers($user, $questions->pluck('id', 'code'));
         $facts = $this->profileFacts($user, $latest, $today);
+        if ($facts['has_diabetes'] && empty($latest['GATE-DIAB-01']['options'])) {
+            $latest['GATE-DIAB-01'] = ['date' => $today->toDateString(), 'options' => [1], 'value' => null];
+        }
         $pregnant = $facts['pregnant'];
 
         $isEligible = function (Question $q) use ($latest, $pregnant, $facts) {

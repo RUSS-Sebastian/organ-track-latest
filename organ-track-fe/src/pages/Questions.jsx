@@ -325,8 +325,13 @@ export default function Questions() {
       clearDraft();
       let data = response.data;
       if (typeof data === "string") data = JSON.parse(data.substring(data.indexOf("{")));
-      const reportId = Object.values(data.report_ids || {})[0];
-      navigate(`/thanks/syms/${reportId}`);
+      const reportId = Object.values(data?.report_ids || {})[0];
+      if (reportId !== undefined && reportId !== null && reportId !== "") {
+        navigate(`/thanks/syms/${reportId}`);
+      } else {
+        setNotice({ type: "error" });
+        setSubmitting(false);
+      }
     } catch {
       setNotice({ type: "error" });
       setSubmitting(false);
@@ -358,8 +363,8 @@ export default function Questions() {
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => navigate(-1)}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
         >
           <ArrowLeft size={20} aria-hidden="true" />
           {tr(qText.back, lang)}

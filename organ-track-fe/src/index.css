@@ -42,12 +42,14 @@
   }
 }
 
-.app-shell[data-text-size="large"] {
+.app-shell[data-text-size="large"],
+.public-page[data-text-size="large"] {
   font-size: 1.1875rem;
 }
 
 @media (min-width: 1024px) {
-  .app-shell[data-text-size="large"] {
+  .app-shell[data-text-size="large"],
+  .public-page[data-text-size="large"] {
     font-size: 1.25rem;
   }
 }

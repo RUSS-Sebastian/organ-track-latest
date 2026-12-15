@@ -1,5 +1,6 @@
 import axios from "axios";
 import { clearUserClientData } from "../utils/clearUserClientData";
+import { isPublicNoAuthRedirectPath } from "../utils/publicPaths";
 
 // Laravel API base. Set VITE_API_URL in organ-track-fe/.env (see .env.example).
 // Default to localhost (not 127.0.0.1): the Google callback host must match, or the session is lost.
@@ -34,7 +35,7 @@ api.interceptors.response.use(
     const isCredentialRequest = CREDENTIAL_ENDPOINTS.includes(error.config?.url);
     if (error.response?.status === 401 && !isCredentialRequest && !error.config?.skipAuthRedirect) {
       clearUserClientData();
-      if (window.location.pathname !== "/login") {
+      if (window.location.pathname !== "/login" && !isPublicNoAuthRedirectPath(window.location.pathname)) {
         window.location.assign("/login");
       }
     }

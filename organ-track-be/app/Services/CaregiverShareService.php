@@ -137,7 +137,7 @@ class CaregiverShareService
     public function buildWeeklySummary(User $user, string $today): array
     {
         $checkInDays = $this->countCheckInDays($user, $today);
-        $smallStep = $this->safeSmallStep($user);
+        $smallStep = $this->safeSmallStep($user, $today);
 
         $summaries = $this->buildUp->summaries($user, $today);
         $organsToWatchCount = 0;
@@ -157,7 +157,7 @@ class CaregiverShareService
 
         $openSignsCount = OpenSign::open()
             ->where('user_id', $user->id)
-            ->where(fn ($q) => $q->whereNull('snoozed_until')->orWhereDate('snoozed_until', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('snoozed_until')->orWhereDate('snoozed_until', '<', $today))
             ->count();
 
         $hasUrgentWarning = $openSignsCount > 0;
@@ -218,7 +218,7 @@ class CaregiverShareService
     }
 
     /** @return array{title_en: string, title_mm: string, streak_7d: int}|null */
-    private function safeSmallStep(User $user): ?array
+    private function safeSmallStep(User $user, string $today): ?array
     {
         $step = SmallStep::where('user_id', $user->id)
             ->active()
@@ -240,10 +240,12 @@ class CaregiverShareService
             }
         }
 
+        $outcomes = is_array($step->recent_outcomes) ? $step->recent_outcomes : [];
+
         return [
             'title_en' => $step->title_en,
             'title_mm' => $step->title_mm,
-            'streak_7d' => (int) $step->streak_7d,
+            'streak_7d' => SmallStepService::streak7d($outcomes, $today),
         ];
     }
 

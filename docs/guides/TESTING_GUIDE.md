@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** the backend has 532 tests (Phase 3A `GET /account/export`, `DELETE /account`, cross-device `day_reset_hour` & `privacy_mask_default` sync via `/me` & `PUT /user/preferences`, and retirement of unused v1 score/chart endpoints in `Phase3ADataRightsAndPreferencesTest`, Phase 2 polish all-`"Not sure"` symptom non-all-clear guard in `SymptomReportService` + `Phase2AAccessibilityTest`, Phase 2B Caregiver / Family Helper shares, privacy-safe 7-day summary, token hashing, max-5 cap & `404` expiry/revocation in `Phase2BCaregiverShareTest`, Phase 2A Health Profile `medicines`/`allergies` `'no'` support & Symptom Tracker `status: "unknown"` (`Not sure`), Phase 0 & Phase 1 review hotfixes, Phase 1 "One Small Step" habit loop, 7-day improving counts + SVG trend measurements, Home active open signs, Clinic Summary v2 medicine details/adherence/staleness, 30-day doctor-known snooze & `<50 kg` paracetamol refinement, Phase 0 clinical safety/privacy/copy fixes, same-day edit `GET /check-in/today?edit=1` & `PUT /submit-daily`, show-at-clinic doctor summary, check-in v3 remaining 22 `SIGN-*` follow-up drills, pregnancy gestational weeks/side-sleep/NSAIDs, mood screening pair, numeric warning rules, scheduler/seeder/links/submit/build-up, email verification, daily-report flow, symptom reports, OpenRouter client, auth security and password change, token rule, Google sign-in, the cache sweep, gender-specific daily questions, the health profile and email-header injection), including Laravel's two example tests; the frontend has 147 unit tests across 7 suites for pure logic (`clearUserClientData` shared-phone cleanup, `caregiverLogic`, `displayPrefs` text size & reminders, `filterAndSortOrgans`, `birthYearFromAge`/`ageFromBirthYear`/`defaultUnitForField`, sparkline/trend/staleness/small-step/improving, night-shift `checkInClock`, clinic summary logic, check-in v3 logic, organ build-up logic, auth/verification text & digits, password validation, health profile, reset password) run with `npm test` (`node --test`), repo-wide `npm run lint` passes with 0 errors, and GitHub Actions CI runs all checks on push/PR. Results below were refreshed on 2026-12-10.
+> **Current state in one line:** after completing all 29 audit fixes on 2026-12-15, the backend has **558** tests (`5113` assertions, `0` failures) and the frontend has **164** unit tests across 7 suites (`node --test`), `0` ESLint errors/warnings (`npm run lint`), and a clean Vite production build (`npm run build`). Results below include earlier Phase 3A baselines from 2026-12-10 alongside the latest 2026-12-15 full-suite run.
 
 ---
 
@@ -47,6 +47,15 @@ cd organ-track-fe
 node --test "src/components/auth/*.test.js" "src/components/settings/*.test.js" "src/components/report/*.test.js" "src/components/healthProfile/*.test.js" "src/components/checkin/*.test.js" "src/components/organ/*.test.js" "src/components/clinic/*.test.js" "src/utils/*.test.js"   # needs quoted globs; a folder path does not work
 npm run build
 ```
+
+### Latest Results (`2026-12-15` after completing all 29/29 audit fixes)
+
+| Command | Result |
+|---|---|
+| `php artisan test` | ✅ **558 passed** (`5113` assertions, `0` failed) on 2026-12-15 across all unit & feature suites (including Audit Fix Tracker Items 1–29, `HabitLinksTest` path fix, registration `PasswordRules::strong()` enforcement, and `SubmitAnswersRequest` / timezone fallback checks) |
+| `npm test` (`node --test`) | ✅ **164 passed** (`7` suites, `0` failed) on 2026-12-15 |
+| `npm run lint` | ✅ **0 errors, 0 warnings** (`eslint .`) on 2026-12-15 |
+| `npm run build` | ✅ Vite production build succeeded in `5.44s` on 2026-12-15 |
 
 ### Results on 2026-12-10
 

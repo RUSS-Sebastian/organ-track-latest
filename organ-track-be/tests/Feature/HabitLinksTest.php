@@ -140,7 +140,7 @@ class HabitLinksTest extends TestCase
     {
         $rows = [];
         $code = null;
-        foreach (file(base_path('../docs/research/check-in-questions.md')) as $line) {
+        foreach (file(base_path('../docs/reviews/research/check-in-questions.md')) as $line) {
             if (str_starts_with($line, '#')) {
                 // Every heading ends the entry before it, so another section's row is never attributed to it.
                 $code = preg_match('/^##+ .*?\b((?:ACT|GATE)-[A-Z]+-\d+)/', $line, $m) ? $m[1] : null;

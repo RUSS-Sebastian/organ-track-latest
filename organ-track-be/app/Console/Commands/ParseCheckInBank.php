@@ -22,7 +22,7 @@ class ParseCheckInBank extends Command
 
     public function handle(): int
     {
-        $source = $this->option('source') ?: base_path('../docs/research/check-in-questions.md');
+        $source = $this->option('source') ?: base_path('../docs/reviews/research/check-in-questions.md');
         $out = $this->option('out') ?: database_path('seeders/data/check_in_bank.json');
 
         if (! is_file($source)) {
@@ -93,11 +93,16 @@ class ParseCheckInBank extends Command
                 continue;
             }
 
-            // Two-part questions number their rows A1, A2, B1 ...; the letter names the part.
-            if ($optionHeader && preg_match('/^\|\s*([A-Z])(\d+)\s*\|/u', $line, $m)) {
+            // Two-part questions number their rows A1, A2, B1 ... (or B2a, B2b); the letter names the part.
+            if ($optionHeader && preg_match('/^\|\s*([A-Z])(\d+)([a-z])?\s*\|/u', $line, $m)) {
                 $cells = array_slice(self::cells($line), 0, count($optionHeader));
                 $row = array_combine($optionHeader, array_pad($cells, count($optionHeader), ''));
-                $row['#'] = $m[2];
+                $num = (int) $m[2];
+                $sub = $m[3] ?? '';
+                if ($sub !== '' && $sub !== 'a') {
+                    $num = $num * 10 + (ord($sub) - ord('a') + 1);
+                }
+                $row['#'] = (string) $num;
                 $current['parts'][$m[1]][] = self::optionRow($row);
 
                 continue;

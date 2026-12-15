@@ -181,8 +181,8 @@ export function SideNav({ user, lang, pathname, collapsed, onToggle, onChangeLan
             to="/checkin"
             aria-label={collapsed ? shellText.checkinButton[lang] : undefined}
             title={collapsed ? shellText.checkinButton[lang] : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-full bg-brand-700 font-semibold text-white transition-[width,margin,gap,background-color] duration-300 hover:bg-brand-800 ${
-              open ? "mt-4 w-full gap-2 px-4" : "mx-auto mt-0 w-11 gap-0 px-0"
+            className={`flex min-h-12 items-center justify-center rounded-full bg-brand-700 font-semibold text-white transition-[width,margin,gap,background-color] duration-300 hover:bg-brand-800 ${
+              open ? "mt-4 w-full gap-2 px-4" : "mx-auto mt-0 w-12 gap-0 px-0"
             }`}
           >
             <ClipboardCheck size={19} className="shrink-0" aria-hidden="true" />

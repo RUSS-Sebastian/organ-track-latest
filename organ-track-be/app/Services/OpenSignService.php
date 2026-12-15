@@ -88,6 +88,9 @@ class OpenSignService
             if ($signCode === '' || ! in_array($level, $seriousLevels, true)) {
                 continue;
             }
+            if (in_array($signCode, ['SCV2#ESCALATED', 'SCV2#NOTSURE_E'], true)) {
+                $signCode = $signCode.'#'.$check->id;
+            }
 
             $existing = $this->openRow($user, $signCode);
             if ($existing) {
@@ -552,19 +555,26 @@ class OpenSignService
     private function nonSweepStillThereWarning(OpenSign $sign): ?array
     {
         if (str_starts_with((string) $sign->sign_code, 'SCV2#')) {
+            $checkLevel = $sign->symptomCheck?->urgency_level;
             $catalogItem = app(SymptomCheckCatalog::class)->findCheckBySignCode((string) $sign->sign_code);
             if ($catalogItem !== null) {
+                $level = $this->moreUrgentLevel($catalogItem['level'], $checkLevel);
+
                 return WarningFactory::custom(
                     'SCV2',
                     $catalogItem['option_no'],
-                    $catalogItem['level'],
+                    $level,
                     $catalogItem['en'],
                     $catalogItem['mm'],
                 );
             }
             $text = $this->signText($sign);
+            $level = in_array($checkLevel, ['emergency_now', 'urgent_today'], true)
+                ? $checkLevel
+                : 'urgent_today';
+            $optionNo = $sign->symptom_check_id ? (990000 + (int) $sign->symptom_check_id) : 990;
 
-            return WarningFactory::custom('SCV2', 990, 'urgent_today', $text['en'], $text['mm']);
+            return WarningFactory::custom('SCV2', $optionNo, $level, $text['en'], $text['mm']);
         }
 
         if (! preg_match('/^([A-Z0-9-]+)#(\d+)$/', (string) $sign->sign_code, $m)) {
@@ -600,7 +610,7 @@ class OpenSignService
             ];
         }
 
-        if ($code === 'SCV2#NOTSURE_E') {
+        if ($code === 'SCV2#NOTSURE_E' || str_starts_with($code, 'SCV2#NOTSURE_E#')) {
             return [
                 'en' => 'Not sure about emergency warning signs during a symptom check',
                 'mm' => 'လက္ခဏာ စစ်ဆေးစဉ် အရေးပေါ် သတိပေး လက္ခဏာ ရှိ/မရှိ မသေချာခြင်း',
@@ -653,5 +663,19 @@ class OpenSignService
             'mm' => ($q->question_text_mm ?: $q->question_text_en ?: $code),
             'sensitive' => (bool) ($q->config['sensitive'] ?? false),
         ];
+    }
+
+    private function moreUrgentLevel(string $baseLevel, ?string $candidateLevel): string
+    {
+        if (! is_string($candidateLevel) || $candidateLevel === '') {
+            return $baseLevel;
+        }
+        $order = array_flip(config('check_in.level_order'));
+        if (! isset($order[$candidateLevel])) {
+            return $baseLevel;
+        }
+        $baseRank = $order[$baseLevel] ?? PHP_INT_MAX;
+
+        return $order[$candidateLevel] < $baseRank ? $candidateLevel : $baseLevel;
     }
 }

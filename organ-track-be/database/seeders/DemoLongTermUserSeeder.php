@@ -272,7 +272,7 @@ class DemoLongTermUserSeeder extends Seeder
             AiReport::create([
                 'user_id' => $user->id,
                 'answered_date' => $today->subDays(6)->setTime(10, 30),
-                'report_name' => 'Heart',
+                'organ_name' => 'Heart',
                 'ai_response' => [
                     'summary' => 'You reported mild tiredness during brisk walking with no chest pain or fainting. Keep tracking your blood pressure readings and mention this at your next routine clinic visit. This is general wellness guidance, not a medical diagnosis.',
                     'recommendations' => [

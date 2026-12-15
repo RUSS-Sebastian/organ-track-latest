@@ -24,6 +24,7 @@ import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
 import MeasurementSparkline from "../clinic/MeasurementSparkline";
 import { formatClinicDate, shouldMaskItem } from "../clinic/clinicSummaryLogic";
+import { useMaskReveal, useMaskRevealMap } from "../checkin/usePrivacyMask";
 import { hText } from "./homeText";
 
 /** Today's check-in: start it, or "done for today". */
@@ -164,9 +165,45 @@ const REMINDER_ICONS = { start: ClipboardPlus, review: RefreshCw, pregnancy: Bab
  * Health profile reminder (start / review / pregnancy). Start and review can be
  * dismissed; the pregnancy one only offers "Update".
  */
-export function HealthReminder({ lang, kind, to, onDismiss }) {
+export function HealthReminder({ lang, kind, to, onDismiss, maskOn = false }) {
+  const [revealed, reveal] = useMaskReveal(maskOn);
   const text = hText.reminder[kind];
   if (!text) return null;
+  if (kind === "pregnancy" && maskOn && !revealed) {
+    return (
+      <section
+        aria-labelledby="hp-reminder-title"
+        className="flex flex-col gap-4 rounded-3xl border border-brand-200 bg-brand-50 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6"
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-700">
+            <ClipboardPlus size={24} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 id="hp-reminder-title" className={`text-lg font-bold text-ink ${lang === "mm" ? "leading-[1.7]" : "leading-snug"}`}>
+              {lang === "mm" ? "ကိုယ်ရေးကိုယ်တာ ကျန်းမာရေး ပရိုဖိုင် သတိပေးချက်" : "Personal health profile reminder"}
+            </h2>
+            <p className={`mt-1 text-body ${lang === "mm" ? "leading-[1.8]" : "leading-relaxed"}`}>
+              {lang === "mm"
+                ? "ကိုယ်ရေးလုံခြုံမှု အကာအကွယ် ဖွင့်ထားသဖြင့် အကြောင်းအရာကို ဖုံးထားပါသည်။"
+                : "Details are hidden while Privacy Shield is on."}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+          <button
+            type="button"
+            data-testid="reveal-home-pregnancy-reminder"
+            onClick={reveal}
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-brand-700 transition-colors duration-200 hover:border-brand-300 hover:bg-brand-50 sm:flex-none"
+          >
+            <Eye size={19} aria-hidden="true" />
+            {lang === "mm" ? "သတိပေးချက် ကြည့်ရန်" : "Show reminder"}
+          </button>
+        </div>
+      </section>
+    );
+  }
   const Icon = REMINDER_ICONS[kind];
   const canDismiss = kind !== "pregnancy";
   return (
@@ -227,7 +264,7 @@ export function HomeSkeleton() {
 
 /** Persistent, high-contrast active warning banner for open_signs on Home. */
 export function OpenSignsBanner({ signs, lang, maskOn, onSnooze }) {
-  const [revealed, setRevealed] = useState({});
+  const [revealed, revealSign] = useMaskRevealMap(maskOn);
   const [busyId, setBusyId] = useState(null);
   const [snoozeError, setSnoozeError] = useState("");
 
@@ -293,7 +330,7 @@ export function OpenSignsBanner({ signs, lang, maskOn, onSnooze }) {
                   <div className="pt-1">
                     <button
                       type="button"
-                      onClick={() => setRevealed((prev) => ({ ...prev, [key]: true }))}
+                      onClick={() => revealSign(key)}
                       className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-300 hover:bg-brand-50"
                     >
                       <Eye size={17} className="shrink-0" aria-hidden="true" />

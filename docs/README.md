@@ -43,6 +43,7 @@ Release gates, human-review checklists, roadmap tracking, and check-in bank rese
 | [CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md](reviews/CLINICIAN_AND_BURMESE_REVIEW_CHECKLIST.md) | Sign-off checklist for clinician review of provisional rules & native Burmese copy |
 | [CLINICIAN_REVIEW_CATALOG.md](reviews/CLINICIAN_REVIEW_CATALOG.md) | Auto-generated side-by-side EN/MM catalog of all check-in cards, warnings & organ links (`organ-track-be/scripts/generate-clinician-catalog.php`) |
 | [SYSTEM_REVIEW_AND_STRATEGY_2026-12.md](reviews/SYSTEM_REVIEW_AND_STRATEGY_2026-12.md) | Multi-perspective audit and Phase 0–3B roadmap status |
+| [AUDIT_FIX_TRACKER_2026-12.md](reviews/AUDIT_FIX_TRACKER_2026-12.md) | Dec 2026 UX, safety, privacy, and bug-fix checklist (`29/29` done; `0` remaining) |
 | [FUTURE_WORK.md](reviews/FUTURE_WORK.md) | Deferred features and rebuild plans (currently the Report Store) |
 | [research/](reviews/research/check-in-questions.md) | Draft researched bilingual check-in bank (`check-in-questions.md`), cited sources (`check-in-questions-sources.md`), and verification report (`check-in-questions-check-report.md`) |
 

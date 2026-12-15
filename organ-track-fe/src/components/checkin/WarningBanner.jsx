@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Phone, TriangleAlert } from "lucide-react";
 import { maskWarning, sortWarnings } from "./checkinLogic";
 import { ciText, t } from "./checkinV3Text";
+import { useMaskRevealMap } from "./usePrivacyMask";
 import { eText, eTr } from "../emergency/emergencyText";
+import { EMERGENCY_HELP_ENABLED } from "../../utils/featureFlags";
 
 const URGENT = ["emergency_now", "urgent_today"];
 
@@ -13,7 +14,7 @@ const URGENT = ["emergency_now", "urgent_today"];
  * wording of the sign waits behind a tap.
  */
 export default function WarningBanner({ warnings, lang, maskOn, showEmergencyCta = true }) {
-  const [revealed, setRevealed] = useState({});
+  const [revealed, reveal] = useMaskRevealMap(maskOn);
   const list = sortWarnings(warnings ?? []).map((w) => maskWarning(w, maskOn));
   if (list.length === 0) return null;
 
@@ -25,7 +26,7 @@ export default function WarningBanner({ warnings, lang, maskOn, showEmergencyCta
     const key = `${w.code}-${w.option_no}`;
     if (!w.masked || revealed[key]) return <span>{lang === "mm" && w.sign_mm ? w.sign_mm : w.sign_en}</span>;
     return (
-      <button type="button" className="min-h-11 rounded-full border border-red-300 bg-white px-4 font-semibold text-red-800" onClick={() => setRevealed((r) => ({ ...r, [key]: true }))}>
+      <button type="button" className="min-h-11 rounded-full border border-red-300 bg-white px-4 font-semibold text-red-800" onClick={() => reveal(key)}>
         {lang === "mm" ? w.neutral_mm : w.neutral_en}
       </button>
     );
@@ -47,7 +48,7 @@ export default function WarningBanner({ warnings, lang, maskOn, showEmergencyCta
               </li>
             ))}
           </ul>
-          {showEmergencyCta && hasEmergencyNow && (
+          {EMERGENCY_HELP_ENABLED && showEmergencyCta && hasEmergencyNow && (
             <div className="mt-4 pt-3 border-t border-red-200 flex flex-wrap gap-2.5">
               <Link
                 to="/emergency"

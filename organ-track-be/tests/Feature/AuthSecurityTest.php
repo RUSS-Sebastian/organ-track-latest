@@ -21,6 +21,15 @@ class AuthSecurityTest extends TestCase
             ->assertCreated();
     }
 
+    public function test_registration_rejects_weak_passwords(): void
+    {
+        foreach (['password123', 'Password12', 'password!', 'PASSWORD1!'] as $weak) {
+            $this->postJson('/api/register', $this->registration($weak))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('password');
+        }
+    }
+
     public function test_login_is_rate_limited_after_10_attempts_per_minute(): void
     {
         $user = User::factory()->create();

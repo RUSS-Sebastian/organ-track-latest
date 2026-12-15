@@ -79,6 +79,7 @@ export default function Terms() {
 
   const formData = location.state?.formData ?? {};
   const fromRegister = location.state?.from === "register";
+  const fromPath = typeof location.state?.from === "string" && location.state.from.startsWith("/") ? location.state.from : null;
 
   // "en" / "my", the codes Register and Login use.
   const [chosenLang, setChosenLang] = useState(null);
@@ -137,7 +138,8 @@ export default function Terms() {
     { scope: rootRef },
   );
 
-  const goBack = () => navigate(fromRegister ? "/register" : "/", { state: { formData, lang } });
+  const goBack = () =>
+    navigate(fromRegister ? "/register" : (fromPath || "/"), fromRegister ? { state: { formData, lang } } : undefined);
   const handleAccept = () => navigate("/register", { state: { ...formData, termsAccepted: true, lang } });
   const handleDecline = () => navigate("/register", { state: { ...formData, termsAccepted: false, lang } });
 

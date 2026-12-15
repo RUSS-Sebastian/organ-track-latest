@@ -2356,6 +2356,18 @@
                     "meaning": "heat-stroke sign; emergency now [S084, S182]"
                 },
                 {
+                    "option_no": 2,
+                    "english": "Not waking up / unconscious",
+                    "burmese": "သတိလစ်ပြီး မနိုးလာတာ",
+                    "meaning": "heat-stroke sign; emergency now [S084, S182]"
+                },
+                {
+                    "option_no": 22,
+                    "english": "Fainted and quickly woke up",
+                    "burmese": "ခဏ မေ့လဲသွားပြီး ပြန်နိုးလာတာ",
+                    "meaning": "urgent today (safe choice, needs a doctor's check; opens SIGN-FAINT-01 [S084, S180])"
+                },
+                {
                     "option_no": 3,
                     "english": "A fit (seizure)",
                     "burmese": "တက်တာ (အကြောဆွဲတာ)",

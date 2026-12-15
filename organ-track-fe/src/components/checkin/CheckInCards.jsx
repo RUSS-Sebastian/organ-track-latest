@@ -3,6 +3,7 @@ import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
 import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setMoodItem, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
+import { useMaskReveal } from "./usePrivacyMask";
 
 const optionClass = (selected) =>
   `group flex min-h-[60px] cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white px-4 py-3 text-[1.0625rem] transition-[border-color,background-color] duration-200 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-100 ${
@@ -61,9 +62,9 @@ function SideButtons({ card, entry, lang, onChange, skipLabel = ciText.skip }) {
 
 /** The question text, or a neutral heading while the privacy mask hides a sensitive card. */
 function Heading({ card, lang, maskOn, revealed, onReveal }) {
-  const [shown, setShown] = useState(false);
+  const [shown, showLocal] = useMaskReveal(maskOn);
   const isShown = revealed ?? shown;
-  const reveal = onReveal ?? (() => setShown(true));
+  const reveal = onReveal ?? showLocal;
   const neutral = !isShown ? maskedTitle(card, maskOn, lang) : null;
   if (neutral) {
     return (
@@ -78,7 +79,20 @@ function Heading({ card, lang, maskOn, revealed, onReveal }) {
   return <h2 className="text-xl font-bold leading-relaxed text-ink sm:text-2xl">{pickText(card, lang)}</h2>;
 }
 
-export function PregnancyNotice({ lang, showSideSleepTip = false }) {
+export function PregnancyNotice({ lang, showSideSleepTip = false, maskOn = false }) {
+  const [revealed, reveal] = useMaskReveal(maskOn);
+  if (maskOn && !revealed) {
+    return (
+      <div role="note" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
+        <p className="font-semibold leading-relaxed text-ink">
+          {t({ en: "Personal health note hidden while Privacy Shield is on", mm: "ကိုယ်ရေးလုံခြုံမှု အကာအကွယ် ဖွင့်ထားသဖြင့် ကျန်းမာရေး မှတ်ချက်ကို ဖုံးထားပါသည်" }, lang)}
+        </p>
+        <button type="button" className={`${btnSecondary} !min-h-12`} onClick={reveal}>
+          {t({ en: "Show note", mm: "မှတ်ချက် ကြည့်ရန်" }, lang)}
+        </button>
+      </div>
+    );
+  }
   return (
     <p role="note" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 leading-relaxed text-amber-950">
       {t(ciText.pregnancyNotice, lang)}
@@ -98,14 +112,14 @@ export function MoodSupportNote({ lang }) {
 
 /** A 2-item validated mood screening card (PHQ-2 / GAD-2) with Privacy Mask and "Prefer not to answer". */
 export function MoodCard({ card, entry, onChange, lang, maskOn }) {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, reveal] = useMaskReveal(maskOn);
   const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
   const muted = Boolean(entry?.unknown || entry?.skipped);
   const pickedItems = entry?.items ?? {};
 
   return (
     <div>
-      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={() => setRevealed(true)} />
+      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={reveal} />
       {!hiddenByMask && (
         <>
           <p className="mt-2 text-base leading-relaxed text-body">{t(ciText.moodHint, lang)}</p>
@@ -152,6 +166,8 @@ export function MoodCard({ card, entry, onChange, lang, maskOn }) {
 
 /** A single- or multiple-choice card. */
 export function ChoiceCard({ card, entry, onChange, lang, maskOn }) {
+  const [revealed, reveal] = useMaskReveal(maskOn);
+  const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
   const multiple = card.type === "multiple";
   const picked = entry?.optionNos ?? [];
   const pick = (no) => onChange({ optionNos: multiple ? toggleOption(card, picked, no) : [no] });
@@ -159,15 +175,21 @@ export function ChoiceCard({ card, entry, onChange, lang, maskOn }) {
   return (
     <fieldset>
       <legend className="w-full">
-        <Heading card={card} lang={lang} maskOn={maskOn} />
-        <span className="mt-2 block text-base text-body">{t(multiple ? ciText.chooseMany : ciText.chooseOne, lang)}</span>
+        <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={reveal} />
+        {!hiddenByMask && (
+          <span className="mt-2 block text-base text-body">{t(multiple ? ciText.chooseMany : ciText.chooseOne, lang)}</span>
+        )}
       </legend>
-      <div className="mt-5 space-y-3">
-        {card.options.map((option) => (
-          <OptionRow key={option.id} card={card} option={option} selected={picked.includes(option.option_no)} multiple={multiple} lang={lang} onPick={pick} />
-        ))}
-      </div>
-      {card.code === "GATE-PREG-01" && picked.includes(1) && <PregnancyNotice lang={lang} />}
+      {!hiddenByMask && (
+        <>
+          <div className="mt-5 space-y-3">
+            {card.options.map((option) => (
+              <OptionRow key={option.id} card={card} option={option} selected={picked.includes(option.option_no)} multiple={multiple} lang={lang} onPick={pick} />
+            ))}
+          </div>
+          {card.code === "GATE-PREG-01" && picked.includes(1) && <PregnancyNotice lang={lang} maskOn={maskOn} />}
+        </>
+      )}
       <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
     </fieldset>
   );
@@ -175,6 +197,8 @@ export function ChoiceCard({ card, entry, onChange, lang, maskOn }) {
 
 /** A number card: numeric input supporting optional unit switching (kg/lb, in/cm, mg/dL/mmol/L). */
 export function NumberCard({ card, entry, onChange, lang, maskOn }) {
+  const [revealed, reveal] = useMaskReveal(maskOn);
+  const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
   const units = [card.number.unit, ...(card.number.alt_units ?? []).map((u) => u.unit)].filter(Boolean);
   const activeUnit = entry?.unit ?? (entry?.value !== undefined ? card.number.unit : defaultUnitFor(card));
   const spec = unitSpecFor(card, activeUnit);
@@ -183,8 +207,6 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
   const check = validateUnitEntry(card, { ...entry, unit: activeUnit, raw });
   const bad = raw !== "" && !entry?.unknown && !entry?.skipped && !check.ok;
   const id = `number-${card.id}`;
-  // While the privacy mask hides a sensitive card, the unit would give the topic away.
-  const hideUnit = Boolean(maskedTitle(card, maskOn, lang));
 
   const switchUnit = (nextUnit) => {
     if (nextUnit === activeUnit) return;
@@ -194,47 +216,51 @@ export function NumberCard({ card, entry, onChange, lang, maskOn }) {
 
   return (
     <div>
-      <Heading card={card} lang={lang} maskOn={maskOn} />
-      {units.length > 1 && !hideUnit && (
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Unit">
-          {units.map((u) => (
-            <button
-              key={u}
-              type="button"
-              aria-pressed={activeUnit === u}
-              onClick={() => switchUnit(u)}
-              className={`min-h-12 rounded-xl border-2 px-4 font-semibold transition-colors ${
-                activeUnit === u ? "border-brand-600 bg-brand-50 text-brand-900" : "border-line bg-white text-ink hover:border-brand-300"
-              }`}
-            >
-              {t(unitText[u] ?? { en: u }, lang)}
-            </button>
-          ))}
-        </div>
+      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={reveal} />
+      {!hiddenByMask && (
+        <>
+          {units.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Unit">
+              {units.map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  aria-pressed={activeUnit === u}
+                  onClick={() => switchUnit(u)}
+                  className={`min-h-12 rounded-xl border-2 px-4 font-semibold transition-colors ${
+                    activeUnit === u ? "border-brand-600 bg-brand-50 text-brand-900" : "border-line bg-white text-ink hover:border-brand-300"
+                  }`}
+                >
+                  {t(unitText[u] ?? { en: u }, lang)}
+                </button>
+              ))}
+            </div>
+          )}
+          <label htmlFor={id} className="mt-5 block text-base text-body">
+            {t(ciText.typeNumber, lang)} ({t(ciText.numberRange, lang, { min, max })})
+          </label>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <input
+              id={id}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={raw}
+              aria-invalid={bad}
+              aria-describedby={bad ? `${id}-error` : undefined}
+              onChange={(event) => onChange({ raw: event.target.value, unit: activeUnit })}
+              className={`min-h-14 w-40 rounded-2xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${bad ? "border-red-500" : "border-line focus:border-brand-600"}`}
+            />
+            <span className="text-lg text-body">{t(unitText[activeUnit] ?? { en: activeUnit }, lang)}</span>
+          </div>
+          {bad && (
+            <p id={`${id}-error`} role="alert" className="mt-2 text-base font-semibold text-red-700">
+              {t(ciText.numberBad, lang, { min, max })}
+            </p>
+          )}
+          {card.code === "GATE-PREG-01B" && Boolean(entry?.unknown) && <PregnancyNotice lang={lang} showSideSleepTip maskOn={maskOn} />}
+        </>
       )}
-      <label htmlFor={id} className="mt-5 block text-base text-body">
-        {t(ciText.typeNumber, lang)} ({t(ciText.numberRange, lang, { min, max })})
-      </label>
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          value={raw}
-          aria-invalid={bad}
-          aria-describedby={bad ? `${id}-error` : undefined}
-          onChange={(event) => onChange({ raw: event.target.value, unit: activeUnit })}
-          className={`min-h-14 w-40 rounded-2xl border-2 bg-white px-4 text-2xl font-bold text-ink focus:outline-none focus:ring-4 focus:ring-brand-100 ${bad ? "border-red-500" : "border-line focus:border-brand-600"}`}
-        />
-        {!hideUnit && <span className="text-lg text-body">{t(unitText[activeUnit] ?? { en: activeUnit }, lang)}</span>}
-      </div>
-      {bad && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-base font-semibold text-red-700">
-          {t(ciText.numberBad, lang, { min, max })}
-        </p>
-      )}
-      {card.code === "GATE-PREG-01B" && Boolean(entry?.unknown) && <PregnancyNotice lang={lang} showSideSleepTip />}
       <SideButtons card={card} entry={entry} lang={lang} onChange={onChange} />
     </div>
   );
@@ -343,7 +369,7 @@ export function PairNumberCard({ card, entry, onChange, lang, maskOn }) {
 
 /** A multi-row counter card with 48px+ −/+ tap buttons and direct number entry per row. */
 export function MultiNumberCard({ card, entry, onChange, lang, maskOn }) {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, reveal] = useMaskReveal(maskOn);
   const hiddenByMask = !revealed && Boolean(maskedTitle(card, maskOn, lang));
   const { min = 0, max = 60, step = 1, unit = "" } = card.number ?? {};
   const values = rowValuesOf(card, entry);
@@ -352,7 +378,7 @@ export function MultiNumberCard({ card, entry, onChange, lang, maskOn }) {
 
   return (
     <div>
-      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={() => setRevealed(true)} />
+      <Heading card={card} lang={lang} maskOn={maskOn} revealed={revealed} onReveal={reveal} />
       {!hiddenByMask && (
         <>
           <p className="mt-2 text-base leading-relaxed text-body">
@@ -454,8 +480,16 @@ export function SweepFlow({ card, entry, onChange, onDone, onBack, lang, maskOn,
     }
     return initial;
   });
-  const [privateOpen, setPrivateOpen] = useState(() => privateOptions.some((opt) => picked.includes(opt.option_no)));
   const privateSkipNo = (card.private ?? []).slice(-1)[0];
+  const hasRealPrivatePick = privateOptions.some(
+    (opt) => opt.option_no !== privateSkipNo && picked.includes(opt.option_no),
+  );
+  const [privateOpen, setPrivateOpen] = useState(() => !maskOn && hasRealPrivatePick);
+  const [prevMask, setPrevMask] = useState(maskOn);
+  if (prevMask !== maskOn) {
+    setPrevMask(maskOn);
+    if (maskOn && privateOpen) setPrivateOpen(false);
+  }
   const pick = (no) => onChange({ optionNos: toggleOption(card, picked, no) });
   const summary = sweepSummary(card, entry);
   const isMm = lang === "mm";

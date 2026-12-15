@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   ChevronDown,
+  Eye,
   FileText,
   FileX,
   Info,
@@ -24,10 +25,11 @@ import { useUser } from "../context/UserContext";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskRevealMap } from "../components/checkin/usePrivacyMask";
 import WarningBanner from "../components/checkin/WarningBanner";
 import { ConfirmDialog } from "../components/symptoms/SymptomParts";
 import { eText, eTr } from "../components/emergency/emergencyText";
+import { EMERGENCY_HELP_ENABLED } from "../utils/featureFlags";
 import {
   normalizeUiLang,
   shouldMaskSensitive,
@@ -66,7 +68,7 @@ export default function SymptomCheckResult() {
   const requestedTranslateFor = useRef(null);
 
   const [answersOpen, setAnswersOpen] = useState(false);
-  const [revealed, setRevealed] = useState({});
+  const [revealed, reveal] = useMaskRevealMap(maskOn);
   const [sawDoctorBusy, setSawDoctorBusy] = useState(false);
   const [sawDoctorError, setSawDoctorError] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState(null);
@@ -202,7 +204,6 @@ export default function SymptomCheckResult() {
       .catch(() => setDeleteDialog({ busy: false, error: true }));
   };
 
-  const reveal = (key) => setRevealed((prev) => ({ ...prev, [key]: true }));
   const loading = state.id !== checkId || state.status === "loading";
 
   const meta = urgencyMeta(check?.urgency_level);
@@ -212,6 +213,7 @@ export default function SymptomCheckResult() {
   const guidanceLeading = guidanceLang === "mm" ? "leading-[1.85]" : "leading-relaxed";
 
   const titleMasked = check ? shouldMaskSensitive(check.sensitive, maskOn, revealed, "title") : false;
+  const detailsMasked = Boolean(check?.sensitive && maskOn && !revealed.details);
   const triage = check?.triage_result ?? {};
   const warnings = Array.isArray(triage.warnings) ? triage.warnings : [];
   const modifierReasons = Array.isArray(triage.modifier_reasons) ? triage.modifier_reasons : [];
@@ -336,7 +338,7 @@ export default function SymptomCheckResult() {
                 </div>
               </div>
               <p className={`mt-4 text-lg font-medium ${leading}`}>{v2Tr(tierCopy.body, lang)}</p>
-              {check.urgency_level === "emergency_now" && (
+              {EMERGENCY_HELP_ENABLED && check.urgency_level === "emergency_now" && (
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     to="/emergency"
@@ -362,6 +364,28 @@ export default function SymptomCheckResult() {
               <WarningBanner warnings={warnings} lang={lang} maskOn={maskOn} showEmergencyCta={false} />
             )}
 
+            {detailsMasked ? (
+              <section
+                aria-label={isMm ? "ကိုယ်ရေးကိုယ်တာ လက္ခဏာ အသေးစိတ်" : "Private symptom details"}
+                className="rounded-3xl border border-dashed border-brand-300 bg-white p-6 text-center sm:p-8"
+              >
+                <p className={`text-base font-bold text-ink ${leading}`}>
+                  {isMm
+                    ? "ကိုယ်ရေးလုံခြုံမှု အကာအကွယ် ဖွင့်ထားသဖြင့် ကိုယ်ရေးကိုယ်တာ လက္ခဏာ အသေးစိတ်နှင့် လမ်းညွှန်ချက်များကို ဖုံးထားပါသည်"
+                    : "Private symptom details and guidance are hidden while Privacy Shield is on"}
+                </p>
+                <button
+                  type="button"
+                  data-testid="reveal-private-result-details"
+                  onClick={() => reveal("details")}
+                  className={`${btnSecondary} mt-4 min-h-12`}
+                >
+                  <Eye size={18} aria-hidden="true" />
+                  {isMm ? "အသေးစိတ် ကြည့်ရန် နှိပ်ပါ" : "Tap to show private details"}
+                </button>
+              </section>
+            ) : (
+              <>
             {/* Modifier Explanations */}
             {modifierReasons.length > 0 && (
               <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
@@ -508,6 +532,8 @@ export default function SymptomCheckResult() {
                 {v2Tr(v2Text.notDiagnosis, lang)}
               </p>
             </section>
+              </>
+            )}
 
             {/* Collapsible What I Answered */}
             <section className="rounded-3xl border border-line bg-white">

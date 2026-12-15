@@ -50,7 +50,7 @@ export default function CaregiverView() {
     const currentTick = reloadTick;
 
     api
-      .get(`/caregiver/view/${encodeURIComponent(token)}`)
+      .get(`/caregiver/view/${encodeURIComponent(token)}`, { skipAuthRedirect: true })
       .then((res) => {
         if (cancelled) return;
         setState({

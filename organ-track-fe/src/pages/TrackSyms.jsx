@@ -20,7 +20,7 @@ import { useUser } from "../context/UserContext";
 import { formatNumber } from "../components/landing/content";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskRevealMap } from "../components/checkin/usePrivacyMask";
 import { organVisual } from "../components/questions/organVisuals";
 import { ConfirmDialog, HistoryRow, HistorySkeleton, RenameDialog } from "../components/symptoms/SymptomParts";
 import { tr } from "../components/questions/questionsText";
@@ -28,6 +28,7 @@ import { sText } from "../components/symptoms/symptomText";
 import { normalizeUiLang, shouldMaskSensitive, urgencyMeta } from "../components/symptoms/symptomCheckV2Logic";
 import { formatCheckDateTime, v2Text, v2Tr } from "../components/symptoms/symptomCheckV2Text";
 import { eText, eTr } from "../components/emergency/emergencyText";
+import { EMERGENCY_HELP_ENABLED } from "../utils/featureFlags";
 
 const PER_PAGE = 10;
 
@@ -39,7 +40,7 @@ export default function TrackSyms() {
   const isMm = lang === "mm";
   const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
   const [maskOn, setMaskOn] = usePrivacyMask();
-  const [revealed, setRevealed] = useState({});
+  const [revealed, reveal] = useMaskRevealMap(maskOn);
 
   // v2 History state
   const [page, setPage] = useState(1);
@@ -108,7 +109,6 @@ export default function TrackSyms() {
   }, [archiveOpen, archivePage, archiveReloadKey]);
 
   const loading = checks.key !== historyKey || checks.status === "loading";
-  const reveal = (key) => setRevealed((prev) => ({ ...prev, [key]: true }));
 
   const handleSawDoctor = async (item) => {
     if (sawBusyId !== null) return;
@@ -169,7 +169,7 @@ export default function TrackSyms() {
   };
 
   const pager =
-    "inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40";
+    "inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[1120px] font-display">
@@ -218,16 +218,18 @@ export default function TrackSyms() {
             <p className={`mt-2 text-sm text-[#5C2626] ${leading}`}>
               {v2Tr(v2Text.emergencySignsShort, lang)}
             </p>
-            <div className="mt-4">
-              <Link
-                to="/emergency"
-                data-testid="hub-emergency-link"
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#DC2626] px-5 font-bold text-white transition-colors hover:bg-[#B91C1C]"
-              >
-                <Phone size={18} aria-hidden="true" />
-                {eTr(eText.ctaButton, lang)}
-              </Link>
-            </div>
+            {EMERGENCY_HELP_ENABLED && (
+              <div className="mt-4">
+                <Link
+                  to="/emergency"
+                  data-testid="hub-emergency-link"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#DC2626] px-5 font-bold text-white transition-colors hover:bg-[#B91C1C]"
+                >
+                  <Phone size={18} aria-hidden="true" />
+                  {eTr(eText.ctaButton, lang)}
+                </Link>
+              </div>
+            )}
           </aside>
         </div>
 
@@ -346,7 +348,7 @@ export default function TrackSyms() {
                                   type="button"
                                   data-testid={`reveal-check-${item.id}`}
                                   onClick={() => reveal(key)}
-                                  className="inline-flex min-h-11 items-center rounded-2xl border border-dashed border-brand-300 bg-brand-50/70 px-3.5 py-1.5 text-sm font-bold text-brand-900"
+                                  className="inline-flex min-h-12 items-center rounded-2xl border border-dashed border-brand-300 bg-brand-50/70 px-3.5 py-1.5 text-sm font-bold text-brand-900"
                                 >
                                   {v2Tr(v2Text.privateCheckLabel, lang)}
                                 </button>
@@ -378,7 +380,7 @@ export default function TrackSyms() {
                           <div className="mt-4 flex flex-wrap items-center gap-2.5">
                             <Link
                               to={`/track/check/${item.id}`}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-700 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-800"
+                              className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-brand-700 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-800"
                             >
                               {v2Tr(v2Text.openCheck, lang)}
                               <ArrowRight size={16} aria-hidden="true" />
@@ -389,7 +391,7 @@ export default function TrackSyms() {
                                 type="button"
                                 disabled={sawBusyId === item.id}
                                 onClick={() => handleSawDoctor(item)}
-                                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60"
+                                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60"
                               >
                                 {sawBusyId === item.id ? (
                                   <Loader2 size={16} className="animate-spin" aria-hidden="true" />
@@ -402,7 +404,7 @@ export default function TrackSyms() {
 
                             <Link
                               to={checkAgainUrl}
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-50"
+                              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-50"
                             >
                               <RotateCcw size={15} aria-hidden="true" />
                               {v2Tr(v2Text.checkAgain, lang)}

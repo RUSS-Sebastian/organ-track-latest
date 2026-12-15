@@ -139,7 +139,7 @@ class Phase2BCaregiverShareTest extends TestCase
             $this->saveAnswer($this->user, 'ACT-FOOD-01', $d, null, '5');
         }
 
-        // Non-sensitive active small step
+        // Non-sensitive active small step with 4 done days in the last 7 days
         SmallStep::create([
             'user_id' => $this->user->id,
             'habit_code' => 'ACT-MOVE-01',
@@ -148,6 +148,12 @@ class Phase2BCaregiverShareTest extends TestCase
             'status' => SmallStep::STATUS_ACTIVE,
             'started_on' => '2027-02-10',
             'streak_7d' => 4,
+            'recent_outcomes' => [
+                '2027-02-11' => SmallStep::OUTCOME_DONE,
+                '2027-02-12' => SmallStep::OUTCOME_DONE,
+                '2027-02-13' => SmallStep::OUTCOME_DONE,
+                '2027-02-14' => SmallStep::OUTCOME_DONE,
+            ],
         ]);
 
         Sanctum::actingAs($this->user);
@@ -356,5 +362,51 @@ class Phase2BCaregiverShareTest extends TestCase
         $this->assertStringContainsString('1/7', $list['weekly_text_mm']);
         $this->assertStringContainsString('မိနစ် ၂၀ စောအိပ်ပါ', $list['weekly_text_mm']);
         $this->assertStringContainsString('ရောဂါရှာဖွေချက် မဟုတ်ပါ', $list['weekly_text_mm']);
+    }
+
+    public function test_public_view_recalculates_stale_small_step_streak_and_matches_home_snooze_boundary(): void
+    {
+        // Active small step whose stored streak_7d is stale (5), but all outcomes are > 14 days old.
+        SmallStep::create([
+            'user_id' => $this->user->id,
+            'habit_code' => 'ACT-MOVE-01',
+            'title_en' => 'Take a 15-minute brisk walk',
+            'title_mm' => '၁၅ မိနစ် လမ်းလျှောက်ပါ',
+            'status' => SmallStep::STATUS_ACTIVE,
+            'started_on' => '2027-01-10',
+            'streak_7d' => 5,
+            'recent_outcomes' => [
+                '2027-01-15' => SmallStep::OUTCOME_DONE,
+                '2027-01-16' => SmallStep::OUTCOME_DONE,
+                '2027-01-17' => SmallStep::OUTCOME_DONE,
+                '2027-01-18' => SmallStep::OUTCOME_DONE,
+                '2027-01-19' => SmallStep::OUTCOME_DONE,
+            ],
+        ]);
+
+        // Chronic open sign snoozed through today (snoozed_until === today) must remain hidden on Caregiver view.
+        $sign = OpenSign::create([
+            'user_id' => $this->user->id,
+            'sign_code' => 'TREND-BP-01B#904',
+            'status' => OpenSign::STATUS_ACTIVE,
+            'opened_on' => '2027-01-15',
+            'snoozed_until' => self::TODAY,
+        ]);
+
+        Sanctum::actingAs($this->user);
+        $token = $this->postJson('/api/caregiver/shares', ['label' => 'Family'])
+            ->assertStatus(201)
+            ->json('token');
+
+        $resToday = $this->getJson('/api/caregiver/view/'.$token.'?tz=Asia/Yangon')->assertOk()->json();
+        $this->assertSame(0, $resToday['small_step']['streak_7d']);
+        $this->assertSame(0, $resToday['open_signs_count']);
+        $this->assertFalse($resToday['has_urgent_warning']);
+
+        // Once snoozed_until is strictly before today (yesterday), Caregiver view counts it as active.
+        $sign->update(['snoozed_until' => '2027-02-14']);
+        $resExpired = $this->getJson('/api/caregiver/view/'.$token.'?tz=Asia/Yangon')->assertOk()->json();
+        $this->assertSame(1, $resExpired['open_signs_count']);
+        $this->assertTrue($resExpired['has_urgent_warning']);
     }
 }

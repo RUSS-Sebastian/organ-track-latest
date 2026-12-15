@@ -21,7 +21,7 @@ class SubmitAnswersRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'answers' => ['required'],
+            'answers' => ['required', 'array', 'min:1'],
         ];
     }
 

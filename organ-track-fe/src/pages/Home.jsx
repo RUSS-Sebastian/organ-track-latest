@@ -273,7 +273,7 @@ export default function Home() {
             )}
             {reminder && (
               <div ref={reminderRef} className="mb-5">
-                <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} />
+                <HealthReminder lang={lang} kind={reminder} to={reminderTo} onDismiss={dismissReminder} maskOn={maskOn} />
               </div>
             )}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

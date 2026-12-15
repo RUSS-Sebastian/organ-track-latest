@@ -7,6 +7,7 @@ import { organs as ORGAN_LIST } from "../../data/organ";
 import { organVisual } from "../questions/organVisuals";
 import { tr } from "../questions/questionsText";
 import SmallStepCard from "../checkin/SmallStepCard";
+import { useMaskReveal } from "../checkin/usePrivacyMask";
 import { fallbackNote, habitTitle, isHidden, noteIsHidden } from "./buildUpLogic";
 import { oText } from "./organText";
 
@@ -67,7 +68,7 @@ function RevealButton({ lang, onClick }) {
 
 /** One habit from today's answers. Each private one is revealed on its own. */
 function TouchedHabit({ effect, lang, maskOn }) {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, reveal] = useMaskReveal(maskOn);
   const hidden = isHidden(effect, maskOn) && !revealed;
   const harms = effect.effect === "harms";
   const Arrow = harms ? ArrowDown : ArrowUp;
@@ -79,7 +80,7 @@ function TouchedHabit({ effect, lang, maskOn }) {
       <div className={`min-w-0 ${lang === "mm" ? "leading-[1.85]" : "leading-relaxed"}`}>
         <p className="font-bold text-ink">{habitTitle(effect, hidden, lang)}</p>
         {hidden ? (
-          <RevealButton lang={lang} onClick={() => setRevealed(true)} />
+          <RevealButton lang={lang} onClick={reveal} />
         ) : (
           <p className="text-body">
             {tr(harms ? oText.canHarm : oText.canHelp, lang)}: {organNames(effect.organs, lang)}
@@ -95,7 +96,7 @@ export default function CheckInResults({ reportId, effects, lang, maskOn, today 
   const { user } = useUser();
   const resolvedToday = today || checkInDateString(new Date(), getDayResetHour(user?.id));
   const note = useNote(reportId);
-  const [noteRevealed, setNoteRevealed] = useState(false);
+  const [noteRevealed, revealNote] = useMaskReveal(maskOn);
   const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
 
   return (
@@ -105,7 +106,7 @@ export default function CheckInResults({ reportId, effects, lang, maskOn, today 
           {tr(oText.noteTitle, lang)}
         </h2>
         {noteIsHidden(maskOn, noteRevealed) ? (
-          <RevealButton lang={lang} onClick={() => setNoteRevealed(true)} />
+          <RevealButton lang={lang} onClick={revealNote} />
         ) : (
           <div role="status">
             {note === undefined ? (

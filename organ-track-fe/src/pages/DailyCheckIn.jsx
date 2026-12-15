@@ -268,7 +268,7 @@ export default function DailyCheckIn() {
   return (
     <div data-lang={lang} className="mx-auto w-full max-w-[720px] font-display">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => navigate(-1)} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50">
+        <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink hover:bg-brand-50">
           <ArrowLeft size={20} aria-hidden="true" />
           {t(ciText.back, lang)}
         </button>
@@ -319,7 +319,7 @@ export default function DailyCheckIn() {
                 {goHome}
               </div>
             </StatusCard>
-            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
+            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} maskOn={maskOn} />}
             {result?.reportId ? (
               <div className="mt-5">
                 <CheckInResults reportId={result.reportId} lang={lang} maskOn={maskOn} today={today} />
@@ -454,7 +454,7 @@ export default function DailyCheckIn() {
                 {t(sweepResultNote(sweep, entries[sweep.id]) === "none" ? ciText.warnNone : ciText.warnUnsure, lang)}
               </p>
             )}
-            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} />}
+            {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} maskOn={maskOn} />}
             {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
             {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} today={today} />}
             {!recheck && !result?.reportId && <SmallStepCard today={today} lang={lang} />}

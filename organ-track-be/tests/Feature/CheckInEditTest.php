@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Jobs\GenerateDailyHealthReportJob;
+use App\Models\HealthProfile;
 use App\Models\HealthReport;
 use App\Models\Question;
 use App\Models\User;
@@ -169,5 +170,43 @@ class CheckInEditTest extends TestCase
         $this->assertSame('9', UserAnswer::where('user_id', $other->id)->where('question_id', $sleep->id)->whereDate('answered_date', $this->today)->value('answer_value'));
 
         Queue::assertPushed(GenerateDailyHealthReportJob::class, 2);
+    }
+
+    public function test_edit_today_preserves_blood_sugar_follow_ups_for_profile_only_diabetes_user(): void
+    {
+        Queue::fake();
+        Sanctum::actingAs($this->user);
+
+        HealthProfile::create([
+            'user_id' => $this->user->id,
+            'consent' => true,
+            'sections' => ['conditions' => ['diabetes' => ['status' => 'yes']]],
+        ]);
+
+        $sugarA = $this->q('TREND-SUGAR-01A');
+        $sugarB = $this->q('TREND-SUGAR-01B');
+        $sugarR = $this->q('TREND-SUGAR-01R');
+
+        $this->postJson('/api/submit-daily', [
+            'answers' => [
+                ['question_id' => $sugarA->id, 'option_ids' => [$this->optId($sugarA, 1)]],
+                ['question_id' => $sugarB->id, 'option_ids' => [$this->optId($sugarB, 1)]],
+                ['question_id' => $sugarR->id, 'value' => '145'],
+            ],
+            'timezone' => 'UTC',
+            'today' => $this->today,
+        ])->assertOk();
+
+        $editRes = $this->getJson('/api/check-in/today?today='.$this->today.'&edit=1')->assertOk();
+
+        $this->assertContains('TREND-SUGAR-01A', array_column($editRes->json('questions'), 'code'));
+        $followUpCodes = array_column($editRes->json('follow_up_cards'), 'code');
+        $this->assertContains('TREND-SUGAR-01B', $followUpCodes);
+        $this->assertContains('TREND-SUGAR-01R', $followUpCodes);
+
+        $saved = $editRes->json('saved_entries');
+        $this->assertSame([1], $saved[(string) $sugarA->id]['optionNos']);
+        $this->assertSame([1], $saved[(string) $sugarB->id]['optionNos']);
+        $this->assertSame('145', $saved[(string) $sugarR->id]['raw']);
     }
 }

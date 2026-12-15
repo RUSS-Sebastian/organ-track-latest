@@ -21,6 +21,14 @@ class CheckInCardResource extends JsonResource
         $areas = $config['option_areas'] ?? [];
 
         $showOptions = $this->question_type !== 'number' || ! empty($config['number']['rows']);
+        $order = $config['option_order'] ?? null;
+        $sortedOptions = is_array($order) && $order !== []
+            ? $this->options->sortBy(function ($option) use ($order) {
+                $pos = array_search($option->option_no, $order, true);
+
+                return [$pos === false ? PHP_INT_MAX : $pos, $option->option_no];
+            })
+            : $this->options->sortBy('option_no');
 
         return [
             'id' => $this->id,
@@ -36,7 +44,7 @@ class CheckInCardResource extends JsonResource
             'exclusive' => $config['exclusive'] ?? [],
             'private' => $config['private'] ?? [],
             // Plain number cards have no choices; multi-row number cards expose their rows as options.
-            'options' => $showOptions ? $this->options->sortBy('option_no')->map(fn ($option) => [
+            'options' => $showOptions ? $sortedOptions->map(fn ($option) => [
                 'id' => $option->id,
                 'option_no' => $option->option_no,
                 'text_en' => $option->option_text_en,

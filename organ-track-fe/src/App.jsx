@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import RouteFallback from "./components/app/RouteFallback";
 import PrivateRoute from "./components/PrivateRoute";
+import { EMERGENCY_HELP_ENABLED } from "./utils/featureFlags";
 
 const Layout = lazy(() => import("./Layout"));
 const EachOrgan = lazy(() => import("./pages/EachOrgan"));
@@ -45,7 +46,7 @@ function App() {
         <Route path="/Terms" element={<Terms />} />
         <Route path="/Landing" element={<LandingPage />} />
         <Route path="/caregiver/:token" element={<CaregiverView />} />
-        <Route path="/emergency" element={<EmergencyHelp />} />
+        {EMERGENCY_HELP_ENABLED && <Route path="/emergency" element={<EmergencyHelp />} />}
         
 
         {/* Pages WITH Navbar */}

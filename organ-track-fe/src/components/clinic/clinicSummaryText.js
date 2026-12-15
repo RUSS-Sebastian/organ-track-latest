@@ -88,6 +88,14 @@ export const csText = {
     en: "Private medicine — tap to reveal",
     mm: "ကိုယ်ရေးကိုယ်တာ ဆေး — ကြည့်ရန် နှိပ်ပါ",
   },
+  privateCondition: {
+    en: "Private condition — tap to reveal",
+    mm: "ကိုယ်ရေးကိုယ်တာ ရောဂါအခြေအနေ — ကြည့်ရန် နှိပ်ပါ",
+  },
+  privatePregnancy: {
+    en: "Personal health status — tap to reveal",
+    mm: "ကိုယ်ရေးကိုယ်တာ ကျန်းမာရေး အခြေအနေ — ကြည့်ရန် နှိပ်ပါ",
+  },
   lastUpdated: {
     en: "Last updated: {date}",
     mm: "နောက်ဆုံးပြင်ဆင်သည့်ရက် - {date}",

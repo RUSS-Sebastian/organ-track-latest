@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { Eye, TrendingUp } from "lucide-react";
+import { useMaskReveal } from "../checkin/usePrivacyMask";
 import { tr } from "../questions/questionsText";
 import { habitTitle, improvingBadgeText, isHidden, isImprovingHabit, lineCountText } from "./buildUpLogic";
 import { oText } from "./organText";
@@ -8,7 +8,7 @@ const DOT = { watch: "bg-[#C98A00]", help: "bg-brand-600", weak: "bg-muted" };
 
 /** One habit of an organ. A private habit stays neutral until tapped while the mask is on. */
 function HabitLine({ line, lang, maskOn, tone }) {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, reveal] = useMaskReveal(maskOn);
   const hidden = isHidden(line, maskOn) && !revealed;
   const leading = lang === "mm" ? "leading-[1.85]" : "leading-relaxed";
   const improving = !hidden && tone === "watch" && isImprovingHabit(line);
@@ -21,7 +21,7 @@ function HabitLine({ line, lang, maskOn, tone }) {
       {hidden ? (
         <button
           type="button"
-          onClick={() => setRevealed(true)}
+          onClick={reveal}
           className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-4 font-semibold text-brand-700"
         >
           <Eye size={18} aria-hidden="true" />

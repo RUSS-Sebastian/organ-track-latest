@@ -26,8 +26,9 @@ import { useUser } from "../context/UserContext";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { formatNumber } from "../components/landing/content";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskRevealMap } from "../components/checkin/usePrivacyMask";
 import { eText, eTr } from "../components/emergency/emergencyText";
+import { EMERGENCY_HELP_ENABLED } from "../utils/featureFlags";
 import {
   MAX_PRIMARY_AREAS,
   MAX_SELECTED_TOPICS,
@@ -129,7 +130,7 @@ export default function SymptomCheckWizard() {
   const [severity, setSeverity] = useState("mild");
   const [trend, setTrend] = useState("staying_same");
 
-  const [revealed, setRevealed] = useState({});
+  const [revealed, reveal] = useMaskRevealMap(maskOn);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [stepError, setStepError] = useState("");
@@ -188,8 +189,6 @@ export default function SymptomCheckWizard() {
     const picked = new Set(selectedTopics);
     return (catalog?.topics ?? []).filter((t) => picked.has(t.id));
   }, [catalog, selectedTopics]);
-
-  const reveal = (key) => setRevealed((prev) => ({ ...prev, [key]: true }));
 
   const applyPrunedSelections = (nextAreas, nextTopicIds) => {
     const pruned = pruneStep2Selections(catalog, nextAreas, nextTopicIds, emergencyIds, urgentIds);
@@ -704,14 +703,16 @@ export default function SymptomCheckWizard() {
                     {submitting ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <Siren size={20} aria-hidden="true" />}
                     {submitting ? v2Tr(v2Text.submitting, lang) : v2Tr(v2Text.immediateAlertBtn, lang)}
                   </button>
-                  <Link
-                    to="/emergency"
-                    data-testid="wizard-emergency-link"
-                    className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border-2 border-[#DC2626] bg-white px-5 py-3 font-bold text-[#991B1B] transition-colors hover:bg-[#FEE2E2] sm:w-auto"
-                  >
-                    <Phone size={19} aria-hidden="true" />
-                    {eTr(eText.ctaButton, lang)}
-                  </Link>
+                  {EMERGENCY_HELP_ENABLED && (
+                    <Link
+                      to="/emergency"
+                      data-testid="wizard-emergency-link"
+                      className="inline-flex min-h-13 w-full items-center justify-center gap-2 rounded-full border-2 border-[#DC2626] bg-white px-5 py-3 font-bold text-[#991B1B] transition-colors hover:bg-[#FEE2E2] sm:w-auto"
+                    >
+                      <Phone size={19} aria-hidden="true" />
+                      {eTr(eText.ctaButton, lang)}
+                    </Link>
+                  )}
                 </div>
               </div>
             )}

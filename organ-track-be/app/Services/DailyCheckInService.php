@@ -78,7 +78,13 @@ class DailyCheckInService
     /** @return array{0: string, 1: string} [reportDate, timestamp] */
     private function resolveClock(string $timezone, ?string $today): array
     {
-        $dt = new \DateTime('now', new \DateTimeZone($timezone));
+        try {
+            $tz = new \DateTimeZone($timezone);
+        } catch (\Throwable) {
+            $tz = new \DateTimeZone((string) config('app.timezone', 'UTC'));
+        }
+
+        $dt = new \DateTime('now', $tz);
         $now = $dt->format('Y-m-d H:i:s');
         $reportDate = $dt->format('Y-m-d');
 
@@ -99,7 +105,7 @@ class DailyCheckInService
         // Parse & validate first: invalid edits must throw 422 before deleting existing answers.
         $parsed = $this->answers->parse($answers, $user->gender, $userId, $now);
         $numericWarnings = $this->numericWarnings->evaluate($user, $parsed->rows, $reportDate);
-        $combinedWarnings = WarningFactory::sort(array_merge($parsed->warnings, $numericWarnings));
+        $combinedWarnings = WarningFactory::merge($parsed->warnings, $numericWarnings);
         $answerRows = $parsed->rows;
 
         $snapshot = $this->profileSnapshot($user, $reportDate);

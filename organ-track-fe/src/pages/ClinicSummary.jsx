@@ -28,7 +28,7 @@ import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { LanguageToggle } from "../components/landing/LandingHeader";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskRevealMap } from "../components/checkin/usePrivacyMask";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import { improvingBadgeText, isImprovingHabit } from "../components/organ/buildUpLogic";
 import MeasurementSparkline from "../components/clinic/MeasurementSparkline";
@@ -40,6 +40,7 @@ import {
   formatMoodScore,
   hasAnyMeasurement,
   isSectionStale,
+  normalizeConditionItems,
   normalizeMedicineItems,
   shouldMaskItem,
   warningTone,
@@ -152,6 +153,7 @@ function PatientBackgroundSection({ profile, referenceDate, lang, maskOn, reveal
   const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
   const hasProfile = Boolean(profile?.has_profile);
   const sectionDates = profile?.section_dates ?? {};
+  const conditionItems = normalizeConditionItems(profile?.conditions);
   const medicineItems = normalizeMedicineItems(profile?.medicines, profile?.medicine_details);
 
   const genderLabel = profile?.gender ? csTr(csText.genderValues[profile.gender] ?? { en: profile.gender, mm: profile.gender }, lang) : csTr(csText.notRecorded, lang);
@@ -206,8 +208,23 @@ function PatientBackgroundSection({ profile, referenceDate, lang, maskOn, reveal
 
           {pregnantLabel && (
             <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:col-span-2">
-              <dt className="text-sm font-semibold text-brand-800">{csTr(csText.pregnant, lang)}</dt>
-              <dd className={`mt-1 text-lg font-bold text-brand-900 ${leading}`}>{pregnantLabel}</dd>
+              {maskOn && !revealedKeys["profile:pregnancy"] ? (
+                <>
+                  <dt className="text-sm font-semibold text-brand-800">{csTr(csText.privatePregnancy, lang)}</dt>
+                  <dd className="mt-2">
+                    <RevealButton
+                      lang={lang}
+                      label={csTr(csText.privatePregnancy, lang)}
+                      onClick={() => onReveal("profile:pregnancy")}
+                    />
+                  </dd>
+                </>
+              ) : (
+                <>
+                  <dt className="text-sm font-semibold text-brand-800">{csTr(csText.pregnant, lang)}</dt>
+                  <dd className={`mt-1 text-lg font-bold text-brand-900 ${leading}`}>{pregnantLabel}</dd>
+                </>
+              )}
               <SectionUpdatedMeta date={sectionDates.sex_health} referenceDate={referenceDate} lang={lang} />
             </div>
           )}
@@ -215,13 +232,37 @@ function PatientBackgroundSection({ profile, referenceDate, lang, maskOn, reveal
           <div className="rounded-2xl border border-line bg-[#FAFDFB] p-4">
             <dt className="mb-2 text-sm font-semibold text-muted">{csTr(csText.conditions, lang)}</dt>
             <dd>
-              <TagList
-                items={profile.conditions}
-                emptyText={csTr(csText.noneReported, lang)}
-                isMm={isMm}
-                translator={translateProfileItem}
-                lang={lang}
-              />
+              {conditionItems.length === 0 ? (
+                <p className={`text-muted ${leading}`}>{csTr(csText.noneReported, lang)}</p>
+              ) : (
+                <ul className="flex flex-wrap gap-2">
+                  {conditionItems.map((cond, idx) => {
+                    const revealKey = `cond:${cond.key}-${idx}`;
+                    const masked = shouldMaskItem(cond, maskOn, revealedKeys, revealKey);
+                    if (masked) {
+                      return (
+                        <li key={revealKey} className="w-full sm:w-auto">
+                          <RevealButton
+                            lang={lang}
+                            label={csTr(csText.privateCondition, lang)}
+                            onClick={() => onReveal(revealKey)}
+                          />
+                        </li>
+                      );
+                    }
+                    return (
+                      <li
+                        key={revealKey}
+                        className={`inline-flex max-w-full items-center break-words rounded-full border border-line bg-[#F4F8F6] px-3 py-1 text-sm font-semibold text-ink ${
+                          isMm ? "leading-[1.75]" : "leading-snug"
+                        }`}
+                      >
+                        {translateProfileItem(cond.rawLabel, lang)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <SectionUpdatedMeta date={sectionDates.conditions} referenceDate={referenceDate} lang={lang} />
             </dd>
           </div>
@@ -840,12 +881,12 @@ export default function ClinicSummary() {
   const [maskOn, setMaskOn] = usePrivacyMask();
   const [printUnmasked, setPrintUnmasked] = useState(false);
   const [showPrintPrompt, setShowPrintPrompt] = useState(false);
-  const [revealedKeys, setRevealedKeys] = useState({});
   const [reloadKey, setReloadKey] = useState(0);
   const [snoozingId, setSnoozingId] = useState(null);
   const [snoozeError, setSnoozeError] = useState("");
   const [today, setToday] = useState(() => checkInDateString(new Date(), getDayResetHour(user?.id)));
   const activeMask = maskOn && !printUnmasked;
+  const [revealedKeys, reveal] = useMaskRevealMap(activeMask);
 
   useEffect(() => {
     const syncToday = () => setToday(checkInDateString(new Date(), getDayResetHour(user?.id)));
@@ -887,7 +928,6 @@ export default function ClinicSummary() {
   const failed = !loading && loaded.error;
   const summary = !loading && !loaded.error ? loaded.data : null;
 
-  const reveal = (key) => setRevealedKeys((prev) => ({ ...prev, [key]: true }));
   const handleSnoozeSign = async (sign) => {
     if (!sign?.id || sign.snoozeable !== true || snoozingId !== null) return;
     setSnoozingId(sign.id);

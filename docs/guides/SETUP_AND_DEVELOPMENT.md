@@ -163,7 +163,7 @@ See [TESTING_GUIDE.md](TESTING_GUIDE.md) for current verified pass counts and li
 *(Docker Compose + supervised `queue:work` + CI MariaDB/Playwright checks are planned in Phase 3B Steps 2–3.)*
 
 When deploying manually today, ensure:
-1. **Frontend:** Set `VITE_API_URL` at **build time** (`npm run build`), then serve `dist/` with SPA fallback (`index.html`), strict HTTPS, and security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors`).
+1. **Frontend:** Set `VITE_API_URL` at **build time** (`npm run build`), then serve `dist/` with SPA fallback (`index.html`), strict HTTPS, and security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors`). Optional `VITE_ENABLE_EMERGENCY_HELP` defaults to `false` (hiding `/emergency`, ambulance CTA buttons, Call 192 shortcut, and Settings personal emergency contacts); set it to `true` at build time once the directory phone numbers are verified.
 2. **Backend:** `composer install --no-dev --optimize-autoloader`, `APP_ENV=production`, `APP_DEBUG=false`, `php artisan migrate --force`, `php artisan config:cache`, `php artisan storage:link`, and configure trusted proxies if TLS terminates at a load balancer/reverse proxy.
 3. **Always-on worker & cron:** Supervise `php artisan queue:work --sleep=3 --tries=3 --timeout=300` (e.g. via `supervisord`/systemd) and run `* * * * * cd /path/to/organ-track-be && php artisan schedule:run >> /dev/null 2>&1`.
 

@@ -91,6 +91,6 @@ class CheckInController extends Controller
 
         $numeric = $numericWarnings->evaluate($user, $parsed->rows, substr($now, 0, 10));
 
-        return response()->json(['warnings' => \App\Services\WarningFactory::sort(array_merge($parsed->warnings, $numeric))]);
+        return response()->json(['warnings' => \App\Services\WarningFactory::merge($parsed->warnings, $numeric)]);
     }
 }

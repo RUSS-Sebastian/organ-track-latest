@@ -299,4 +299,25 @@ class CheckInSeederTest extends TestCase
         $pregB = Question::with('options')->where('code', 'SIGN-PREG-01B')->firstOrFail();
         $this->assertSame('emergency_now', $pregB->options->firstWhere('option_no', 8)->warning_level);
     }
+
+    public function test_heat_follow_up_includes_unconscious_and_fainted_options_in_order_and_sleep_breathing_has_levels(): void
+    {
+        $heatB = Question::with('options')->where('code', 'SIGN-HEAT-01B')->firstOrFail();
+        $this->assertSame('emergency_now', $heatB->options->firstWhere('option_no', 2)?->warning_level);
+        $this->assertSame('Not waking up / unconscious', $heatB->options->firstWhere('option_no', 2)?->option_text_en);
+        $this->assertSame('urgent_today', $heatB->options->firstWhere('option_no', 22)?->warning_level);
+        $this->assertSame('Fainted and quickly woke up', $heatB->options->firstWhere('option_no', 22)?->option_text_en);
+
+        $card = CheckInCardResource::make($heatB)->resolve();
+        $this->assertSame([1, 2, 22, 3, 4, 5, 6, 7, 8, 9, 10, 11], array_column($card['options']->all(), 'option_no'));
+
+        $sleep = Question::with('options')->where('code', 'ACT-SLEEP-03')->firstOrFail();
+        $this->assertNull($sleep->options->firstWhere('option_no', 1)?->warning_level);
+        $this->assertSame('watch', $sleep->options->firstWhere('option_no', 2)?->warning_level);
+        $this->assertSame('see_soon', $sleep->options->firstWhere('option_no', 3)?->warning_level);
+        $this->assertSame('see_soon', $sleep->options->firstWhere('option_no', 4)?->warning_level);
+        $this->assertSame('see_soon', $sleep->options->firstWhere('option_no', 5)?->warning_level);
+        $this->assertNull($sleep->options->firstWhere('option_no', 6)?->warning_level);
+        $this->assertNull($sleep->options->firstWhere('option_no', 7)?->warning_level);
+    }
 }

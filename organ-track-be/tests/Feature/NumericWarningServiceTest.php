@@ -342,4 +342,184 @@ class NumericWarningServiceTest extends TestCase
         ], self::TODAY);
         $this->assertStringContainsString('who looks after you', strtolower($known[0]['sign_en']));
     }
+
+    public function test_todays_not_sure_pregnancy_is_not_overridden_by_older_profile_no(): void
+    {
+        HealthProfile::create([
+            'user_id' => $this->user->id,
+            'consent' => true,
+            'sections' => ['sex_health' => ['pregnant' => 'no']],
+            'section_dates' => ['sex_health' => '2026-08-01'],
+        ]);
+
+        // Option 3 ("Not sure") on GATE-PREG-01 today must keep the NSAID pregnancy caution visible.
+        $notSureWarnings = $this->warningsFor('ACT-PAIN-01', [
+            $this->row('GATE-PREG-01', 3),
+            $this->row('ACT-PAIN-01', null, '2'),
+        ]);
+        $this->assertSame('watch', $notSureWarnings[0]['level'] ?? null);
+        $this->assertSame(904, $notSureWarnings[0]['option_no'] ?? null);
+        $this->assertStringContainsString('talk to a health worker before taking these painkillers', strtolower($notSureWarnings[0]['sign_en']));
+
+        // answer_status = "unknown" on GATE-PREG-01 today must also keep the NSAID pregnancy caution visible.
+        $pregQ = $this->q('GATE-PREG-01');
+        $unknownRow = [
+            'user_id' => $this->user->id,
+            'question_id' => $pregQ->id,
+            'option_id' => null,
+            'answer_value' => null,
+            'answer_status' => 'unknown',
+            'answered_date' => self::TODAY.' 10:00:00',
+        ];
+        $unknownWarnings = $this->warningsFor('ACT-PAIN-01', [
+            $unknownRow,
+            $this->row('ACT-PAIN-01', null, '2'),
+        ]);
+        $this->assertSame('watch', $unknownWarnings[0]['level'] ?? null);
+        $this->assertSame(904, $unknownWarnings[0]['option_no'] ?? null);
+        $this->assertStringContainsString('talk to a health worker before taking these painkillers', strtolower($unknownWarnings[0]['sign_en']));
+    }
+
+    public function test_paracetamol_caution_reads_prior_check_in_weight_and_heavy_drinking_without_profile(): void
+    {
+        // Weight < 50 kg logged on an earlier check-in (no HealthProfile) triggers paracetamol dosing caution.
+        $this->savePast('TREND-WEIGHT-01', 5, null, '46.5');
+        $weightWarnings = $this->warningsFor('ACT-PAIN-02', [
+            $this->row('ACT-PAIN-02', 2),
+        ]);
+        $this->assertNotEmpty($weightWarnings);
+        $this->assertSame('watch', $weightWarnings[0]['level']);
+        $this->assertStringContainsString('weight under 50 kg', strtolower($weightWarnings[0]['sign_en']));
+
+        // Heavy drinking (ACT-ALC-01 >= 3) logged within the past 30 days triggers see_soon paracetamol caution.
+        $alcUser = User::factory()->create(['gender' => 'male']);
+        $alcQ = $this->q('ACT-ALC-01');
+        UserAnswer::create([
+            'user_id' => $alcUser->id,
+            'question_id' => $alcQ->id,
+            'option_id' => null,
+            'answer_value' => '4',
+            'answer_status' => 'answered',
+            'answered_date' => CarbonImmutable::parse(self::TODAY)->subDays(3)->toDateString().' 10:00:00',
+        ]);
+        $alcWarnings = $this->warningsFor('ACT-PAIN-02', [
+            $this->row('ACT-PAIN-02', 2),
+        ], $alcUser);
+        $this->assertSame('see_soon', $alcWarnings[0]['level'] ?? null);
+        $this->assertStringContainsString('alcohol intake', strtolower($alcWarnings[0]['sign_en']));
+    }
+
+    public function test_age_based_warning_upgrades_for_womens_and_genital_signs_across_submit_warnings_and_clinic_summary(): void
+    {
+        Queue::fake();
+
+        // Female aged 40: SIGN-WOMEN-02B#2 stays watch; SIGN-GENITAL-01#4 stays see_soon.
+        HealthProfile::create([
+            'user_id' => $this->user->id,
+            'consent' => true,
+            'sections' => ['body' => ['birth_year' => 1987]],
+        ]);
+        $youngerRes = $this->actingAs($this->user)->postJson('/api/check-in/warnings', [
+            'answers' => [
+                ['question_id' => $this->q('SIGN-WOMEN-02B')->id, 'option_ids' => [$this->optId('SIGN-WOMEN-02B', 2)]],
+                ['question_id' => $this->q('SIGN-GENITAL-01')->id, 'option_ids' => [$this->optId('SIGN-GENITAL-01', 4)]],
+            ],
+        ])->assertOk()->json('warnings');
+        $this->assertSame('watch', collect($youngerRes)->firstWhere('code', 'SIGN-WOMEN-02B')['level'] ?? null);
+        $this->assertSame('see_soon', collect($youngerRes)->firstWhere('code', 'SIGN-GENITAL-01')['level'] ?? null);
+
+        // Female aged 56: SIGN-WOMEN-02B#2 upgrades to see_soon; SIGN-GENITAL-01#4 upgrades to within_2_weeks.
+        $olderUser = User::factory()->create(['gender' => 'female', 'email_verified_at' => now()]);
+        HealthProfile::create([
+            'user_id' => $olderUser->id,
+            'consent' => true,
+            'sections' => ['body' => ['birth_year' => 1970]],
+        ]);
+        Sanctum::actingAs($olderUser);
+
+        $previewWarnings = $this->postJson('/api/check-in/warnings', [
+            'answers' => [
+                ['question_id' => $this->q('SIGN-WOMEN-02B')->id, 'option_ids' => [$this->optId('SIGN-WOMEN-02B', 2)]],
+                ['question_id' => $this->q('SIGN-GENITAL-01')->id, 'option_ids' => [$this->optId('SIGN-GENITAL-01', 4)]],
+            ],
+        ])->assertOk()->json('warnings');
+        $this->assertCount(2, $previewWarnings);
+        $this->assertSame('see_soon', collect($previewWarnings)->firstWhere('code', 'SIGN-WOMEN-02B')['level'] ?? null);
+        $this->assertSame('within_2_weeks', collect($previewWarnings)->firstWhere('code', 'SIGN-GENITAL-01')['level'] ?? null);
+
+        $realToday = CarbonImmutable::now('UTC')->toDateString();
+        $submitRes = $this->postJson('/api/submit-daily', [
+            'today' => $realToday,
+            'timezone' => 'UTC',
+            'answers' => [
+                ['question_id' => $this->q('SIGN-WOMEN-02B')->id, 'option_ids' => [$this->optId('SIGN-WOMEN-02B', 2)]],
+                ['question_id' => $this->q('SIGN-GENITAL-01')->id, 'option_ids' => [$this->optId('SIGN-GENITAL-01', 4)]],
+            ],
+        ])->assertOk()->json('warnings');
+        $this->assertCount(2, $submitRes);
+        $this->assertSame('see_soon', collect($submitRes)->firstWhere('code', 'SIGN-WOMEN-02B')['level'] ?? null);
+        $this->assertSame('within_2_weeks', collect($submitRes)->firstWhere('code', 'SIGN-GENITAL-01')['level'] ?? null);
+
+        $summary = $this->getJson('/api/clinic-summary?today='.$realToday)->assertOk()->json('recent_warnings');
+        $this->assertSame('see_soon', collect($summary)->firstWhere('code', 'SIGN-WOMEN-02B')['level'] ?? null);
+        $this->assertSame('within_2_weeks', collect($summary)->firstWhere('code', 'SIGN-GENITAL-01')['level'] ?? null);
+    }
+
+    public function test_gradual_weight_loss_over_months_triggers_warning_and_stale_profile_weight_does_not(): void
+    {
+        // Gradual 2-3% monthly drops (70 -> 68.5 -> 67.2 -> 66 kg = 5.7% over 90 days) must trigger TREND-WEIGHT-01#901.
+        $this->savePast('TREND-WEIGHT-01', 90, null, '70');
+        $this->savePast('TREND-WEIGHT-01', 60, null, '68.5');
+        $this->savePast('TREND-WEIGHT-01', 30, null, '67.2');
+
+        $gradual = $this->warningsFor('TREND-WEIGHT-01', [
+            $this->row('TREND-WEIGHT-01', null, '66'),
+        ]);
+        $lossWarn = collect($gradual)->firstWhere('option_no', 901);
+        $this->assertNotNull($lossWarn);
+        $this->assertSame('within_2_weeks', $lossWarn['level']);
+
+        // A HealthProfile weight saved > 180 days ago must NOT trigger a false 6-month drop warning.
+        $staleUser = User::factory()->create(['gender' => 'female']);
+        $staleDate = CarbonImmutable::parse(self::TODAY)->subDays(200)->toDateString();
+        HealthProfile::create([
+            'user_id' => $staleUser->id,
+            'consent' => true,
+            'sections' => ['body' => ['weight_kg' => 80, 'date' => $staleDate]],
+            'section_dates' => ['body' => $staleDate],
+        ]);
+        $staleWarnings = $this->warningsFor('TREND-WEIGHT-01', [[
+            'user_id' => $staleUser->id,
+            'question_id' => $this->q('TREND-WEIGHT-01')->id,
+            'option_id' => null,
+            'answer_value' => '70',
+            'answer_status' => 'answered',
+            'answered_date' => self::TODAY.' 10:00:00',
+        ]], $staleUser);
+        $this->assertNull(collect($staleWarnings)->firstWhere('option_no', 901));
+
+        // A HealthProfile weight saved within 180 days still triggers when >5% dropped.
+        $recentUser = User::factory()->create(['gender' => 'female']);
+        $recentDate = CarbonImmutable::parse(self::TODAY)->subDays(30)->toDateString();
+        HealthProfile::create([
+            'user_id' => $recentUser->id,
+            'consent' => true,
+            'sections' => ['body' => ['weight_kg' => 80, 'date' => $recentDate]],
+            'section_dates' => ['body' => $recentDate],
+        ]);
+        $recentWarnings = $this->warningsFor('TREND-WEIGHT-01', [[
+            'user_id' => $recentUser->id,
+            'question_id' => $this->q('TREND-WEIGHT-01')->id,
+            'option_id' => null,
+            'answer_value' => '70',
+            'answer_status' => 'answered',
+            'answered_date' => self::TODAY.' 10:00:00',
+        ]], $recentUser);
+        $this->assertSame('within_2_weeks', collect($recentWarnings)->firstWhere('option_no', 901)['level'] ?? null);
+    }
+
+    private function optId(string $code, int $optNo): int
+    {
+        return (int) $this->q($code)->options->firstWhere('option_no', $optNo)->id;
+    }
 }

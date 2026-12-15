@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, FileX, Info, ListChecks, RotateCcw, ShieldAlert, Sprout, WifiOff } from "lucide-react";
+import { ArrowLeft, Eye, FileX, Info, ListChecks, RotateCcw, ShieldAlert, Sprout, WifiOff } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { btnPrimary, btnSecondary, statusStyles } from "../components/landing/styles";
@@ -10,7 +10,7 @@ import AiLanguageSwitch from "../components/ai/AiLanguageSwitch";
 import { useAiLang, useBurmeseText } from "../components/ai/useAiText";
 import { InsightCard } from "../components/organ/OrganParts";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskReveal } from "../components/checkin/usePrivacyMask";
 import WarningBanner from "../components/checkin/WarningBanner";
 import { formatReportDate, RISK_STATUS, sText } from "../components/symptoms/symptomText";
 import { rText } from "../components/symptoms/resultText";
@@ -25,6 +25,7 @@ export default function TrackAnalysisPage() {
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const isMm = lang === "mm";
   const [maskOn, setMaskOn] = usePrivacyMask();
+  const [guidanceRevealed, revealGuidance] = useMaskReveal(maskOn);
 
   // status: "loading" | "ready" | "notfound" | "error"
   const [state, setState] = useState({ id: null, status: "loading", data: null });
@@ -80,7 +81,7 @@ export default function TrackAnalysisPage() {
         <button
           type="button"
           onClick={() => navigate("/track")}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-ink transition-colors hover:bg-brand-50"
         >
           <ArrowLeft size={20} aria-hidden="true" />
           {tr(rText.back, lang)}
@@ -190,6 +191,24 @@ export default function TrackAnalysisPage() {
             </section>
 
             {hasGuidance ? (
+              maskOn && !guidanceRevealed ? (
+                <section className="mt-6 rounded-3xl border border-dashed border-brand-300 bg-white p-6 text-center sm:p-8">
+                  <p className={`text-base font-bold text-ink ${isMm ? "leading-[1.85]" : "leading-relaxed"}`}>
+                    {isMm
+                      ? "ကိုယ်ရေးလုံခြုံမှု အကာအကွယ် ဖွင့်ထားသဖြင့် ရောဂါလက္ခဏာ လမ်းညွှန်ချက် အသေးစိတ်ကို ဖုံးထားပါသည်"
+                      : "Symptom details and guidance are hidden while Privacy Shield is on"}
+                  </p>
+                  <button
+                    type="button"
+                    data-testid="reveal-legacy-track-details"
+                    onClick={revealGuidance}
+                    className={`${btnSecondary} mt-4 min-h-12`}
+                  >
+                    <Eye size={18} aria-hidden="true" />
+                    {isMm ? "အသေးစိတ် ကြည့်ရန် နှိပ်ပါ" : "Tap to show details"}
+                  </button>
+                </section>
+              ) : (
               <>
               <div className="mt-5">
                 <AiLanguageSwitch
@@ -250,6 +269,7 @@ export default function TrackAnalysisPage() {
                 </p>
               </section>
               </>
+              )
             ) : (
               <Link to="/track" className={`${btnPrimary} mt-6 w-full sm:w-auto`}>
                 <RotateCcw size={20} aria-hidden="true" />

@@ -50,7 +50,7 @@ class SymptomReportService
     public function createReports(int $userId, array $answers, string $timezone): array
     {
         $this->lastWarnings = [];
-        $dt = new \DateTime('now', new \DateTimeZone($timezone));
+        $dt = new \DateTime('now', $this->safeTimeZone($timezone));
         $now = $dt->format('Y-m-d H:i:s'); // same format as Laravel's now()
         $todayDate = $dt->format('Y-m-d');
 
@@ -171,7 +171,7 @@ class SymptomReportService
             }
 
             return [
-                'summary' => $this->profileSummary->build($user, Carbon::now($timezone)),
+                'summary' => $this->profileSummary->build($user, Carbon::now($this->safeTimeZone($timezone))),
                 'removed' => $this->profiles->removedScoredOrgans($profile, (string) $user->gender),
             ];
         } catch (\Throwable $e) {
@@ -233,5 +233,14 @@ class SymptomReportService
         }
 
         return $organGroups;
+    }
+
+    private function safeTimeZone(string $timezone): \DateTimeZone
+    {
+        try {
+            return new \DateTimeZone($timezone);
+        } catch (\Throwable) {
+            return new \DateTimeZone((string) config('app.timezone', 'UTC'));
+        }
     }
 }

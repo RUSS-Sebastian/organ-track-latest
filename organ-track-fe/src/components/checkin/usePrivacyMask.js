@@ -56,3 +56,33 @@ export default function usePrivacyMask() {
 
   return [on, set];
 }
+
+/**
+ * Reveal flag for a single private item that automatically re-hides whenever
+ * Privacy Shield (`maskOn`) changes (e.g., toggled off and back on).
+ */
+export function useMaskReveal(maskOn) {
+  const [revealed, setRevealed] = useState(false);
+  const [prevMask, setPrevMask] = useState(maskOn);
+  if (prevMask !== maskOn) {
+    setPrevMask(maskOn);
+    if (revealed) setRevealed(false);
+  }
+  const reveal = useCallback(() => setRevealed(true), []);
+  return [revealed, reveal];
+}
+
+/**
+ * Map of revealed private item keys that automatically clears whenever
+ * Privacy Shield (`maskOn`) changes.
+ */
+export function useMaskRevealMap(maskOn) {
+  const [keys, setKeys] = useState({});
+  const [prevMask, setPrevMask] = useState(maskOn);
+  if (prevMask !== maskOn) {
+    setPrevMask(maskOn);
+    if (Object.keys(keys).length > 0) setKeys({});
+  }
+  const reveal = useCallback((key) => setKeys((prev) => ({ ...prev, [key]: true })), []);
+  return [keys, reveal, setKeys];
+}

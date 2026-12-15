@@ -29,7 +29,13 @@
     "exclusive": [
       1,
       7
-    ]
+    ],
+    "option_levels": {
+      "2": "watch",
+      "3": "see_soon",
+      "4": "see_soon",
+      "5": "see_soon"
+    }
   },
   "ACT-SLEEP-04": {
     "active": true,
@@ -1512,11 +1518,14 @@
       "options": [1, 2]
     },
     "exclusive": [11],
+    "option_order": [1, 2, 22, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     "text_en": "Which of these signs did you have after being in the heat? Tick all that apply.",
     "text_mm": "အပူထဲ နေပြီးနောက် အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။",
     "note": "Part B of SIGN-HEAT-01; Burmese needs native check",
     "option_levels": {
       "1": "emergency_now",
+      "2": "emergency_now",
+      "22": "urgent_today",
       "3": "emergency_now",
       "4": "emergency_now",
       "5": "emergency_now",

@@ -205,21 +205,23 @@ export default function Countdown() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
         <section className="rounded-3xl border border-line bg-white p-6 shadow-[0_24px_60px_-44px_rgba(15,45,34,0.5)] sm:p-8">
           {status === "loading" && (
-            <div
-              aria-hidden="true"
-              className="animate-pulse motion-reduce:animate-none"
-            >
+            <>
               <p className="sr-only" role="status">
                 {tr(cText.loading, lang)}
               </p>
-              <div className="h-16 w-16 rounded-2xl bg-line" />
-              <div className="mt-6 flex gap-3">
-                <div className="h-10 w-32 rounded-full bg-[#EEF2F0]" />
-                <div className="h-10 w-36 rounded-full bg-[#EEF2F0]" />
-                <div className="h-10 w-28 rounded-full bg-[#EEF2F0]" />
+              <div
+                aria-hidden="true"
+                className="animate-pulse motion-reduce:animate-none"
+              >
+                <div className="h-16 w-16 rounded-2xl bg-line" />
+                <div className="mt-6 flex gap-3">
+                  <div className="h-10 w-32 rounded-full bg-[#EEF2F0]" />
+                  <div className="h-10 w-36 rounded-full bg-[#EEF2F0]" />
+                  <div className="h-10 w-28 rounded-full bg-[#EEF2F0]" />
+                </div>
+                <div className="mt-8 h-14 w-full rounded-full bg-line" />
               </div>
-              <div className="mt-8 h-14 w-full rounded-full bg-line" />
-            </div>
+            </>
           )}
 
           {status === "error" && (

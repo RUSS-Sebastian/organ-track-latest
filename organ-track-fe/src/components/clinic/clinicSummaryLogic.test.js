@@ -11,6 +11,8 @@ import {
   hasAnyMeasurement,
   hasRecentHomeMeasurements,
   isSectionStale,
+  isSensitiveCondition,
+  normalizeConditionItems,
   normalizeMedicineItems,
   shouldMaskItem,
   warningTone,
@@ -167,4 +169,26 @@ test("hasAnyClinicalData detects medication_adherence and hasRecentHomeMeasureme
   );
   assert.equal(hasRecentHomeMeasurements({ hba1c: [{ date: "2026-12-01", percent: 7.2 }] }), false);
   assert.equal(hasRecentHomeMeasurements({ weight: [{ date: "2026-12-01", kg: 64.5 }] }), true);
+});
+
+test("isSensitiveCondition and normalizeConditionItems mask HIV, TB, Hepatitis B/C, Depression, and Anxiety", () => {
+  assert.equal(isSensitiveCondition("HIV"), true);
+  assert.equal(isSensitiveCondition("Tuberculosis (TB)"), true);
+  assert.equal(isSensitiveCondition("Hepatitis B"), true);
+  assert.equal(isSensitiveCondition("hepatitis_c"), true);
+  assert.equal(isSensitiveCondition("Depression"), true);
+  assert.equal(isSensitiveCondition("Anxiety"), true);
+  assert.equal(isSensitiveCondition("Diabetes"), false);
+  assert.equal(isSensitiveCondition("Asthma"), false);
+
+  const normalized = normalizeConditionItems(["High blood pressure", "HIV", "Tuberculosis (TB)", "Asthma"]);
+  assert.deepEqual(
+    normalized.map((item) => [item.rawLabel, item.sensitive]),
+    [
+      ["High blood pressure", false],
+      ["HIV", true],
+      ["Tuberculosis (TB)", true],
+      ["Asthma", false],
+    ],
+  );
 });

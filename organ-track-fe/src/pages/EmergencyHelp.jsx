@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -30,7 +30,13 @@ import {
   sortEntriesByDistance,
 } from "../components/emergency/emergencyLogic";
 import { eText, eTr } from "../components/emergency/emergencyText";
+import { getTextSize } from "../utils/displayPrefs";
 import EmergencyContactsCard from "../components/emergency/EmergencyContactsCard";
+
+function subscribeTextSize(callback) {
+  window.addEventListener("textSizeChanged", callback);
+  return () => window.removeEventListener("textSizeChanged", callback);
+}
 
 const REGION_STORAGE_KEY = "emergencyRegion";
 const REPORT_REASONS = ["no_answer", "disconnected", "wrong_number", "other"];
@@ -71,6 +77,11 @@ export default function EmergencyHelp() {
   const navigate = useNavigate();
   const { user } = useUser();
   const [lang, setLang] = useState(() => readInitialLang(user));
+  const textSize = useSyncExternalStore(
+    subscribeTextSize,
+    () => getTextSize(user?.id),
+    () => "normal",
+  );
   const isMm = lang === "mm";
   const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
 
@@ -207,7 +218,7 @@ export default function EmergencyHelp() {
   );
 
   return (
-    <div data-lang={lang} className="min-h-screen bg-[#F5F9F7] px-3 py-5 font-display sm:px-6 sm:py-8">
+    <div data-lang={lang} data-text-size={textSize} className="public-page min-h-screen bg-[#F5F9F7] px-3 py-5 font-display sm:px-6 sm:py-8">
       <div className="mx-auto w-full max-w-[920px] space-y-6">
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -245,7 +256,7 @@ export default function EmergencyHelp() {
                 type="button"
                 aria-pressed={lang === opt.id}
                 onClick={() => setLang(opt.id)}
-                className={`min-h-11 rounded-full px-4 text-sm font-bold transition-colors ${
+                className={`min-h-12 rounded-full px-4 text-sm font-bold transition-colors ${
                   lang === opt.id ? "bg-brand-700 text-white" : "text-body hover:text-ink"
                 }`}
               >
@@ -447,7 +458,7 @@ export default function EmergencyHelp() {
                 data-testid={`region-chip-${r.id}`}
                 aria-pressed={region === r.id}
                 onClick={() => chooseRegion(r.id)}
-                className={`min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors ${
+                className={`min-h-12 rounded-full border-2 px-4 text-sm font-bold transition-colors ${
                   region === r.id
                     ? "border-brand-700 bg-brand-700 text-white"
                     : "border-line bg-[#FAFDFB] text-ink hover:border-brand-300"
@@ -471,7 +482,7 @@ export default function EmergencyHelp() {
                     type="button"
                     aria-pressed={yangonZone === z.id}
                     onClick={() => setYangonZone(z.id)}
-                    className={`min-h-10 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                    className={`min-h-12 rounded-full border px-3.5 text-xs font-bold transition-colors ${
                       yangonZone === z.id
                         ? "border-brand-600 bg-brand-50 text-brand-900"
                         : "border-line bg-white text-body hover:border-brand-300"
@@ -620,7 +631,7 @@ export default function EmergencyHelp() {
                         type="button"
                         data-testid={`report-btn-${entry.id}`}
                         onClick={() => setReportOpenId(entry.id)}
-                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-muted transition-colors hover:text-ink"
+                        className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-muted transition-colors hover:text-ink"
                       >
                         <Flag size={13} aria-hidden="true" />
                         {eTr(eText.reportBtn, lang)}
@@ -638,7 +649,7 @@ export default function EmergencyHelp() {
                               data-testid={`report-reason-${entry.id}-${reason}`}
                               disabled={reportingId === entry.id}
                               onClick={() => submitBrokenReport(entry.id, reason)}
-                              className="min-h-10 rounded-full border border-line bg-white px-3.5 text-xs font-bold text-ink hover:border-brand-400 hover:bg-brand-50 disabled:opacity-60"
+                              className="min-h-12 rounded-full border border-line bg-white px-3.5 text-xs font-bold text-ink hover:border-brand-400 hover:bg-brand-50 disabled:opacity-60"
                             >
                               {eTr(eText.reportReasons[reason], lang)}
                             </button>
@@ -646,7 +657,7 @@ export default function EmergencyHelp() {
                           <button
                             type="button"
                             onClick={() => setReportOpenId(null)}
-                            className="min-h-10 rounded-full px-3 text-xs font-semibold text-muted hover:text-ink"
+                            className="min-h-12 rounded-full px-3 text-xs font-semibold text-muted hover:text-ink"
                           >
                             {eTr(eText.reportCancel, lang)}
                           </button>

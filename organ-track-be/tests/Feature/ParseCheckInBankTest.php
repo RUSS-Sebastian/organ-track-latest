@@ -67,7 +67,7 @@ class ParseCheckInBankTest extends TestCase
 
     public function test_real_bank_has_68_entries_and_24_sign_entries(): void
     {
-        $path = base_path('../docs/research/check-in-questions.md');
+        $path = base_path('../docs/reviews/research/check-in-questions.md');
         if (! is_file($path)) {
             $this->markTestSkipped('The research bank is not in this checkout.');
         }
@@ -114,5 +114,30 @@ Part B
     {
         $this->assertArrayNotHasKey('parts', $this->entries()['ACT-DRINK-01']);
         $this->assertArrayNotHasKey('parts', $this->entries()['GATE-PREG-01']);
+    }
+
+    public function test_sublettered_part_rows_map_to_expected_option_numbers(): void
+    {
+        $md = "### SIGN-HEAT-01 — Signs after being in the heat
+| Field | Value |
+|---|---|
+| English | q |
+| Answer type | single choice (part A), then multiple choice (part B) |
+
+Part B
+
+| # | English | Burmese | Meaning | Picture |
+|---|---|---|---|---|
+| B1 | Confused | c | emergency now | p |
+| B2a | Not waking up / unconscious | u | emergency now | p |
+| B2b | Fainted and quickly woke up | f | urgent today | p |
+| B3 | A fit | s | emergency now | p |
+";
+
+        $entry = ParseCheckInBank::parse($md)[0];
+
+        $this->assertSame([1, 2, 22, 3], array_column($entry['parts']['B'], 'option_no'));
+        $this->assertSame('Not waking up / unconscious', $entry['parts']['B'][1]['english']);
+        $this->assertSame('Fainted and quickly woke up', $entry['parts']['B'][2]['english']);
     }
 }

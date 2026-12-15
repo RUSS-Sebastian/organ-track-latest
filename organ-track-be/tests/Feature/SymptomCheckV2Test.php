@@ -395,4 +395,53 @@ class SymptomCheckV2Test extends TestCase
         app(AccountService::class)->deleteAccount($owner);
         $this->assertDatabaseMissing('symptom_checks', ['id' => $created['id']]);
     }
+
+    public function test_escalated_emergency_check_preserves_emergency_now_on_still_there_and_stays_isolated_across_multiple_checks(): void
+    {
+        $user = $this->makeUser('female');
+
+        // Two separate fever checks that escalate via better_then_worse -> emergency_now (SCV2#ESCALATED#<id>)
+        $check1 = $this->actingAs($user)->postJson('/api/symptom-checks', [
+            'checked_date' => '2026-12-13',
+            'area_ids' => ['fever_general'],
+            'topic_ids' => ['fever'],
+            'duration' => '2_6_days',
+            'severity' => 'moderate',
+            'trend' => 'better_then_worse',
+        ])->assertCreated()->json();
+
+        $check2 = $this->actingAs($user)->postJson('/api/symptom-checks', [
+            'checked_date' => '2026-12-13',
+            'area_ids' => ['head_brain', 'fever_general'],
+            'topic_ids' => ['headache', 'fever'],
+            'duration' => '2_6_days',
+            'severity' => 'severe',
+            'trend' => 'better_then_worse',
+        ])->assertCreated()->json();
+
+        $this->assertSame('emergency_now', $check1['urgency_level']);
+        $this->assertSame('emergency_now', $check2['urgency_level']);
+
+        $sign1 = OpenSign::where('symptom_check_id', $check1['id'])
+            ->where('sign_code', 'SCV2#ESCALATED#'.$check1['id'])
+            ->firstOrFail();
+        $sign2 = OpenSign::where('symptom_check_id', $check2['id'])
+            ->where('sign_code', 'SCV2#ESCALATED#'.$check2['id'])
+            ->firstOrFail();
+        $this->assertNotSame($sign1->id, $sign2->id);
+
+        // Next day: answering "still_there" must keep emergency_now (never downgrade to urgent_today)
+        $followUpWarnings = app(OpenSignService::class)->applyFollowUps($user, [
+            ['id' => $sign1->id, 'answer' => 'still_there'],
+            ['id' => $sign2->id, 'answer' => 'still_there'],
+        ], '2026-12-14');
+
+        $this->assertCount(2, $followUpWarnings);
+        $this->assertSame(['emergency_now', 'emergency_now'], array_column($followUpWarnings, 'level'));
+
+        // Marking check1 "I saw a doctor" must NOT close check2's escalated sign
+        $this->actingAs($user)->postJson("/api/symptom-checks/{$check1['id']}/saw-doctor")->assertOk();
+        $this->assertSame(OpenSign::STATUS_CLINIC_SEEN, $sign1->fresh()->status);
+        $this->assertSame(OpenSign::STATUS_ACTIVE, $sign2->fresh()->status);
+    }
 }

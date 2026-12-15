@@ -25,6 +25,7 @@ import { applyPrivacyMask } from "../components/checkin/usePrivacyMask";
 import ConsentSwitch from "../components/healthProfile/ConsentSwitch";
 import CaregiverShareCard from "../components/settings/CaregiverShareCard";
 import EmergencyContactsCard from "../components/emergency/EmergencyContactsCard";
+import { EMERGENCY_HELP_ENABLED } from "../utils/featureFlags";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
 import { stepsDone } from "../components/healthProfile/profileEntry";
 import { STEPS } from "../components/healthProfile/profileSchema";
@@ -478,7 +479,7 @@ export default function Settings() {
 
         <CaregiverShareCard lang={lang} />
 
-        <EmergencyContactsCard lang={lang} />
+        {EMERGENCY_HELP_ENABLED && <EmergencyContactsCard lang={lang} />}
 
         {/* Language */}
         <section aria-labelledby="language-title" className={card}>
@@ -852,7 +853,7 @@ export default function Settings() {
           </h2>
           <ul className="mt-2">
             <li>
-              <Link to="/Terms" className={rowLink}>
+              <Link to="/Terms" state={{ from: "/settings" }} className={rowLink}>
                 <RowIcon icon={FileText} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">{tr(stText.terms, lang)}</span>

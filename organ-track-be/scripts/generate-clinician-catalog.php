@@ -45,8 +45,8 @@ $renderCard = function (string $code, array $entry, array $settings, array $defa
     $gender = $settings['gender'] ?? 'common';
     $statusTag = $active ? 'Active' : 'Inactive container';
     $sensTag = ! empty($settings['sensitive']) ? ' · **Sensitive**' : '';
-    $en = $settings['question_text_en'] ?? $entry['english'] ?? '';
-    $mm = $settings['question_text_mm'] ?? $entry['burmese'] ?? '';
+    $en = $settings['text_en'] ?? $settings['question_text_en'] ?? $entry['english'] ?? '';
+    $mm = $settings['text_mm'] ?? $settings['question_text_mm'] ?? $entry['burmese'] ?? '';
 
     $out[] = "### `{$code}` ({$statusTag} · {$gender} · cadence/slot: {$cadence}{$sensTag})";
     if ($en !== '') {

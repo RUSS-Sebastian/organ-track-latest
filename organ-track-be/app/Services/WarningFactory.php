@@ -59,4 +59,22 @@ final class WarningFactory
 
         return $warnings;
     }
+
+    /**
+     * Combine warning lists, keeping the most urgent entry when the same code#option_no appears more than once.
+     *
+     * @param  list<array<string, mixed>>  ...$lists
+     * @return list<array<string, mixed>>
+     */
+    public static function merge(array ...$lists): array
+    {
+        $all = self::sort(array_merge(...$lists));
+        $merged = [];
+        foreach ($all as $w) {
+            $key = ($w['code'] ?? '').'#'.($w['option_no'] ?? '');
+            $merged[$key] ??= $w;
+        }
+
+        return array_values($merged);
+    }
 }

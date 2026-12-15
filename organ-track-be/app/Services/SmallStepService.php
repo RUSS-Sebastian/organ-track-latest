@@ -150,7 +150,7 @@ class SmallStepService
             'recent_outcomes' => $outcomes,
             'last_checked_on' => $date,
             'last_outcome' => $status,
-            'streak_7d' => $this->streak7d($outcomes, $date),
+            'streak_7d' => self::streak7d($outcomes, $date),
         ]);
 
         return $this->formatActive($step->refresh(), $date);
@@ -201,13 +201,13 @@ class SmallStepService
             'started_on' => $step->started_on->toDateString(),
             'last_checked_on' => $lastCheckedOn,
             'last_outcome' => $step->last_outcome,
-            'streak_7d' => $this->streak7d($step->recent_outcomes ?? [], $date),
+            'streak_7d' => self::streak7d($step->recent_outcomes ?? [], $date),
             'checked_today' => $lastCheckedOn === $date,
             'needs_check' => $step->started_on->toDateString() < $date && ($lastCheckedOn === null || $lastCheckedOn < $date),
         ];
     }
 
-    private function streak7d(array $outcomes, string $date): int
+    public static function streak7d(array $outcomes, string $date): int
     {
         $windowStart = CarbonImmutable::createFromFormat('Y-m-d', $date)->subDays(6)->toDateString();
         $count = 0;

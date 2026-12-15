@@ -254,7 +254,7 @@ class ClinicSummaryService
             if (isset($seen[$key])) {
                 continue;
             }
-            $seen[$key] = true;
+            $seen[$key] = count($warnings);
 
             $config = is_string($row->config) ? (json_decode($row->config, true) ?? []) : (is_array($row->config) ? $row->config : []);
             $sensitive = (bool) ($config['sensitive'] ?? false)
@@ -299,14 +299,21 @@ class ClinicSummaryService
 
                 foreach ($this->numericWarnings->evaluate($user, $rawRows, (string) $date) as $w) {
                     $wKey = "{$w['code']}#{$w['option_no']}@{$date}";
-                    if (isset($seen[$wKey])) {
-                        continue;
-                    }
-                    $seen[$wKey] = true;
-                    $warnings[] = $w + [
+                    $entry = $w + [
                         'date' => (string) $date,
                         'sensitive' => $sensitiveByCode[$w['code']] ?? false,
                     ];
+                    if (isset($seen[$wKey])) {
+                        $idx = $seen[$wKey];
+                        $existingRank = $order[$warnings[$idx]['level']] ?? 99;
+                        $newRank = $order[$w['level']] ?? 99;
+                        if ($newRank < $existingRank) {
+                            $warnings[$idx] = $entry;
+                        }
+                        continue;
+                    }
+                    $seen[$wKey] = count($warnings);
+                    $warnings[] = $entry;
                 }
             }
         }

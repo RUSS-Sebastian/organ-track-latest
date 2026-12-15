@@ -21,7 +21,7 @@ export default function AiLanguageSwitch({ lang, value, onChange, status, onRetr
               type="button"
               aria-pressed={value === option.value}
               onClick={() => onChange(option.value)}
-              className={`min-h-10 rounded-full px-4 font-semibold transition-colors duration-200 ${
+              className={`min-h-12 rounded-full px-4 font-semibold transition-colors duration-200 ${
                 value === option.value ? "bg-brand-700 text-white" : "text-body hover:text-ink"
               } ${option.value === "mm" ? "leading-[1.7]" : ""}`}
             >
@@ -54,7 +54,7 @@ export default function AiLanguageSwitch({ lang, value, onChange, status, onRetr
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#F5C2C2] bg-white px-4 font-semibold text-[#B91C1C] transition-colors hover:bg-[#FDECEC]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#F5C2C2] bg-white px-4 font-semibold text-[#B91C1C] transition-colors hover:bg-[#FDECEC]"
           >
             <RotateCcw size={18} aria-hidden="true" />
             {tr(aText.retry, lang)}

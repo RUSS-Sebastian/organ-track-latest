@@ -30,7 +30,7 @@ class AnswerController extends Controller
             $submission = $checkIn->submit(
                 $request->user(),
                 $request->input('answers'),
-                $request->input('timezone', config('app.timezone')),
+                $this->resolvedTimezone($request),
                 is_string($request->input('today')) ? $request->input('today') : null,
                 $request->input('follow_ups', []),
             );
@@ -62,7 +62,7 @@ class AnswerController extends Controller
             $submission = $checkIn->revise(
                 $request->user(),
                 $request->input('answers'),
-                $request->input('timezone', config('app.timezone')),
+                $this->resolvedTimezone($request),
                 is_string($request->input('today')) ? $request->input('today') : null,
                 $request->input('follow_ups', []),
             );
@@ -148,7 +148,7 @@ class AnswerController extends Controller
         $results = $symptomReports->createReports(
             Auth::id(),
             $request->input('answers'),
-            $request->input('timezone', config('app.timezone')), // default if not sent
+            $this->resolvedTimezone($request), // default if not sent
         );
 
         return response()->json([
@@ -205,5 +205,12 @@ class AnswerController extends Controller
             'total_daily_questions' => $totalDailyQuestions,
             'today_answers_count' => $todayAnswersCount
         ]);
+    }
+
+    private function resolvedTimezone(Request $request): string
+    {
+        $tz = $request->input('timezone');
+
+        return is_string($tz) && $tz !== '' ? $tz : (string) config('app.timezone', 'UTC');
     }
 }

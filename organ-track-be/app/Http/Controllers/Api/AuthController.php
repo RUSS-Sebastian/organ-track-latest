@@ -9,6 +9,7 @@ use App\Services\AuthTokenService;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordService;
 use App\Support\EmailRules;
+use App\Support\PasswordRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -27,11 +28,10 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => EmailRules::unique(),
-            // Same minimum as updateProfile and the frontend forms.
-            'password' => 'required|string|min:8|confirmed',
+            'password' => PasswordRules::strong(),
             'gender' => 'required|in:male,female',
             'language_preference' => 'sometimes|in:Eng,Bur',
-        ], EmailRules::messages());
+        ], EmailRules::messages() + ['password.regex' => PasswordRules::MESSAGE_REGEX]);
 
         $user = new User([
             'name' => $validated['name'],

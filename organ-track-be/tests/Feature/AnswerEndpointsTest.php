@@ -93,6 +93,28 @@ class AnswerEndpointsTest extends TestCase
         $this->assertSame(0, AiReport::count());
     }
 
+    public function test_submission_with_non_array_answers_returns_400(): void
+    {
+        $this->postJson('/api/submit-daily', ['answers' => 'not-an-array', 'timezone' => 'UTC'])
+            ->assertStatus(400)->assertExactJson(['message' => 'No answers provided']);
+        $this->postJson('/api/submit-and-generate-report', ['answers' => 123, 'timezone' => 'UTC'])
+            ->assertStatus(400)->assertExactJson(['message' => 'No answers provided']);
+    }
+
+    public function test_submissions_fall_back_cleanly_on_invalid_timezone(): void
+    {
+        $payload = $this->dailyPayload();
+        $payload['timezone'] = 'Mars/Olympus';
+
+        $this->postJson('/api/submit-daily', $payload)->assertOk();
+
+        $symptomQ = Question::where('category_type', '!=', 'Daily')->firstOrFail();
+        $this->postJson('/api/submit-and-generate-report', [
+            'answers' => [['question_id' => $symptomQ->id, 'status' => 'unknown']],
+            'timezone' => 'Invalid/Timezone',
+        ])->assertOk();
+    }
+
     // ----- daily-check -----
 
     public function test_daily_check_counts_todays_daily_answers(): void

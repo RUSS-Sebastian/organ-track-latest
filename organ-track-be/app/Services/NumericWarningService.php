@@ -36,17 +36,18 @@ class NumericWarningService
         $pregnant = $this->isPregnant($submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date);
         $age = $this->ageYears($sections, $date);
         $weeks = $pregnant ? $this->pregnancyWeeks($submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date) : null;
-        $pregnancyStatus = $pregnant ? 'yes' : $this->pregnancyUnknownOrNo($user, $submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null);
+        $pregnancyStatus = $pregnant ? 'yes' : $this->pregnancyUnknownOrNo($user, $submitted, $history, $sections, $profile?->section_dates['sex_health'] ?? null, $date);
 
         $warnings = [];
-        $this->evaluateParacetamol($submitted, $history, $sections, $warnings);
+        $this->evaluateParacetamol($submitted, $history, $sections, $date, $warnings);
         $this->evaluateNsaid($submitted, $sections, $pregnancyStatus, $weeks, $warnings);
         $this->evaluateSideSleep($submitted, $warnings);
-        $this->evaluateWeightAndWaist($submitted, $history, $sections, $pregnant, $date, $warnings);
+        $this->evaluateWeightAndWaist($submitted, $history, $sections, $pregnant, $date, $warnings, $profile?->section_dates['body'] ?? null);
         $this->evaluateBloodPressure($submitted, $history, $sections, $pregnant, $age, $date, $warnings);
         $this->evaluateBloodSugar($submitted, $history, $pregnant, $warnings);
         $this->evaluateHba1c($submitted, $sections, $pregnant, $warnings);
         $this->evaluateMood($submitted, $sections, $warnings);
+        $this->evaluateAgeUpgrades($user, $submitted, $age, $warnings);
 
         return WarningFactory::sort($warnings);
     }
@@ -62,7 +63,16 @@ class NumericWarningService
         $indexed = [];
 
         foreach ($submittedRows as $row) {
-            if (($row['answer_status'] ?? 'answered') !== 'answered') {
+            $status = $row['answer_status'] ?? 'answered';
+            if ($status === 'unknown') {
+                $question = $questions->get($row['question_id'] ?? 0);
+                if ($question?->code) {
+                    $indexed[$question->code] ??= ['options' => [], 'value' => null, 'rows' => [], 'item_options' => [], 'unknown' => false];
+                    $indexed[$question->code]['unknown'] = true;
+                }
+                continue;
+            }
+            if ($status !== 'answered') {
                 continue;
             }
             $question = $questions->get($row['question_id'] ?? 0);
@@ -70,7 +80,7 @@ class NumericWarningService
                 continue;
             }
             $code = $question->code;
-            $indexed[$code] ??= ['options' => [], 'value' => null, 'rows' => [], 'item_options' => []];
+            $indexed[$code] ??= ['options' => [], 'value' => null, 'rows' => [], 'item_options' => [], 'unknown' => false];
             $optNo = $row['option_id'] ? $question->options->firstWhere('id', (int) $row['option_id'])?->option_no : null;
             if ($optNo !== null) {
                 $indexed[$code]['options'][] = (int) $optNo;
@@ -130,7 +140,7 @@ class NumericWarningService
         return $history;
     }
 
-    private function evaluateParacetamol(array $sub, array $history, array $sections, array &$warnings): void
+    private function evaluateParacetamol(array $sub, array $history, array $sections, string $date, array &$warnings): void
     {
         $pain = $sub['ACT-PAIN-02']['options'] ?? [];
         if (array_intersect([2, 3, 4], $pain) === []) {
@@ -145,7 +155,25 @@ class NumericWarningService
             );
         }
 
-        $weight = $sub['TREND-WEIGHT-01']['value'] ?? ($sections['body']['weight_kg'] ?? null);
+        $weight = $sub['TREND-WEIGHT-01']['value'] ?? null;
+        if ($weight === null) {
+            $histDate = null;
+            $histWeight = null;
+            foreach ($history['TREND-WEIGHT-01'] ?? [] as $day => $entry) {
+                if ($entry['value'] !== null) {
+                    $histDate = $day;
+                    $histWeight = $entry['value'];
+                    break;
+                }
+            }
+            $profileWeight = $sections['body']['weight_kg'] ?? null;
+            $bodyDate = $sections['body']['date'] ?? null;
+            if ($histWeight !== null && ($profileWeight === null || ! is_string($bodyDate) || $histDate >= $bodyDate)) {
+                $weight = $histWeight;
+            } else {
+                $weight = $profileWeight;
+            }
+        }
         $conditions = $sections['conditions'] ?? [];
         $liverOrKidney = ($conditions['fatty_liver']['status'] ?? null) === 'yes'
             || ($conditions['cirrhosis']['status'] ?? null) === 'yes'
@@ -153,9 +181,26 @@ class NumericWarningService
             || ($conditions['hepatitis_c']['status'] ?? null) === 'yes'
             || ($conditions['kidney_disease']['status'] ?? null) === 'yes';
 
+        $alcCutoff = CarbonImmutable::parse($date)->subDays(30)->toDateString();
+        $heavyAlcHistory = false;
+        foreach ($history['ACT-ALC-01'] ?? [] as $day => $entry) {
+            if ($day >= $alcCutoff && ($entry['value'] ?? 0) >= 3) {
+                $heavyAlcHistory = true;
+                break;
+            }
+        }
+        if (! $heavyAlcHistory) {
+            foreach ($history['ACT-ALC-02'] ?? [] as $day => $entry) {
+                if ($day >= $alcCutoff && array_sum($entry['rows'] ?? []) >= 5) {
+                    $heavyAlcHistory = true;
+                    break;
+                }
+            }
+        }
+
         $alcoholStatus = $sections['lifestyle']['alcohol']['status'] ?? null;
         $heavyAlcToday = ($sub['ACT-ALC-01']['value'] ?? 0) >= 3 || array_sum($sub['ACT-ALC-02']['rows'] ?? []) >= 5;
-        $recentHeavyAlc = $heavyAlcToday || $alcoholStatus === 'current';
+        $recentHeavyAlc = $heavyAlcToday || $heavyAlcHistory || $alcoholStatus === 'current';
 
         $under50 = $weight !== null && (float) $weight < 50;
         if ($under50 || $liverOrKidney || $recentHeavyAlc) {
@@ -178,7 +223,7 @@ class NumericWarningService
         }
     }
 
-    private function evaluateWeightAndWaist(array $sub, array $history, array $sections, bool $pregnant, string $date, array &$warnings): void
+    private function evaluateWeightAndWaist(array $sub, array $history, array $sections, bool $pregnant, string $date, array &$warnings, ?string $profileBodySavedOn = null): void
     {
         if ($pregnant) {
             return;
@@ -191,7 +236,7 @@ class NumericWarningService
             : null;
 
         if ($weight !== null) {
-            $priorWeight = $this->priorWeightBaseline($history, $sections, $date);
+            $priorWeight = $this->priorWeightBaseline($history, $sections, $date, $profileBodySavedOn);
             if ($priorWeight !== null && $priorWeight > 0 && (($priorWeight - $weight) / $priorWeight) > 0.05) {
                 $warnings[] = WarningFactory::custom(
                     'TREND-WEIGHT-01', 901, 'within_2_weeks',
@@ -541,14 +586,17 @@ class NumericWarningService
      * no gate or profile answer, a "Not sure" / "Prefer not to answer", or a profile pregnancy
      * past its due date. "Not sure" is never read as not pregnant.
      */
-    private function pregnancyUnknownOrNo(User $user, array $sub, array $history, array $sections, ?string $profileSavedOn = null): string
+    private function pregnancyUnknownOrNo(User $user, array $sub, array $history, array $sections, ?string $profileSavedOn = null, ?string $today = null): string
     {
         if ($user->gender !== 'female') {
             return 'no';
         }
         $gateDate = null;
         $gate = $sub['GATE-PREG-01']['options'] ?? [];
-        if ($gate === [] && ! empty($history['GATE-PREG-01'])) {
+        $gateUnknownToday = ! empty($sub['GATE-PREG-01']['unknown']);
+        if ($gate !== [] || $gateUnknownToday) {
+            $gateDate = $today;
+        } elseif (! empty($history['GATE-PREG-01'])) {
             $gateDate = array_key_first($history['GATE-PREG-01']);
             $gate = $history['GATE-PREG-01'][$gateDate]['options'];
         }
@@ -556,11 +604,47 @@ class NumericWarningService
         if ($profilePregnant === 'no' && is_string($profileSavedOn) && ($gateDate === null || $profileSavedOn > $gateDate)) {
             return 'no';
         }
+        if ($gateUnknownToday) {
+            return 'unknown';
+        }
         if ($gate !== []) {
             return in_array(2, $gate, true) ? 'no' : 'unknown';
         }
 
         return $profilePregnant === 'no' ? 'no' : 'unknown';
+    }
+
+    private function evaluateAgeUpgrades(User $user, array $sub, ?int $age, array &$warnings): void
+    {
+        if ($user->gender !== 'female' || $age === null) {
+            return;
+        }
+
+        if ($age >= 50) {
+            $womenOpts = $sub['SIGN-WOMEN-02B']['options'] ?? [];
+            if (in_array(2, $womenOpts, true)) {
+                $warnings[] = WarningFactory::custom(
+                    'SIGN-WOMEN-02B', 2, 'see_soon',
+                    'Bloating, feeling full quickly, or lower belly/pelvic pain (age 50 or over) — see a doctor soon and ask about checks.',
+                    'အသက် ၅၀ နှင့်အထက်တွင် ဗိုက်ပွခြင်း၊ မြန်မြန်ဗိုက်ပြည့်ခြင်း သို့မဟုတ် ဗိုက်အောက်ပိုင်း/ဆီးစပ်နာခြင်း — မကြာမီ ဆရာဝန်နှင့် ပြသပြီး စစ်ဆေးမှုများအကြောင်း မေးမြန်းပါ။'
+                );
+            }
+            if (in_array(3, $womenOpts, true)) {
+                $warnings[] = WarningFactory::custom(
+                    'SIGN-WOMEN-02B', 3, 'see_soon',
+                    'Not sure how often bloating or lower belly/pelvic pain happened (age 50 or over) — see a doctor soon and ask about checks.',
+                    'အသက် ၅၀ နှင့်အထက်တွင် ဗိုက်ပွခြင်း သို့မဟုတ် ဗိုက်အောက်ပိုင်း/ဆီးစပ်နာခြင်း ဘယ်နှကြိမ်ဖြစ်သည်ကို မသေချာပါ — မကြာမီ ဆရာဝန်နှင့် ပြသပြီး စစ်ဆေးမှုများအကြောင်း မေးမြန်းပါ။'
+                );
+            }
+        }
+
+        if ($age >= 55 && in_array(4, $sub['SIGN-GENITAL-01']['options'] ?? [], true)) {
+            $warnings[] = WarningFactory::custom(
+                'SIGN-GENITAL-01', 4, 'within_2_weeks',
+                'Unusual vaginal discharge (age 55 or over) — especially if this is the first time, see a doctor within 2 weeks.',
+                'အသက် ၅၅ နှင့်အထက်တွင် ပုံမှန်မဟုတ်သော မိန်းမကိုယ်အရည်ဆင်းခြင်း — အထူးသဖြင့် ပထမဆုံးအကြိမ်ဖြစ်ပါက ၂ ပတ်အတွင်း ဆရာဝန်နှင့် ပြသပါ။'
+            );
+        }
     }
 
     private function evaluateMood(array $sub, array $sections, array &$warnings): void
@@ -650,24 +734,30 @@ class NumericWarningService
         return false;
     }
 
-    private function priorWeightBaseline(array $history, array $sections, string $today): ?float
+    private function priorWeightBaseline(array $history, array $sections, string $today, ?string $profileBodySavedOn = null): ?float
     {
-        $weights = $history['TREND-WEIGHT-01'] ?? [];
-        if ($weights !== []) {
-            // Find earliest in 180d or most recent distinct baseline
-            $firstDay = array_key_first($weights);
-            $val = $weights[$firstDay]['value'] ?? null;
-            if ($val !== null) {
-                return $val;
+        $candidates = [];
+
+        foreach ($history['TREND-WEIGHT-01'] ?? [] as $entry) {
+            if ($entry['value'] !== null && is_numeric($entry['value'])) {
+                $candidates[] = (float) $entry['value'];
             }
         }
-        $bodyDate = $sections['body']['date'] ?? null;
+
+        $bodyDate = $sections['body']['date'] ?? $profileBodySavedOn;
         $profileKg = $sections['body']['weight_kg'] ?? null;
-        if (is_numeric($profileKg) && (! is_string($bodyDate) || CarbonImmutable::parse($bodyDate)->diffInDays($today) <= 180)) {
-            return (float) $profileKg;
+        if (is_numeric($profileKg) && is_string($bodyDate) && $bodyDate !== '') {
+            try {
+                $parsed = CarbonImmutable::parse($bodyDate);
+                if ($parsed->toDateString() <= $today && $parsed->diffInDays($today) <= 180) {
+                    $candidates[] = (float) $profileKg;
+                }
+            } catch (\Throwable) {
+                // Ignore malformed profile body date.
+            }
         }
 
-        return null;
+        return $candidates !== [] ? max($candidates) : null;
     }
 
     private function hasMetabolicComorbidity(array $sections): bool

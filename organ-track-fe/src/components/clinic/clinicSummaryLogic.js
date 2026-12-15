@@ -21,6 +21,54 @@ export const SENSITIVE_MEDICINE_KEYS = new Set([
   "hormones or birth-control pills",
 ]);
 
+export const SENSITIVE_CONDITION_KEYS = new Set([
+  "hiv",
+  "tuberculosis",
+  "tb",
+  "tuberculosis (tb)",
+  "hepatitis_b",
+  "hepatitis b",
+  "hepatitis_c",
+  "hepatitis c",
+  "depression",
+  "anxiety",
+]);
+
+const SENSITIVE_CONDITION_SUBSTRINGS = [
+  "hiv",
+  "tuberculosis",
+  "(tb)",
+  "hepatitis b",
+  "hepatitis c",
+  "depression",
+  "anxiety",
+];
+
+/** Whether a health-profile condition key or label is private under Privacy Shield. */
+export function isSensitiveCondition(raw) {
+  const norm = String(raw ?? "").trim().toLowerCase();
+  if (!norm) return false;
+  const underscored = norm.replace(/\s+/g, "_");
+  if (SENSITIVE_CONDITION_KEYS.has(norm) || SENSITIVE_CONDITION_KEYS.has(underscored)) return true;
+  return SENSITIVE_CONDITION_SUBSTRINGS.some((sub) => norm.includes(sub));
+}
+
+/** Normalize condition strings into display items with sensitivity flags. */
+export function normalizeConditionItems(conditions) {
+  if (!Array.isArray(conditions)) return [];
+  const items = [];
+  for (const entry of conditions) {
+    const raw = String(entry ?? "").trim();
+    if (!raw) continue;
+    items.push({
+      key: raw.toLowerCase().replace(/\s+/g, "_"),
+      rawLabel: raw,
+      sensitive: isSensitiveCondition(raw),
+    });
+  }
+  return items;
+}
+
 /** Convert ASCII digits to Burmese digits when lang === "mm". */
 export function formatClinicDigits(val, lang) {
   if (val === null || val === undefined) return "";
