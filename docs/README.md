@@ -11,6 +11,7 @@ Start here when onboarding, running locally, verifying changes, or learning how 
 | Document | Purpose |
 |---|---|
 | [WINDOWS_SETUP_GUIDE.md](guides/WINDOWS_SETUP_GUIDE.md) | Zero-to-running Windows installation guide (`git clone`, XAMPP/PHP/MariaDB, Composer, Node, `.env`, `git pull` workflow) |
+| [FREE_HOSTING_GUIDE.md](guides/FREE_HOSTING_GUIDE.md) | Step-by-step free cloud deployment guide (Vercel + Render Docker + TiDB Cloud MySQL + Brevo HTTPS email + QR codes) |
 | [SETUP_AND_DEVELOPMENT.md](guides/SETUP_AND_DEVELOPMENT.md) | Environment variables, queue worker, Google OAuth setup, MariaDB migration rules & troubleshooting |
 | [TESTING_GUIDE.md](guides/TESTING_GUIDE.md) | Test tooling (`php artisan test`, `npm test`, `npm run lint`, Vite build, browser QA checklists) & coverage status |
 | [USER_GUIDE.md](guides/USER_GUIDE.md) | Non-technical, plain-English walkthrough for everyday users |

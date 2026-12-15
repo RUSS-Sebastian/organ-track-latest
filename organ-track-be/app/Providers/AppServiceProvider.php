@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Mail\BrevoTransport;
 use App\Services\FrontendUrl;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 
@@ -26,6 +29,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Respect HTTPS when hosted behind a TLS-terminating proxy (Render, Cloudflare, etc.)
+        // so signed verification links and asset URLs always match the public https:// origin.
+        if ($this->app->environment('production') || str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
+        Mail::extend('brevo', function () {
+            return new BrevoTransport(
+                (string) config('services.brevo.key', ''),
+                (string) config('services.brevo.endpoint', 'https://api.brevo.com/v3/smtp/email'),
+            );
+        });
+
         // The Google web routes are full-page browser visits: when the limit is hit, send the
         // user back to the login page with a message instead of Laravel's bare 429 page.
         RateLimiter::for('google-redirect', fn (Request $request) => Limit::perMinute(10)->by($request->ip())
