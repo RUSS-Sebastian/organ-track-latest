@@ -11,6 +11,7 @@ import {
   ClipboardCheck,
   ClipboardPlus,
   Eye,
+  EyeOff,
   HeartPulse,
   LayoutGrid,
   Loader2,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import { formatResetHour } from "../../utils/checkInClock";
 import { formatReminderHour } from "../../utils/displayPrefs";
+import { isPrivateOrgan } from "../questions/organVisuals";
 import { tileText } from "../organ/buildUpLogic";
 import { tr } from "../questions/questionsText";
 import MeasurementSparkline from "../clinic/MeasurementSparkline";
@@ -88,9 +90,11 @@ export function SummaryCard({ lang, text }) {
 }
 
 /** One organ: picture, name and how many habits are building up on it. Opens the organ page. */
-export function OrganCard({ lang, organ }) {
+export function OrganCard({ lang, organ, maskOn = false }) {
   if (organ.removed) return <RemovedOrganCard lang={lang} organ={organ} />;
-  const Icon = organ.icon;
+  const masked = Boolean(maskOn && isPrivateOrgan(organ.name));
+  const Icon = masked ? EyeOff : organ.icon;
+  const label = masked ? tr(hText.privateOrgan, lang) : organ.label;
   const text = tileText(organ, lang);
   const watching = organ.enough && organ.watch > 0;
 
@@ -98,12 +102,12 @@ export function OrganCard({ lang, organ }) {
     <Link
       data-organ-card
       to={`/each-organ/${organ.id}`}
-      aria-label={tr(hText.organAria, lang, { name: organ.label, status: text })}
+      aria-label={tr(hText.organAria, lang, { name: label, status: text })}
       className="group flex h-full flex-col rounded-3xl border border-line bg-white p-4 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_20px_40px_-28px_rgba(15,45,34,0.5)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand-50">
-          {organ.image ? (
+          {!masked && organ.image ? (
             <img src={organ.image} alt="" width="52" height="52" decoding="async" className="h-[52px] w-[52px] object-contain transition-transform duration-300 group-hover:scale-105" />
           ) : (
             Icon && <Icon size={28} className="text-brand-700" aria-hidden="true" />
@@ -113,7 +117,7 @@ export function OrganCard({ lang, organ }) {
       </div>
 
       <p className={`mt-3 font-bold text-ink ${lang === "mm" ? "text-[1rem] leading-[1.6]" : "text-[1.05rem] leading-snug"}`}>
-        {organ.label}
+        {label}
       </p>
 
       <p className={`mt-auto flex items-start gap-2 pt-3 text-sm font-semibold text-body ${lang === "mm" ? "leading-[1.8]" : "leading-snug"}`}>

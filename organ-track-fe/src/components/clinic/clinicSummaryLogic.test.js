@@ -58,6 +58,13 @@ test("shouldMaskItem masks only when maskOn is true, item is sensitive, and key 
   assert.equal(shouldMaskItem(null, true, {}, "k1"), false);
 });
 
+test("translateOrganName localizes existing and new organs into English and Burmese", () => {
+  assert.equal(translateOrganName("Mouth & Teeth", "en"), "Mouth & Teeth");
+  assert.equal(translateOrganName("Mouth & Teeth", "mm"), "ခံတွင်းနှင့် သွား");
+  assert.equal(translateOrganName("Eyes", "mm"), "မျက်လုံး");
+  assert.equal(translateOrganName("Breasts", "mm"), "ရင်သား");
+});
+
 test("hasAnyClinicalData returns false for empty summaries and true when any bucket has data", () => {
   const empty = {
     days: 30,

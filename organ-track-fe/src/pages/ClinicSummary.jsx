@@ -45,6 +45,7 @@ import {
   shouldMaskItem,
   warningTone,
 } from "../components/clinic/clinicSummaryLogic";
+import { isPrivateOrgan } from "../components/questions/organKeys";
 import {
   csText,
   csTr,
@@ -803,7 +804,7 @@ function HabitBucket({ title, items, emptyText, tone, lang, maskOn, revealedKeys
                             key={org}
                             className="inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800"
                           >
-                            {translateOrganName(org, lang)}
+                            {maskOn && isPrivateOrgan(org) ? csTr(csText.privateOrgan, lang) : translateOrganName(org, lang)}
                           </li>
                         ))}
                       </ul>

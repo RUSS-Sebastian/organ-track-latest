@@ -43,11 +43,11 @@ Single user type — all authenticated, email-verified users share the same API 
 
 ### Organs Tracked
 
-16 organs are seeded in the database (`OrganSeeder`); 15 are active per user based on gender:
+19 organs are seeded in the database (`OrganSeeder`); 17 are active for male users and 18 for female users based on gender:
 
-| Common (14) | Gender-Specific |
+| Common (16) | Gender-Specific |
 |-------------|-----------------|
-| Heart, Brain, Lungs, Liver, Kidney, Stomach, Muscles, Intestine, Gall Bladder, Pancreas, Skin, Bladder, Blood Vessels, Bone | Prostate (male), Uterus (female) |
+| Heart, Brain, Lungs, Liver, Kidney, Stomach, Muscles, Intestine, Gall Bladder, Pancreas, Skin, Bladder, Blood Vessels, Bone, Mouth & Teeth, Eyes | Prostate (male), Uterus (female), Breasts (female) |
 
 ---
 

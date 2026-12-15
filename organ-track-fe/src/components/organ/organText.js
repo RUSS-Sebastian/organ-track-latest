@@ -22,6 +22,7 @@ export const oText = {
     weak: { en: "Weak evidence", mm: "အထောက်အထား အားနည်း" },
   },
   tapToSee: { en: "Tap to see", mm: "ကြည့်ရန် နှိပ်ပါ" },
+  privateOrgan: { en: "Private organ", mm: "ကိုယ်ရေးကိုယ်တာ ကိုယ်အင်္ဂါ" },
   improvingBadge: {
     en: "0 of last 7 days — improving",
     mm: "ပြီးခဲ့သည့် ၇ ရက်တွင် ၀ ရက် — တိုးတက်လာပါသည်",

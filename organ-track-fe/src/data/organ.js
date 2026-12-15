@@ -14,7 +14,12 @@ export const organs = {
     { id: 12, name: "Bladder" },
     { id: 13, name: "Blood Vessels" },
     { id: 14, name: "Bone" },
+    { id: 17, name: "Mouth & Teeth" },
+    { id: 18, name: "Eyes" },
   ],
   male: [{ id: 15, name: "Prostate" }],
-  female: [{ id: 16, name: "Uterus" }],
+  female: [
+    { id: 16, name: "Uterus" },
+    { id: 19, name: "Breasts" },
+  ],
 };

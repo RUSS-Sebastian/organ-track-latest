@@ -7498,5 +7498,695 @@
         "is_active": 0,
         "created_at": "2026-03-07 17:22:28",
         "updated_at": "2026-03-07 17:22:28"
+    },
+    {
+        "id": 751,
+        "question_id": 236,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 752,
+        "question_id": 236,
+        "option_text_en": "Yes, less than 3 weeks",
+        "option_text_mm": "ရှိပါသည် - ၃ ပတ် မပြည့်သေးပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 753,
+        "question_id": 236,
+        "option_text_en": "Yes, 3 weeks or longer or I am not sure",
+        "option_text_mm": "ရှိပါသည် - ၃ ပတ်နှင့်အထက် သို့မဟုတ် မသေချာပါ",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 754,
+        "question_id": 237,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 755,
+        "question_id": 237,
+        "option_text_en": "Not sure",
+        "option_text_mm": "မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 756,
+        "question_id": 237,
+        "option_text_en": "Yes",
+        "option_text_mm": "ရှိပါသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 757,
+        "question_id": 238,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 758,
+        "question_id": 238,
+        "option_text_en": "A persistent lump or mild swelling without breathing trouble",
+        "option_text_mm": "မပျောက်သေးသော အကျိတ် သို့မဟုတ် အနည်းငယ် ရောင်ရမ်းနေသည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 759,
+        "question_id": 238,
+        "option_text_en": "Rapidly growing swelling, or trouble breathing or swallowing",
+        "option_text_mm": "လျင်မြန်စွာ ကြီးလာသော ရောင်ရမ်းမှု သို့မဟုတ် အသက်ရှူနှင့် မျိုချရခက်ခဲသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 760,
+        "question_id": 239,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 761,
+        "question_id": 239,
+        "option_text_en": "Slightly tight or sensitive at times",
+        "option_text_mm": "တစ်ခါတစ်ရံ အနည်းငယ် တင်းကျပ်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 762,
+        "question_id": 239,
+        "option_text_en": "Noticeably hard to open wide or burns often with spicy food",
+        "option_text_mm": "သိသာစွာ ဟရခက်သည် သို့မဟုတ် အစပ်စားတိုင်း ပူစပ်နာကျင်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 763,
+        "question_id": 240,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 764,
+        "question_id": 240,
+        "option_text_en": "Only mild bleeding when brushing",
+        "option_text_mm": "သွားတိုက်ချိန်တွင်သာ အနည်းငယ် သွေးထွက်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 765,
+        "question_id": 240,
+        "option_text_en": "Frequent spontaneous bleeding, or bleeding with recent fever or bruising",
+        "option_text_mm": "မကြာခဏ အလိုလိုသွေးထွက်သည် သို့မဟုတ် ဖျားခြင်းနှင့် အညိုအမည်းစွဲခြင်းပါ တွဲဖြစ်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 766,
+        "question_id": 241,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 767,
+        "question_id": 241,
+        "option_text_en": "Mild brief sensitivity",
+        "option_text_mm": "ခဏတာ အနည်းငယ် ကျဉ်ရုံသာ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 768,
+        "question_id": 241,
+        "option_text_en": "Strong or lasting tooth pain over 2 days",
+        "option_text_mm": "၂ ရက်ကျော်ကြာ ပြင်းထန်စွာ သွားကိုက်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 769,
+        "question_id": 242,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 770,
+        "question_id": 242,
+        "option_text_en": "Mild discomfort when chewing",
+        "option_text_mm": "အစာဝါးချိန် အနည်းငယ် နာကျင်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 771,
+        "question_id": 242,
+        "option_text_en": "Painful or difficult to swallow food or drink",
+        "option_text_mm": "အစာနှင့် ရေ မျိုချရ ခက်ခဲနာကျင်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 772,
+        "question_id": 243,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 773,
+        "question_id": 243,
+        "option_text_en": "Slightly loose",
+        "option_text_mm": "အနည်းငယ် ချောင်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 774,
+        "question_id": 243,
+        "option_text_en": "Clearly loose or painful",
+        "option_text_mm": "သိသာစွာ ချောင်ပြီး နာကျင်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 775,
+        "question_id": 244,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 776,
+        "question_id": 244,
+        "option_text_en": "Gradual blur over months",
+        "option_text_mm": "လအနည်းငယ်ကြာ တဖြည်းဖြည်း ဝါးလာသည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 777,
+        "question_id": 244,
+        "option_text_en": "Yes, sudden or recent",
+        "option_text_mm": "ရှိပါသည် - ရုတ်တရက် သို့မဟုတ် မကြာသေးမီက ဖြစ်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 778,
+        "question_id": 245,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 779,
+        "question_id": 245,
+        "option_text_en": "A few long-standing floaters unchanged for years",
+        "option_text_mm": "နှစ်နှင့်ချီ ရှိနေကျ အစက်အနည်းငယ်သာ ဖြစ်သည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 780,
+        "question_id": 245,
+        "option_text_en": "Yes, new flashes or a sudden shower of new floaters",
+        "option_text_mm": "ရှိပါသည် - အလင်းတန်း သို့မဟုတ် အစက်အသစ်များ ရုတ်တရက် ပေါ်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 781,
+        "question_id": 246,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 782,
+        "question_id": 246,
+        "option_text_en": "Mild dust washed out cleanly with no pain",
+        "option_text_mm": "ဖုန်ဝင်ပြီး ရေဆေး၍ နာကျင်မှုမရှိ ပျောက်သွားသည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 783,
+        "question_id": 246,
+        "option_text_en": "Yes, chemical splash or object hit the eye",
+        "option_text_mm": "ရှိပါသည် - ဆေးရည်စဉ်ခြင်း သို့မဟုတ် ထိခိုက်မိသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 784,
+        "question_id": 247,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 785,
+        "question_id": 247,
+        "option_text_en": "Mild tired eye ache alone",
+        "option_text_mm": "မျက်စိညောင်းပြီး အနည်းငယ် နာရုံသာ ဖြစ်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 786,
+        "question_id": 247,
+        "option_text_en": "Yes, severe pain with headache, nausea, or halos",
+        "option_text_mm": "ရှိပါသည် - အလွန်နာပြီး ခေါင်းကိုက်ခြင်း သို့မဟုတ် သက်တံ့ရောင်မြင်သည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 787,
+        "question_id": 248,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 788,
+        "question_id": 248,
+        "option_text_en": "Not sure",
+        "option_text_mm": "မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 789,
+        "question_id": 248,
+        "option_text_en": "Yes",
+        "option_text_mm": "ရှိပါသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 790,
+        "question_id": 249,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 791,
+        "question_id": 249,
+        "option_text_en": "Mild watery discomfort only",
+        "option_text_mm": "အနည်းငယ် မျက်ရည်ထွက်ရုံသာ ဖြစ်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 792,
+        "question_id": 249,
+        "option_text_en": "Yes, marked redness, thick pus, light pain, or contact lens discomfort",
+        "option_text_mm": "ရှိပါသည် - အတော်နီရဲခြင်း၊ မျက်ဝတ်ပျစ်ထွက်ခြင်း သို့မဟုတ် မျက်ကပ်မှန်တပ်စဉ် နာသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 793,
+        "question_id": 250,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 794,
+        "question_id": 250,
+        "option_text_en": "Mildly tired vision at night",
+        "option_text_mm": "ညဘက် မျက်စိညောင်း၍ အနည်းငယ် ဝါးသည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 795,
+        "question_id": 250,
+        "option_text_en": "Ongoing cloudy vision or new double vision",
+        "option_text_mm": "ဆက်တိုက် မြူဆိုင်းဝါးနေသည် သို့မဟုတ် နှစ်ခုထပ်၍ မြင်ရသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 796,
+        "question_id": 251,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 797,
+        "question_id": 251,
+        "option_text_en": "Not sure",
+        "option_text_mm": "မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 798,
+        "question_id": 251,
+        "option_text_en": "Yes",
+        "option_text_mm": "စမ်းမိပါသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 799,
+        "question_id": 252,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 800,
+        "question_id": 252,
+        "option_text_en": "Not sure",
+        "option_text_mm": "မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 801,
+        "question_id": 252,
+        "option_text_en": "Yes",
+        "option_text_mm": "ရှိပါသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 802,
+        "question_id": 253,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 803,
+        "question_id": 253,
+        "option_text_en": "Mild temporary itching only",
+        "option_text_mm": "ခဏတာ အနည်းငယ် ယားယံရုံသာ ဖြစ်သည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 804,
+        "question_id": 253,
+        "option_text_en": "Yes, dimpling, orange-peel texture, redness, or darker skin",
+        "option_text_mm": "ရှိပါသည် - ချိုင့်ခွက်ခြင်း၊ လိမ္မော်ခွံလိုဖြစ်ခြင်း၊ နီခြင်း သို့မဟုတ် ညိုလာခြင်း",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 805,
+        "question_id": 254,
+        "option_text_en": "No, or always pointed inward since youth",
+        "option_text_mm": "မရှိပါ - သို့မဟုတ် ငယ်စဉ်ကတည်းက ဝင်နေခြင်းဖြစ်သည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 806,
+        "question_id": 254,
+        "option_text_en": "Not sure",
+        "option_text_mm": "မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 807,
+        "question_id": 254,
+        "option_text_en": "Yes, new inward change or persistent rash or crusting",
+        "option_text_mm": "ရှိပါသည် - အသစ်ဖြစ်သော ပြောင်းလဲမှု သို့မဟုတ် အနာနှင့် အဖတ်ရှိသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 808,
+        "question_id": 255,
+        "option_text_en": "No, normal breastfeeding, or clear drop only if squeezed",
+        "option_text_mm": "မရှိပါ - ပုံမှန်နို့တိုက်နေခြင်း သို့မဟုတ် ညှစ်မှသာ အကြည်ရည်ထွက်သည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 809,
+        "question_id": 255,
+        "option_text_en": "Not sure whether one side or both",
+        "option_text_mm": "တစ်ဖက်တည်းလား နှစ်ဖက်လုံးလား မသေချာပါ",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 810,
+        "question_id": 255,
+        "option_text_en": "Yes, comes out on its own or has blood in it",
+        "option_text_mm": "ရှိပါသည် - အလိုလိုထွက်သည် သို့မဟုတ် သွေးပါသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 811,
+        "question_id": 256,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 812,
+        "question_id": 256,
+        "option_text_en": "Usual slight swelling before periods",
+        "option_text_mm": "ရာသီလာခါနီး ပုံမှန် အနည်းငယ် တင်းရုံသာ ဖြစ်သည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 813,
+        "question_id": 256,
+        "option_text_en": "Noticeable new change on one side",
+        "option_text_mm": "တစ်ဖက်တည်း သိသာစွာ ပြောင်းလဲသွားသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 814,
+        "question_id": 257,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 815,
+        "question_id": 257,
+        "option_text_en": "Mild warmth without fever",
+        "option_text_mm": "အဖျားမရှိဘဲ အနည်းငယ် ပူနွေးသည်",
+        "score": 1,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 816,
+        "question_id": 257,
+        "option_text_en": "Hot, swollen, and very painful with fever",
+        "option_text_mm": "ပူနွေးရောင်ရမ်းနာကျင်ပြီး ဖျားနေသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 817,
+        "question_id": 258,
+        "option_text_en": "No",
+        "option_text_mm": "မရှိပါ",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 818,
+        "question_id": 258,
+        "option_text_en": "Comes and goes before periods",
+        "option_text_mm": "ရာသီလာခါနီးသာ တစ်ခါတစ်ရံ နာသည်",
+        "score": 0,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
+    },
+    {
+        "id": 819,
+        "question_id": 258,
+        "option_text_en": "Ongoing one-sided pain",
+        "option_text_mm": "တစ်ဖက်တည်း ဆက်တိုက် နာကျင်နေသည်",
+        "score": 2,
+        "is_active": 1,
+        "created_at": "2026-12-15 15:00:00",
+        "updated_at": "2026-12-15 15:00:00"
     }
 ]

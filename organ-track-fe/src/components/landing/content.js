@@ -92,9 +92,9 @@ export const content = {
     },
     organs: {
       eyebrow: "Organs",
-      title: "16 organs, one clear view",
+      title: "19 organs, one clear view",
       subtitle:
-        "Everyone tracks the same 14 core organs. Men also track the prostate, and women the uterus.",
+        "Everyone tracks the same 16 core organs. Men also track the prostate, and women the uterus and breasts.",
       men: "For men",
       women: "For women",
       names: {
@@ -112,8 +112,11 @@ export const content = {
         muscles: "Muscles",
         bone: "Bone",
         skin: "Skin",
+        mouthAndTeeth: "Mouth & Teeth",
+        eyes: "Eyes",
         prostate: "Prostate",
         uterus: "Uterus",
+        breasts: "Breasts",
       },
     },
     results: {
@@ -274,9 +277,9 @@ export const content = {
     },
     organs: {
       eyebrow: "ကိုယ်အင်္ဂါများ",
-      title: "ကိုယ်အင်္ဂါ ၁၆ ခု၊ ရှင်းလင်းသော မြင်ကွင်းတစ်ခု",
+      title: "ကိုယ်အင်္ဂါ ၁၉ ခု၊ ရှင်းလင်းသော မြင်ကွင်းတစ်ခု",
       subtitle:
-        "လူတိုင်း အဓိက ကိုယ်အင်္ဂါ ၁၄ ခုကို စောင့်ကြည့်နိုင်ပါသည်။ အမျိုးသားများအတွက် ဆီးကျိတ်ကို၊ အမျိုးသမီးများအတွက် သားအိမ်ကို ထပ်မံ စောင့်ကြည့်ပေးပါသည်။",
+        "လူတိုင်း အဓိက ကိုယ်အင်္ဂါ ၁၆ ခုကို စောင့်ကြည့်နိုင်ပါသည်။ အမျိုးသားများအတွက် ဆီးကျိတ်ကို၊ အမျိုးသမီးများအတွက် သားအိမ်နှင့် ရင်သားတို့ကို ထပ်မံ စောင့်ကြည့်ပေးပါသည်။",
       men: "အမျိုးသားများအတွက်",
       women: "အမျိုးသမီးများအတွက်",
       names: {
@@ -294,8 +297,11 @@ export const content = {
         muscles: "ကြွက်သား",
         bone: "အရိုး",
         skin: "အရေပြား",
+        mouthAndTeeth: "ခံတွင်းနှင့် သွား",
+        eyes: "မျက်လုံး",
         prostate: "ဆီးကျိတ်",
         uterus: "သားအိမ်",
+        breasts: "ရင်သား",
       },
     },
     results: {

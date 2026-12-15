@@ -65,6 +65,7 @@ export const hText = {
   },
   dailyReminderAction: { en: "Start check-in", mm: "စစ်ဆေးမှု စတင်ရန်" },
   organAria: { en: "{name}: {status}. Open details.", mm: "{name}: {status}။ အသေးစိတ် ကြည့်ရန်။" },
+  privateOrgan: { en: "Private organ", mm: "ကိုယ်ရေးကိုယ်တာ ကိုယ်အင်္ဂါ" },
   errorTitle: { en: "We couldn't load your organ health.", mm: "သင့်ကိုယ်အင်္ဂါ ကျန်းမာရေးကို ဖွင့်၍ မရပါ။" },
   errorText: {
     en: "Please check your internet connection and try again.",

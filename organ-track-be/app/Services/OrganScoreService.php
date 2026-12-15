@@ -31,7 +31,7 @@ class OrganScoreService
 
         foreach (Organ::all() as $organ) {
             if ($organ->name === 'Prostate' && $user->gender !== 'male') continue;
-            if ($organ->name === 'Uterus' && $user->gender !== 'female') continue;
+            if (in_array($organ->name, ['Uterus', 'Breasts'], true) && $user->gender !== 'female') continue;
 
             $result[$organ->name] = $latestScores[$organ->id]->score ?? self::DEFAULT_SCORE;
         }

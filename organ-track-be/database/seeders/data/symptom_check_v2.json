@@ -329,6 +329,15 @@
           "sensitive": false,
           "en": "Severe eye pain with headache, nausea/vomiting, or halos around lights",
           "mm": "မျက်စိအလွန်နာပြီး ခေါင်းကိုက်ခြင်း၊ ပျို့အန်ခြင်း သို့မဟုတ် မီးလုံးဘေး သက်တံရောင်ဝိုင်း မြင်ခြင်း"
+        },
+        {
+          "id": "EYE_E4",
+          "option_no": 256,
+          "level": "emergency_now",
+          "gender": "common",
+          "sensitive": false,
+          "en": "Sudden flashes of light or a sudden shower of new floating dots or cobwebs",
+          "mm": "မျက်လုံးထဲတွင် အလင်းတန်းများ ဖျတ်ခနဲပေါ်ခြင်း သို့မဟုတ် အစက်နှင့် ပင့်ကူမျှင်လို အရာအသစ်များ ရုတ်တရက် အများကြီး ပေါ်လာခြင်း"
         }
       ],
       "urgent_checks": [

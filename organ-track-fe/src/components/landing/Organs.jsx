@@ -13,10 +13,12 @@ import bloodVessels from "../../assets/landing/blood-vessels.webp";
 import muscles from "../../assets/landing/muscles.webp";
 import bone from "../../assets/landing/bone.webp";
 import skin from "../../assets/landing/skin.webp";
+import mouthAndTeeth from "../../assets/images/mouth3d-removebg-preview.png";
+import eyes from "../../assets/images/eye3d-removebg-preview.png";
 import { container } from "./styles";
 import { SectionHeading } from "./ui";
 
-// The 14 organs every user tracks. Prostate/uterus are shown as icons below.
+// The 16 organs every user tracks. Prostate, uterus and breasts are shown as icons below.
 const CORE_ORGANS = [
   ["brain", brain],
   ["heart", heart],
@@ -32,13 +34,21 @@ const CORE_ORGANS = [
   ["muscles", muscles],
   ["bone", bone],
   ["skin", skin],
+  ["mouthAndTeeth", mouthAndTeeth],
+  ["eyes", eyes],
 ];
 
 export default function Organs({ t, lang }) {
   const isMm = lang === "mm";
   const genderOrgans = [
-    { key: "prostate", label: t.organs.men, Icon: Mars, tint: "bg-[#e8f1fa] text-sky-brand" },
-    { key: "uterus", label: t.organs.women, Icon: Venus, tint: "bg-[#fcebf1] text-[#b4235a]" },
+    { key: "prostate", names: [t.organs.names.prostate], label: t.organs.men, Icon: Mars, tint: "bg-[#e8f1fa] text-sky-brand" },
+    {
+      key: "uterusBreasts",
+      names: [t.organs.names.uterus, t.organs.names.breasts],
+      label: t.organs.women,
+      Icon: Venus,
+      tint: "bg-[#fcebf1] text-[#b4235a]",
+    },
   ];
 
   return (
@@ -93,7 +103,7 @@ export default function Organs({ t, lang }) {
                 </span>
                 <span>
                   <span className="block text-sm font-medium text-muted">{organ.label}</span>
-                  <span className="block text-lg font-bold text-ink">{t.organs.names[organ.key]}</span>
+                  <span className="block text-lg font-bold text-ink">{organ.names.join(isMm ? "၊ " : " · ")}</span>
                 </span>
               </li>
             );

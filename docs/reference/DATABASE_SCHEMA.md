@@ -195,14 +195,16 @@ Seeded by `OrganSeeder` from `database/seeders/data/organs.json`, with fixed IDs
 
 | ID | Organ | Gender | | ID | Organ | Gender |
 |---|---|---|---|---|---|---|
-| 1 | Heart | common | | 9 | Gall Bladder | common |
-| 2 | Brain | common | | 10 | Pancreas | common |
-| 3 | Lungs | common | | 11 | Skin | common |
-| 4 | Liver | common | | 12 | Bladder | common |
-| 5 | Kidney | common | | 13 | Blood Vessels | common |
-| 6 | Stomach | common | | 14 | Bone | common |
-| 7 | Muscles | common | | 15 | Prostate | male |
-| 8 | Intestine | common | | 16 | Uterus | female |
+| 1 | Heart | common | | 11 | Skin | common |
+| 2 | Brain | common | | 12 | Bladder | common |
+| 3 | Lungs | common | | 13 | Blood Vessels | common |
+| 4 | Liver | common | | 14 | Bone | common |
+| 5 | Kidney | common | | 15 | Prostate | male |
+| 6 | Stomach | common | | 16 | Uterus | female |
+| 7 | Muscles | common | | 17 | Mouth & Teeth | common |
+| 8 | Intestine | common | | 18 | Eyes | common |
+| 9 | Gall Bladder | common | | 19 | Breasts | female |
+| 10 | Pancreas | common | | | | |
 
 > ⚠️ The backend reads these IDs from the table (`GenerateDailyHealthReportJob` matches organs by name), but the frontend still **hard-codes** them in `organ-track-fe/src/data/organ.js`, so they must not change. The seeder inserts rows with their explicit IDs and skips IDs that already exist, so running it again never duplicates or overwrites rows.
 

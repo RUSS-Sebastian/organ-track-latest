@@ -172,7 +172,7 @@ class HabitBuildUpService
                 ]], $links)];
             }
 
-            $known = $known || $this->ruledOut($entry, $context['answers']);
+            $known = $known || $this->ruledOut($entry, $context['answers']) || ($context['exempt'][$code] ?? false);
 
             foreach ($links as $link) {
                 if ($link['effect'] === 'harms' && in_array($link['strength'], self::COUNTED, true)) {
@@ -359,7 +359,7 @@ class HabitBuildUpService
             ];
         }
 
-        $answers = $this->answers($user, $today, $entries);
+        [$answers, $exempt] = $this->answers($user, $today, $entries);
         $profile = $this->profile($user);
         $gender = (string) $user->gender;
         $pregnant = $this->pregnant($answers, $profile, $today);
@@ -368,6 +368,7 @@ class HabitBuildUpService
             'entries' => $entries,
             'meta' => $meta,
             'answers' => $answers,
+            'exempt' => $exempt,
             'pregnant' => $pregnant,
             'pregnancy_weeks' => $pregnant ? $this->pregnancyWeeks($answers, $profile, $today) : null,
             'profile_smoker' => ($profile?->sections['lifestyle']['smoking']['status'] ?? null) === 'current',
@@ -376,13 +377,17 @@ class HabitBuildUpService
     }
 
     /**
-     * code => date => the informative answer of that day. "Unknown" rows and the
-     * "I don't know" options are left out entirely, so they are not answered days.
+     * code => date => the informative answer of that day, plus codes whose latest recent answer
+     * marked an exemption option (such as full dentures on toothbrushing). "Unknown" rows and
+     * "I don't know" options are left out of scored answers, so they are not counted as answered days.
+     *
+     * @return array{0: array, 1: array<string, bool>}
      */
     private function answers(User $user, string $today, array $entries): array
     {
         $unbounded = [self::PREGNANCY_GATE, self::PREGNANCY_WEEKS, ...array_keys(array_filter($entries, fn ($e) => isset($e['only_while_inactive'])))];
         $from = CarbonImmutable::parse($today)->subDays(90)->toDateString();
+        $windowStart = CarbonImmutable::parse($today)->subDays(self::WINDOW_DAYS - 1)->toDateString();
 
         $gates = array_column(array_column($entries, 'ruled_out_by'), 'code');
 
@@ -399,15 +404,20 @@ class HabitBuildUpService
             ->get(['q.code', 'ua.answered_date', 'ua.answer_value', 'qo.option_no', 'qo.option_text_en', 'qo.option_text_mm']);
 
         $answers = [];
+        $exemptByDate = [];
         foreach ($rows as $row) {
             $number = $row->option_no === null ? null : (int) $row->option_no;
+            $date = substr($row->answered_date, 0, 10);
+            $notApplicable = $entries[$row->code]['not_applicable'] ?? [];
+            if ($number !== null && $date >= $windowStart && $notApplicable !== []) {
+                $exemptByDate[$row->code][$date] = in_array($number, $notApplicable, true);
+            }
             if ($number !== null && in_array($number, $entries[$row->code]['no_info'] ?? [], true)) {
                 continue;
             }
             if ($number === null && $row->answer_value === null) {
                 continue;
             }
-            $date = substr($row->answered_date, 0, 10);
             $answers[$row->code][$date] ??= ['options' => [], 'value' => null, 'row_values' => [], 'text_en' => [], 'text_mm' => []];
             if ($row->answer_value !== null) {
                 if ($number !== null) {
@@ -424,7 +434,15 @@ class HabitBuildUpService
             }
         }
 
-        return $answers;
+        $exempt = [];
+        foreach ($exemptByDate as $code => $byDate) {
+            krsort($byDate);
+            if (reset($byDate) === true) {
+                $exempt[$code] = true;
+            }
+        }
+
+        return [$answers, $exempt];
     }
 
     /** Decide pregnancy from the newest between GATE-PREG-01 and the health profile (42w expiry). */
@@ -475,8 +493,12 @@ class HabitBuildUpService
     /** @return Collection<int, Organ> */
     private function organsOf(User $user): Collection
     {
-        $notTheirs = $user->gender === 'male' ? 'Uterus' : 'Prostate';
+        $genders = match ($user->gender) {
+            'male' => ['common', 'male'],
+            'female' => ['common', 'female'],
+            default => ['common'],
+        };
 
-        return Organ::where('name', '!=', $notTheirs)->orderBy('id')->get(['id', 'name']);
+        return Organ::whereIn('gender', $genders)->orderBy('id')->get(['id', 'name']);
     }
 }

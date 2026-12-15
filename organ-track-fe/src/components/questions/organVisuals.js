@@ -13,19 +13,34 @@ import bloodVessels from "../../assets/landing/blood-vessels.webp";
 import muscles from "../../assets/landing/muscles.webp";
 import bone from "../../assets/landing/bone.webp";
 import skin from "../../assets/landing/skin.webp";
+import mouthAndTeeth from "../../assets/images/mouth3d-removebg-preview.png";
+import eyes from "../../assets/images/eye3d-removebg-preview.png";
+import breasts from "../../assets/images/breast3d-removebg-preview.png";
 import { content } from "../landing/content";
+import { isPrivateOrgan, organKey } from "./organKeys";
 
-const IMAGES = { brain, heart, lungs, liver, kidney, stomach, intestine, pancreas, gallBladder, bladder, bloodVessels, muscles, bone, skin };
+export { isPrivateOrgan, organKey };
+
+const IMAGES = {
+  brain,
+  heart,
+  lungs,
+  liver,
+  kidney,
+  stomach,
+  intestine,
+  pancreas,
+  gallBladder,
+  bladder,
+  bloodVessels,
+  muscles,
+  bone,
+  skin,
+  mouthAndTeeth,
+  eyes,
+  breasts,
+};
 const ICONS = { prostate: Mars, uterus: Venus };
-
-/** "Gall Bladder" -> "gallBladder", the key used by the landing content and images. */
-export function organKey(name = "") {
-  return name
-    .trim()
-    .split(/\s+/)
-    .map((word, i) => (i === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
-    .join("");
-}
 
 /** Picture (or icon), and the organ's name in the page language (en / mm). */
 export function organVisual(name, lang) {

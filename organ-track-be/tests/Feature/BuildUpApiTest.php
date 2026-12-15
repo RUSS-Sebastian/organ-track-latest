@@ -52,7 +52,7 @@ class BuildUpApiTest extends TestCase
         $response = $this->getJson('/api/organs/build-up')->assertOk();
 
         $response->assertJsonPath('date', now()->toDateString());
-        $this->assertCount(15, $response->json('organs'));
+        $this->assertCount(18, $response->json('organs'));
         $liver = collect($response->json('organs'))->firstWhere('name', 'Liver');
         $this->assertSame(1, $liver['watch']);
         $this->assertSame($this->organId('Liver'), $liver['organ_id']);

@@ -110,5 +110,26 @@
         "gender": "female",
         "created_at": null,
         "updated_at": null
+    },
+    {
+        "id": 17,
+        "name": "Mouth & Teeth",
+        "gender": "common",
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 18,
+        "name": "Eyes",
+        "gender": "common",
+        "created_at": null,
+        "updated_at": null
+    },
+    {
+        "id": 19,
+        "name": "Breasts",
+        "gender": "female",
+        "created_at": null,
+        "updated_at": null
     }
 ]

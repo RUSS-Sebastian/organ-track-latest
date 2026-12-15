@@ -130,6 +130,7 @@ export default function Home() {
         const visual = organVisual(o.name, lang);
         return {
           id: o.id,
+          name: o.name,
           label: visual.label,
           image: visual.image,
           icon: visual.icon,
@@ -369,7 +370,7 @@ export default function Home() {
                   <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
                     {filteredOrgans.map((organ) => (
                       <li key={organ.id}>
-                        <OrganCard lang={lang} organ={organ} />
+                        <OrganCard lang={lang} organ={organ} maskOn={maskOn} />
                       </li>
                     ))}
                   </ul>

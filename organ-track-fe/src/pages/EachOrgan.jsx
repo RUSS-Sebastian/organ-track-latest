@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarX, Info, RotateCcw, Scissors, WifiOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarX, Eye, EyeOff, Info, RotateCcw, Scissors, WifiOff } from "lucide-react";
 import axios from "../api/axios";
 import { useUser } from "../context/UserContext";
 import { checkInDateString, getDayResetHour } from "../utils/checkInClock";
 import { organs as ORGAN_LIST } from "../data/organ";
 import { btnPrimary, btnSecondary } from "../components/landing/styles";
-import { organVisual } from "../components/questions/organVisuals";
+import { isPrivateOrgan, organVisual } from "../components/questions/organVisuals";
 import { tr } from "../components/questions/questionsText";
 import HabitSection from "../components/organ/HabitLines";
 import { OrganSkeleton } from "../components/organ/OrganParts";
 import { habitTitles } from "../components/organ/buildUpLogic";
 import { oText } from "../components/organ/organText";
-import usePrivacyMask from "../components/checkin/usePrivacyMask";
+import usePrivacyMask, { useMaskReveal } from "../components/checkin/usePrivacyMask";
 import PrivacyMaskToggle from "../components/checkin/PrivacyMaskToggle";
 import AgeNote from "../components/healthProfile/AgeNote";
 import { useHealthProfile } from "../components/healthProfile/useHealthProfile";
@@ -28,10 +28,12 @@ export default function EachOrgan() {
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const isMm = lang === "mm";
   const [maskOn, setMaskOn] = usePrivacyMask();
+  const [organRevealed, revealOrgan] = useMaskReveal(maskOn);
 
   const meta = ALL_ORGANS.find((o) => String(o.id) === String(organId));
   const visual = meta ? organVisual(meta.name, lang) : null;
   const OrganIcon = visual?.icon;
+  const organHidden = Boolean(maskOn && isPrivateOrgan(meta?.name) && !organRevealed);
 
   const [reloadKey, setReloadKey] = useState(0);
   const key = `${organId}:${reloadKey}`;
@@ -89,18 +91,34 @@ export default function EachOrgan() {
         <ArrowLeft size={20} aria-hidden="true" />
         {tr(oText.back, lang)}
       </button>
-      <div className="mt-6 flex items-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center gap-4">
         <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border border-line bg-white shadow-sm">
-          {visual?.image && <img src={visual.image} alt="" width="60" height="60" className="h-[60px] w-[60px] object-contain" />}
-          {OrganIcon && <OrganIcon size={34} className="text-brand-700" aria-hidden="true" />}
+          {organHidden ? (
+            <EyeOff size={32} className="text-brand-700" aria-hidden="true" />
+          ) : (
+            <>
+              {visual?.image && <img src={visual.image} alt="" width="60" height="60" className="h-[60px] w-[60px] object-contain" />}
+              {OrganIcon && <OrganIcon size={34} className="text-brand-700" aria-hidden="true" />}
+            </>
+          )}
         </span>
         <div className="min-w-0">
           <p className="text-sm font-bold uppercase tracking-[0.12em] text-brand-700">{tr(oText.eyebrow, lang)}</p>
           <h1
             className={`font-extrabold text-ink ${isMm ? "text-[1.7rem] leading-[1.5]" : "text-[2rem] leading-tight tracking-[-0.02em] sm:text-[2.4rem]"}`}
           >
-            {visual?.label ?? " "}
+            {organHidden ? tr(oText.privateOrgan, lang) : (visual?.label ?? " ")}
           </h1>
+          {organHidden && (
+            <button
+              type="button"
+              onClick={revealOrgan}
+              className="mt-2 inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+            >
+              <Eye size={18} aria-hidden="true" />
+              {tr(oText.tapToSee, lang)}
+            </button>
+          )}
         </div>
       </div>
 

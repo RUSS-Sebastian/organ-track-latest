@@ -49,8 +49,8 @@ class CheckInSeederTest extends TestCase
 
     public function test_symptom_questions_untouched(): void
     {
-        $this->assertSame(173, Question::where('category_type', 'Symptom')->count());
-        $this->assertSame(173, Question::where('category_type', 'Symptom')->where('is_active', true)->count());
+        $this->assertSame(196, Question::where('category_type', 'Symptom')->count());
+        $this->assertSame(196, Question::where('category_type', 'Symptom')->where('is_active', true)->count());
     }
 
     public function test_sweep_options_all_have_a_level_except_none_and_skip(): void

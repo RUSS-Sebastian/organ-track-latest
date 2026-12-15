@@ -1,6 +1,6 @@
 # Testing Guide
 
-> **Current state in one line:** after completing all 29 audit fixes on 2026-12-15, the backend has **558** tests (`5113` assertions, `0` failures) and the frontend has **164** unit tests across 7 suites (`node --test`), `0` ESLint errors/warnings (`npm run lint`), and a clean Vite production build (`npm run build`). Results below include earlier Phase 3A baselines from 2026-12-10 alongside the latest 2026-12-15 full-suite run.
+> **Current state in one line:** after adding Mouth & Teeth, Eyes, and Breasts (19 organs total) and completing all 29 audit fixes on 2026-12-15, the backend has **563** tests (`5313` assertions, `0` failures) and the frontend has **167** unit tests (`node --test`), `0` ESLint errors/warnings (`npm run lint`), and a clean Vite production build (`npm run build`). Results below include earlier Phase 3A baselines from 2026-12-10 alongside the latest 2026-12-15 full-suite run.
 
 ---
 
@@ -48,14 +48,15 @@ node --test "src/components/auth/*.test.js" "src/components/settings/*.test.js" 
 npm run build
 ```
 
-### Latest Results (`2026-12-15` after completing all 29/29 audit fixes)
+### Latest Results (`2026-12-15` after adding the 3 new organs & completing all 29/29 audit fixes)
 
 | Command | Result |
 |---|---|
-| `php artisan test` | ✅ **558 passed** (`5113` assertions, `0` failed) on 2026-12-15 across all unit & feature suites (including Audit Fix Tracker Items 1–29, `HabitLinksTest` path fix, registration `PasswordRules::strong()` enforcement, and `SubmitAnswersRequest` / timezone fallback checks) |
-| `npm test` (`node --test`) | ✅ **164 passed** (`7` suites, `0` failed) on 2026-12-15 |
+| `php artisan test` | ✅ **563 passed** (`5313` assertions, `0` failed) on 2026-12-15 across all unit & feature suites (including `NewOrgansTest` gender visibility, `ACT-HEAT-02` `[1,2,3]` Eyes link, full-denture `ACT-HYG-02` option `4` exemption, and Audit Fix Tracker Items 1–29) |
+| `npm test` (`node --test`) | ✅ **167 passed** (`0` failed) on 2026-12-15 |
 | `npm run lint` | ✅ **0 errors, 0 warnings** (`eslint .`) on 2026-12-15 |
-| `npm run build` | ✅ Vite production build succeeded in `5.44s` on 2026-12-15 |
+| `npm run build` | ✅ Vite production build succeeded in `37.50s` on 2026-12-15 |
+| Live Browser QA (`http://localhost:5173`, 2026-12-15) | ✅ **PASS** across `1280x800` desktop & `360x780` mobile on `/Landing` (EN & MY, 19 organs), `/` Home, `/each-organ/17` (`Mouth & Teeth`), `/each-organ/18` (`Eyes`), and `/settings` (`0` overflow, `0` console errors/warnings, `0` failed API calls out of `733` requests, `0` broken images) |
 
 ### Results on 2026-12-10
 

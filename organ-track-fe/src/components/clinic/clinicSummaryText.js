@@ -1,6 +1,7 @@
 // Bilingual text and translation helpers for /clinic-summary. Codes: en / mm.
 // Drafted Burmese below needs native check.
 import { content } from "../landing/content.js";
+import { organKey } from "../questions/organKeys.js";
 import { STEPS } from "../healthProfile/profileSchema.js";
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key]);
@@ -38,6 +39,7 @@ export const csText = {
   },
   retry: { en: "Try again", mm: "ထပ်မံ ကြိုးစားရန်" },
   privateReveal: { en: "Private item — tap to reveal", mm: "ကိုယ်ရေးကိုယ်တာ အချက် — ကြည့်ရန် နှိပ်ပါ" },
+  privateOrgan: { en: "Private organ", mm: "ကိုယ်ရေးကိုယ်တာ ကိုယ်အင်္ဂါ" },
   privateNote: {
     en: "Privacy mask is on. Sensitive items stay hidden until tapped.",
     mm: "ကိုယ်ရေးကိုယ်တာ ဖုံးကွယ်မှု ဖွင့်ထားပါသည်။ ထိလွယ်ရှလွယ် အချက်များကို နှိပ်မှ ပြပါမည်။",
@@ -252,6 +254,7 @@ const ORGAN_KEY_ALIASES = {
   "gall bladder": "gallBladder",
   bloodvessels: "bloodVessels",
   "blood vessels": "bloodVessels",
+  mouthandteeth: "mouthAndTeeth",
 };
 
 /** Translate an organ name via landing content's organ name map, falling back to original. */
@@ -259,12 +262,7 @@ export function translateOrganName(name, lang) {
   if (!name) return "";
   const raw = String(name).trim();
   const lower = raw.toLowerCase();
-  const camel =
-    ORGAN_KEY_ALIASES[lower] ??
-    raw
-      .split(/\s+/)
-      .map((word, i) => (i === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()))
-      .join("");
+  const camel = ORGAN_KEY_ALIASES[lower] ?? organKey(raw);
   const names = content[lang === "mm" ? "mm" : "en"]?.organs?.names ?? {};
   if (names[camel]) return names[camel];
   const fromProfile = PROFILE_LABEL_LOOKUP.get(lower);

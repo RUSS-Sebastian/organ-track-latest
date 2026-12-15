@@ -148,6 +148,38 @@
         "condition": null,
         "reason_en": "Can raise the risk of fatty liver.",
         "reason_mm": "အသည်းအဆီဖုံးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "moderate",
+        "options": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of tooth decay and worn tooth enamel.",
+        "reason_mm": "သွားပိုးစားခြင်းနှင့် သွားကြွေလွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Eyes",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          1,
+          2,
+          5,
+          6,
+          8
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "High sugar over time raises diabetes risk, which can slowly harm tiny blood vessels in the eyes.",
+        "reason_mm": "အချိုရည်များက ဆီးချိုဖြစ်နိုင်ခြေ တိုးစေပြီး မျက်လုံးရှိ သွေးကြောငယ်များကို တဖြည်းဖြည်း ထိခိုက်စေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -360,6 +392,20 @@
         "condition": null,
         "reason_en": "Can raise the risk of type 2 diabetes.",
         "reason_mm": "ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Eyes",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Extra salt raises blood pressure, which can put strain on tiny blood vessels in the eyes.",
+        "reason_mm": "ဆားပိုစားခြင်းက သွေးတိုးစေပြီး မျက်လုံးရှိ သွေးကြောငယ်များကို ဖိအားများစေကာ ထိခိုက်နိုင်ခြေ တိုးစေပါတယ်။"
       }
     ]
   },
@@ -501,6 +547,19 @@
         "condition": null,
         "reason_en": "Can help mood, thinking and sleep.",
         "reason_mm": "စိတ်အခြေအနေ၊ စဉ်းစားနိုင်စွမ်းနှင့် အိပ်စက်ခြင်းကို ကူညီနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Breasts",
+        "effect": "helps",
+        "strength": "strong",
+        "options": [
+          1,
+          2
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Regular daily movement helps lower long-term breast cancer risk.",
+        "reason_mm": "နေ့စဉ် ပုံမှန် လှုပ်ရှားမှုပြုလုပ်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
       }
     ]
   },
@@ -720,6 +779,42 @@
         "condition": null,
         "reason_en": "Can raise the risk of cervical cancer.",
         "reason_mm": "သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of gum disease, tooth loss, and mouth cancer.",
+        "reason_mm": "သွားဖုံးရောဂါ၊ သွားကျွတ်ခြင်းနှင့် ခံတွင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Eyes",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of cloudy vision (cataracts) and damage to the light-sensitive lining at the back of the eye.",
+        "reason_mm": "မျက်စိတိမ်စွဲခြင်းနှင့် မျက်စိအတွင်းပိုင်း မြင်လွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Breasts",
+        "effect": "harms",
+        "strength": "weak",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Smoking may modestly add to long-term breast cancer risk.",
+        "reason_mm": "ဆေးလိပ်သောက်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို အနည်းငယ် ထပ်တိုးစေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -863,6 +958,42 @@
         "condition": null,
         "reason_en": "Can raise the risk of cervical cancer.",
         "reason_mm": "သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of gum disease, tooth loss, and mouth cancer.",
+        "reason_mm": "သွားဖုံးရောဂါ၊ သွားကျွတ်ခြင်းနှင့် ခံတွင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Eyes",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of cloudy vision (cataracts) and damage to the light-sensitive lining at the back of the eye.",
+        "reason_mm": "မျက်စိတိမ်စွဲခြင်းနှင့် မျက်စိအတွင်းပိုင်း မြင်လွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Breasts",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Smoking may modestly add to long-term breast cancer risk.",
+        "reason_mm": "ဆေးလိပ်သောက်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို အနည်းငယ် ထပ်တိုးစေနိုင်ပါတယ်။"
       }
     ],
     "only_while_inactive": "ACT-TOB-01",
@@ -918,6 +1049,20 @@
         "condition": "pregnant",
         "reason_en": "Can raise the risk of harm to the baby during pregnancy.",
         "reason_mm": "ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "weak",
+        "options": [
+          2,
+          3,
+          4
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can irritate gums and the lining of the mouth and add to dry mouth.",
+        "reason_mm": "သွားဖုံးနှင့် ခံတွင်းအတွင်းသားကို ရောင်ရမ်းစပ်ဖျဉ်းစေပြီး ခံတွင်းခြောက်စေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -1017,6 +1162,18 @@
         "condition": null,
         "reason_en": "Can raise the risk of heart and blood-vessel disease.",
         "reason_mm": "နှလုံးနှင့် သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of mouth cancer, gum disease, and stiffness when opening your mouth.",
+        "reason_mm": "ခံတွင်းကင်ဆာ၊ သွားဖုံးရောဂါနှင့် ပါးစပ် ကျယ်ကျယ်ဟရ ခက်လာခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -1141,6 +1298,30 @@
         "condition": "pregnant",
         "reason_en": "Can raise the risk of harm to the baby during pregnancy.",
         "reason_mm": "ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Can raise the risk of mouth and throat cancer, especially alongside tobacco or betel quid.",
+        "reason_mm": "ခံတွင်းနှင့် လည်ချောင်းကင်ဆာ ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပြီး ဆေးလိပ် သို့မဟုတ် ကွမ်းယာနှင့် တွဲသုံးပါက ပိုမိုအန္တရာယ်များပါတယ်။"
+      },
+      {
+        "organ": "Breasts",
+        "effect": "harms",
+        "strength": "strong",
+        "options": null,
+        "value": {
+          "min": 1
+        },
+        "condition": null,
+        "reason_en": "Drinking alcohol raises breast cancer risk — even small amounts add risk over time.",
+        "reason_mm": "အရက်သောက်ခြင်းက ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို တိုးစေပါတယ် — ပမာဏနည်းနည်းပင် ရေရှည်တွင် အန္တရာယ်တိုးစေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -1258,6 +1439,9 @@
       4,
       5
     ],
+    "not_applicable": [
+      4
+    ],
     "links": [
       {
         "organ": "Pancreas",
@@ -1297,6 +1481,19 @@
         "condition": null,
         "reason_en": "Can raise the risk of blood-vessel disease linked with gum disease.",
         "reason_mm": "သွားဖုံးရောဂါနှင့် ဆက်စပ်သော သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Mouth & Teeth",
+        "effect": "harms",
+        "strength": "strong",
+        "options": [
+          2,
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Can raise the risk of tooth decay and bleeding or swollen gums.",
+        "reason_mm": "သွားပိုးစားခြင်းနှင့် သွားဖုံးရောင်ခြင်း သို့မဟုတ် သွေးထွက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။"
       }
     ]
   },
@@ -1340,8 +1537,8 @@
   "ACT-HEAT-02": {
     "period": "day",
     "rule": "majority",
-    "title_en": "Protecting your skin from the sun",
-    "title_mm": "နေရောင်မှ အရေပြားကာကွယ်ခြင်း",
+    "title_en": "Protecting from the sun",
+    "title_mm": "နေရောင်မှ ကာကွယ်ခြင်း",
     "no_info": [
       6,
       8
@@ -1362,6 +1559,20 @@
         "condition": null,
         "reason_en": "Can lower the risk of skin cancer.",
         "reason_mm": "အရေပြားကင်ဆာနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။"
+      },
+      {
+        "organ": "Eyes",
+        "effect": "helps",
+        "strength": "moderate",
+        "options": [
+          1,
+          2,
+          3
+        ],
+        "value": null,
+        "condition": null,
+        "reason_en": "Shade and wearing a wide-brimmed hat or umbrella help cut down UV light that can cause cataracts.",
+        "reason_mm": "အရိပ်ခိုခြင်းနှင့် အနားကျယ်ဦးထုပ် သို့မဟုတ် ထီးဆောင်းခြင်းက မျက်စိတိမ်စွဲစေနိုင်သည့် နေရောင်ခြည်ဒဏ်ကို လျှော့ချပေးနိုင်ပါတယ်။"
       }
     ]
   }

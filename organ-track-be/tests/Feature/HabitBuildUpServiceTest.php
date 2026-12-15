@@ -92,7 +92,7 @@ class HabitBuildUpServiceTest extends TestCase
     {
         $summaries = $this->service->summaries($this->user, self::TODAY);
 
-        $this->assertCount(15, $summaries);
+        $this->assertCount(18, $summaries);
         $this->assertContains('Uterus', array_column($summaries, 'name'));
         $this->assertNotContains('Prostate', array_column($summaries, 'name'));
         foreach ($summaries as $summary) {

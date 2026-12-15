@@ -4,7 +4,7 @@ import axios from "../../api/axios";
 import { checkInDateString, getDayResetHour } from "../../utils/checkInClock";
 import { useUser } from "../../context/UserContext";
 import { organs as ORGAN_LIST } from "../../data/organ";
-import { organVisual } from "../questions/organVisuals";
+import { isPrivateOrgan, organVisual } from "../questions/organVisuals";
 import { tr } from "../questions/questionsText";
 import SmallStepCard from "../checkin/SmallStepCard";
 import { useMaskReveal } from "../checkin/usePrivacyMask";
@@ -49,8 +49,13 @@ function useNote(reportId) {
   return result.id === reportId ? result.note : undefined;
 }
 
-function organNames(names, lang) {
-  return names.map((name) => (KNOWN.has(name) ? organVisual(name, lang).label : name)).join(lang === "mm" ? "၊ " : ", ");
+function organNames(names, lang, maskPrivate = false) {
+  return names
+    .map((name) => {
+      if (maskPrivate && isPrivateOrgan(name)) return tr(oText.privateOrgan, lang);
+      return KNOWN.has(name) ? organVisual(name, lang).label : name;
+    })
+    .join(lang === "mm" ? "၊ " : ", ");
 }
 
 function RevealButton({ lang, onClick }) {
@@ -83,7 +88,7 @@ function TouchedHabit({ effect, lang, maskOn }) {
           <RevealButton lang={lang} onClick={reveal} />
         ) : (
           <p className="text-body">
-            {tr(harms ? oText.canHarm : oText.canHelp, lang)}: {organNames(effect.organs, lang)}
+            {tr(harms ? oText.canHarm : oText.canHelp, lang)}: {organNames(effect.organs, lang, maskOn && !revealed)}
           </p>
         )}
       </div>
