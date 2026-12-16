@@ -1,10 +1,10 @@
 # Free Public Hosting Guide (Links & QR Codes)
 
 Deploy OrganTRACK publicly for free (no credit card required) using:
-- **Vercel (Free)** for the React web app (`organ-track-fe`)
-- **Render (Free Web Service + Docker)** for the Laravel API & daily-note queue worker (`organ-track-be`)
+- **Vercel (Free)** for the React web app (`organ-track-fe`, Branch: `develop`)
+- **Railway (Free Trial / Free Plan with GitHub login, or Render Docker)** for the Laravel API & daily-note queue worker (`organ-track-be`, Branch: `develop`)
 - **TiDB Cloud Starter (Free Serverless MySQL)** for the database
-- **Brevo (Free, 300 emails/day over HTTPS)** for email verification & password resets *(required because free Render blocks standard Gmail SMTP ports `25`, `465`, and `587`)*
+- **Brevo (Free, 300 emails/day over HTTPS)** for email verification & password resets *(required because free cloud hosts often block standard Gmail SMTP ports `25`, `465`, and `587`)*
 
 ---
 
