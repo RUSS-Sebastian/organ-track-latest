@@ -14,6 +14,7 @@ Start here when onboarding, running locally, verifying changes, or learning how 
 | [FREE_HOSTING_GUIDE.md](guides/FREE_HOSTING_GUIDE.md) | Step-by-step free cloud deployment guide (Vercel + Render Docker + TiDB Cloud MySQL + Brevo HTTPS email + QR codes) |
 | [SETUP_AND_DEVELOPMENT.md](guides/SETUP_AND_DEVELOPMENT.md) | Environment variables, queue worker, Google OAuth setup, MariaDB migration rules & troubleshooting |
 | [TESTING_GUIDE.md](guides/TESTING_GUIDE.md) | Test tooling (`php artisan test`, `npm test`, `npm run lint`, Vite build, browser QA checklists) & coverage status |
+| [DEVELOPER_GUIDE.md](guides/DEVELOPER_GUIDE.md) | Developer walkthrough of how the whole codebase works under the hood (data flows, services, AI/rule boundaries, hosting) |
 | [USER_GUIDE.md](guides/USER_GUIDE.md) | Non-technical, plain-English walkthrough for everyday users |
 
 ---
