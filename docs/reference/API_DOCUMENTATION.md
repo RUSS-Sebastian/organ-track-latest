@@ -242,7 +242,7 @@ Finish sign-up for a new Google user (`CompleteGoogleSignupRequest`). Public, th
 
 `MeController@me`: the profile shape used by the SPA's `UserContext`.
 
-**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","day_reset_hour":0,"privacy_mask_default":false,"image":"http://…/storage/profiles/….jpg","google_connected":false,"has_password":true}`. `image` is `null` without a photo (added 2026-11-21; same URL as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `day_reset_hour` and `privacy_mask_default` were added on 2026-12-10. `google_id` itself is never returned.
+**200** `{"id":1,"name":"…","email":"…","gender":"male","language_preference":"Eng","day_reset_hour":0,"privacy_mask_default":false,"image":"data:image/jpeg;base64,…","google_connected":false,"has_password":true}`. `image` returns the stored `users.avatar_data` data URI (or legacy `storage/…` URL if not re-uploaded yet), or `null` without a photo (same value as `GET /profile`). `google_connected` is true when the account has a Google id; `has_password` is false for Google-only accounts (added 2026-11-22). `day_reset_hour` and `privacy_mask_default` were added on 2026-12-10. `google_id` and `avatar_data` themselves are never returned directly on model serialization.
 
 ### PUT `/user/language`
 
@@ -290,7 +290,7 @@ This legacy endpoint read the non-existent `tracks` table and always failed. It 
 
 `AuthController@profile`
 
-**200** `{"id":1,"name":"…","email":"…","gender":"male","image":"http://<APP_URL>/storage/profiles/x.jpg"}`. `image` is `null` when unset.
+**200** `{"id":1,"name":"…","email":"…","gender":"male","image":"data:image/jpeg;base64,…"}`. `image` returns `users.avatar_data` (or legacy `storage/…` URL), or `null` when unset.
 
 ### PUT `/profile`
 
@@ -322,15 +322,15 @@ When the password changes, every other token of the user is deleted in the same 
 
 ### POST `/profile/image`
 
-`AuthController@updateImage`. `multipart/form-data`.
+`AuthController@updateImage` (`ProfileImageService`). `multipart/form-data`.
 
 | Field | Rules |
 |---|---|
 | `image` | required, image, `jpg`/`jpeg`/`png`/`gif`, max 10 240 KB |
 
-Stores the file on the `public` disk in `profiles/` and deletes the previous file.
+Resizes/optimizes the image (max 256×256 px via GD when available, and resized on the client before upload) into a compact `data:image/…;base64,…` URI stored permanently in `users.avatar_data`, clearing `users.image` and deleting any previous file on the `public` disk.
 
-**200** `{"message":"Image updated successfully","user":{… "image":"profiles/<hash>.jpg"}}`. Note that `user.image` is the **relative** path here, unlike `GET /profile`. **422** as for `PUT /profile` · **500** `{"error":"Could not update image."}`.
+**200** `{"message":"Image updated successfully","image":"data:image/jpeg;base64,…","user":{… "image":null}}`. **422** as for `PUT /profile` · **500** `{"error":"Could not update image."}`.
 
 ---
 

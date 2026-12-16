@@ -24,8 +24,8 @@ class MeController extends Controller
             'language_preference'  => $user->language_preference,
             'day_reset_hour'       => (int) ($user->day_reset_hour ?? 0),
             'privacy_mask_default' => (bool) ($user->privacy_mask_default ?? false),
-            // Same URL as GET /profile, so the app shell can show the photo.
-            'image'                => $user->image ? asset('storage/' . $user->image) : null,
+            // Same URL/data URI as GET /profile, so the app shell can show the photo.
+            'image'                => $user->avatarUrl(),
             'google_connected'     => $user->google_id !== null,
             'has_password'         => $user->password !== null,
         ]);

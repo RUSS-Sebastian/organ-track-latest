@@ -80,7 +80,8 @@ erDiagram
         enum gender "male|female"
         varchar password "nullable"
         varchar remember_token
-        varchar image "nullable, path on public disk"
+        varchar image "nullable, legacy path on public disk"
+        mediumtext avatar_data "nullable, persistent avatar data URI"
         enum language_preference "Eng|Bur, default Eng"
     }
     organs {
@@ -170,7 +171,8 @@ Type notation follows MariaDB. Every table has `id BIGINT UNSIGNED AUTO_INCREMEN
 | `gender` | enum('male','female') | no | | Selects the gender-specific organ |
 | `password` | varchar(255) | yes | NULL | bcrypt hash; hidden from JSON. `NULL` for accounts that sign in with Google only (nullable since 2026-11-22) |
 | `remember_token` | varchar(100) | yes | NULL | Hidden from JSON |
-| `image` | varchar(255) | yes | NULL | Relative path, e.g. `profiles/abc.jpg` |
+| `image` | varchar(255) | yes | NULL | Legacy relative path on `public` disk (cleared on new uploads) |
+| `avatar_data` | mediumtext | yes | NULL | Persistent resized avatar `data:image/...;base64,…` URI (hidden from raw model JSON; exposed via `User::avatarUrl()`). Added 2026-12-16 (`2026_12_16_000001_add_avatar_data_to_users_table`) |
 | `language_preference` | enum('Eng','Bur') | no | `'Eng'` | Not in `User::$fillable` (set by direct assignment) |
 | `day_reset_hour` | tinyint unsigned | no | `0` | Check-in day reset hour (`0–23`, e.g. `0`, `4`, `6`, `12` for night-shift workers). Added 2026-12-10 (`2026_12_10_000004_add_preferences_to_users_table`) |
 | `privacy_mask_default` | tinyint(1) | no | `0` | Whether shared-phone Privacy Mask starts ON for this user across devices. Added 2026-12-10 (`2026_12_10_000004_add_preferences_to_users_table`) |
@@ -509,6 +511,7 @@ Created by `2026_12_13_000003_create_user_emergency_contacts_table` (`utf8mb4_un
 | `2026_12_13_000001_create_symptom_checks_table` | applied on dev DB (2026-12-13) | `symptom_checks` (Symptom Check v2 episodes, deterministic triage, cached AI guidance) |
 | `2026_12_13_000002_add_source_to_user_open_signs_table` | applied on dev DB (2026-12-13) | `user_open_signs.source`, `symptom_check_id` (isolates `/track` v2 signs from daily revision cleanup) |
 | `2026_12_13_000003_create_user_emergency_contacts_table` | applied on dev DB (2026-12-13) | `user_emergency_contacts` (up to 3 user-saved emergency/charity phone numbers) |
+| `2026_12_16_000001_add_avatar_data_to_users_table` | new migration (2026-12-16) | `users.avatar_data` (`MEDIUMTEXT`, persistent resized avatar data URI) |
 
 **Conventions observed**
 

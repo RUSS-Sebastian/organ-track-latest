@@ -30,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'google_id',
         'remember_token',
+        'avatar_data',
     ];
 
     protected $casts = [
@@ -37,6 +38,15 @@ class User extends Authenticatable implements MustVerifyEmail
         'day_reset_hour' => 'integer',
         'privacy_mask_default' => 'boolean',
     ];
+
+    public function avatarUrl(): ?string
+    {
+        if (is_string($this->avatar_data) && $this->avatar_data !== '') {
+            return $this->avatar_data;
+        }
+
+        return $this->image ? asset('storage/'.$this->image) : null;
+    }
 
     public function healthProfile(): HasOne
     {

@@ -26,6 +26,7 @@ import { btnPrimary, btnSecondary } from "../components/landing/styles";
 import { tr } from "../components/questions/questionsText";
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, pText } from "../components/settings/profileText";
 import { mapPasswordApiError, validatePasswordForm } from "../components/settings/passwordValidation";
+import { resizeAvatarFile } from "../utils/resizeAvatarImage";
 
 const card = "rounded-3xl border border-line bg-white p-5 sm:p-7";
 const EMPTY_PHOTO = { file: null, preview: null, error: "" };
@@ -34,7 +35,7 @@ const EMPTY_PW = { current: "", password: "", confirm: "" };
 /** /EditProfile: photo, name, gender and (separately) password update. */
 export default function EditProfile() {
   const navigate = useNavigate();
-  const { user, refreshUser } = useUser();
+  const { user, refreshUser, updateUser } = useUser();
   const lang = user?.language_preference === "Bur" ? "mm" : "en";
   const authLang = lang === "mm" ? "my" : "en"; // sign-up texts use en / my
   const isMm = lang === "mm";
@@ -120,11 +121,14 @@ export default function EditProfile() {
 
     setStatus({ state: "saving", message: null });
     let photoSaved = false;
+    let savedImageUrl = null;
     try {
       if (photo.file) {
+        const uploadFile = await resizeAvatarFile(photo.file);
         const data = new FormData();
-        data.append("image", photo.file);
-        await api.post("/profile/image", data);
+        data.append("image", uploadFile);
+        const imgRes = await api.post("/profile/image", data);
+        savedImageUrl = imgRes?.data?.image ?? photo.preview;
         photoSaved = true;
       }
       if (detailsChanged) {
@@ -133,11 +137,17 @@ export default function EditProfile() {
           gender: form.gender,
         });
       }
+      const nextName = form.name.trim();
       setLoad((l) => ({
         ...l,
-        profile: { ...l.profile, name: form.name.trim(), gender: form.gender, image: photo.preview ?? l.profile.image },
+        profile: { ...l.profile, name: nextName, gender: form.gender, image: savedImageUrl ?? l.profile.image },
       }));
-      setForm((f) => ({ ...f, name: f.name.trim() }));
+      updateUser({
+        name: nextName,
+        gender: form.gender,
+        ...(savedImageUrl ? { image: savedImageUrl } : {}),
+      });
+      setForm((f) => ({ ...f, name: nextName }));
       setPhoto(EMPTY_PHOTO);
       setStatus({ state: "saved", message: tr(pText.saved, lang) });
       refreshUser(); // sidebar name, avatar and gender organ update without a reload
@@ -148,7 +158,8 @@ export default function EditProfile() {
       if (fields.image) setPhoto((p) => ({ ...p, error: tr(pText.photoType, lang) }));
       setErrors(next);
       if (photoSaved) {
-        setLoad((l) => ({ ...l, profile: { ...l.profile, image: photo.preview } }));
+        setLoad((l) => ({ ...l, profile: { ...l.profile, image: savedImageUrl ?? l.profile.image } }));
+        if (savedImageUrl) updateUser({ image: savedImageUrl });
         setPhoto(EMPTY_PHOTO);
         refreshUser();
       }

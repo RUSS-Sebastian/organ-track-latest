@@ -8,13 +8,13 @@ use App\Models\User;
 use App\Services\AuthTokenService;
 use App\Services\EmailVerificationService;
 use App\Services\PasswordService;
+use App\Services\ProfileImageService;
 use App\Support\EmailRules;
 use App\Support\PasswordRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -130,7 +130,7 @@ public function logout(Request $request)
         'name' => $user->name,
         'email' => $user->email,
         'gender' => $user->gender,
-        'image' => $user->image ? asset('storage/' . $user->image) : null,
+        'image' => $user->avatarUrl(),
     ]);
 }
 
@@ -192,7 +192,7 @@ public function logout(Request $request)
 
 
     // UPDATE IMAGE
-    public function updateImage(Request $request)
+    public function updateImage(Request $request, ProfileImageService $images)
     {
         try {
             $user = $request->user();
@@ -201,19 +201,12 @@ public function logout(Request $request)
                 'image' => 'required|image|mimes:jpg,jpeg,png,gif|max:10240',
             ]);
 
-            // Delete old image if exists
-            if ($user->image && Storage::disk('public')->exists($user->image)) {
-                Storage::disk('public')->delete($user->image);
-            }
-
-            // Store new image
-            $imagePath = $request->file('image')->store('profiles', 'public');
-            $user->image = $imagePath;
-            $user->save();
+            $images->storeAvatar($user, $request->file('image'));
 
             return response()->json([
                 'message' => 'Image updated successfully',
-                'user' => $user
+                'image' => $user->avatarUrl(),
+                'user' => $user,
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
