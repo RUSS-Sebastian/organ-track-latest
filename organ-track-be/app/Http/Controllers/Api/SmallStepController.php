@@ -43,7 +43,7 @@ class SmallStepController extends Controller
     public function check(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'string', 'in:done,not_today'],
+            'status' => ['required', 'string', 'in:done,not_today,clear'],
             'date' => ['nullable', 'string', 'date_format:Y-m-d'],
         ]);
 

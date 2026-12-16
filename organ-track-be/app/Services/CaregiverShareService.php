@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\CaregiverShare;
 use App\Models\HealthReport;
 use App\Models\OpenSign;
-use App\Models\Question;
 use App\Models\SmallStep;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -225,19 +224,8 @@ class CaregiverShareService
             ->latest('id')
             ->first();
 
-        if (! $step) {
+        if (! $step || SmallStepService::isSensitive($step->habit_code, $step->title_en, $step->title_mm)) {
             return null;
-        }
-
-        $code = $step->habit_code;
-        if ($code !== null && $code !== '') {
-            if (in_array($code, self::SENSITIVE_HABIT_CODES, true)) {
-                return null;
-            }
-            $question = Question::where('code', $code)->first(['config']);
-            if ((bool) ($question?->config['sensitive'] ?? false)) {
-                return null;
-            }
         }
 
         $outcomes = is_array($step->recent_outcomes) ? $step->recent_outcomes : [];

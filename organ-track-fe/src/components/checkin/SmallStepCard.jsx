@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, Footprints, Loader2, PencilLine, RotateCcw, Sparkles } from "lucide-react";
+import { Check, CheckCircle2, Eye, Footprints, Loader2, PencilLine, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import axios from "../../api/axios";
 import { btnPrimary, btnSecondary } from "../landing/styles";
+import usePrivacyMask, { useMaskRevealMap } from "./usePrivacyMask";
 import {
   SMALL_STEP_MAX_LENGTH,
   buildCheckStepPayload,
   buildSetStepPayload,
   formatWeekStreak,
+  isSensitiveSmallStep,
   normalizeSmallStepResponse,
   smallStepTitle,
 } from "./smallStepLogic";
@@ -16,9 +18,12 @@ import { formatSmallStepDigits, smallStepText, ssTr } from "./smallStepText";
  * "One Small Step Today" habit commitment loop.
  * Works inside CheckInResults / DailyCheckIn and compactly on Home.
  */
-export default function SmallStepCard({ today, lang = "en", compact = false }) {
+export default function SmallStepCard({ today, lang = "en", compact = false, maskOn: maskOnProp }) {
   const isMm = lang === "mm";
   const leading = isMm ? "leading-[1.85]" : "leading-relaxed";
+  const [storageMaskOn] = usePrivacyMask();
+  const maskOn = maskOnProp ?? storageMaskOn;
+  const [revealed, reveal] = useMaskRevealMap(maskOn);
 
   const [state, setState] = useState({ status: "loading", data: null });
   const [reloadKey, setReloadKey] = useState(0);
@@ -54,9 +59,12 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
 
   const parsed = normalizeSmallStepResponse(state.data);
   const { active, suggestions, needsCheck, todayStatus, weekDoneCount } = parsed;
-  const activeTitle = smallStepTitle(active, lang);
+  const activeKey = active ? `active-${active.id ?? "current"}` : "active";
+  const activeHidden = Boolean(active && maskOn && isSensitiveSmallStep(active) && !revealed[activeKey]);
+  const activeTitle = activeHidden ? ssTr(smallStepText.privateStepLabel, lang) : smallStepTitle(active, lang);
   const streakLabel = formatWeekStreak(weekDoneCount, lang);
-  const effectiveStatus = justChecked ?? todayStatus;
+  const effectiveStatus = justChecked === "clear" ? null : (justChecked ?? todayStatus);
+  const showCheckActions = Boolean(active) && (justChecked === "clear" || needsCheck || !effectiveStatus);
 
   const handleCheck = async (status) => {
     if (busyAction) return;
@@ -65,7 +73,7 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
     try {
       const payload = buildCheckStepPayload({ today, status });
       const res = await axios.post("/small-step/check", payload);
-      setJustChecked(status);
+      setJustChecked(status === "clear" ? "clear" : status);
       if (res.data && typeof res.data === "object" && res.data.active) {
         setState((prev) => ({
           status: "ready",
@@ -84,12 +92,13 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
             active: {
               ...(prev.data?.active ?? {}),
               ...(res.data?.active ?? {}),
-              needs_check: false,
-              today_status: status,
+              needs_check: status === "clear",
+              checked_today: status !== "clear",
+              today_status: status === "clear" ? null : status,
               streak_7d:
                 res.data?.streak_7d ??
                 res.data?.active?.streak_7d ??
-                (status === "done" ? weekDoneCount + 1 : weekDoneCount),
+                (status === "done" ? weekDoneCount + 1 : status === "clear" && effectiveStatus === "done" ? Math.max(0, weekDoneCount - 1) : weekDoneCount),
             },
           },
         }));
@@ -203,7 +212,7 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
             </p>
             <h2 id="small-step-title" className={`text-lg font-bold text-ink ${isMm ? "leading-[1.6]" : "leading-snug"}`}>
               {active
-                ? needsCheck
+                ? showCheckActions
                   ? ssTr(smallStepText.checkPrompt, lang)
                   : ssTr(smallStepText.currentLabel, lang)
                 : ssTr(smallStepText.emptyTitle, lang)}
@@ -221,9 +230,21 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
 
       {active && (
         <div className="mt-4 rounded-2xl border border-brand-200/80 bg-[#FAFDFB] p-4">
-          <p className={`break-words text-base font-bold text-ink sm:text-lg ${leading}`}>{activeTitle}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={`min-w-0 break-words text-base font-bold text-ink sm:text-lg ${leading}`}>{activeTitle}</p>
+            {activeHidden && (
+              <button
+                type="button"
+                onClick={() => reveal(activeKey)}
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              >
+                <Eye size={17} aria-hidden="true" />
+                {ssTr(smallStepText.tapToSee, lang)}
+              </button>
+            )}
+          </div>
 
-          {needsCheck && (
+          {showCheckActions && (
             <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
@@ -245,7 +266,7 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
                 onClick={() => handleCheck("not_today")}
                 className={`${btnSecondary} w-full sm:w-auto`}
               >
-                {ssTr(smallStepText.notYesterday, lang)}
+                {ssTr(smallStepText.notToday, lang)}
               </button>
 
               <button
@@ -258,12 +279,12 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-5 font-semibold text-body transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-ink sm:w-auto"
               >
                 <PencilLine size={18} aria-hidden="true" />
-                {ssTr(smallStepText.changeStep, lang)}
+                {ssTr(pickerOpen ? smallStepText.cancel : smallStepText.changeStep, lang)}
               </button>
             </div>
           )}
 
-          {!needsCheck && (
+          {!showCheckActions && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               {effectiveStatus === "done" && (
                 <p className={`flex items-center gap-2 text-sm font-semibold text-brand-800 ${leading}`}>
@@ -273,21 +294,36 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
               )}
               {effectiveStatus === "not_today" && (
                 <p className={`text-sm font-medium text-body ${leading}`}>
-                  {ssTr(smallStepText.notYesterdaySupport, lang)}
+                  {ssTr(smallStepText.notTodaySupport, lang)}
                 </p>
               )}
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => {
-                  setErrorMsg("");
-                  setPickerOpen((open) => !open);
-                }}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50"
-              >
-                <PencilLine size={17} aria-hidden="true" />
-                {ssTr(pickerOpen ? smallStepText.cancel : smallStepText.changeStep, lang)}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleCheck("clear")}
+                  className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-body transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-ink"
+                >
+                  {busyAction === "check" ? (
+                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Undo2 size={16} aria-hidden="true" />
+                  )}
+                  {ssTr(smallStepText.undoCheck, lang)}
+                </button>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => {
+                    setErrorMsg("");
+                    setPickerOpen((open) => !open);
+                  }}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-brand-300 hover:bg-brand-50"
+                >
+                  <PencilLine size={17} aria-hidden="true" />
+                  {ssTr(pickerOpen ? smallStepText.cancel : smallStepText.changeStep, lang)}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -314,6 +350,21 @@ export default function SmallStepCard({ today, lang = "en", compact = false }) {
                 {suggestions.map((item, idx) => {
                   const label = smallStepTitle(item, lang);
                   if (!label) return null;
+                  const sugKey = `sug-${item.habit_code ?? item.code ?? idx}`;
+                  const sugHidden = Boolean(maskOn && isSensitiveSmallStep(item) && !revealed[sugKey]);
+                  if (sugHidden) {
+                    return (
+                      <button
+                        key={item.habit_code ?? item.code ?? `${label}-${idx}`}
+                        type="button"
+                        onClick={() => reveal(sugKey)}
+                        className={`inline-flex min-h-12 w-full items-center justify-start gap-2.5 rounded-2xl border border-dashed border-brand-300 bg-white px-4 py-2.5 text-left text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-50 sm:w-auto ${leading}`}
+                      >
+                        <Eye size={17} className="shrink-0" aria-hidden="true" />
+                        <span>{ssTr(smallStepText.privateStepLabel, lang)} · {ssTr(smallStepText.tapToSee, lang)}</span>
+                      </button>
+                    );
+                  }
                   return (
                     <button
                       key={item.habit_code ?? item.code ?? `${label}-${idx}`}

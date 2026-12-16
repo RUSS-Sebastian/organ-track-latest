@@ -540,8 +540,8 @@ Side effects: validates and parses the new payload, removes only the user's `use
 ### GET `/small-step/today`
 
 Query: `today` (optional, `YYYY-MM-DD`; 422 on invalid format). Returns `{ date, active, suggestions }`:
-- `active` is `null` or `{ id, habit_code, title_en, title_mm, started_on, last_checked_on, last_outcome, streak_7d, checked_today, needs_check }` (`needs_check` is `true` only when `started_on < date` and `last_checked_on` is null or `< date`).
-- `suggestions`: up to 4 bilingual steps prioritized by the user's watched habit codes (falling back to 3 universal healthy steps).
+- `active` is `null` or `{ id, habit_code, title_en, title_mm, sensitive, started_on, last_checked_on, last_outcome, today_status, streak_7d, checked_today, needs_check }` (`needs_check` is `true` whenever `started_on <= date` and today has not been checked yet, including Day 1; `sensitive` is `true` for alcohol, tobacco, betel, or custom sensitive steps so Privacy Shield can mask them).
+- `suggestions`: up to 4 bilingual steps (`{ habit_code, title_en, title_mm, sensitive }`) prioritized by the user's watched habit codes (falling back to 3 universal healthy steps).
 
 ### PUT `/small-step`
 
@@ -549,7 +549,7 @@ Body: `{ habit_code?: string|null, title_en: string (max 120), title_mm?: string
 
 ### POST `/small-step/check`
 
-Body: `{ status: "done"|"not_today", date?: "YYYY-MM-DD" }`. Logs the outcome on the caller's active step, updates `recent_outcomes` (trims entries older than 14 days), and recomputes `streak_7d` over `[date - 6 days .. date]`. **200** `{"active": {…}}` · **404** if no active step · **422** invalid status/date.
+Body: `{ status: "done"|"not_today"|"clear", date?: "YYYY-MM-DD" }`. Logs `"done"` or `"not_today"` for `$date` (or `"clear"` to undo today's entry) on the caller's active step, updates `recent_outcomes` (trims entries older than 14 days), restores `last_checked_on`/`last_outcome` if cleared, and recomputes `streak_7d` over `[date - 6 days .. date]`. **200** `{"active": {…}}` · **404** if no active step · **422** invalid status/date.
 
 ### POST `/open-signs/{id}/snooze`
 

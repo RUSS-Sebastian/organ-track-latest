@@ -3,6 +3,46 @@ import { formatSmallStepDigits, smallStepText, ssTr } from "./smallStepText.js";
 
 export const SMALL_STEP_MAX_LENGTH = 120;
 
+const SENSITIVE_CODES = new Set([
+  "ACT-TOB-01",
+  "ACT-BETEL-01",
+  "ACT-ALC-01",
+  "ACT-ALC-02",
+  "GATE-TOB-01",
+  "GATE-BETEL-01",
+  "GATE-ALC-01",
+]);
+
+const SENSITIVE_KEYWORDS = [
+  "alcohol",
+  "beer",
+  "wine",
+  "liquor",
+  "cigarette",
+  "cheroot",
+  "tobacco",
+  "smoking",
+  "smoke",
+  "betel",
+  "quid",
+  "အရက်",
+  "ဘီယာ",
+  "ဆေးလိပ်",
+  "ဆေးပေါ့လိပ်",
+  "ဆေးရွက်ကြီး",
+  "ကွမ်း",
+];
+
+/** Whether an active small step or suggestion involves a private topic (alcohol, tobacco, betel). */
+export function isSensitiveSmallStep(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.sensitive === true) return true;
+  const code = String(item.habit_code ?? item.code ?? "").trim();
+  if (code && SENSITIVE_CODES.has(code)) return true;
+  const combined = `${item.title_en ?? ""} ${item.title_mm ?? ""} ${item.custom_text ?? ""}`.toLowerCase();
+  return SENSITIVE_KEYWORDS.some((kw) => combined.includes(kw));
+}
+
 /** Extract localized title from an active small step or suggestion item. */
 export function smallStepTitle(step, lang) {
   if (!step || typeof step !== "object") return "";
@@ -102,8 +142,8 @@ export function buildSetStepPayload({ today, suggestion, customText }) {
   return payload;
 }
 
-/** Build POST /api/small-step/check payload ("done" or "not_today"). */
+/** Build POST /api/small-step/check payload ("done", "not_today", or "clear"). */
 export function buildCheckStepPayload({ today, status }) {
-  const normalizedStatus = status === "done" ? "done" : "not_today";
+  const normalizedStatus = status === "done" || status === "clear" ? status : "not_today";
   return today ? { date: today, status: normalizedStatus } : { status: normalizedStatus };
 }

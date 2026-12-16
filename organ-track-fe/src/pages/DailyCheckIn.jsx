@@ -326,7 +326,7 @@ export default function DailyCheckIn() {
               </div>
             ) : (
               <div className="mt-5">
-                <SmallStepCard today={today} lang={lang} />
+                <SmallStepCard today={today} lang={lang} maskOn={maskOn} />
               </div>
             )}
           </>
@@ -457,7 +457,7 @@ export default function DailyCheckIn() {
             {pregnant && <PregnancyNotice lang={lang} showSideSleepTip={pregnant && pregnancyWeeks === null} maskOn={maskOn} />}
             {!recheck && hadMoodCard && !maskOn && <MoodSupportNote lang={lang} />}
             {!recheck && result?.reportId && <CheckInResults reportId={result.reportId} effects={result.effects} lang={lang} maskOn={maskOn} today={today} />}
-            {!recheck && !result?.reportId && <SmallStepCard today={today} lang={lang} />}
+            {!recheck && !result?.reportId && <SmallStepCard today={today} lang={lang} maskOn={maskOn} />}
             <StatusCard icon={CircleCheck} title={t(recheck ? ciText.recheckTitle : revised ? ciText.revisedTitle : ciText.doneTitle, lang)} text={t(recheck ? ciText.recheckText : ciText.doneText, lang)}>
               {recheck ? (
                 goHome

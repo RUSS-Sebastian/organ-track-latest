@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Question;
 use App\Models\SmallStep;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -72,6 +73,26 @@ class SmallStepService
         ],
     ];
 
+    private const SENSITIVE_TITLE_KEYWORDS = [
+        'alcohol',
+        'beer',
+        'wine',
+        'liquor',
+        'cigarette',
+        'cheroot',
+        'tobacco',
+        'smoking',
+        'smoke',
+        'betel',
+        'quid',
+        'အရက်',
+        'ဘီယာ',
+        'ဆေးလိပ်',
+        'ဆေးပေါ့လိပ်',
+        'ဆေးရွက်ကြီး',
+        'ကွမ်း',
+    ];
+
     /** @var list<string> */
     private const UNIVERSAL_FALLBACK_CODES = ['ACT-MOVE-01', 'ACT-SLEEP-01', 'ACT-DRINK-02'];
 
@@ -138,7 +159,13 @@ class SmallStepService
 
         $cutoff14 = CarbonImmutable::createFromFormat('Y-m-d', $date)->subDays(14)->toDateString();
         $outcomes = is_array($step->recent_outcomes) ? $step->recent_outcomes : [];
-        $outcomes[$date] = $status;
+
+        if ($status === 'clear') {
+            unset($outcomes[$date]);
+        } else {
+            $outcomes[$date] = $status;
+        }
+
         $outcomes = array_filter(
             $outcomes,
             fn ($day) => is_string($day) && $day >= $cutoff14,
@@ -146,21 +173,30 @@ class SmallStepService
         );
         ksort($outcomes);
 
+        $latestDay = $outcomes !== [] ? (string) array_key_last($outcomes) : null;
+        $latestOutcome = $latestDay !== null ? $outcomes[$latestDay] : null;
+
         $step->update([
             'recent_outcomes' => $outcomes,
-            'last_checked_on' => $date,
-            'last_outcome' => $status,
+            'last_checked_on' => $latestDay,
+            'last_outcome' => $latestOutcome,
             'streak_7d' => self::streak7d($outcomes, $date),
         ]);
 
         return $this->formatActive($step->refresh(), $date);
     }
 
-    /** @return list<array{habit_code: string, title_en: string, title_mm: string}> */
+    /** @return list<array{habit_code: string, title_en: string, title_mm: string, sensitive: bool}> */
     private function suggestionsFor(User $user, string $date): array
     {
         $suggestions = [];
         $seen = [];
+
+        $appendSuggestion = function (array $entry) use (&$suggestions): void {
+            $suggestions[] = $entry + [
+                'sensitive' => self::isSensitive($entry['habit_code'], $entry['title_en'], $entry['title_mm']),
+            ];
+        };
 
         foreach ($this->buildUp->watchHabitCodes($user, $date) as $code) {
             $mapped = self::CODE_ALIASES[$code] ?? $code;
@@ -168,7 +204,7 @@ class SmallStepService
                 continue;
             }
             $seen[$mapped] = true;
-            $suggestions[] = self::CATALOG[$mapped];
+            $appendSuggestion(self::CATALOG[$mapped]);
             if (count($suggestions) >= 4) {
                 return $suggestions;
             }
@@ -182,7 +218,7 @@ class SmallStepService
                 continue;
             }
             $seen[$code] = true;
-            $suggestions[] = self::CATALOG[$code];
+            $appendSuggestion(self::CATALOG[$code]);
         }
 
         return $suggestions;
@@ -192,19 +228,56 @@ class SmallStepService
     private function formatActive(SmallStep $step, string $date): array
     {
         $lastCheckedOn = $step->last_checked_on?->toDateString();
+        $outcomes = is_array($step->recent_outcomes) ? $step->recent_outcomes : [];
+        $todayOutcome = is_string($outcomes[$date] ?? null) ? $outcomes[$date] : null;
+        $checkedToday = $todayOutcome !== null || $lastCheckedOn === $date;
+        $todayStatus = $todayOutcome ?? ($lastCheckedOn === $date ? $step->last_outcome : null);
 
         return [
             'id' => $step->id,
             'habit_code' => $step->habit_code,
             'title_en' => $step->title_en,
             'title_mm' => $step->title_mm,
+            'sensitive' => self::isSensitive($step->habit_code, $step->title_en, $step->title_mm),
             'started_on' => $step->started_on->toDateString(),
             'last_checked_on' => $lastCheckedOn,
             'last_outcome' => $step->last_outcome,
-            'streak_7d' => self::streak7d($step->recent_outcomes ?? [], $date),
-            'checked_today' => $lastCheckedOn === $date,
-            'needs_check' => $step->started_on->toDateString() < $date && ($lastCheckedOn === null || $lastCheckedOn < $date),
+            'today_status' => $todayStatus,
+            'streak_7d' => self::streak7d($outcomes, $date),
+            'checked_today' => $checkedToday,
+            'needs_check' => ! $checkedToday && $step->started_on->toDateString() <= $date,
         ];
+    }
+
+    /**
+     * Whether a small step or suggestion involves a private topic (alcohol, tobacco, betel)
+     * that should stay hidden under Privacy Shield and omitted from caregiver links.
+     */
+    public static function isSensitive(?string $habitCode, ?string $titleEn = null, ?string $titleMm = null): bool
+    {
+        $code = is_string($habitCode) ? trim($habitCode) : '';
+        if ($code !== '') {
+            if (in_array($code, CaregiverShareService::SENSITIVE_HABIT_CODES, true)) {
+                return true;
+            }
+            $question = Question::where('code', $code)->first(['config']);
+            if ((bool) ($question?->config['sensitive'] ?? false)) {
+                return true;
+            }
+        }
+
+        $haystack = mb_strtolower(trim(($titleEn ?? '').' '.($titleMm ?? '')), 'UTF-8');
+        if ($haystack === '') {
+            return false;
+        }
+
+        foreach (self::SENSITIVE_TITLE_KEYWORDS as $keyword) {
+            if (str_contains($haystack, $keyword)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function streak7d(array $outcomes, string $date): int

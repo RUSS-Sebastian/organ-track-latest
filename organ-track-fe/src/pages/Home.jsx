@@ -283,7 +283,7 @@ export default function Home() {
             </div>
 
             <div className="mt-5">
-              <SmallStepCard today={today} lang={lang} compact />
+              <SmallStepCard today={today} lang={lang} compact maskOn={maskOn} />
             </div>
 
             {hasRecentHomeMeasurements(measurements) && (

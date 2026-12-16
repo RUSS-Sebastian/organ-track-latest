@@ -124,7 +124,8 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
 
         $this->assertSame('Skip extra salt at dinner', $first['title_mm']);
         $this->assertFalse($first['checked_today']);
-        $this->assertFalse($first['needs_check']); // set today: do not ask "yesterday" on Day 1
+        $this->assertTrue($first['needs_check']); // same-day check-off available right from Day 1
+        $this->assertFalse($first['sensitive']);
 
         // Replace with a second step -> first is archived, other user untouched
         $second = $this->putJson('/api/small-step', [
@@ -159,6 +160,22 @@ class Phase1SmallStepAndClinicV2Test extends TestCase
         $stored = SmallStep::find($second['id']);
         $this->assertArrayNotHasKey('2027-01-25', $stored->recent_outcomes);
         $this->assertArrayHasKey('2027-02-08', $stored->recent_outcomes);
+
+        // Undo today's check-off restores needs_check and recomputes streak_7d.
+        $undone = $this->postJson('/api/small-step/check', ['status' => 'clear', 'date' => self::TODAY])->assertOk()->json('active');
+        $this->assertFalse($undone['checked_today']);
+        $this->assertTrue($undone['needs_check']);
+        $this->assertNull($undone['today_status']);
+        $this->assertSame('not_today', $undone['last_outcome']);
+        $this->assertSame('2027-02-14', $undone['last_checked_on']);
+        $this->assertSame(2, $undone['streak_7d']);
+
+        // Sensitive habits and custom sensitive steps carry sensitive=true for Privacy Shield.
+        $sensitive = $this->putJson('/api/small-step', [
+            'title_en' => 'No beer tonight',
+            'today' => self::TODAY,
+        ])->assertOk()->json('active');
+        $this->assertTrue($sensitive['sensitive']);
     }
 
     public function test_seven_day_improving_momentum_and_build_up_index_include_open_signs_and_measurements(): void
