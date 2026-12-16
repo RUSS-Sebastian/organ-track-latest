@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Log;
  */
 class OpenRouterClient
 {
+    /** Upstream status codes that merit an immediate retry on the fallback free router. */
+    private const FALLBACK_STATUSES = [402, 404, 429, 503];
+
     /**
      * Send one user prompt and return the reply decoded as a JSON object.
      *
@@ -30,6 +33,28 @@ class OpenRouterClient
             return null;
         }
 
+        $primaryModel = $model ?: $config['model'];
+        $fallbackModel = is_string($config['fallback_model'] ?? null) ? trim($config['fallback_model']) : '';
+
+        [$content, $status] = $this->requestModel($prompt, $primaryModel, $config, $timeout, $label);
+
+        if ($content === null && $fallbackModel !== '' && $fallbackModel !== $primaryModel && in_array($status, self::FALLBACK_STATUSES, true)) {
+            Log::warning("{$label}: Primary model unavailable, retrying fallback model", [
+                'primary_status' => $status,
+            ]);
+            [$content] = $this->requestModel($prompt, $fallbackModel, $config, $timeout, "{$label} fallback");
+        }
+
+        if (! is_string($content)) {
+            return null;
+        }
+
+        return $this->decode($content, $label);
+    }
+
+    /** @return array{0: ?string, 1: int} */
+    private function requestModel(string $prompt, string $model, array $config, ?int $timeout, string $label): array
+    {
         try {
             Log::info("{$label}: Request started");
 
@@ -37,7 +62,7 @@ class OpenRouterClient
                 ->connectTimeout($config['connect_timeout'])
                 ->withToken($config['api_key'])
                 ->post($config['url'], [
-                    'model' => $model ?: $config['model'],
+                    'model' => $model,
                     'messages' => [
                         ['role' => 'user', 'content' => $prompt],
                     ],
@@ -48,23 +73,23 @@ class OpenRouterClient
                     'status' => $response->status(),
                     'body' => $response->body(),
                 ]);
-                return null;
+                return [null, $response->status()];
             }
 
             $content = $response->json('choices.0.message.content');
 
-            if (!is_string($content)) {
+            if (! is_string($content)) {
                 Log::error("{$label}: Missing AI content", [
                     'status' => $response->status(),
                     'finish_reason' => $this->safeScalar($response->json('choices.0.finish_reason')),
                 ]);
-                return null;
+                return [null, $response->status()];
             }
 
-            return $this->decode($content, $label);
+            return [$content, $response->status()];
         } catch (\Throwable $e) {
             Log::error("{$label}: Exception occurred", ['error' => $e->getMessage()]);
-            return null;
+            return [null, 0];
         }
     }
 
@@ -75,25 +100,31 @@ class OpenRouterClient
     }
 
     /**
-     * Turn the model's text into an array: strip Markdown code fences and
-     * control characters, reject output that was cut off, decode the JSON.
+     * Turn the model's text into an array: strip reasoning tags, Markdown code
+     * fences and control characters, extract the JSON object if wrapped in prose,
+     * reject output that was cut off, and decode.
      */
     public function decode(string $raw, string $label = 'OpenRouter'): ?array
     {
+        $raw = preg_replace('/<think>.*?<\/think>/is', '', $raw) ?? $raw;
         $raw = trim(preg_replace('/```json|```/', '', $raw));
         $raw = preg_replace('/[\x00-\x1F\x7F]/u', '', $raw) ?? '';
 
-        if (!str_ends_with($raw, '}')) {
+        $start = strpos($raw, '{');
+        $end = strrpos($raw, '}');
+
+        if ($start === false || $end === false || $end <= $start) {
             Log::error("{$label}: Response truncated");
             return null;
         }
 
-        $decoded = json_decode($raw, true);
+        $candidate = substr($raw, $start, $end - $start + 1);
+        $decoded = json_decode($candidate, true);
 
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             Log::error("{$label}: Invalid JSON", [
                 'json_error' => json_last_error_msg(),
-                'length' => strlen($raw),
+                'length' => strlen($candidate),
             ]);
             return null;
         }

@@ -361,6 +361,42 @@ class SymptomCheckV2Test extends TestCase
         $this->assertSame(['Rest in a quiet darkened room'], $nonEmerg['guidance']['comfort_tips']);
     }
 
+    public function test_wrapped_json_without_comfort_tips_succeeds_for_emergency_guidance(): void
+    {
+        $user = $this->makeUser('male', 'Eng');
+
+        // Wrapped JSON with missing comfort_tips on an emergency still succeeds cleanly.
+        $emerg = $this->actingAs($user)->postJson('/api/symptom-checks', [
+            'checked_date' => '2026-12-13',
+            'area_ids' => ['chest_heart'],
+            'topic_ids' => ['palpitations'],
+            'emergency_check_ids' => ['PALP_E1'],
+            'emergency_short_circuit' => true,
+        ])->assertCreated()->json();
+
+        Http::fake([
+            'https://openrouter.example/*' => Http::response([
+                'choices' => [[
+                    'message' => [
+                        'content' => "Here is the guidance:\n".json_encode([
+                            'summary' => 'Needs emergency evaluation now. Not a diagnosis.',
+                            'tell_doctor' => ['Palpitations with emergency flag'],
+                            'watch_for' => ['Chest pain'],
+                        ]),
+                    ],
+                ]],
+            ], 200),
+        ]);
+
+        $emergRes = $this->actingAs($user)
+            ->postJson("/api/symptom-checks/{$emerg['id']}/guidance", ['lang' => 'en'])
+            ->assertOk()
+            ->json();
+
+        $this->assertSame([], $emergRes['guidance']['comfort_tips']);
+        $this->assertSame(['Palpitations with emergency flag'], $emergRes['guidance']['tell_doctor']);
+    }
+
     public function test_clinic_summary_and_account_export_delete_and_idor_scope(): void
     {
         $owner = $this->makeUser('female');

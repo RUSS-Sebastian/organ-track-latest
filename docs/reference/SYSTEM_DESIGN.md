@@ -443,11 +443,11 @@ All AI calls run **server-side** through `App\Services\OpenRouterClient`, readin
 |---------|------------------------|
 | API URL | `OPENROUTER_URL` (default `https://openrouter.ai/api/v1/chat/completions`) |
 | API key | `OPENROUTER_API_KEY` |
-| Primary model | `OPENROUTER_MODEL` (default `inclusionai/ling-3.0-flash:free`) |
+| Primary model | `OPENROUTER_MODEL` (default `google/gemma-4-26b-a4b-it:free`, automatic fallback to `openrouter/free`) |
 | Translation model | `OPENROUTER_TRANSLATION_MODEL` (falls back to `OPENROUTER_MODEL`) |
 | Timeouts | `OPENROUTER_TIMEOUT` (`240`s) and `OPENROUTER_CONNECT_TIMEOUT` (`30`s) |
 
-`OpenRouterClient` strips Markdown fences/control characters, rejects truncated outputs, and returns `null` on upstream errors so deterministic clinical warnings, red flags, and habit build-up cards always save and render cleanly even if OpenRouter fails.
+`OpenRouterClient` strips reasoning tags/Markdown fences/control characters, extracts JSON objects when wrapped in prose, rejects truncated outputs, falls back to `OPENROUTER_FALLBACK_MODEL` (`openrouter/free`) on `402`/`404`/`429`/`503`, and returns `null` on upstream errors so deterministic clinical warnings, red flags, and habit build-up cards always save and render cleanly even if OpenRouter fails.
 
 ---
 

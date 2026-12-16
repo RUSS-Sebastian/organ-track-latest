@@ -71,7 +71,7 @@ Edit `organ-track-be/.env`. Never commit secrets; `.env` is git-ignored.
 | `GOOGLE_REDIRECT_URI` | Google OAuth callback | `http://localhost:8000/auth/google/callback` | Must match Google Cloud Console exactly |
 | `FRONTEND_URL` | SPA origin for CORS (`config/cors.php`) & OAuth redirects | `http://localhost:5173` | `http://localhost:5173` (no trailing slash needed) |
 | `OPENROUTER_API_KEY` | OpenRouter secret key | not in example | Set manually |
-| `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT`, `OPENROUTER_CONNECT_TIMEOUT` | AI model & timeouts | optional | Defaults `inclusionai/ling-3.0-flash:free`, `240` s, `30` s |
+| `OPENROUTER_MODEL`, `OPENROUTER_URL`, `OPENROUTER_TIMEOUT`, `OPENROUTER_CONNECT_TIMEOUT` | AI model & timeouts | optional | Defaults `google/gemma-4-26b-a4b-it:free`, `240` s, `30` s (`OPENROUTER_FALLBACK_MODEL` defaults to `openrouter/free`) |
 | `OPENROUTER_TRANSLATION_MODEL` | Burmese AI translation model (`AiTranslationService`) | optional | Empty falls back to `OPENROUTER_MODEL` |
 | `DB_QUEUE_RETRY_AFTER` | Seconds before retrying stalled DB queue jobs | optional (`90` in default Laravel, keep `> 280`!) | Set `300` so 240s AI calls are never double-picked |
 

@@ -45,10 +45,12 @@ return [
     'openrouter' => [
         'api_key' => env('OPENROUTER_API_KEY'),
         'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions'),
-        'model' => env('OPENROUTER_MODEL', 'meta/muse-ember-1.1:free'),
+        'model' => env('OPENROUTER_MODEL', 'google/gemma-4-26b-a4b-it:free'),
         // Model for Burmese translation (AiTranslationService). Many models are weak at Burmese,
         // so it can differ from the scoring model. Empty = use the model above.
-        'translation_model' => env('OPENROUTER_TRANSLATION_MODEL') ?: env('OPENROUTER_MODEL', 'meta/muse-ember-1.1:free'),
+        'translation_model' => env('OPENROUTER_TRANSLATION_MODEL') ?: env('OPENROUTER_MODEL', 'google/gemma-4-26b-a4b-it:free'),
+        // Free-router fallback tried automatically if the primary model hits 402/404/429/503.
+        'fallback_model' => env('OPENROUTER_FALLBACK_MODEL', 'openrouter/free'),
         // Seconds to wait for a reply. Keep below GenerateDailyHealthReportJob::$timeout.
         'timeout' => (int) env('OPENROUTER_TIMEOUT', 240),
         'connect_timeout' => (int) env('OPENROUTER_CONNECT_TIMEOUT', 30),

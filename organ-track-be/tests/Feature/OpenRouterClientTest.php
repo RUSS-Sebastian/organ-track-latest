@@ -90,4 +90,28 @@ class OpenRouterClientTest extends TestCase
     {
         Http::fake(['*' => Http::response(['choices' => [['message' => ['content' => $content]]]])]);
     }
+
+    public function test_extracts_json_wrapped_in_reasoning_tags_and_prose(): void
+    {
+        $this->fakeReply("<think>thinking carefully...</think>\nHere is your JSON:\n{\"ok\": true, \"count\": 2}\nHope that helps!");
+
+        $this->assertSame(['ok' => true, 'count' => 2], app(OpenRouterClient::class)->chatJson('x'));
+    }
+
+    public function test_falls_back_to_fallback_model_when_primary_is_rate_limited_or_missing(): void
+    {
+        config(['services.openrouter.fallback_model' => 'openrouter/free']);
+
+        Http::fake([
+            'https://openrouter.test/chat' => Http::sequence()
+                ->push(['error' => 'Rate limited'], 429)
+                ->push(['choices' => [['message' => ['content' => '{"recovered": true}']]]], 200),
+        ]);
+
+        $result = app(OpenRouterClient::class)->chatJson('Hello');
+
+        $this->assertSame(['recovered' => true], $result);
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $r) => $r['model'] === 'openrouter/free');
+    }
 }

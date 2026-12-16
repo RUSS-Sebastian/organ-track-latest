@@ -130,7 +130,7 @@ php artisan key:generate
 | `APP_KEY` | Generated | Run `php artisan key:generate` once (also encrypts Health Profiles) |
 | `DB_*` (`mysql`, `organ_track`, `root`) | Yes | Keep defaults; only change `DB_PORT=3307` if your XAMPP MySQL runs on `3307` |
 | `OPENROUTER_API_KEY` | Blank | Paste your own free key from [openrouter.ai/keys](https://openrouter.ai/keys) *(leave empty temporarily if you don't have one yet — non-AI features still work)* |
-| `OPENROUTER_MODEL` | Yes (`inclusionai/ling-3.0-flash:free`) | Keep default or set your preferred OpenRouter model |
+| `OPENROUTER_MODEL` | Yes (`google/gemma-4-26b-a4b-it:free`) | Keep default or set your preferred OpenRouter model (`OPENROUTER_FALLBACK_MODEL` defaults to `openrouter/free`) |
 | `MAIL_MAILER`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | `smtp.gmail.com:465` template | Choose **Option A (real inbox)** or **Option B (local log file)** below |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Blank | *(Optional)* Add your own Google Cloud OAuth Web Client if testing **Continue with Google** |
 

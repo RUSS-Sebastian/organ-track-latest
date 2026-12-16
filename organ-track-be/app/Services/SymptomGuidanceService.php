@@ -186,13 +186,18 @@ class SymptomGuidanceService
             return false;
         }
 
+        $hasList = false;
         foreach (['tell_doctor', 'comfort_tips', 'watch_for'] as $key) {
-            if (! isset($decoded[$key]) || ! is_array($decoded[$key])) {
+            if (! array_key_exists($key, $decoded) || $decoded[$key] === null) {
+                continue;
+            }
+            if (! is_array($decoded[$key])) {
                 return false;
             }
+            $hasList = true;
         }
 
-        return true;
+        return $hasList;
     }
 
     private function hasAnyLanguage(array $guidance): bool
