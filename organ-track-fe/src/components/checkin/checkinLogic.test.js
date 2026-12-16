@@ -6,6 +6,7 @@ import {
   convertUnitValue,
   followUpPayload,
   groupOptions,
+  hasExplicitUnknownOption,
   isAnswered,
   isMoodCard,
   isMultiRowNumber,
@@ -657,4 +658,41 @@ test("sweepFollowUpCards expands single drills, A->B chains, pregnant SIGN-PREG-
   // Picking a no_store choice option sends its option_id normally (backend ignores storage)
   const noStorePayload = buildPayload([womenDrill], { 106: { optionNos: [7] } }, "UTC");
   assert.deepEqual(noStorePayload.answers, [{ question_id: 106, option_ids: [1607] }]);
+});
+
+test("hasExplicitUnknownOption detects redundant unsure options on single-choice cards only", () => {
+  assert.equal(
+    hasExplicitUnknownOption({
+      type: "single",
+      options: [
+        { option_no: 1, text_en: "Yes, I take it", text_mm: "ဟုတ်ကဲ့၊ သုံးနေပါတယ်" },
+        { option_no: 3, text_en: "I don't know", text_mm: "မသိပါ" },
+      ],
+    }),
+    true,
+  );
+  assert.equal(
+    hasExplicitUnknownOption({
+      type: "single",
+      options: [{ option_no: 3, text_en: "I'm not sure", text_mm: "မသေချာပါ" }],
+    }),
+    true,
+  );
+  // Partial phrasing with another meaning should still keep the bottom Not sure button
+  assert.equal(
+    hasExplicitUnknownOption({
+      type: "single",
+      options: [{ option_no: 4, text_en: "I took another strength, or I don't know the strength", text_mm: "တခြားပြင်းအား သောက်ခဲ့ပါတယ်" }],
+    }),
+    false,
+  );
+  assert.equal(
+    hasExplicitUnknownOption({
+      type: "single",
+      options: [{ option_no: 1, text_en: "Yes", text_mm: "ဟုတ်ကဲ့" }, { option_no: 2, text_en: "No", text_mm: "မဟုတ်ပါ" }],
+    }),
+    false,
+  );
+  assert.equal(hasExplicitUnknownOption({ type: "multiple", options: [{ option_no: 3, text_en: "I'm not sure" }] }), false);
+  assert.equal(hasExplicitUnknownOption({ type: "number", options: [] }), false);
 });

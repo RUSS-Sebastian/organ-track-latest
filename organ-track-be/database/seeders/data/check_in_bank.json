@@ -3329,14 +3329,14 @@
         "options": [
             {
                 "option_no": 1,
-                "english": "Yes",
+                "english": "Yes, I take it",
                 "burmese": "ဟုတ်ကဲ့၊ သုံးနေပါတယ်",
                 "meaning": "opens the profile's medicine list"
             },
             {
                 "option_no": 2,
-                "english": "No",
-                "burmese": "မသုံးပါ",
+                "english": "No regular medicine prescribed",
+                "burmese": "ပုံမှန်သုံးရမယ့် ဆေး မရှိပါ",
                 "meaning": "ACT-MED-01 not asked; offered as a profile update"
             },
             {
@@ -3350,6 +3350,12 @@
                 "english": "Prefer not to answer",
                 "burmese": "မဖြေလိုပါ",
                 "meaning": "general wording; stores nothing"
+            },
+            {
+                "option_no": 5,
+                "english": "A doctor prescribed it, but I stopped / don't take it",
+                "burmese": "ဆေးပေးထားပေမယ့် မသုံးဖြစ်/ရပ်ထားပါတယ်",
+                "meaning": "prescribed regular medicine, stopped or not taking; asks ACT-MED-01 adherence"
             }
         ]
     },

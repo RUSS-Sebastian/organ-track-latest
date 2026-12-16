@@ -472,4 +472,22 @@ class CheckInScheduleServiceTest extends TestCase
             $this->assertNotContains($excluded, $manFollow);
         }
     }
+
+    public function test_gate_med_stopped_option_unlocks_act_med_while_no_prescribed_skips_it(): void
+    {
+        config(['check_in.max_cards' => 60]);
+
+        $gate = Question::where('code', 'GATE-MED-01')->with('options')->firstOrFail();
+        $cardPayload = (new \App\Http\Resources\CheckInCardResource($gate))->resolve();
+        $optionNos = collect($cardPayload['options'])->pluck('option_no')->values()->all();
+        $this->assertSame([1, 5, 2, 3, 4], $optionNos);
+
+        $noMedUser = User::factory()->create(['gender' => 'male']);
+        $this->answer($noMedUser, 'GATE-MED-01', $this->today->subDay(), 2);
+        $this->assertNotContains('ACT-MED-01', $this->codes($noMedUser));
+
+        $stoppedMedUser = User::factory()->create(['gender' => 'male']);
+        $this->answer($stoppedMedUser, 'GATE-MED-01', $this->today->subDay(), 5);
+        $this->assertContains('ACT-MED-01', $this->codes($stoppedMedUser));
+    }
 }

@@ -295,7 +295,8 @@
         {
           "code": "GATE-MED-01",
           "options": [
-            1
+            1,
+            5
           ]
         }
       ]
@@ -1341,7 +1342,8 @@
     "active": true,
     "gender": "common",
     "cadence_days": 90,
-    "priority": "clinical"
+    "priority": "clinical",
+    "option_order": [1, 5, 2, 3, 4]
   },
   "GATE-DIAB-01": {
     "active": true,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { btnPrimary, btnSecondary } from "../landing/styles";
-import { convertUnitValue, defaultUnitFor, groupOptions, maskedTitle, optionBoundFor, pickText, rowValuesOf, setMoodItem, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
+import { convertUnitValue, defaultUnitFor, groupOptions, hasExplicitUnknownOption, maskedTitle, optionBoundFor, pickText, rowValuesOf, setMoodItem, setRowCount, stepRowCount, sweepSummary, toggleNotSure, toggleOption, unitSpecFor, validateNumber, validatePairCounts, validateUnitEntry } from "./checkinLogic";
 import { areaText, ciText, t, unitText } from "./checkinV3Text";
 import { useMaskReveal } from "./usePrivacyMask";
 
@@ -39,8 +39,11 @@ function OptionRow({ card, option, selected, multiple, lang, onPick }) {
   );
 }
 
-/** "Not sure" (every card) and "Skip" (optional cards). */
+/** "Not sure" (when choices don't already include it) and "Skip" (optional cards). */
 function SideButtons({ card, entry, lang, onChange, skipLabel = ciText.skip }) {
+  const showNotSure = !hasExplicitUnknownOption(card);
+  if (!showNotSure && !card.skippable) return null;
+
   const sure = Boolean(entry?.unknown);
   const skipped = Boolean(entry?.skipped);
   // Only multiple-choice cards (the warning signs) must keep ticks; on a single-choice card "Not sure" simply replaces the pick.
@@ -48,9 +51,11 @@ function SideButtons({ card, entry, lang, onChange, skipLabel = ciText.skip }) {
   const ticked = multiple && (entry?.optionNos ?? []).length > 0;
   return (
     <div className="mt-4 flex flex-wrap gap-3">
-      <button type="button" aria-pressed={sure} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(multiple ? toggleNotSure(entry) : sure ? undefined : { unknown: true })}>
-        {t(ciText.notSure, lang)}
-      </button>
+      {showNotSure && (
+        <button type="button" aria-pressed={sure} disabled={ticked} className={`${btnSecondary} !min-h-12 ${sure ? "!border-brand-600 !bg-brand-50" : ""} disabled:opacity-50`} onClick={() => onChange(multiple ? toggleNotSure(entry) : sure ? undefined : { unknown: true })}>
+          {t(ciText.notSure, lang)}
+        </button>
+      )}
       {card.skippable && (
         <button type="button" aria-pressed={skipped} className={`${btnSecondary} !min-h-12 ${skipped ? "!border-brand-600 !bg-brand-50" : ""}`} onClick={() => onChange(skipped ? undefined : { skipped: true })}>
           {t(skipLabel, lang)}

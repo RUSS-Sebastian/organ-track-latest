@@ -39,10 +39,10 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | # | English | Burmese | Warning Level | Research Note |
 |---|---|---|---|---|
 | 1 | None of these | ဒါတွေ တစ်ခုမှ မဖြစ်ပါ | `—` | no sign |
-| 2 | Loud snoring | ကျယ်ကျယ် ဟောက်ပါတယ် | `—` | sleep apnoea symptom; keep watching [S005] |
-| 3 | My breathing stopped and started | အသက်ရှူတာ ခဏရပ်သွားပြီး ပြန်ရှူပါတယ် | `—` | see a doctor soon [S005] |
-| 4 | Gasping, snorting or choking noises | အသက်ရှူမဝသလို၊ အိပ်နေရင်း နှာခေါင်းက အသံပြင်းပြင်း ထွက်သလို၊ လည်ချောင်းဆို့သလို အသံတွေ ထွက်ပါတယ် | `—` | see a doctor soon [S005] |
-| 5 | I feel very tired in the daytime almost every day | နေ့ခင်းဘက်မှာ နေ့တိုင်းလိုလို အရမ်း ပင်ပန်းပါတယ် | `—` | see a doctor soon ("always feel very tired during the day") [S005] |
+| 2 | Loud snoring | ကျယ်ကျယ် ဟောက်ပါတယ် | `watch` | sleep apnoea symptom; keep watching [S005] |
+| 3 | My breathing stopped and started | အသက်ရှူတာ ခဏရပ်သွားပြီး ပြန်ရှူပါတယ် | `see_soon` | see a doctor soon [S005] |
+| 4 | Gasping, snorting or choking noises | အသက်ရှူမဝသလို၊ အိပ်နေရင်း နှာခေါင်းက အသံပြင်းပြင်း ထွက်သလို၊ လည်ချောင်းဆို့သလို အသံတွေ ထွက်ပါတယ် | `see_soon` | see a doctor soon [S005] |
+| 5 | I feel very tired in the daytime almost every day | နေ့ခင်းဘက်မှာ နေ့တိုင်းလိုလို အရမ်း ပင်ပန်းပါတယ် | `see_soon` | see a doctor soon ("always feel very tired during the day") [S005] |
 | 6 | I sleep alone, so nobody could tell me | တစ်ယောက်တည်း အိပ်လို့ ပြောပြမယ့်သူ မရှိပါ | `—` | night signs unknown; can be ticked together with 5 |
 | 7 | I don't know | မသိပါ | `—` | no information |
 
@@ -280,8 +280,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 5 | I don't remember | မမှတ်မိပါ | `—` | no information |
 
 ### `ACT-PAIN-02B` (Active · common · cadence/slot: 7)
-- **EN:** Think of the day in the past 7 days when you took the most paracetamol. How many 500 mg paracetamol tablets did you take that day?
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ပါရာစီတမော အများဆုံး သောက်ခဲ့တဲ့ နေ့ကို စဉ်းစားပါ။ အဲဒီနေ့က ပါရာစီတမော ၅၀၀ မီလီဂရမ် ဆေးပြား စုစုပေါင်း ဘယ်နှပြား သောက်ခဲ့ပါသလဲ။
+- **EN:** That day, did you take more than 2 tablets at once, take doses less than 4 hours apart, or also take another cold/flu medicine containing paracetamol?
+- **MM:** အဲဒီနေ့က တစ်ကြိမ်တည်း ၂ ပြားထက် ပိုသောက်တာ၊ ၄ နာရီမပြည့်ဘဲ ထပ်သောက်တာ ဒါမှမဟုတ် ပါရာစီတမော ပါတဲ့ အအေးမိ၊ တုပ်ကွေး ဆေး ထပ်သောက်တာ ရှိခဲ့ပါသလား။
 - **Trigger:** `{"code":"ACT-PAIN-02","options":[2,3,4]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -428,8 +428,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** ရင်ဘတ် နာတာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ အခု ဖြစ်နေတုန်းလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း ဖြစ်ခဲ့တာလား။ ပြီးရင် ဒီနာကျင်မှုနဲ့ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
 
 ### `SIGN-CHEST-01A` (Active · common · cadence/slot: 7)
-- **EN:** Is the chest pain or discomfort happening now, or did it happen in the last few hours? Then tick everything that is true about it.
-- **MM:** ရင်ဘတ် နာတာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ အခု ဖြစ်နေတုန်းလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း ဖြစ်ခဲ့တာလား။ ပြီးရင် ဒီနာကျင်မှုနဲ့ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
+- **EN:** When did the chest pain or discomfort happen?
+- **MM:** ရင်ဘတ်အောင့်ခြင်း သို့မဟုတ် မသက်မသာဖြစ်ခြင်းက ဘယ်အချိန်က ဖြစ်ခဲ့ပါသလဲ။
 - **Trigger:** `{"code":"SIGN-SCREEN-01","options":[4]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -438,8 +438,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 2 | Earlier this week, and it has gone | ဒီအပတ်ထဲ စောစောက ဖြစ်ခဲ့ပြီး အခု ပျောက်သွားပါပြီ | `urgent_today` | urgent, today (bank's own) |
 
 ### `SIGN-CHEST-01B` (Active · common · cadence/slot: 7)
-- **EN:** Is the chest pain or discomfort happening now, or did it happen in the last few hours? Then tick everything that is true about it.
-- **MM:** ရင်ဘတ် နာတာ ဒါမှမဟုတ် မသက်မသာ ဖြစ်တာ အခု ဖြစ်နေတုန်းလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ နာရီအနည်းငယ်အတွင်း ဖြစ်ခဲ့တာလား။ ပြီးရင် ဒီနာကျင်မှုနဲ့ ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
+- **EN:** What does the chest pain or discomfort feel like, or what comes with it? Tick all that apply.
+- **MM:** ရင်ဘတ်အောင့်ခြင်း သို့မဟုတ် မသက်မသာဖြစ်ခြင်းက ဘယ်လိုခံစားရသလဲ၊ ဘာတွေနဲ့ တွဲဖြစ်သလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"SIGN-CHEST-01A","options":[1]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -475,8 +475,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** ဒီချောင်းဆိုးတာ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိသေးလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 
 ### `SIGN-COUGH-01A` (Active · common · cadence/slot: 7)
-- **EN:** How long have you had this cough? Then: do you also have any of these? Tick all that apply.
-- **MM:** ဒီချောင်းဆိုးတာ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိသေးလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
+- **EN:** How long have you had this cough?
+- **MM:** ချောင်းဆိုးနေတာ ဘယ်လောက် ကြာပြီလဲ။
 - **Trigger:** `{"code":"SIGN-SCREEN-01","options":[7]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -486,8 +486,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 3 | I'm not sure | မသေချာပါ | `watch` | see the warning rule |
 
 ### `SIGN-COUGH-01B` (Active · common · cadence/slot: 7)
-- **EN:** How long have you had this cough? Then: do you also have any of these? Tick all that apply.
-- **MM:** ဒီချောင်းဆိုးတာ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိသေးလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
+- **EN:** Do you have any of these with the cough? Tick all that apply.
+- **MM:** ချောင်းဆိုးတာနဲ့အတူ အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"SIGN-COUGH-01A","options":[1,2,3]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -662,8 +662,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 
 ### `SIGN-FEVER-01A` (Active · common · cadence/slot: 1)
-- **EN:** Do you still have the fever, and for how long? Then: do you have any of these now, or since the fever went down? Tick all that apply.
-- **MM:** အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
+- **EN:** Do you still have the fever, and for how long?
+- **MM:** အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။
 
 | # | English | Burmese | Warning Level | Research Note |
 |---|---|---|---|---|
@@ -673,8 +673,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 4 | I'm not sure | မသေချာပါ | `watch` | as A1 |
 
 ### `SIGN-FEVER-01B` (Active · common · cadence/slot: 1)
-- **EN:** Do you still have the fever, and for how long? Then: do you have any of these now, or since the fever went down? Tick all that apply.
-- **MM:** အခုထိ ဖျားနေတုန်းလား၊ ဘယ်လောက် ကြာပြီလဲ။ ပြီးရင် — အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
+- **EN:** Do you have any of these now, or since the fever went down? Tick all that apply.
+- **MM:** အခု ဒါမှမဟုတ် အဖျား ကျသွားပြီးနောက်ပိုင်း အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 
 | # | English | Burmese | Warning Level | Research Note |
 |---|---|---|---|---|
@@ -695,8 +695,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** ဒီလက္ခဏာတွေ အခု ဒါမှမဟုတ် ဒီနေ့ ဖြစ်နေတာလား။ ပြီးရင် ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
 
 ### `SIGN-HEAT-01A` (Active · common · cadence/slot: 7)
-- **EN:** Is this happening now or today? Then tick everything that is true.
-- **MM:** ဒီလက္ခဏာတွေ အခု ဒါမှမဟုတ် ဒီနေ့ ဖြစ်နေတာလား။ ပြီးရင် ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
+- **EN:** When did you feel unwell after being in the heat?
+- **MM:** အပူထဲ နေပြီးနောက် နေမကောင်းဖြစ်တာ ဘယ်အချိန်ကလဲ။
 - **Trigger:** `{"code":"SIGN-SCREEN-01","options":[26]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -705,13 +705,15 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 2 | Earlier in the past 7 days, and I feel better now | လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ဖြစ်ခဲ့ပြီး အခု သက်သာသွားပါပြီ | `watch` | see the warning rule |
 
 ### `SIGN-HEAT-01B` (Active · common · cadence/slot: 7)
-- **EN:** Is this happening now or today? Then tick everything that is true.
-- **MM:** ဒီလက္ခဏာတွေ အခု ဒါမှမဟုတ် ဒီနေ့ ဖြစ်နေတာလား။ ပြီးရင် ကိုက်ညီတာ အားလုံးကို ရွေးပါ။
+- **EN:** Which of these signs did you have after being in the heat? Tick all that apply.
+- **MM:** အပူထဲ နေပြီးနောက် အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"SIGN-HEAT-01A","options":[1,2]}`
 
 | # | English | Burmese | Warning Level | Research Note |
 |---|---|---|---|---|
 | 1 | Confused, slurred speech, or acting strangely | စိတ်ရှုပ်ထွေးတာ၊ စကား ဝါးတာ ဒါမှမဟုတ် ထူးထူးဆန်းဆန်း ပြုမူတာ | `emergency_now` | heat-stroke sign; emergency now [S084, S182] |
+| 2 | Not waking up / unconscious | သတိလစ်ပြီး မနိုးလာတာ | `emergency_now` | heat-stroke sign; emergency now [S084, S182] |
+| 22 | Fainted and quickly woke up | ခဏ မေ့လဲသွားပြီး ပြန်နိုးလာတာ | `urgent_today` | urgent today (safe choice, needs a doctor's check; opens SIGN-FAINT-01 [S084, S180]) |
 | 3 | A fit (seizure) | တက်တာ (အကြောဆွဲတာ) | `emergency_now` | heat-stroke sign; emergency now [S084, S182] |
 | 4 | Body burning hot to the touch, with dry hot skin or heavy sweating | ကိုယ်ကို ထိကြည့်ရင် မီးလို ပူနေတာ (အသားအရေ ခြောက်ပြီး ပူနေတာ ဒါမှမဟုတ် ချွေး ရွှဲနေတာ) | `emergency_now` | heat-stroke sign (very high body temperature); emergency now [S084, S182] |
 | 5 | Fast breathing or shortness of breath, or a fast heartbeat | အသက်ရှူ မြန်တာ ဒါမှမဟုတ် မောတာ၊ ဒါမှမဟုတ် နှလုံးခုန် မြန်တာ | `emergency_now` | heat-stroke sign; emergency now [S182] |
@@ -743,8 +745,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါသလား။ ပြီးရင် — အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။
 
 ### `SIGN-PREG-01A` (Active · female · cadence/slot: 7)
-- **EN:** Are you pregnant now, or did you give birth in the last few weeks? Then: which of these do you have now, or had in the past 7 days? Tick all that apply.
-- **MM:** အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါသလား။ ပြီးရင် — အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။
+- **EN:** Are you pregnant now, or did you give birth in the last few weeks?
+- **MM:** အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ရက်သတ္တပတ်အနည်းငယ်အတွင်း ကလေးမွေးထားပါသလား။
 - **Trigger:** `{"code":"SIGN-SCREEN-01","options":[29]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -755,8 +757,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 4 | Prefer not to answer | မဖြေလိုပါ | `—` | part B is still asked (safe wording) |
 
 ### `SIGN-PREG-01B` (Active · female · cadence/slot: 7)
-- **EN:** Are you pregnant now, or did you give birth in the last few weeks? Then: which of these do you have now, or had in the past 7 days? Tick all that apply.
-- **MM:** အခု ကိုယ်ဝန် ရှိနေပါသလား၊ ဒါမှမဟုတ် ပြီးခဲ့တဲ့ ရက်သတ္တပတ် အနည်းငယ်အတွင်း ကလေး မွေးခဲ့ပါသလား။ ပြီးရင် — အခု ဒါမှမဟုတ် လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ဖြစ်ခဲ့တာ အားလုံးကို ရွေးပါ။
+- **EN:** Do you have any of these danger signs? Tick all that apply.
+- **MM:** အောက်ပါ အန္တရာယ် လက္ခဏာတွေထဲက ဘာတွေ ရှိပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"SIGN-PREG-01A","options":[1,2,4],"or_pregnant_parent":{"code":"SIGN-SCREEN-01","options":[29]}}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -792,8 +794,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** လွန်ခဲ့တဲ့ ၁ လအတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ပြီးရင် — ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။
 
 ### `SIGN-WOMEN-02A` (Active · female · cadence/slot: 7 · **Sensitive**)
-- **EN:** In the past month, which of these did you have? Then: how often? You can skip this question.
-- **MM:** လွန်ခဲ့တဲ့ ၁ လအတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ပြီးရင် — ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။
+- **EN:** Which of these have you had? Tick all that apply.
+- **MM:** အောက်ပါ လက္ခဏာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ရှိတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"SIGN-SCREEN-01","options":[32]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -807,8 +809,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 7 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | `—` | asked again next month |
 
 ### `SIGN-WOMEN-02B` (Active · female · cadence/slot: 7 · **Sensitive**)
-- **EN:** In the past month, which of these did you have? Then: how often? You can skip this question.
-- **MM:** လွန်ခဲ့တဲ့ ၁ လအတွင်း အောက်ပါအရာတွေထဲက ဘာတွေ ဖြစ်ခဲ့ပါသလဲ။ ပြီးရင် — ဘယ်လောက် ခဏခဏ ဖြစ်ခဲ့ပါသလဲ။ ဒီမေးခွန်းကို မဖြေဘဲ ကျော်လို့ ရပါတယ်။
+- **EN:** How often has this happened in the past month?
+- **MM:** လွန်ခဲ့တဲ့ တစ်လအတွင်း ဒီလက္ခဏာတွေ ဘယ်နှကြိမ်လောက် ဖြစ်ခဲ့ပါသလဲ။
 - **Trigger:** `{"code":"SIGN-WOMEN-02A","options":[1,2,3,4,5]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -869,8 +871,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 - **MM:** သင့် ကိုယ်အလေးချိန် ဘယ်လောက် ရှိပါသလဲ။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ချိန်ခွင်နဲ့ ချိန်ထားတဲ့ အလေးချိန်ကို ဖြည့်ပါ။
 
 ### `TREND-WEIGHT-01B` (Active · common · cadence/slot: 30)
-- **EN:** How much do you weigh? Use a reading from a scale in the past 7 days.
-- **MM:** သင့် ကိုယ်အလေးချိန် ဘယ်လောက် ရှိပါသလဲ။ လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း ချိန်ခွင်နဲ့ ချိန်ထားတဲ့ အလေးချိန်ကို ဖြည့်ပါ။
+- **EN:** Did this weight gain come on suddenly, over a few days?
+- **MM:** ဒီကိုယ်အလေးချိန်က ရက်အနည်းငယ်အတွင်း ရုတ်တရက် တက်လာတာလား။
 - **Trigger:** `{"code":"TREND-WEIGHT-01","condition":"heart_failure_gain"}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -900,8 +902,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 5 | I don't know | မသိပါ | `—` | no information |
 
 ### `TREND-BP-01C` (Active · common · cadence/slot: 30)
-- **EN:** In the past 7 days, was your blood pressure measured? If yes, write the numbers from the last time.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးပေါင်ချိန် တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းတွေကို ဖြည့်ပါ။
+- **EN:** Your reading is 180/120 or higher. Do you have any of these now? Tick all that apply.
+- **MM:** သင့် သွေးပေါင်ချိန်က ၁၈၀/၁၂၀ သို့မဟုတ် အဲဒီထက် မြင့်နေပါတယ်။ အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"TREND-BP-01B","any_row_min":{"opt_1":180,"opt_2":120,"opt_3":180,"opt_4":120}}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -920,8 +922,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 12 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | `—` | warning rule (b): rest 5 minutes and measure again [S149] |
 
 ### `TREND-BP-01D` (Active · common · cadence/slot: 30)
-- **EN:** In the past 7 days, was your blood pressure measured? If yes, write the numbers from the last time.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးပေါင်ချိန် တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းတွေကို ဖြည့်ပါ။
+- **EN:** In the past month, did you feel dizzy, or fall, when you stood up?
+- **MM:** လွန်ခဲ့တဲ့ တစ်လအတွင်း ထိုင်ရာ ဒါမှမဟုတ် လှဲရာက ထရပ်လိုက်တဲ့အခါ မူးတာ ဒါမှမဟုတ် လဲကျတာ ဖြစ်ခဲ့ပါသလား။
 - **Trigger:** `{"code":"TREND-BP-01B","any_row_lt":{"opt_1":90,"opt_2":60,"opt_3":90,"opt_4":60},"or_profile":"bp_standing_risk"}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -931,8 +933,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 3 | I don't know | မသိပါ | `—` | asked again next month |
 
 ### `TREND-BP-01B` (Active · common · cadence/slot: 30)
-- **EN:** In the past 7 days, was your blood pressure measured? If yes, write the numbers from the last time.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးပေါင်ချိန် တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းတွေကို ဖြည့်ပါ။
+- **EN:** Write your blood pressure numbers (mmHg). If you measured twice 1–2 minutes apart, you can add the second reading too.
+- **MM:** သင့် သွေးပေါင်ချိန် ကိန်းဂဏန်းများ (mmHg) ကို ရိုက်ထည့်ပါ။ ၁-၂ မိနစ်ခြားပြီး နှစ်ကြိမ် တိုင်းထားပါက ဒုတိယအကြိမ် တိုင်းတာချက်ကိုပါ ထည့်နိုင်ပါသည်။
 - **Trigger:** `{"code":"TREND-BP-01A","options":[1,2]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -959,8 +961,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 5 | I don't know | မသိပါ | `—` | no information |
 
 ### `TREND-SUGAR-01B` (Active · common · cadence/slot: 7)
-- **EN:** In the past 7 days, did you check your blood sugar with a meter? If yes, write your last reading and when you took it.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချိုတိုင်းစက်နဲ့ သွေးထဲက သကြားဓာတ်ကို တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းနဲ့ ဘယ်အချိန်မှာ တိုင်းခဲ့လဲဆိုတာကို ဖြည့်ပါ။
+- **EN:** When was your blood sugar reading taken?
+- **MM:** သွေးချို ဘယ်အချိန်မှာ တိုင်းခဲ့ပါသလဲ။
 - **Trigger:** `{"code":"TREND-SUGAR-01A","options":[1]}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -971,8 +973,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 4 | I don't remember | မမှတ်မိပါ | `—` | no target band; the low rule still applies [S157] |
 
 ### `TREND-SUGAR-01C` (Active · common · cadence/slot: 7)
-- **EN:** In the past 7 days, did you check your blood sugar with a meter? If yes, write your last reading and when you took it.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချိုတိုင်းစက်နဲ့ သွေးထဲက သကြားဓာတ်ကို တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းနဲ့ ဘယ်အချိန်မှာ တိုင်းခဲ့လဲဆိုတာကို ဖြည့်ပါ။
+- **EN:** Your reading is above target. Do you have any of these now? Tick all that apply.
+- **MM:** သင့် သွေးချိုက သတ်မှတ်ပမာဏထက် များနေပါတယ်။ အခု အောက်ပါအရာတွေထဲက တစ်ခုခု ဖြစ်နေပါသလား။ ဖြစ်နေတာ အားလုံးကို ရွေးပါ။
 - **Trigger:** `{"code":"TREND-SUGAR-01R","sugar_above_target_ref":"TREND-SUGAR-01B"}`
 
 | # | English | Burmese | Warning Level | Research Note |
@@ -985,8 +987,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 6 | None of these | ဒါတွေ တစ်ခုမှ မရှိပါ | `—` | warning rule (b) |
 
 ### `TREND-SUGAR-01R` (Active · common · cadence/slot: 7)
-- **EN:** In the past 7 days, did you check your blood sugar with a meter? If yes, write your last reading and when you took it.
-- **MM:** လွန်ခဲ့တဲ့ ၇ ရက်အတွင်း သွေးချိုတိုင်းစက်နဲ့ သွေးထဲက သကြားဓာတ်ကို တိုင်းခဲ့ပါသလား။ တိုင်းခဲ့ရင် နောက်ဆုံး တိုင်းခဲ့တဲ့ ကိန်းဂဏန်းနဲ့ ဘယ်အချိန်မှာ တိုင်းခဲ့လဲဆိုတာကို ဖြည့်ပါ။
+- **EN:** Write your blood sugar reading (you can switch between mg/dL and mmol/L).
+- **MM:** သင့် သွေးချို တိုင်းတာချက် ကိန်းဂဏန်းကို ရိုက်ထည့်ပါ (mg/dL နှင့် mmol/L ပြောင်း၍ ရွေးနိုင်ပါသည်)။
 - **Trigger:** `{"code":"TREND-SUGAR-01B","options":[1,2,3,4]}`
 
 ### `TREND-SUGAR-02` (Active · common · cadence/slot: 180)
@@ -1000,8 +1002,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 3 | I don't know what this test is | ဒီစစ်ဆေးချက်ကို မသိပါ | `—` | a one-line explanation and the reminder [S158] |
 
 ### `TREND-SUGAR-02B` (Active · common · cadence/slot: 180)
-- **EN:** In the past 6 months, did you have an HbA1c blood test (the "3-month average" sugar test in your profile)? If yes, what was the result?
-- **MM:** လွန်ခဲ့တဲ့ ၆ လအတွင်း HbA1c သွေးစစ်ဆေးချက် (ပရိုဖိုင်ထဲက "၃ လ ပျမ်းမျှ သကြား" စစ်ဆေးချက်) စစ်ခဲ့ပါသလား။ စစ်ခဲ့ရင် အဖြေ ဘယ်လောက် ရခဲ့ပါသလဲ။
+- **EN:** What was your HbA1c result (%)?
+- **MM:** HbA1c စစ်ဆေးချက် အဖြေ ဘယ်လောက် (%) ရခဲ့ပါသလဲ။
 - **Trigger:** `{"code":"TREND-SUGAR-02","options":[1]}`
 
 ### `GATE-PREG-01` (Active · female · cadence/slot: 90)
@@ -1016,8 +1018,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | 4 | Prefer not to answer | မဖြေလိုပါ | `—` | safe-for-everyone wording; stores nothing |
 
 ### `GATE-PREG-01B` (Active · female · cadence/slot: 90)
-- **EN:** Are you pregnant now?
-- **MM:** အခု ကိုယ်ဝန် ရှိနေပါသလား။
+- **EN:** How many weeks pregnant are you?
+- **MM:** ကိုယ်ဝန် ဘယ်နှပတ် ရှိပြီလဲ။
 - **Trigger:** `{"code":"GATE-PREG-01","options":[1]}`
 
 ### `GATE-TOB-01` (Active · common · cadence/slot: 90 · **Sensitive**)
@@ -1059,10 +1061,11 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 
 | # | English | Burmese | Warning Level | Research Note |
 |---|---|---|---|---|
-| 1 | Yes | ဟုတ်ကဲ့၊ သုံးနေပါတယ် | `—` | opens the profile's medicine list |
-| 2 | No | မသုံးပါ | `—` | ACT-MED-01 not asked; offered as a profile update |
+| 1 | Yes, I take it | ဟုတ်ကဲ့၊ သုံးနေပါတယ် | `—` | opens the profile's medicine list |
+| 2 | No regular medicine prescribed | ပုံမှန်သုံးရမယ့် ဆေး မရှိပါ | `—` | ACT-MED-01 not asked; offered as a profile update |
 | 3 | I don't know | မသိပါ | `—` | general wording |
 | 4 | Prefer not to answer | မဖြေလိုပါ | `—` | general wording; stores nothing |
+| 5 | A doctor prescribed it, but I stopped / don't take it | ဆေးပေးထားပေမယ့် မသုံးဖြစ်/ရပ်ထားပါတယ် | `—` | prescribed regular medicine, stopped or not taking; asks ACT-MED-01 adherence |
 
 ### `GATE-DIAB-01` (Active · common · cadence/slot: 90)
 - **EN:** Has a doctor or health worker ever told you that you have diabetes (high blood sugar)?
@@ -1098,6 +1101,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-DRINK-02` | harms | moderate | Pancreas | Can raise the risk of type 2 diabetes. | ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-DRINK-02` | harms | moderate | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-DRINK-02` | harms | weak | Liver | Can raise the risk of fatty liver. | အသည်းအဆီဖုံးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-DRINK-02` | harms | moderate | Mouth & Teeth | Can raise the risk of tooth decay and worn tooth enamel. | သွားပိုးစားခြင်းနှင့် သွားကြွေလွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-DRINK-02` | harms | weak | Eyes | High sugar over time raises diabetes risk, which can slowly harm tiny blood vessels in the eyes. | အချိုရည်များက ဆီးချိုဖြစ်နိုင်ခြေ တိုးစေပြီး မျက်လုံးရှိ သွေးကြောငယ်များကို တဖြည်းဖြည်း ထိခိုက်စေနိုင်ပါတယ်။ |
 | `ACT-FOOD-01` | helps | moderate | Heart | Can lower the risk of heart disease. | နှလုံးရောဂါနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
 | `ACT-FOOD-01` | helps | moderate | Blood Vessels | Can lower the risk of blood-vessel disease. | သွေးကြောရောဂါနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
 | `ACT-FOOD-01` | helps | moderate | Intestine | Can lower the risk of bowel cancer and constipation. | အူမကြီးကင်ဆာနှင့် ဝမ်းချုပ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
@@ -1111,6 +1116,7 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-FOOD-05` | harms | moderate | Stomach | Can raise the risk of stomach cancer. | အစာအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-FOOD-05` | harms | moderate | Bone | Can raise the risk of weak bones (osteoporosis). | အရိုးပွရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-FOOD-05` | harms | weak | Pancreas | Can raise the risk of type 2 diabetes. | ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-FOOD-05` | harms | weak | Eyes | Extra salt raises blood pressure, which can put strain on tiny blood vessels in the eyes. | ဆားပိုစားခြင်းက သွေးတိုးစေပြီး မျက်လုံးရှိ သွေးကြောငယ်များကို ဖိအားများစေကာ ထိခိုက်နိုင်ခြေ တိုးစေပါတယ်။ |
 | `ACT-FOOD-06` | harms | weak | Blood Vessels | Can raise the risk of high blood pressure. | သွေးတိုး ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-FOOD-06` | harms | weak | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-FOOD-06` | harms | weak | Kidney | Can raise the risk of kidney disease. | ကျောက်ကပ်ရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
@@ -1119,6 +1125,7 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-MOVE-01` | helps | strong | Blood Vessels | Can lower the risk of high blood pressure. | သွေးတိုးနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
 | `ACT-MOVE-01` | helps | strong | Pancreas | Can lower the risk of type 2 diabetes. | ဆီးချိုဖြစ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
 | `ACT-MOVE-01` | helps | strong | Brain | Can help mood, thinking and sleep. | စိတ်အခြေအနေ၊ စဉ်းစားနိုင်စွမ်းနှင့် အိပ်စက်ခြင်းကို ကူညီနိုင်ပါတယ်။ |
+| `ACT-MOVE-01` | helps | strong | Breasts | Regular daily movement helps lower long-term breast cancer risk. | နေ့စဉ် ပုံမှန် လှုပ်ရှားမှုပြုလုပ်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
 | `ACT-MOVE-02` | helps | moderate | Muscles | Can keep your strength for daily tasks. | နေ့စဉ်အလုပ်များအတွက် ခွန်အားကို ထိန်းပေးနိုင်ပါတယ်။ |
 | `ACT-SIT-01` | harms | moderate | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-SIT-01` | harms | moderate | Blood Vessels | Can raise the risk of heart and blood-vessel disease. | နှလုံးနှင့် သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
@@ -1134,6 +1141,9 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-TOB-01` | harms | strong | Bladder | Can raise the risk of bladder cancer. | ဆီးအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-01` | harms | strong | Intestine | Can raise the risk of bowel cancer. | အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-01` | harms | strong | Uterus | Can raise the risk of cervical cancer. | သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-TOB-01` | harms | strong | Mouth & Teeth | Can raise the risk of gum disease, tooth loss, and mouth cancer. | သွားဖုံးရောဂါ၊ သွားကျွတ်ခြင်းနှင့် ခံတွင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-TOB-01` | harms | strong | Eyes | Can raise the risk of cloudy vision (cataracts) and damage to the light-sensitive lining at the back of the eye. | မျက်စိတိမ်စွဲခြင်းနှင့် မျက်စိအတွင်းပိုင်း မြင်လွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။ |
+| `ACT-TOB-01` | harms | weak | Breasts | Smoking may modestly add to long-term breast cancer risk. | ဆေးလိပ်သောက်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို အနည်းငယ် ထပ်တိုးစေနိုင်ပါတယ်။ |
 | `GATE-TOB-01` | harms | strong | Lungs | Can raise the risk of lung disease, lung cancer and TB. | အဆုတ်ရောဂါ၊ အဆုတ်ကင်ဆာနှင့် တီဘီ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `GATE-TOB-01` | harms | strong | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `GATE-TOB-01` | harms | strong | Brain | Can raise the risk of stroke. | လေဖြတ်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
@@ -1145,15 +1155,20 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `GATE-TOB-01` | harms | strong | Bladder | Can raise the risk of bladder cancer. | ဆီးအိမ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `GATE-TOB-01` | harms | strong | Intestine | Can raise the risk of bowel cancer. | အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `GATE-TOB-01` | harms | strong | Uterus | Can raise the risk of cervical cancer. | သားအိမ်ခေါင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `GATE-TOB-01` | harms | strong | Mouth & Teeth | Can raise the risk of gum disease, tooth loss, and mouth cancer. | သွားဖုံးရောဂါ၊ သွားကျွတ်ခြင်းနှင့် ခံတွင်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `GATE-TOB-01` | harms | strong | Eyes | Can raise the risk of cloudy vision (cataracts) and damage to the light-sensitive lining at the back of the eye. | မျက်စိတိမ်စွဲခြင်းနှင့် မျက်စိအတွင်းပိုင်း မြင်လွှာ ပျက်စီးခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။ |
+| `GATE-TOB-01` | harms | weak | Breasts | Smoking may modestly add to long-term breast cancer risk. | ဆေးလိပ်သောက်ခြင်းက ရေရှည် ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို အနည်းငယ် ထပ်တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-02` | harms | weak | Lungs | Can raise the risk of lung disorders. | အဆုတ်ပြဿနာများ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-02` | harms | weak | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-02` | harms | moderate | Uterus | Can raise the risk of harm to the baby during pregnancy. | ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-TOB-02` | harms | weak | Mouth & Teeth | Can irritate gums and the lining of the mouth and add to dry mouth. | သွားဖုံးနှင့် ခံတွင်းအတွင်းသားကို ရောင်ရမ်းစပ်ဖျဉ်းစေပြီး ခံတွင်းခြောက်စေနိုင်ပါတယ်။ |
 | `ACT-TOB-03` | harms | strong | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-03` | harms | strong | Lungs | Can raise the risk of lung disease and lung cancer. | အဆုတ်ရောဂါနှင့် အဆုတ်ကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-TOB-03` | harms | strong | Uterus | Can raise the risk of harm to the baby during pregnancy. | ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-BETEL-01` | harms | weak | Pancreas | Can raise the risk of type 2 diabetes. | ဆီးချို (အမျိုးအစား ၂) ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-BETEL-01` | harms | weak | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-BETEL-01` | harms | weak | Blood Vessels | Can raise the risk of heart and blood-vessel disease. | နှလုံးနှင့် သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-BETEL-01` | harms | strong | Mouth & Teeth | Can raise the risk of mouth cancer, gum disease, and stiffness when opening your mouth. | ခံတွင်းကင်ဆာ၊ သွားဖုံးရောဂါနှင့် ပါးစပ် ကျယ်ကျယ်ဟရ ခက်လာခြင်း ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပါတယ်။ |
 | `ACT-ALC-01` | harms | strong | Liver | Can raise the risk of liver disease and liver cancer. | အသည်းရောဂါနှင့် အသည်းကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-ALC-01` | harms | strong | Heart | Can raise the risk of heart disease. | နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-ALC-01` | harms | moderate | Blood Vessels | Can raise the risk of high blood pressure. | သွေးတိုး ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
@@ -1163,6 +1178,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-ALC-01` | harms | strong | Intestine | Can raise the risk of bowel cancer. | အူမကြီးကင်ဆာ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-ALC-01` | harms | moderate | Lungs | Can raise the risk of TB and pneumonia. | တီဘီနှင့် အဆုတ်ရောင်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-ALC-01` | harms | strong | Uterus | Can raise the risk of harm to the baby during pregnancy. | ကိုယ်ဝန်ဆောင်စဉ် ကလေးကို ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-ALC-01` | harms | strong | Mouth & Teeth | Can raise the risk of mouth and throat cancer, especially alongside tobacco or betel quid. | ခံတွင်းနှင့် လည်ချောင်းကင်ဆာ ဖြစ်နိုင်ခြေကို တိုးစေနိုင်ပြီး ဆေးလိပ် သို့မဟုတ် ကွမ်းယာနှင့် တွဲသုံးပါက ပိုမိုအန္တရာယ်များပါတယ်။ |
+| `ACT-ALC-01` | harms | strong | Breasts | Drinking alcohol raises breast cancer risk — even small amounts add risk over time. | အရက်သောက်ခြင်းက ရင်သားကင်ဆာ ဖြစ်နိုင်ခြေကို တိုးစေပါတယ် — ပမာဏနည်းနည်းပင် ရေရှည်တွင် အန္တရာယ်တိုးစေနိုင်ပါတယ်။ |
 | `ACT-PAIN-01` | harms | moderate | Stomach | Can raise the risk of stomach ulcers and bleeding. | အစာအိမ်အနာနှင့် သွေးယိုခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-PAIN-01` | harms | moderate | Kidney | Can raise the risk of kidney damage with long use or high doses. | ကြာကြာ သို့မဟုတ် များများသုံးလျှင် ကျောက်ကပ်ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-PAIN-01` | harms | strong | Uterus | From 20 weeks of pregnancy, ibuprofen-type painkillers can cause rare but serious kidney problems in the unborn baby. | ကိုယ်ဝန် ၂၀ ပတ်မှစ၍ အိုင်ဗျူပရိုဖင် အမျိုးအစား အကိုက်အခဲပျောက်ဆေးများသည် ဗိုက်ထဲက ကလေး၏ ကျောက်ကပ်ကို ထိခိုက်စေနိုင်ပါတယ်။ |
@@ -1172,6 +1189,8 @@ Auto-generated from `check_in_bank.json`, `check_in_overlay.json`, `check_in_lin
 | `ACT-HYG-02` | harms | weak | Pancreas | Can raise the risk of diabetes, which gum disease affects. | သွားဖုံးရောဂါက သက်ရောက်သော ဆီးချို ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-HYG-02` | harms | weak | Heart | Can raise the risk of heart disease linked with gum disease. | သွားဖုံးရောဂါနှင့် ဆက်စပ်သော နှလုံးရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-HYG-02` | harms | weak | Blood Vessels | Can raise the risk of blood-vessel disease linked with gum disease. | သွားဖုံးရောဂါနှင့် ဆက်စပ်သော သွေးကြောရောဂါ ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
+| `ACT-HYG-02` | harms | strong | Mouth & Teeth | Can raise the risk of tooth decay and bleeding or swollen gums. | သွားပိုးစားခြင်းနှင့် သွားဖုံးရောင်ခြင်း သို့မဟုတ် သွေးထွက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-HEAT-01` | harms | moderate | Heart | Can raise the risk of strain from the heat. | အပူကြောင့် ဝန်ပိခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-HEAT-01` | harms | moderate | Kidney | Can raise the risk of kidney injury from heat. | အပူကြောင့် ကျောက်ကပ်ထိခိုက်ခြင်း ဖြစ်နိုင်ခြေ တိုးစေနိုင်ပါတယ်။ |
 | `ACT-HEAT-02` | helps | moderate | Skin | Can lower the risk of skin cancer. | အရေပြားကင်ဆာနိုင်ခြေကို လျှော့ချပေးနိုင်ပါတယ်။ |
+| `ACT-HEAT-02` | helps | moderate | Eyes | Shade and wearing a wide-brimmed hat or umbrella help cut down UV light that can cause cataracts. | အရိပ်ခိုခြင်းနှင့် အနားကျယ်ဦးထုပ် သို့မဟုတ် ထီးဆောင်းခြင်းက မျက်စိတိမ်စွဲစေနိုင်သည့် နေရောင်ခြည်ဒဏ်ကို လျှော့ချပေးနိုင်ပါတယ်။ |

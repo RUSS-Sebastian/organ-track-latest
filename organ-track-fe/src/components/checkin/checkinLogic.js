@@ -424,6 +424,30 @@ export function groupOptions(card) {
 
 const DRAFT_PREFIX = "checkin-v3-draft-";
 
+const EXPLICIT_UNKNOWN_EN = new Set([
+  "not sure",
+  "i'm not sure",
+  "i am not sure",
+  "i don't know",
+  "i don't remember",
+]);
+const EXPLICIT_UNKNOWN_MM = new Set(["မသေချာပါ", "မသိပါ", "မမှတ်မိပါ"]);
+
+/**
+ * Whether a non-multiple card already includes a standalone "I don't know" /
+ * "Not sure" / "I don't remember" choice so a second bottom button would be redundant.
+ */
+export function hasExplicitUnknownOption(card) {
+  if (!card || card.type === "multiple" || card.type === "number" || !Array.isArray(card.options)) {
+    return false;
+  }
+  return card.options.some((opt) => {
+    const en = String(opt?.text_en ?? opt?.english ?? "").trim().toLowerCase();
+    const mm = String(opt?.text_mm ?? opt?.burmese ?? "").trim();
+    return EXPLICIT_UNKNOWN_EN.has(en) || EXPLICIT_UNKNOWN_MM.has(mm);
+  });
+}
+
 /** Saved drafts of other days (or users): sensitive answers must not stay on the device. */
 export function staleDraftKeys(allKeys, currentKey) {
   return allKeys.filter((k) => k.startsWith(DRAFT_PREFIX) && k !== currentKey);
