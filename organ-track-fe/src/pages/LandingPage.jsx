@@ -76,8 +76,7 @@ export default function LandingPage() {
             { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut" },
             0.45,
           )
-          .from(q("[data-hero-preview]"), { y: 36, autoAlpha: 0, duration: 0.9 }, 0.25)
-          .from(q("[data-float-card]"), { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.15 }, 1.0);
+          .from(q("[data-hero-preview]"), { y: 36, autoAlpha: 0, duration: 0.9 }, 0.25);
 
         // Sections fade up once as they come into view.
         q("[data-reveal]").forEach((el) => {

@@ -35,9 +35,6 @@ export const content = {
       checkin: "Today's check-in complete",
       summary: "2 organs have habits to watch",
       statusTitle: "Your organs",
-      habit: "Salt added at meals",
-      noteLabel: "Today's note",
-      note: "You were active today. That can help your heart.",
     },
     how: {
       eyebrow: "How it works",
@@ -220,9 +217,6 @@ export const content = {
       checkin: "ယနေ့ စစ်ဆေးမှု ပြီးဆုံးပါပြီ",
       summary: "ကိုယ်အင်္ဂါ ၂ ခုတွင် သတိထားရန် အလေ့အထ ရှိပါသည်",
       statusTitle: "သင့်ကိုယ်အင်္ဂါများ",
-      habit: "ထမင်းစားရင်း ဆားထပ်ထည့်ခြင်း",
-      noteLabel: "ယနေ့ မှတ်ချက်",
-      note: "ယနေ့ သင် လှုပ်ရှားမှု ပြုလုပ်ခဲ့ပါသည်။ သင့်နှလုံးကို အကျိုးပြုနိုင်ပါသည်။",
     },
     how: {
       eyebrow: "အသုံးပြုပုံ",
