@@ -70,11 +70,11 @@ export const content = {
         },
         {
           title: "Organ dashboard & clinic summary",
-          text: "See habits building up per organ and print or save a 30-day summary to show your doctor.",
+          text: "See habits building up per organ, track one small step, and print a 7- to 30-day summary for your doctor.",
         },
         {
           title: "Symptom checker",
-          text: "Pick an organ and answer questions about how you feel. Get a risk level, what to do now, and when to see a doctor.",
+          text: "Pick where it feels off and answer quick safety checks. See how urgent it is, what to do now, and when to see a doctor.",
         },
         {
           title: "Warning signs",
@@ -86,7 +86,7 @@ export const content = {
         },
         {
           title: "Private to you",
-          text: "Your reports and history can only be seen when you are signed in to your account.",
+          text: "Hide sensitive details on shared phones, and share a temporary caregiver link with family only when you choose.",
         },
       ],
     },
@@ -161,7 +161,7 @@ export const content = {
         },
         {
           q: "Who can see my health information?",
-          a: "Only you, when signed in. To write your daily note and symptom reports, information from your answers is sent securely to an AI service. Your name and email are not included.",
+          a: "Only you when signed in—unless you choose to create an expiring caregiver link for a family member, which you can turn off anytime. To write your daily note and symptom guidance, information from your answers is sent securely to an AI service without your name or email.",
         },
         {
           q: "Can I use it on my phone?",
@@ -255,11 +255,11 @@ export const content = {
         },
         {
           title: "ကိုယ်အင်္ဂါ မျက်နှာပြင်နှင့် ဆေးခန်းအကျဉ်းချုပ်",
-          text: "ကိုယ်အင်္ဂါတိုင်းအတွက် စုလာသော အလေ့အထများကို ကြည့်ပြီး ဆရာဝန်ပြရန် ရက် ၃၀ အကျဉ်းချုပ်ကို ပုံနှိပ်/သိမ်းနိုင်ပါသည်။",
+          text: "ကိုယ်အင်္ဂါတိုင်းအတွက် စုလာသော အလေ့အထနှင့် နေ့စဉ် ခြေလှမ်းသေးလေးကို ကြည့်ပြီး ဆရာဝန်ပြရန် ၇ ရက်မှ ရက် ၃၀ အကျဉ်းချုပ်ကို ပုံနှိပ်နိုင်ပါသည်။",
         },
         {
           title: "ရောဂါလက္ခဏာ စစ်ဆေးခြင်း",
-          text: "ကိုယ်အင်္ဂါတစ်ခုကို ရွေးပြီး ခံစားရသည်များကို ဖြေဆိုပါ။ အန္တရာယ်အဆင့်၊ ယခု လုပ်ဆောင်သင့်သည်များနှင့် ဆရာဝန်နှင့် ပြသသင့်သည့်အချိန်ကို သိရှိရပါမည်။",
+          text: "ခံစားရသည့် နေရာကို ရွေးပြီး အရေးကြီး လက္ခဏာများကို ဖြေဆိုပါ။ မည်မျှ အရေးကြီးကြောင်း၊ ယခု လုပ်ဆောင်သင့်သည်များနှင့် ဆရာဝန် ပြသင့်သည့်အချိန်ကို သိရှိရပါမည်။",
         },
         {
           title: "သတိပေး လက္ခဏာများ",
@@ -271,7 +271,7 @@ export const content = {
         },
         {
           title: "သင့်အတွက်သာ သီးသန့်",
-          text: "သင့်အစီရင်ခံစာများနှင့် မှတ်တမ်းများကို သင့်အကောင့်ဖြင့် ဝင်ရောက်ထားမှသာ ကြည့်ရှုနိုင်ပါသည်။",
+          text: "မျှဝေသုံးသော ဖုန်းများတွင် ကိုယ်ရေးကိုယ်တာ အချက်များကို ဖုံးကွယ်ထားနိုင်ပြီး သင်ရွေးချယ်မှသာ မိသားစုထံ ယာယီကြည့်ရှုခွင့် လင့်ခ် ပေးပို့နိုင်ပါသည်။",
         },
       ],
     },
@@ -346,7 +346,7 @@ export const content = {
         },
         {
           q: "ကျွန်ုပ်၏ ကျန်းမာရေး အချက်အလက်များကို ဘယ်သူ ကြည့်နိုင်ပါသလဲ။",
-          a: "အကောင့်ဝင်ထားသော သင်တစ်ဦးတည်းသာ ကြည့်နိုင်ပါသည်။ နေ့စဉ် မှတ်ချက်နှင့် လက္ခဏာ အစီရင်ခံစာ ရေးရန် သင့်အဖြေများမှ အချက်အလက်ကို AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။ သင့်အမည်နှင့် အီးမေးလ်ကို ထည့်သွင်း မပို့ပါ။",
+          a: "အကောင့်ဝင်ထားသော သင်တစ်ဦးတည်းသာ ကြည့်နိုင်ပါသည် — သင်ကိုယ်တိုင် မိသားစုဝင်အတွက် အချိန်မရွေး ပြန်ပိတ်နိုင်သော ယာယီကြည့်ရှုခွင့် လင့်ခ် မဖန်တီးမချင်းပေါ့။ နေ့စဉ် မှတ်ချက်နှင့် လက္ခဏာ လမ်းညွှန်ချက် ရေးရန် သင့်အဖြေများမှ အချက်အလက်ကို သင့်အမည်နှင့် အီးမေးလ် မပါဘဲ AI ဝန်ဆောင်မှုထံ လုံခြုံစွာ ပေးပို့ပါသည်။",
         },
         {
           q: "ဖုန်းဖြင့် အသုံးပြုနိုင်ပါသလား။",
